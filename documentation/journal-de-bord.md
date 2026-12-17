@@ -52,4 +52,5 @@ Une entrée par séance : ce qui a été fait, appris, décidé, et ce qui reste
 - Principe retenu pour la suite : sous-agents seulement si leur apport justifie leur coût, vérifications automatisées privilégiées, pas d'audit répétitif.
 
 **Reste à faire avant la phase 2**
-- Test de validation de l'environnement contrôlé (ADR-005), sans génération de site.
+- Test de validation de l'environnement contrôlé (ADR-005), sans génération de site. Partie 1 (sans connexion) faite : outils disponibles, configuration isolée, plugins personnels absents ([environnement.md](environnement.md) §5). Partie 2 en attente de la connexion au compte dans le dossier dédié.
+- Environnement expérimental validé par l'étudiant le 18/12/2026 : la phase 2 peut commencer.

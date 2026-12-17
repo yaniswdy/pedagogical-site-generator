@@ -74,3 +74,75 @@ built-in-browser, chrome-browser, computer-use, deep-research, docs, docx, googl
 ### Conséquence
 
 Sans neutralisation, on ne pourrait pas attribuer un résultat à notre skill plutôt qu'à ces extensions. La méthode retenue est décrite dans l'ADR-005 (statut : proposé, à valider avant la phase 2).
+
+## 5. Test de validation de l'environnement expérimental (ADR-005, ADR-006) — partie 1, sans connexion
+
+Réalisé le 18/12/2026 après redémarrage de la machine, sans sous-agent, sans aucune génération de site. Dossier de configuration et dossier d'essai **temporaires**, hors du dépôt. Commandes lancées avec un environnement vidé (`env -i`, seules les variables système de base conservées), car le shell de l'application Desktop transmet ses propres variables (`ANTHROPIC_BASE_URL`, `CLAUDE_CODE_*`…) qui fausseraient le test.
+
+| Vérification | Commande | Résultat observé |
+|---|---|---|
+| Python, GCC, Java, Javac après redémarrage | `python --version`, `gcc --version`, `java -version`, `javac -version` | ✅ mêmes versions et emplacements qu'au §1 |
+| Version de la CLI | `claude --version` | ✅ 2.1.339 |
+| Dossier de configuration isolé | `CLAUDE_CONFIG_DIR=<dossier vide>` puis `claude auth status` | ✅ `configDirectory` et `projectsDirectory` pointent dans le dossier dédié ; seuls `.claude.json` et `backups/` y sont créés |
+| Plugins personnels absents | `claude plugin list` | ✅ aucun des six plugins du §4 ; seuls 5 plugins **intégrés** à la CLI sont actifs (`cc-plugin-agents-md`, `-plugin-authoring`, `-privacy`, `-telemetry`, `-verbs`), identiques pour tous les essais |
+| Paramètres gérés (managed settings) | présence de `C:\Program Files\ClaudeCode\`, `C:\ProgramData\ClaudeCode\` | ✅ absents |
+| Désactivation de la mémoire automatique | recherche dans le binaire 2.1.339 | variable `CLAUDE_CODE_DISABLE_AUTO_MEMORY` et réglage `autoMemoryEnabled` présents ; **effet non encore observé** |
+| Configuration personnelle intacte | dates de `~/.claude/settings.json` et `installed_plugins.json` | ✅ non modifiés par le test |
+| Connexion au compte | `claude -p "ok"` | ❌ `Not logged in` : une connexion manuelle dans le dossier dédié est nécessaire |
+| Fichiers parasites dans les dossiers parents | `CLAUDE.md` ou `.claude/` dans `C:\`, `C:\Users\`, `C:\Users\merab\` | aucun `CLAUDE.md` ; mais `C:\Users\merab\.claude\skills\synced\` est un dossier parent de tout dossier d'essai placé sous le profil utilisateur — effet sur la découverte des skills **non vérifié** |
+
+**Points restant à vérifier après connexion** : skills synchronisés depuis claude.ai (ADR-005 point 2), découverte d'un skill de projet (point 3), modèle et effort effectivement appliqués (point 4), absence de consignes injectées et de mémoire (points 1 et 5).
+
+## 6. Test de validation — partie 2, après connexion (18/12/2026)
+
+Connexion faite par l'étudiant avec `claude auth login` dans `C:\claude-exp\config` (hors profil utilisateur, hors OneDrive, hors dépôt). Trois requêtes très courtes en mode `claude -p` (`--output-format stream-json --verbose`, qui liste au démarrage les skills, plugins et serveurs MCP réellement chargés), environnement vidé comme au §5. Coût total ≈ 0,19 $. Aucun site généré.
+
+Dossiers d'essai de test : `C:\claude-exp\essais\validation-A\` (contient un skill factice `skill-factice-validation`) et `C:\claude-exp\essais\validation-B\` (vide).
+
+### Premier lancement, sans réglage supplémentaire
+
+| Vérification | Résultat observé |
+|---|---|
+| Connexion | ✅ `loggedIn: true`, `authMethod: claude.ai` |
+| Skill de projet découvert (ADR-005 point 3) | ✅ `skill-factice-validation` listé |
+| Skills synchronisés depuis claude.ai (point 2) | ❌ **présents** : 15 skills `anthropic-skills:*`, dont `reviser-cours-pas-a-pas`, téléchargés dans `config\skills\synced\` |
+| Connecteurs claude.ai | ❌ **chargés** : Claude Docs, Google Drive, Gmail |
+| Hooks | ✅ journal de débogage : `Registered 0 hooks from 5 plugins` ; seuls les modules internes des 5 plugins intégrés sont chargés |
+
+### Réglages ajoutés au dossier de configuration d'expérience
+
+Fichier `C:\claude-exp\config\settings.json` (la configuration personnelle n'est pas touchée) :
+
+```json
+{
+  "syncClaudeAiSkills": false,
+  "syncClaudeAiPlugins": false,
+  "autoMemoryEnabled": false
+}
+```
+
+Variables d'environnement au lancement : `CLAUDE_CONFIG_DIR=C:\claude-exp\config`, `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`, `ENABLE_CLAUDEAI_MCP_SERVERS=false`. Le dossier `config\skills\synced\` déjà téléchargé a été supprimé une fois.
+
+Les noms `syncClaudeAiSkills` et `syncClaudeAiPlugins` ont été trouvés dans le binaire de la CLI 2.1.339, pas dans la documentation ; leur effet est établi par les mesures ci-dessous.
+
+### Lancements suivants, avec ces réglages
+
+| Vérification | validation-B (vide) | validation-A (skill factice) |
+|---|---|---|
+| Skills synchronisés | ✅ absents, `config\skills\` reste vide | ✅ absents |
+| Connecteurs claude.ai | ✅ aucun (`mcp_servers: []`) | ✅ aucun |
+| Skill de projet | (aucun, attendu) | ✅ découvert |
+| Plugins | 5 intégrés uniquement | 5 intégrés uniquement |
+| Modèle (point 4) | ✅ `claude-opus-5-5` (demandé et utilisé) | ✅ `claude-opus-5-5` |
+| Effort (point 4) | ✅ `medium` demandé, `"effort":"medium"` dans la transcription | ✅ `high` demandé, `"effort":"high"` dans la transcription |
+| Mémoire et consignes injectées (points 1 et 5) | ✅ aucun dossier mémoire créé ; réponse du modèle : pas de `MEMORY.md`, pas de mémoire, pas de sortie de hook `SessionStart` | ✅ aucun dossier mémoire créé |
+
+Chaque dossier d'essai a son propre sous-dossier dans `config\projects\` (`C--claude-exp-essais-validation-A`, `…-B`) : aucun historique partagé entre essais.
+
+**Reste dans l'environnement, identique pour tous les essais** : 18 skills intégrés à la CLI (`design`, `dataviz`, `code-review`, `simplify`, `run`, `claude-api`…), aucun lié à la pédagogie ; les 5 plugins intégrés ; deux rappels système (adresse du compte, consignes d'attribution des commits).
+
+### Limites de ce test
+
+- Testé en mode non interactif (`-p`). Le mode interactif utilise les mêmes réglages et variables, mais il n'a pas été observé.
+- Testé avec un environnement vidé (`env -i`). Une fenêtre PowerShell ouverte depuis le menu Démarrer n'a pas les variables de l'application Desktop, mais ce point n'a pas été mesuré.
+- Les réglages de synchronisation ne sont pas documentés officiellement : à revérifier si la version de la CLI change.

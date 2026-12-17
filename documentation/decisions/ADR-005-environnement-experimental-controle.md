@@ -1,6 +1,7 @@
 # ADR-005 — Neutralisation des extensions pendant les expériences
 
-- Statut : **acceptée** le 18/12/2026 (option B) — sous réserve du test de validation ci-dessous, à réaliser avant la phase 2
+- Statut : **acceptée** le 18/12/2026 (option B) ; environnement validé par l'étudiant le 18/12/2026 après le test de validation ci-dessous
+- Test de validation : fait le 18/12/2026 ([environnement.md](../environnement.md) §5 et §6). Points 1, 3, 4 et 5 validés. Point 2 en échec sans réglage ; corrigé sans toucher à claude.ai grâce à `syncClaudeAiSkills: false` (et `syncClaudeAiPlugins`, `ENABLE_CLAUDEAI_MCP_SERVERS=false`) dans le dossier de configuration d'expérience
 - Date : 18/12/2026
 - Origine : choix de conception [C], au service de la rigueur expérimentale
 
