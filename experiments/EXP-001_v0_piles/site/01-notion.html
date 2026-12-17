@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1. La notion de pile — Les piles (L2)</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+<header class="entete">
+  <div class="barre">
+    <a class="logo" href="index.html"><span class="logo-icone"><span></span><span></span><span></span></span> Les piles</a>
+    <nav class="principale" aria-label="Navigation principale">
+      <ul>
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="01-notion.html">1. La notion</a></li>
+        <li><a href="02-type-abstrait.html">2. Type abstrait</a></li>
+        <li><a href="03-implementations.html">3. Implémentations</a></li>
+        <li><a href="04-applications.html">4. Applications</a></li>
+        <li><a href="05-exercices.html">5. Exercices</a></li>
+        <li><a href="06-synthese.html">Synthèse</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="conteneur">
+<aside class="sommaire">
+  <h2>Sur cette page</h2>
+  <ol>
+    <li><a href="#intuition">Une intuition</a></li>
+    <li><a href="#lifo">Le principe LIFO</a></li>
+    <li><a href="#vocabulaire">Vocabulaire</a></li>
+    <li><a href="#deroulement">Un exemple déroulé</a></li>
+    <li><a href="#ou">Où trouve-t-on des piles ?</a></li>
+    <li><a href="#file">Pile ou file ?</a></li>
+    <li><a href="#quiz">Testez-vous</a></li>
+  </ol>
+</aside>
+
+<main>
+  <h1>1. La notion de pile</h1>
+  <p class="sous-titre">Comprendre l'idée avant de parler de code.</p>
+
+  <h2 id="intuition">1.1 Une intuition : la pile d'assiettes</h2>
+  <p>Imaginez une pile d'assiettes dans un placard. Deux gestes sont naturels :</p>
+  <ul>
+    <li><strong>poser</strong> une assiette propre : on la met <em>sur le dessus</em> ;</li>
+    <li><strong>prendre</strong> une assiette : on prend celle <em>du dessus</em>.</li>
+  </ul>
+  <p>On ne retire jamais une assiette du milieu ni du bas : ce serait possible, mais risqué ! Conséquence : l'assiette
+    que l'on prend est toujours <strong>la dernière qui a été posée</strong>.</p>
+
+  <figure class="figure">
+    <svg width="460" height="230" viewBox="0 0 460 230" role="img" aria-label="Pile d'assiettes : on pose et on retire par le dessus">
+      <defs>
+        <marker id="fl1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#3346a8"/>
+        </marker>
+      </defs>
+      <!-- support -->
+      <rect x="130" y="205" width="200" height="10" rx="3" fill="#8a7255"/>
+      <!-- assiettes, de bas en haut -->
+      <g font-family="monospace" font-size="13" text-anchor="middle" fill="#1f2330">
+        <ellipse cx="230" cy="190" rx="95" ry="14" fill="#e9edf8" stroke="#6b7590" stroke-width="2"/>
+        <text x="230" y="194">1ʳᵉ posée</text>
+        <ellipse cx="230" cy="165" rx="95" ry="14" fill="#e9edf8" stroke="#6b7590" stroke-width="2"/>
+        <text x="230" y="169">2ᵉ posée</text>
+        <ellipse cx="230" cy="140" rx="95" ry="14" fill="#e9edf8" stroke="#6b7590" stroke-width="2"/>
+        <text x="230" y="144">3ᵉ posée</text>
+        <ellipse cx="230" cy="115" rx="95" ry="14" fill="#ffcb6b" stroke="#c98a12" stroke-width="2"/>
+        <text x="230" y="119">4ᵉ posée</text>
+      </g>
+      <!-- flèches -->
+      <path d="M90 20 Q90 100 140 108" fill="none" stroke="#3346a8" stroke-width="3" marker-end="url(#fl1)"/>
+      <text x="20" y="30" font-size="14" fill="#3346a8">poser (empiler)</text>
+      <path d="M320 108 Q370 100 370 20" fill="none" stroke="#3346a8" stroke-width="3" marker-end="url(#fl1)"/>
+      <text x="335" y="15" font-size="14" fill="#3346a8">prendre (dépiler)</text>
+      <text x="335" y="125" font-size="13" fill="#b85c00">← sommet</text>
+      <text x="335" y="195" font-size="13" fill="#5a6072">← fond</text>
+    </svg>
+    <figcaption>Figure 1 — On ne manipule que l'assiette du dessus : la dernière posée sera la première reprise.</figcaption>
+  </figure>
+
+  <p>D'autres images du quotidien fonctionnent de la même façon : une pile de livres sur un bureau, les cartes d'une
+    pioche, un tube de balles de tennis, ou encore les wagons garés dans une voie de garage en cul-de-sac.</p>
+
+  <h2 id="lifo">1.2 Le principe LIFO</h2>
+
+  <div class="encadre definition">
+    <span class="titre-encadre">Définition</span>
+    <p>Une <strong>pile</strong> (en anglais <em>stack</em>) est une collection d'éléments dans laquelle les insertions
+      et les suppressions se font <strong>toujours à la même extrémité</strong>, appelée le <strong>sommet</strong>.</p>
+    <p>Elle obéit au principe <strong>LIFO</strong> : <em>Last In, First Out</em> — « dernier entré, premier sorti ».</p>
+  </div>
+
+  <p>Une pile est donc une structure <strong>à accès restreint</strong> : contrairement à un tableau, on ne peut pas
+    consulter ou modifier un élément quelconque par son indice. Cette restriction n'est pas un défaut, c'est
+    <strong>toute la force de la pile</strong> :</p>
+  <ul>
+    <li>les opérations sont très simples et donc <strong>très rapides</strong> (temps constant) ;</li>
+    <li>un algorithme qui utilise une pile est souvent <strong>plus facile à comprendre et à prouver</strong>, car l'ordre
+      de traitement des éléments est imposé par la structure ;</li>
+    <li>de nombreux problèmes ont naturellement une forme « emboîtée » (parenthèses, appels de fonctions,
+      retours en arrière) que la pile capture parfaitement.</li>
+  </ul>
+
+  <h2 id="vocabulaire">1.3 Vocabulaire</h2>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Terme</th><th>Anglais</th><th>Signification</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Sommet</strong></td><td><em>top</em></td><td>L'extrémité accessible de la pile ; désigne aussi l'élément qui s'y trouve (le dernier empilé).</td></tr>
+      <tr><td><strong>Fond</strong></td><td><em>bottom</em></td><td>L'autre extrémité : l'élément du fond est le plus ancien.</td></tr>
+      <tr><td><strong>Empiler</strong></td><td><em>push</em></td><td>Ajouter un élément au sommet.</td></tr>
+      <tr><td><strong>Dépiler</strong></td><td><em>pop</em></td><td>Retirer l'élément du sommet (et, le plus souvent, le renvoyer).</td></tr>
+      <tr><td><strong>Consulter le sommet</strong></td><td><em>peek</em>, <em>top</em></td><td>Lire l'élément du sommet <em>sans</em> le retirer.</td></tr>
+      <tr><td><strong>Pile vide</strong></td><td><em>empty stack</em></td><td>Pile ne contenant aucun élément. On ne peut ni la dépiler ni consulter son sommet.</td></tr>
+      <tr><td><strong>Hauteur, taille</strong></td><td><em>size</em></td><td>Nombre d'éléments présents dans la pile.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="encadre attention">
+    <span class="titre-encadre">Deux erreurs classiques</span>
+    <ul>
+      <li><strong>Dépassement par le bas</strong> (<em>stack underflow</em>) : dépiler ou consulter le sommet d'une pile <strong>vide</strong>.
+        C'est toujours une erreur de logique dans l'algorithme.</li>
+      <li><strong>Débordement</strong> (<em>stack overflow</em>) : empiler dans une pile <strong>pleine</strong>, lorsque
+        l'implémentation a une capacité limitée. Le célèbre site <em>Stack Overflow</em> tire son nom de cette erreur.</li>
+    </ul>
+  </div>
+
+  <h2 id="deroulement">1.4 Un exemple déroulé</h2>
+  <p>Partons d'une pile vide et appliquons la suite d'opérations ci-dessous. Le sommet est représenté en
+    <span style="background:#ffcb6b;padding:0 .3em;border-radius:3px">orange</span> ; le fond est en bas.</p>
+
+  <figure class="figure">
+    <div class="sequence">
+      <div class="etape"><div class="pile vide"></div><span class="operation">pile vide</span><span class="resultat"></span></div>
+      <div class="etape"><div class="pile"><div class="cellule sommet">3</div></div><span class="operation">empiler(3)</span><span class="resultat"></span></div>
+      <div class="etape"><div class="pile"><div class="cellule sommet">7</div><div class="cellule">3</div></div><span class="operation">empiler(7)</span><span class="resultat"></span></div>
+      <div class="etape"><div class="pile"><div class="cellule sommet">1</div><div class="cellule">7</div><div class="cellule">3</div></div><span class="operation">empiler(1)</span><span class="resultat"></span></div>
+      <div class="etape"><div class="pile"><div class="cellule sommet">7</div><div class="cellule">3</div></div><span class="operation">dépiler()</span><span class="resultat">→ 1</span></div>
+      <div class="etape"><div class="pile"><div class="cellule sommet">5</div><div class="cellule">7</div><div class="cellule">3</div></div><span class="operation">empiler(5)</span><span class="resultat"></span></div>
+      <div class="etape"><div class="pile"><div class="cellule sommet">5</div><div class="cellule">7</div><div class="cellule">3</div></div><span class="operation">sommet()</span><span class="resultat">→ 5</span></div>
+      <div class="etape"><div class="pile"><div class="cellule sommet">7</div><div class="cellule">3</div></div><span class="operation">dépiler()</span><span class="resultat">→ 5</span></div>
+      <div class="etape"><div class="pile"><div class="cellule sommet">3</div></div><span class="operation">dépiler()</span><span class="resultat">→ 7</span></div>
+    </div>
+    <figcaption>Figure 2 — Évolution d'une pile au fil des opérations.</figcaption>
+  </figure>
+
+  <p>Observez :</p>
+  <ul>
+    <li>les éléments sont sortis dans l'ordre <code>1, 5, 7</code> : chacun est sorti <strong>avant</strong> tous ceux qui avaient été empilés avant lui ;</li>
+    <li><code>sommet()</code> renvoie la même valeur que <code>dépiler()</code> mais <strong>ne modifie pas</strong> la pile ;</li>
+    <li>le <code>3</code>, empilé en premier, est toujours au fond : il sortira en dernier.</li>
+  </ul>
+
+  <div class="encadre methode">
+    <span class="titre-encadre">Propriété fondamentale : l'inversion</span>
+    <p>Si l'on empile <code>a₁, a₂, …, aₙ</code> puis que l'on dépile tout, on obtient <code>aₙ, …, a₂, a₁</code> :
+      <strong>une pile inverse l'ordre</strong>. C'est la première chose à laquelle penser quand un problème demande de
+      « traiter à rebours » ou de « revenir sur ses pas ».</p>
+  </div>
+
+  <h2 id="ou">1.5 Où trouve-t-on des piles en informatique ?</h2>
+  <div class="deux-colonnes">
+    <div>
+      <h4>Dans les logiciels que vous utilisez</h4>
+      <ul>
+        <li><strong>Annuler</strong> (<kbd>Ctrl</kbd>+<kbd>Z</kbd>) : chaque action est empilée ; annuler dépile la plus récente.</li>
+        <li>Bouton <strong>Précédent</strong> du navigateur : les pages visitées forment une pile.</li>
+        <li><strong>Éditeurs de code</strong> : détection des parenthèses, accolades, balises mal fermées.</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Au cœur des systèmes</h4>
+      <ul>
+        <li>La <strong>pile d'appels</strong> (<em>call stack</em>) : chaque appel de fonction y empile ses variables locales et son adresse de retour.</li>
+        <li>Les <strong>compilateurs</strong> : analyse syntaxique, évaluation d'expressions.</li>
+        <li>Les <strong>machines virtuelles à pile</strong> (JVM, CPython, WebAssembly) et le langage PostScript.</li>
+        <li>Les algorithmes de <strong>retour sur trace</strong> (<em>backtracking</em>) et de <strong>parcours en profondeur</strong>.</li>
+      </ul>
+    </div>
+  </div>
+  <p>Nous étudierons plusieurs de ces applications en détail au <a href="04-applications.html">chapitre 4</a>.</p>
+
+  <h2 id="file">1.6 Pile ou file ?</h2>
+  <p>La pile a une « cousine » qu'il ne faut pas confondre avec elle : la <strong>file</strong> (<em>queue</em>), qui suit le
+    principe <strong>FIFO</strong> (<em>First In, First Out</em>), comme une file d'attente à un guichet.</p>
+
+  <figure class="figure">
+    <svg width="560" height="150" viewBox="0 0 560 150" role="img" aria-label="Comparaison pile et file">
+      <defs>
+        <marker id="fl2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#3346a8"/>
+        </marker>
+      </defs>
+      <g font-family="monospace" font-weight="bold" font-size="14" text-anchor="middle">
+        <!-- pile -->
+        <text x="110" y="16" font-family="sans-serif" fill="#3346a8">PILE (LIFO)</text>
+        <path d="M60 40 V140 H160 V40" fill="none" stroke="#4a5170" stroke-width="3"/>
+        <rect x="68" y="106" width="84" height="28" rx="4" fill="#dfe5ff" stroke="#9aa6e0"/><text x="110" y="125">A</text>
+        <rect x="68" y="74" width="84" height="28" rx="4" fill="#dfe5ff" stroke="#9aa6e0"/><text x="110" y="93">B</text>
+        <rect x="68" y="42" width="84" height="28" rx="4" fill="#ffcb6b" stroke="#d79c2c"/><text x="110" y="61">C</text>
+        <path d="M30 25 L62 50" stroke="#3346a8" stroke-width="2.5" marker-end="url(#fl2)"/>
+        <path d="M158 50 L190 25" stroke="#3346a8" stroke-width="2.5" marker-end="url(#fl2)"/>
+        <text x="225" y="30" font-family="sans-serif" font-weight="normal" font-size="12" fill="#1f2330">sort : C</text>
+        <!-- file -->
+        <text x="430" y="16" font-family="sans-serif" fill="#3346a8">FILE (FIFO)</text>
+        <path d="M330 60 H520 M330 110 H520" stroke="#4a5170" stroke-width="3"/>
+        <rect x="345" y="70" width="46" height="30" rx="4" fill="#dfe5ff" stroke="#9aa6e0"/><text x="368" y="90">C</text>
+        <rect x="402" y="70" width="46" height="30" rx="4" fill="#dfe5ff" stroke="#9aa6e0"/><text x="425" y="90">B</text>
+        <rect x="459" y="70" width="46" height="30" rx="4" fill="#ffcb6b" stroke="#d79c2c"/><text x="482" y="90">A</text>
+        <path d="M290 85 L335 85" stroke="#3346a8" stroke-width="2.5" marker-end="url(#fl2)"/>
+        <path d="M515 85 L552 85" stroke="#3346a8" stroke-width="2.5" marker-end="url(#fl2)"/>
+        <text x="300" y="135" font-family="sans-serif" font-weight="normal" font-size="12" fill="#1f2330">entrée (queue)</text>
+        <text x="500" y="135" font-family="sans-serif" font-weight="normal" font-size="12" fill="#1f2330">sort : A</text>
+      </g>
+    </svg>
+    <figcaption>Figure 3 — On a inséré A, puis B, puis C. La pile rend C (le plus récent), la file rend A (le plus ancien).</figcaption>
+  </figure>
+
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th></th><th>Pile</th><th>File</th></tr></thead>
+    <tbody>
+      <tr><td>Principe</td><td>LIFO — dernier entré, premier sorti</td><td>FIFO — premier entré, premier sorti</td></tr>
+      <tr><td>Insertion / retrait</td><td>à la <strong>même</strong> extrémité (sommet)</td><td>à des extrémités <strong>opposées</strong> (queue / tête)</td></tr>
+      <tr><td>Ordre de sortie</td><td>inverse de l'ordre d'entrée</td><td>identique à l'ordre d'entrée</td></tr>
+      <tr><td>Parcours de graphe associé</td><td>en profondeur (DFS)</td><td>en largeur (BFS)</td></tr>
+      <tr><td>Exemple</td><td>annuler, appels de fonctions</td><td>file d'impression, ordonnancement</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="encadre retenir">
+    <span class="titre-encadre">À retenir</span>
+    <ul>
+      <li>Une pile est une collection où l'on n'accède qu'à <strong>un seul élément : le sommet</strong>.</li>
+      <li>Principe <strong>LIFO</strong> : le dernier élément empilé est le premier dépilé.</li>
+      <li>Trois opérations essentielles : <strong>empiler</strong>, <strong>dépiler</strong>, <strong>consulter le sommet</strong> (+ tester si la pile est vide).</li>
+      <li>Dépiler une pile vide est une <strong>erreur</strong>.</li>
+      <li>Une pile <strong>inverse</strong> l'ordre des éléments.</li>
+    </ul>
+  </div>
+
+  <h2 id="quiz">Testez-vous</h2>
+
+  <div class="quiz" data-reponse="c">
+    <p class="question">Q1. On empile successivement 4, 8, 15, 16 puis on dépile deux fois. Quel est le sommet ?</p>
+    <ul>
+      <li><button class="choix" data-choix="a">4</button></li>
+      <li><button class="choix" data-choix="b">15</button></li>
+      <li><button class="choix" data-choix="c">8</button></li>
+      <li><button class="choix" data-choix="d">16</button></li>
+    </ul>
+    <p class="retour" data-explication="Les deux dépilements retirent 16 puis 15 ; il reste 4 (fond) et 8 (sommet)."></p>
+  </div>
+
+  <div class="quiz" data-reponse="b">
+    <p class="question">Q2. Laquelle de ces situations se modélise naturellement par une pile (et non par une file) ?</p>
+    <ul>
+      <li><button class="choix" data-choix="a">Des clients qui attendent à une caisse.</button></li>
+      <li><button class="choix" data-choix="b">L'historique « Précédent » d'un navigateur web.</button></li>
+      <li><button class="choix" data-choix="c">Des documents envoyés à une imprimante partagée.</button></li>
+    </ul>
+    <p class="retour" data-explication="« Précédent » ramène à la page la plus récemment quittée : c'est du LIFO. Les deux autres situations sont équitables, donc FIFO."></p>
+  </div>
+
+  <div class="quiz" data-reponse="a">
+    <p class="question">Q3. Quelle est la différence entre <code>sommet()</code> et <code>dépiler()</code> ?</p>
+    <ul>
+      <li><button class="choix" data-choix="a"><code>sommet()</code> lit l'élément du sommet sans modifier la pile ; <code>dépiler()</code> le retire.</button></li>
+      <li><button class="choix" data-choix="b"><code>sommet()</code> renvoie l'élément du fond.</button></li>
+      <li><button class="choix" data-choix="c">Aucune, ce sont deux noms pour la même opération.</button></li>
+    </ul>
+    <p class="retour" data-explication="Appeler sommet() deux fois de suite renvoie deux fois la même valeur ; appeler dépiler() deux fois renvoie deux valeurs différentes (si la pile en contient au moins deux)."></p>
+  </div>
+
+  <nav class="nav-chapitres">
+    <a href="index.html">← Accueil</a>
+    <a class="suivant" href="02-type-abstrait.html">2. Le type abstrait Pile →</a>
+  </nav>
+</main>
+</div>
+
+<footer class="pied">
+  Cours « Les piles » — Licence 2 Informatique · Algorithmique et structures de données
+</footer>
+</body>
+</html>

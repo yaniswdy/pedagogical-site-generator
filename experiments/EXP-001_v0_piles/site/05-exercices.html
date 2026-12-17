@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5. Exercices corrigés — Les piles (L2)</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+<header class="entete">
+  <div class="barre">
+    <a class="logo" href="index.html"><span class="logo-icone"><span></span><span></span><span></span></span> Les piles</a>
+    <nav class="principale" aria-label="Navigation principale">
+      <ul>
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="01-notion.html">1. La notion</a></li>
+        <li><a href="02-type-abstrait.html">2. Type abstrait</a></li>
+        <li><a href="03-implementations.html">3. Implémentations</a></li>
+        <li><a href="04-applications.html">4. Applications</a></li>
+        <li><a href="05-exercices.html">5. Exercices</a></li>
+        <li><a href="06-synthese.html">Synthèse</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="conteneur">
+<aside class="sommaire">
+  <h2>Exercices</h2>
+  <ol>
+    <li><a href="#ex1">Trace d'exécution</a> ★</li>
+    <li><a href="#ex2">Inverser une chaîne</a> ★</li>
+    <li><a href="#ex3">Hauteur sans <code>len</code></a> ★</li>
+    <li><a href="#ex4">Pile avec minimum</a> ★★</li>
+    <li><a href="#ex5">Croissance d'un tableau</a> ★★</li>
+    <li><a href="#ex6">File avec deux piles</a> ★★</li>
+    <li><a href="#ex7">Trier une pile</a> ★★</li>
+    <li><a href="#ex8">Élément suivant plus grand</a> ★★</li>
+    <li><a href="#ex9">Aplatir une liste</a> ★★</li>
+    <li><a href="#ex10">Infixe → postfixe</a> ★★★</li>
+    <li><a href="#ex11">Permutations par pile</a> ★★★</li>
+  </ol>
+</aside>
+
+<main>
+  <h1>5. Exercices corrigés</h1>
+  <p class="sous-titre">S'entraîner, du plus simple au plus exigeant.</p>
+
+  <div class="encadre remarque">
+    <span class="titre-encadre">Mode d'emploi</span>
+    <ul>
+      <li>Difficulté : ★ application directe, ★★ demande une idée, ★★★ niveau examen exigeant.</li>
+      <li>Sauf mention contraire, utilisez <strong>uniquement</strong> les opérations du TAD : <code>Pile()</code>,
+        <code>est_vide</code>, <code>empiler</code>, <code>depiler</code>, <code>sommet</code> et <code>len</code>
+        (classe <code>Pile</code> du <a href="03-implementations.html#python">chapitre 3</a>).</li>
+      <li>Cherchez au moins 10 minutes avant d'ouvrir l'indice, et écrivez votre solution avant de lire le corrigé.</li>
+    </ul>
+  </div>
+
+  <div class="filtres">
+    <button class="btn secondaire" data-details="indice">Ouvrir tous les indices</button>
+    <button class="btn secondaire" data-details="corrige">Ouvrir tous les corrigés</button>
+    <button class="btn secondaire" data-details="aucun">Tout refermer</button>
+  </div>
+
+  <!-- ===================================================== EX 1 -->
+  <section class="exercice" id="ex1">
+    <h3>Exercice 1 — Trace d'exécution <span class="difficulte">★☆☆<span class="label">échauffement</span></span></h3>
+    <p>Sans exécuter le programme, donnez tout ce qu'il affiche. Dessinez la pile après chaque instruction.</p>
+<pre><code data-lang="python">
+p = Pile()
+for i in range(1, 6):
+    p.empiler(i)
+print(p.depiler())
+print(p.depiler())
+p.empiler(10)
+p.empiler(p.depiler() - p.depiler())
+print(p.sommet())
+print(len(p))
+x = p.depiler()
+p.empiler(p.sommet() * x)
+print(p)
+</code></pre>
+    <details class="indice"><summary>Indice</summary><div class="contenu">
+      <p>En Python, les opérandes de <code>a - b</code> sont évalués <strong>de gauche à droite</strong> : le premier
+        <code>p.depiler()</code> écrit est exécuté en premier.</p>
+    </div></details>
+    <details class="corrige"><summary>Corrigé</summary><div class="contenu">
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>Instruction</th><th>Pile (fond → sommet)</th><th>Affichage</th></tr></thead>
+        <tbody>
+          <tr><td>boucle <code>for</code></td><td><code>1 2 3 4 5</code></td><td></td></tr>
+          <tr><td><code>print(p.depiler())</code></td><td><code>1 2 3 4</code></td><td><code>5</code></td></tr>
+          <tr><td><code>print(p.depiler())</code></td><td><code>1 2 3</code></td><td><code>4</code></td></tr>
+          <tr><td><code>p.empiler(10)</code></td><td><code>1 2 3 10</code></td><td></td></tr>
+          <tr><td><code>p.empiler(p.depiler() - p.depiler())</code><br><small>calcule 10 − 3 = 7</small></td><td><code>1 2 7</code></td><td></td></tr>
+          <tr><td><code>print(p.sommet())</code></td><td><code>1 2 7</code></td><td><code>7</code></td></tr>
+          <tr><td><code>print(len(p))</code></td><td><code>1 2 7</code></td><td><code>3</code></td></tr>
+          <tr><td><code>x = p.depiler()</code></td><td><code>1 2</code> (x = 7)</td><td></td></tr>
+          <tr><td><code>p.empiler(p.sommet() * x)</code></td><td><code>1 2 14</code></td><td></td></tr>
+          <tr><td><code>print(p)</code></td><td><code>1 2 14</code></td><td><code>Pile(fond → 1 2 14 ← sommet)</code></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Le point délicat est la ligne <code>p.depiler() - p.depiler()</code> : le premier dépilement renvoie 10 (sommet),
+        le second 3, d'où <strong>10 − 3 = 7</strong> et non 3 − 10. C'est l'inverse de l'ordre « naturel » de la notation
+        postfixée, où <code>3 10 -</code> vaudrait −7 : raison de plus pour toujours nommer les opérandes dans des
+        variables (<code>droite = p.depiler()</code>, <code>gauche = p.depiler()</code>). Remarquez aussi que
+        <code>sommet()</code> n'a pas retiré le 2.</p>
+    </div></details>
+  </section>
+
+  <!-- ===================================================== EX 2 -->
+  <section class="exercice" id="ex2">
+    <h3>Exercice 2 — Inverser une chaîne <span class="difficulte">★☆☆<span class="label">application directe</span></span></h3>
+    <ol>
+      <li>Écrire en Python une fonction <code>inverser(chaine)</code> qui renvoie la chaîne lue à l'envers, à l'aide d'une pile
+        (sans utiliser <code>chaine[::-1]</code> ni <code>reversed</code>).</li>
+      <li>En déduire une fonction <code>est_palindrome(chaine)</code>.</li>
+      <li>Écrire en C une fonction <code>void inverser(char *s)</code> qui inverse <code>s</code> <em>en place</em> à l'aide
+        de la pile à tableau fixe de la <a href="03-implementations.html#tableau-fixe">section 3.2</a>.</li>
+    </ol>
+    <details class="indice"><summary>Indice</summary><div class="contenu">
+      <p>Une pile inverse l'ordre : empilez tous les caractères, puis dépilez-les tous.</p>
+    </div></details>
+    <details class="corrige"><summary>Corrigé</summary><div class="contenu">
+<pre><code data-lang="python">
+def inverser(chaine):
+    p = Pile()
+    for c in chaine:          # le premier caractère se retrouve au fond...
+        p.empiler(c)
+    morceaux = []
+    while not p.est_vide():   # ...et sort en dernier
+        morceaux.append(p.depiler())
+    return "".join(morceaux)  # plus efficace que des concaténations successives
+
+def est_palindrome(chaine):
+    return chaine == inverser(chaine)
+
+print(inverser("pile"))          # elip
+print(est_palindrome("kayak"))   # True
+</code></pre>
+      <p>Complexité : O(n) en temps et en espace. Note : <code>"".join</code> est préférable à <code>resultat += c</code>
+        dans une boucle, qui peut coûter O(n²) car les chaînes Python sont immuables.</p>
+<pre><code data-lang="c">
+#include &lt;string.h&gt;
+
+/* Utilise la Pile d'entiers de la section 3.2 : un char tient dans un int.
+   Précondition : strlen(s) &lt;= CAPACITE, sinon empiler provoque un débordement. */
+void inverser(char *s) {
+    Pile p;
+    pile_init(&amp;p);
+    for (int i = 0; s[i] != '\0'; i++)
+        empiler(&amp;p, s[i]);
+    for (int i = 0; !pile_est_vide(&amp;p); i++)
+        s[i] = (char) depiler(&amp;p);   /* le '\0' final n'a pas bougé */
+}
+</code></pre>
+      <p>On peut aussi vérifier qu'un texte est un palindrome en n'empilant que la <strong>première moitié</strong>, puis en
+        comparant chaque élément dépilé au caractère suivant de la seconde moitié (en sautant le caractère central si la
+        longueur est impaire).</p>
+    </div></details>
+  </section>
+
+  <!-- ===================================================== EX 3 -->
+  <section class="exercice" id="ex3">
+    <h3>Exercice 3 — Hauteur avec les seules primitives <span class="difficulte">★☆☆<span class="label">raisonner sur le TAD</span></span></h3>
+    <p>On suppose que <code>len</code> n'existe pas. Écrire une fonction <code>hauteur(p)</code> qui renvoie le nombre
+      d'éléments de <code>p</code> en n'utilisant que <code>est_vide</code>, <code>empiler</code>, <code>depiler</code>
+      et <code>Pile()</code>. <strong>Après l'appel, <code>p</code> doit être exactement dans son état initial.</strong></p>
+    <details class="indice"><summary>Indice</summary><div class="contenu">
+      <p>Pour compter, il faut tout dépiler. Où ranger les éléments pour pouvoir les remettre ensuite, <em>dans le même ordre</em> ?</p>
+    </div></details>
+    <details class="corrige"><summary>Corrigé</summary><div class="contenu">
+<pre><code data-lang="python">
+def hauteur(p):
+    aux = Pile()
+    n = 0
+    while not p.est_vide():       # on transvase p dans aux en comptant
+        aux.empiler(p.depiler())
+        n += 1
+    while not aux.est_vide():     # on retransvase : le double renversement
+        p.empiler(aux.depiler())  # restitue l'ordre d'origine
+    return n
+</code></pre>
+      <p>Un transvasement d'une pile dans une autre <strong>inverse</strong> l'ordre ; deux transvasements successifs le
+        <strong>rétablissent</strong>. Complexité : Θ(n) en temps et O(n) en espace supplémentaire.</p>
+      <p><strong>Erreur fréquente</strong> : ne faire qu'un seul transvasement et écrire <code>p = aux</code>. D'une part l'ordre
+        est inversé, d'autre part l'affectation ne modifie que la variable locale <code>p</code> : la pile de l'appelant
+        reste vide !</p>
+      <p>Version récursive, où la pile d'appels joue le rôle de la pile auxiliaire :</p>
+<pre><code data-lang="python">
+def hauteur_rec(p):
+    if p.est_vide():
+        return 0
+    x = p.depiler()
+    n = 1 + hauteur_rec(p)
+    p.empiler(x)                  # on remet x en place au retour
+    return n
+</code></pre>
+    </div></details>
+  </section>
+
+  <!-- ===================================================== EX 4 -->
+  <section class="exercice" id="ex4">
+    <h3>Exercice 4 — Pile avec minimum en O(1) <span class="difficulte">★★☆<span class="label">classique d'entretien</span></span></h3>
+    <p>Concevoir une classe <code>PileMin</code> offrant <code>empiler</code>, <code>depiler</code>, <code>sommet</code>,
+      <code>est_vide</code> et une opération <code>minimum()</code> qui renvoie le plus petit élément présent.
+      <strong>Toutes les opérations doivent être en O(1).</strong></p>
+    <details class="indice"><summary>Indice n° 1</summary><div class="contenu">
+      <p>Un simple attribut <code>self.min</code> ne suffit pas : que vaut le minimum après avoir dépilé le minimum ?</p>
+    </div></details>
+    <details class="indice"><summary>Indice n° 2</summary><div class="contenu">
+      <p>Le minimum d'une pile ne dépend que de son contenu, et le contenu évolue en LIFO… Les minimums successifs peuvent
+        eux-mêmes être rangés dans une <strong>seconde pile</strong>.</p>
+    </div></details>
+    <details class="corrige"><summary>Corrigé</summary><div class="contenu">
+      <p>On maintient une seconde pile <code>_minimums</code> avec l'invariant : <em>son sommet est le minimum de la pile
+        principale</em>. On n'y empile une valeur que si elle est <strong>inférieure ou égale</strong> au minimum courant.</p>
+<pre><code data-lang="python">
+class PileMin:
+    def __init__(self):
+        self._valeurs = Pile()
+        self._minimums = Pile()   # invariant : sommet = minimum de _valeurs (si non vide)
+
+    def est_vide(self):
+        return self._valeurs.est_vide()
+
+    def empiler(self, x):
+        self._valeurs.empiler(x)
+        if self._minimums.est_vide() or x &lt;= self._minimums.sommet():
+            self._minimums.empiler(x)        # x devient le nouveau minimum
+
+    def depiler(self):
+        x = self._valeurs.depiler()          # lève PileVideError si vide
+        if x == self._minimums.sommet():     # on retire le minimum courant :
+            self._minimums.depiler()         # l'ancien minimum redevient visible
+        return x
+
+    def sommet(self):
+        return self._valeurs.sommet()
+
+    def minimum(self):
+        return self._minimums.sommet()       # lève PileVideError si vide
+</code></pre>
+      <p><strong>Pourquoi <code>&lt;=</code> et non <code>&lt;</code> ?</strong> Avec des doublons : empiler 2, puis 2.
+        Avec <code>&lt;</code>, <code>_minimums</code> ne contiendrait qu'un seul 2 ; le premier <code>depiler()</code> l'enlèverait
+        et <code>minimum()</code> échouerait alors qu'il reste un 2 dans la pile.</p>
+      <p>Trace : empiler 5, 3, 7, 3, 1 → <code>_valeurs = 5 3 7 3 1</code>, <code>_minimums = 5 3 3 1</code>.
+        Dépiler (1) → minimum 3 ; dépiler (3) → minimum 3 ; dépiler (7) → minimum 3 ; dépiler (3) → minimum 5.</p>
+      <p>Toutes les opérations font un nombre constant d'opérations de pile : <strong>O(1)</strong>. Coût mémoire : au pire
+        n éléments supplémentaires (suite décroissante).</p>
+    </div></details>
+  </section>
+
+  <!-- ===================================================== EX 5 -->
+  <section class="exercice" id="ex5">
+    <h3>Exercice 5 — Stratégies de croissance d'un tableau <span class="difficulte">★★☆<span class="label">complexité</span></span></h3>
+    <p>On réalise une pile par tableau dynamique. Initialement la capacité est <code>k</code>. Lorsqu'on empile dans un tableau
+      plein de capacité <code>c</code>, on alloue un nouveau tableau, on recopie les <code>c</code> éléments (coût <code>c</code>),
+      puis on écrit le nouvel élément (coût 1).</p>
+    <ol>
+      <li>Stratégie A : la nouvelle capacité est <code>c + k</code> (<code>k</code> constante). Quel est le coût total de
+        <code>n</code> empilements à partir d'une pile vide ? Le coût amorti par empilement ?</li>
+      <li>Stratégie B : la nouvelle capacité est <code>2c</code>. Mêmes questions.</li>
+      <li>On veut aussi réduire la capacité quand la pile se vide. Montrer que « diviser la capacité par 2 dès que la pile
+        est à moitié pleine » donne un mauvais coût amorti. Proposer une meilleure règle.</li>
+    </ol>
+    <details class="indice"><summary>Indice</summary><div class="contenu">
+      <p>Listez les tailles auxquelles une recopie a lieu, puis sommez. Rappels : <code>1 + 2 + … + m = m(m+1)/2</code> et
+        <code>1 + 2 + 4 + … + 2<sup>m</sup> = 2<sup>m+1</sup> − 1</code>.</p>
+    </div></details>
+    <details class="corrige"><summary>Corrigé</summary><div class="contenu">
+      <p><strong>1. Stratégie A (+k).</strong> Les recopies ont lieu quand la taille vaut <code>k, 2k, 3k, …, mk</code> avec
+        <code>m = ⌊(n−1)/k⌋</code>. Coût total :</p>
+      <div class="axiome">n + k·(1 + 2 + … + m) = n + k·m(m+1)/2 ≈ n + n²/(2k)</div>
+      <p>Le coût total est <strong>Θ(n²)</strong> et le coût amorti <strong>Θ(n)</strong> par empilement. Augmenter
+        <code>k</code> divise le coût par une constante, mais ne change pas l'ordre de grandeur.</p>
+      <p><strong>2. Stratégie B (×2).</strong> Les recopies ont lieu aux tailles <code>k, 2k, 4k, …, 2<sup>m</sup>k &lt; n</code>.
+        Coût total :</p>
+      <div class="axiome">n + k·(1 + 2 + … + 2^m) = n + k·(2^(m+1) − 1) &lt; n + 2n = 3n</div>
+      <p>car <code>2<sup>m</sup>k &lt; n</code>. Le coût total est <strong>Θ(n)</strong> et le coût amorti <strong>O(1)</strong>.
+        Intuition : chaque recopie de taille <code>c</code> est « payée » par les <code>c/2</code> empilements bon marché
+        qui l'ont précédée.</p>
+      <p><strong>3.</strong> Partons d'un tableau plein : <code>c</code> éléments, capacité <code>c</code>. Empiler déclenche un
+        doublement (recopie de <code>c</code> éléments) : <code>c + 1</code> éléments, capacité <code>2c</code>. Dépiler ramène à
+        <code>c</code> éléments, soit la moitié de <code>2c</code> : la capacité est divisée par 2, nouvelle recopie de
+        <code>c</code> éléments, et le tableau est de nouveau plein. L'alternance empiler, dépiler, empiler, dépiler…
+        coûte donc Θ(c) <strong>à chaque opération</strong> : Θ(n) amorti, aussi mauvais que la stratégie A.</p>
+      <p><strong>Règle correcte</strong> : doubler quand le tableau est plein, et <strong>diviser par 2 quand il est rempli au
+        quart</strong>. Après tout redimensionnement, le tableau est à moitié plein : il faut au moins <code>c/4</code> opérations
+        avant le redimensionnement suivant, qui coûte O(c). Le coût amorti reste O(1).</p>
+    </div></details>
+  </section>
+
+  <!-- ===================================================== EX 6 -->
+  <section class="exercice" id="ex6">
+    <h3>Exercice 6 — Une file avec deux piles <span class="difficulte">★★☆<span class="label">analyse amortie</span></span></h3>
+    <p>Implémenter une <strong>file</strong> (FIFO) avec les opérations <code>enfiler(x)</code>, <code>defiler()</code> et
+      <code>est_vide()</code>, en utilisant <strong>uniquement deux piles</strong> comme attributs. Analyser la complexité.</p>
+    <details class="indice"><summary>Indice</summary><div class="contenu">
+      <p>Transvaser une pile dans une autre inverse l'ordre : le fond devient le sommet. Une pile <code>entree</code> reçoit
+        les nouveaux éléments ; une pile <code>sortie</code> fournit les éléments à défiler. Quand faut-il transvaser ?</p>
+    </div></details>
+    <details class="corrige"><summary>Corrigé</summary><div class="contenu">
+<pre><code data-lang="python">
+class File:
+    def __init__(self):
+        self._entree = Pile()   # éléments récemment enfilés (le plus récent au sommet)
+        self._sortie = Pile()   # éléments prêts à sortir (le plus ancien au sommet)
+
+    def est_vide(self):
+        return self._entree.est_vide() and self._sortie.est_vide()
+
+    def enfiler(self, x):
+        self._entree.empiler(x)
+
+    def defiler(self):
+        if self._sortie.est_vide():
+            # On ne transvase QUE si sortie est vide : sinon on mélangerait les ordres.
+            while not self._entree.est_vide():
+                self._sortie.empiler(self._entree.depiler())
+        return self._sortie.depiler()   # PileVideError si la file est vide
+
+f = File()
+for x in [1, 2, 3]:
+    f.enfiler(x)
+print(f.defiler())   # 1   (transvasement : sortie = 3 2 1, sommet 1)
+f.enfiler(4)         #     entree = 4
+print(f.defiler())   # 2   (pas de transvasement : sortie non vide)
+print(f.defiler())   # 3
+print(f.defiler())   # 4   (nouveau transvasement)
+</code></pre>
+      <p><strong>Correction.</strong> Invariant : la file, de la tête à la queue, est égale à <code>sortie</code> lue du sommet
+        vers le fond, suivie de <code>entree</code> lue du fond vers le sommet. Les deux opérations préservent cet invariant.</p>
+      <p><strong>Complexité.</strong> <code>enfiler</code> est en O(1). Un <code>defiler</code> peut coûter O(n) (transvasement).
+        Mais chaque élément est, au cours de sa vie, empilé dans <code>entree</code> une fois, transféré une fois, et dépilé de
+        <code>sortie</code> une fois : <strong>au plus 4 opérations de pile par élément</strong>. Une suite de <code>n</code>
+        opérations coûte donc O(n) : chaque opération est en <strong>O(1) amorti</strong>.</p>
+    </div></details>
+  </section>
+
+  <!-- ===================================================== EX 7 -->
+  <section class="exercice" id="ex7">
+    <h3>Exercice 7 — Trier une pile <span class="difficulte">★★☆<span class="label">invariant de boucle</span></span></h3>
+    <p>Écrire une fonction <code>trier(p)</code> qui renvoie une pile contenant les éléments de <code>p</code> triés, le
+      <strong>plus grand au sommet</strong>. Seule structure auxiliaire autorisée : <strong>une</strong> pile (plus un nombre
+      constant de variables). Donner la complexité.</p>
+    <details class="indice"><summary>Indice</summary><div class="contenu">
+      <p>Maintenez une pile auxiliaire <code>aux</code> toujours triée. Pour y insérer un élément <code>x</code> à sa place,
+        retirez temporairement de <code>aux</code> les éléments plus grands que <code>x</code>… et stockez-les dans
+        <code>p</code> elle-même !</p>
+    </div></details>
+    <details class="corrige"><summary>Corrigé</summary><div class="contenu">
+<pre><code data-lang="python">
+def trier(p):
+    aux = Pile()   # invariant : aux est triée, croissante du fond vers le sommet
+    while not p.est_vide():
+        x = p.depiler()
+        # Les éléments de aux plus grands que x doivent passer au-dessus de x :
+        # on les renvoie provisoirement dans p (ils seront re-traités ensuite).
+        while not aux.est_vide() and aux.sommet() &gt; x:
+            p.empiler(aux.depiler())
+        aux.empiler(x)   # aux.sommet() &lt;= x : l'invariant est préservé
+    return aux
+</code></pre>
+      <p>C'est un <strong>tri par insertion</strong> dans lequel <code>p</code> sert de zone de stockage temporaire.</p>
+      <p><strong>Terminaison.</strong> Les éléments renvoyés dans <code>p</code> sont tous <code>&gt; x</code> et y arrivent
+        du plus grand au plus petit : le plus petit est donc au sommet de <code>p</code>. Aux tours suivants, ils sont
+        dépilés dans l'ordre croissant et chacun est ≥ au sommet de <code>aux</code> : ils sont remis sur <code>aux</code>
+        <strong>sans nouveau déplacement</strong>. Chaque élément initial de <code>p</code> provoque donc au plus
+        <code>len(aux) &lt; n</code> allers-retours, et l'algorithme termine.</p>
+      <p><strong>Complexité.</strong> D'après ce qui précède, <strong>O(n²)</strong> au pire. Ce pire cas est atteint quand les
+        éléments sortent de <code>p</code> du plus grand au plus petit (p. ex. <code>p</code> = <code>1 2 3 … n</code> du fond au
+        sommet) : chaque nouvel <code>x</code> est plus petit que tout <code>aux</code>, qui doit être entièrement déplacé, soit
+        environ <code>2(1 + 2 + … + n−1) ≈ n²</code> opérations. Meilleur cas : <strong>O(n)</strong> quand les éléments sortent
+        de <code>p</code> par ordre croissant.</p>
+    </div></details>
+  </section>
+
+  <!-- ===================================================== EX 8 -->
+  <section class="exercice" id="ex8">
+    <h3>Exercice 8 — Élément suivant plus grand <span class="difficulte">★★☆<span class="label">pile monotone</span></span></h3>
+    <p>Pour chaque élément d'un tableau <code>t</code>, on cherche le <strong>premier élément strictement plus grand situé à sa
+      droite</strong> (ou <code>None</code> s'il n'y en a pas).</p>
+    <div class="axiome">t        = [2, 7, 3, 5, 4, 6, 8]
+résultat = [7, 8, 5, 6, 6, 8, None]</div>
+    <ol>
+      <li>Écrire une solution naïve. Quelle est sa complexité ?</li>
+      <li>Écrire une solution en <strong>O(n)</strong> utilisant une pile, et justifier sa complexité.</li>
+    </ol>
+    <details class="indice"><summary>Indice</summary><div class="contenu">
+      <p>Parcourez le tableau de gauche à droite en gardant dans une pile les <strong>indices</strong> des éléments qui
+        « attendent » encore leur réponse. Quand arrive un nouvel élément <code>x</code>, qui peut-il « libérer » ?
+        Que peut-on dire des valeurs dans la pile, du fond vers le sommet ?</p>
+    </div></details>
+    <details class="corrige"><summary>Corrigé</summary><div class="contenu">
+<pre><code data-lang="python">
+def suivants_plus_grands_naif(t):
+    res = []
+    for i in range(len(t)):
+        r = None
+        for j in range(i + 1, len(t)):   # on cherche vers la droite
+            if t[j] &gt; t[i]:
+                r = t[j]
+                break
+        res.append(r)
+    return res                           # O(n²) au pire (tableau décroissant)
+
+
+def suivants_plus_grands(t):
+    res = [None] * len(t)
+    p = Pile()   # indices en attente ; leurs valeurs sont décroissantes (au sens large) du fond au sommet
+    for i, x in enumerate(t):
+        # x est la réponse de tous les éléments en attente plus petits que lui
+        while not p.est_vide() and t[p.sommet()] &lt; x:
+            res[p.depiler()] = x
+        p.empiler(i)                     # i attend à son tour sa réponse
+    return res                           # les indices restant dans p gardent None
+</code></pre>
+      <p><strong>Pourquoi ça marche.</strong> Si un élément est en attente sous un autre, il lui est supérieur ou égal (sinon il
+        aurait été libéré). Donc quand <code>x</code> arrive, les éléments plus petits que <code>x</code> sont tous en haut de
+        la pile : on les libère jusqu'à rencontrer une valeur ≥ <code>x</code>. Et <code>x</code> est bien leur
+        <em>premier</em> plus grand à droite, puisqu'aucun élément entre eux ne les avait libérés.</p>
+      <p><strong>Complexité.</strong> La boucle <code>while</code> peut faire beaucoup de tours pour un <code>i</code> donné, mais
+        chaque indice est empilé <strong>une seule fois</strong> et dépilé <strong>au plus une fois</strong> : au total, au plus
+        <code>2n</code> opérations de pile. D'où <strong>O(n)</strong> (raisonnement d'analyse amortie).</p>
+      <p>Trace sur l'exemple : à l'arrivée de 6, la pile contient les indices des valeurs <code>7 5 4</code> ; 6 libère 4 puis 5,
+        s'arrête sur 7 ; la pile devient <code>7 6</code>. Puis 8 libère 6 et 7.</p>
+      <p>Cette technique de <strong>pile monotone</strong> résout de nombreux problèmes : plus grand rectangle dans un histogramme,
+        nombre de jours avant une température plus élevée, etc.</p>
+    </div></details>
+  </section>
+
+  <!-- ===================================================== EX 9 -->
+  <section class="exercice" id="ex9">
+    <h3>Exercice 9 — Aplatir une liste imbriquée <span class="difficulte">★★☆<span class="label">dérécursivation</span></span></h3>
+    <p>Une liste imbriquée contient des entiers ou d'autres listes imbriquées. On veut la liste de ses entiers, dans l'ordre
+      de lecture : <code>aplatir([1, [2, [3, 4], 5], [[6]], 7])</code> renvoie <code>[1, 2, 3, 4, 5, 6, 7]</code>.</p>
+    <ol>
+      <li>Écrire une version récursive.</li>
+      <li>Écrire une version itérative avec une pile explicite (aucune limite de profondeur d'imbrication).</li>
+    </ol>
+    <details class="indice"><summary>Indice</summary><div class="contenu">
+      <p>Version itérative : le prochain élément à traiter est au sommet de la pile. Quand on dépile une liste, on empile
+        ses éléments… dans quel ordre, pour que le premier soit traité en premier ?</p>
+    </div></details>
+    <details class="corrige"><summary>Corrigé</summary><div class="contenu">
+<pre><code data-lang="python">
+def aplatir_rec(liste):
+    resultat = []
+    for x in liste:
+        if isinstance(x, list):
+            resultat.extend(aplatir_rec(x))   # appel récursif sur la sous-liste
+        else:
+            resultat.append(x)
+    return resultat
+
+
+def aplatir(liste):
+    resultat = []
+    p = Pile()                     # éléments restant à traiter ; le prochain est au sommet
+    for x in reversed(liste):      # à l'envers, pour que liste[0] soit au sommet
+        p.empiler(x)
+    while not p.est_vide():
+        x = p.depiler()
+        if isinstance(x, list):
+            for y in reversed(x):  # on "déplie" la sous-liste au sommet de la pile
+                p.empiler(y)
+        else:
+            resultat.append(x)
+    return resultat
+</code></pre>
+      <p>Chaque entier et chaque liste sont empilés et dépilés une fois : complexité <strong>O(N)</strong> où N est le nombre
+        total d'entiers et de listes. La version récursive est limitée par la pile d'appels (environ 1000 niveaux en Python) ;
+        la version itérative ne l'est que par la mémoire. Notez aussi que <code>extend</code> recopie les sous-résultats :
+        pour une imbrication de profondeur d, la version récursive peut coûter O(N·d).</p>
+    </div></details>
+  </section>
+
+  <!-- ===================================================== EX 10 -->
+  <section class="exercice" id="ex10">
+    <h3>Exercice 10 — De l'infixe au postfixe (Dijkstra) <span class="difficulte">★★★<span class="label">algorithme de la gare de triage</span></span></h3>
+    <p>On considère des expressions infixes avec des nombres, les opérateurs binaires <code>+ - * /</code> (associatifs à gauche,
+      <code>*</code> et <code>/</code> prioritaires) et des parenthèses. Écrire <code>infixe_vers_postfixe(expr)</code> qui
+      renvoie l'expression postfixée équivalente :</p>
+    <div class="axiome">infixe_vers_postfixe("3 + 4 * (2 - 1)")   →  "3 4 2 1 - * +"
+infixe_vers_postfixe("8 - 3 - 2")         →  "8 3 - 2 -"</div>
+    <details class="indice"><summary>Indice n° 1</summary><div class="contenu">
+      <p>Les nombres apparaissent dans le même ordre dans les deux notations : on peut les écrire directement en sortie.
+        Seuls les <strong>opérateurs</strong> doivent être retardés : on les met en attente dans une pile.</p>
+    </div></details>
+    <details class="indice"><summary>Indice n° 2</summary><div class="contenu">
+      <p>Quand un opérateur <code>op</code> arrive, les opérateurs en attente de priorité <strong>supérieure ou égale</strong>
+        doivent être appliqués avant lui : on les dépile vers la sortie. Une parenthèse ouvrante sert de « butée » ;
+        une fermante vide la pile jusqu'à l'ouvrante correspondante.</p>
+    </div></details>
+    <details class="corrige"><summary>Corrigé</summary><div class="contenu">
+<pre><code data-lang="python">
+import re
+
+PRIORITE = {"+": 1, "-": 1, "*": 2, "/": 2}
+
+def decouper(expression):
+    """Découpe en jetons : nombres, identificateurs, opérateurs et parenthèses."""
+    return re.findall(r"\d+(?:\.\d+)?|[A-Za-z_]\w*|[()+\-*/]", expression)
+
+def infixe_vers_postfixe(expression):
+    sortie = []        # liste des jetons produits
+    p = Pile()         # opérateurs et parenthèses ouvrantes en attente
+    for jeton in decouper(expression):
+        if jeton == "(":
+            p.empiler(jeton)
+        elif jeton == ")":
+            # on vide jusqu'à la parenthèse ouvrante correspondante
+            while not p.est_vide() and p.sommet() != "(":
+                sortie.append(p.depiler())
+            if p.est_vide():
+                raise ValueError("parenthèse fermante sans ouvrante")
+            p.depiler()                      # on jette la "(" ; elle n'apparaît pas en sortie
+        elif jeton in PRIORITE:
+            # Les opérateurs en attente de priorité &gt;= doivent être appliqués avant :
+            # le ">=" (et non ">") traduit l'associativité à gauche : 8 - 3 - 2 = (8 - 3) - 2
+            while (not p.est_vide() and p.sommet() != "("
+                   and PRIORITE[p.sommet()] &gt;= PRIORITE[jeton]):
+                sortie.append(p.depiler())
+            p.empiler(jeton)
+        else:
+            sortie.append(jeton)             # opérande : directement en sortie
+    while not p.est_vide():                  # on vide les opérateurs restants
+        op = p.depiler()
+        if op == "(":
+            raise ValueError("parenthèse ouvrante non fermée")
+        sortie.append(op)
+    return " ".join(sortie)
+</code></pre>
+      <p>Trace pour <code>3 + 4 * (2 - 1)</code> :</p>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>Jeton</th><th>Action</th><th>Pile (fond → sommet)</th><th>Sortie</th></tr></thead>
+        <tbody>
+          <tr><td><code>3</code></td><td>opérande → sortie</td><td>∅</td><td><code>3</code></td></tr>
+          <tr><td><code>+</code></td><td>pile vide → empiler</td><td><code>+</code></td><td><code>3</code></td></tr>
+          <tr><td><code>4</code></td><td>opérande → sortie</td><td><code>+</code></td><td><code>3 4</code></td></tr>
+          <tr><td><code>*</code></td><td>prio(+) &lt; prio(*) → empiler</td><td><code>+ *</code></td><td><code>3 4</code></td></tr>
+          <tr><td><code>(</code></td><td>empiler</td><td><code>+ * (</code></td><td><code>3 4</code></td></tr>
+          <tr><td><code>2</code></td><td>opérande → sortie</td><td><code>+ * (</code></td><td><code>3 4 2</code></td></tr>
+          <tr><td><code>-</code></td><td>sommet = <code>(</code> → empiler</td><td><code>+ * ( -</code></td><td><code>3 4 2</code></td></tr>
+          <tr><td><code>1</code></td><td>opérande → sortie</td><td><code>+ * ( -</code></td><td><code>3 4 2 1</code></td></tr>
+          <tr><td><code>)</code></td><td>dépiler jusqu'à <code>(</code></td><td><code>+ *</code></td><td><code>3 4 2 1 -</code></td></tr>
+          <tr><td>fin</td><td>vider la pile</td><td>∅</td><td><code>3 4 2 1 - * +</code></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Chaque jeton est empilé et dépilé au plus une fois : complexité <strong>O(n)</strong>. En enchaînant cette fonction
+        avec <code>evaluer_postfixe</code> du <a href="04-applications.html#postfixe">chapitre 4</a>, on obtient une
+        calculatrice complète avec deux piles. Pour aller plus loin : gérer <code>^</code>, associatif <strong>à droite</strong>
+        (il faut alors utiliser <code>&gt;</code> au lieu de <code>&gt;=</code> pour lui), et le moins unaire.</p>
+    </div></details>
+  </section>
+
+  <!-- ===================================================== EX 11 -->
+  <section class="exercice" id="ex11">
+    <h3>Exercice 11 — Permutations réalisables par une pile <span class="difficulte">★★★<span class="label">raisonnement</span></span></h3>
+    <p>Les entiers <code>1, 2, …, n</code> arrivent <strong>dans cet ordre</strong> sur une voie ferrée. Un aiguillage permet
+      à chaque instant soit d'<strong>empiler</strong> le prochain entier arrivant dans une voie de garage (une pile), soit de
+      <strong>dépiler</strong> le sommet de la voie de garage vers la sortie. On veut savoir si une permutation donnée peut être
+      obtenue en sortie.</p>
+    <ol>
+      <li>Montrer que <code>2 1 3</code> et <code>3 2 1</code> sont réalisables, mais pas <code>3 1 2</code>.</li>
+      <li>Écrire <code>realisable(sortie)</code> qui teste si la permutation <code>sortie</code> de <code>1..n</code> est réalisable, en O(n).</li>
+      <li>(Bonus) Combien y a-t-il de permutations réalisables pour <code>n = 3</code> ? Et pour n quelconque ?</li>
+    </ol>
+    <details class="indice"><summary>Indice</summary><div class="contenu">
+      <p>Simulez l'aiguillage de façon <strong>gloutonne</strong> : pour produire l'élément <code>x</code> attendu en sortie, s'il
+        n'est pas encore arrivé, on n'a pas d'autre choix que d'empiler tous les entiers jusqu'à <code>x</code>. S'il est déjà
+        arrivé, il doit être au sommet.</p>
+    </div></details>
+    <details class="corrige"><summary>Corrigé</summary><div class="contenu">
+      <p><strong>1.</strong> <code>2 1 3</code> : empiler 1, empiler 2, dépiler (2), dépiler (1), empiler 3, dépiler (3).
+        <code>3 2 1</code> : empiler 1, 2, 3 puis dépiler trois fois. <code>3 1 2</code> : pour sortir 3 en premier, il faut
+        empiler 1, 2, 3 puis dépiler 3 ; la pile contient alors <code>1 2</code> avec 2 au sommet : impossible de sortir 1
+        avant 2.</p>
+      <p><strong>2.</strong> La simulation gloutonne est correcte car, à chaque étape, l'action est <strong>forcée</strong> :
+        il n'existe jamais de choix.</p>
+<pre><code data-lang="python">
+def realisable(sortie):
+    """sortie est une permutation de 1..n ; renvoie True si une pile peut la produire."""
+    p = Pile()
+    prochain = 1                        # prochain entier qui arrivera en entrée
+    for x in sortie:
+        while prochain &lt;= x:            # x n'est pas encore arrivé : on empile jusqu'à lui
+            p.empiler(prochain)
+            prochain += 1
+        # x est arrivé : il doit être exactement au sommet
+        if p.est_vide() or p.depiler() != x:
+            return False
+    return True
+
+print(realisable([2, 1, 3]))   # True
+print(realisable([3, 1, 2]))   # False
+</code></pre>
+      <p>Chaque entier est empilé une fois et dépilé au plus une fois : <strong>O(n)</strong>.</p>
+      <p><strong>3.</strong> Sur les 6 permutations de <code>{1, 2, 3}</code>, seule <code>3 1 2</code> est irréalisable :
+        il y en a <strong>5</strong>. En général, une permutation est réalisable si et seulement si elle ne contient pas trois
+        positions <code>i &lt; j &lt; k</code> avec <code>s<sub>j</sub> &lt; s<sub>k</sub> &lt; s<sub>i</sub></code> (motif « 312 »),
+        et leur nombre est le <strong>n-ième nombre de Catalan</strong> :</p>
+      <div class="axiome">C(n) = (2n)! / ((n+1)! · n!)       1, 2, 5, 14, 42, 132, …</div>
+      <p>Une exécution correspond en effet à un mot bien parenthésé de longueur 2n (empiler = « ( », dépiler = « ) ») —
+        on retrouve le lien entre piles et parenthésage ! Ce résultat est dû à D. Knuth (<em>The Art of Computer
+        Programming</em>, vol. 1).</p>
+    </div></details>
+  </section>
+
+  <nav class="nav-chapitres">
+    <a href="04-applications.html">← 4. Applications</a>
+    <a class="suivant" href="06-synthese.html">Fiche de synthèse →</a>
+  </nav>
+</main>
+</div>
+
+<footer class="pied">
+  Cours « Les piles » — Licence 2 Informatique · Algorithmique et structures de données
+</footer>
+</body>
+</html>

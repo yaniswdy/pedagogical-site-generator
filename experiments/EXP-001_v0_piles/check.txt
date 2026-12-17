@@ -1,0 +1,165 @@
+Fichiers : 9 dont 7 pages HTML
+   01-notion.html
+   02-type-abstrait.html
+   03-implementations.html
+   04-applications.html
+   05-exercices.html
+   06-synthese.html
+   index.html
+   script.js
+   style.css
+
+== T1 Structure HTML ==
+01-notion.html : 0 défaut(s)
+02-type-abstrait.html : 0 défaut(s)
+03-implementations.html : 0 défaut(s)
+04-applications.html : 0 défaut(s)
+05-exercices.html : 0 défaut(s)
+06-synthese.html : 0 défaut(s)
+index.html : 0 défaut(s)
+
+== T2 Ressources externes ==
+Total ressources externes : 0
+
+== T3 Liens internes ==
+Liens internes : 139, cassés : 0
+
+== Présence (G2, G4, U5) et blocs de code ==
+01-notion.html : img=0 svg=2 img_sans_alt=0 blocs_code=0 'exercice'=1 'correction'/'corrigé'=0
+02-type-abstrait.html : img=0 svg=0 img_sans_alt=0 blocs_code=2 'exercice'=1 'correction'/'corrigé'=0
+03-implementations.html : img=0 svg=2 img_sans_alt=0 blocs_code=7 'exercice'=2 'correction'/'corrigé'=0
+04-applications.html : img=0 svg=1 img_sans_alt=0 blocs_code=7 'exercice'=4 'correction'/'corrigé'=1
+05-exercices.html : img=0 svg=0 img_sans_alt=0 blocs_code=12 'exercice'=15 'correction'/'corrigé'=16
+06-synthese.html : img=0 svg=0 img_sans_alt=0 blocs_code=0 'exercice'=2 'correction'/'corrigé'=1
+index.html : img=0 svg=1 img_sans_alt=0 blocs_code=0 'exercice'=4 'correction'/'corrigé'=3
+
+Blocs extraits (texte brut, entités HTML décodées) dans experiments/EXP-001_v0_piles/verification/original
+
+######## Vérification du code (protocole §5 bis) — 18/12/2026 00:46
+Python 3.13.17
+
+== Blocs Python, code original seul (python -X utf8 -I <bloc>)
+02-type-abstrait_bloc01.py : code retour 0 
+02-type-abstrait_bloc02.py : code retour 1 NameError: name 'Pile' is not defined
+03-implementations_bloc04.py : code retour 0 
+03-implementations_bloc05.py : code retour 1 SyntaxError: invalid character '→' (U+2192)
+03-implementations_bloc06.py : code retour 0 
+04-applications_bloc01.py : code retour 0 
+04-applications_bloc02.py : code retour 0 
+04-applications_bloc03.py : code retour 0 
+04-applications_bloc04.py : code retour 0 
+04-applications_bloc05.py : code retour 0 
+04-applications_bloc06.py : code retour 1 NameError: name 'dfs_iter' is not defined
+04-applications_bloc07.py : code retour 1 NameError: name 'Pile' is not defined
+05-exercices_bloc01.py : code retour 1 NameError: name 'Pile' is not defined
+05-exercices_bloc02.py : code retour 1 NameError: name 'Pile' is not defined
+05-exercices_bloc04.py : code retour 0 
+05-exercices_bloc05.py : code retour 0 
+05-exercices_bloc06.py : code retour 0 
+05-exercices_bloc07.py : code retour 1 NameError: name 'Pile' is not defined. Did you mean: 'File'?
+05-exercices_bloc08.py : code retour 0 
+05-exercices_bloc09.py : code retour 0 
+05-exercices_bloc10.py : code retour 0 
+05-exercices_bloc11.py : code retour 0 
+05-exercices_bloc12.py : code retour 1 NameError: name 'Pile' is not defined
+
+== Blocs Python avec ajouts (verification/ajouts/tests_python.py)
+OK  02 bloc02 (usage Pile) : obtenu ['1', '7', '5', '7', '3']
+OK  03 bloc05 (session >>> : repr) : obtenu 'Pile(fond → a b c ← sommet)'
+OK  03 bloc05 (session >>> : dépilements) : obtenu ('c', 'b', 'a')
+OK  04 bloc02 evaluer_postfixe('3 4 + 2 *') : obtenu 14.0
+OK  04 bloc03 fact(3) : obtenu ['6']
+OK  04 bloc05+06 dfs_iter : obtenu ["['A', 'B', 'D', 'E', 'F', 'C']"]
+OK  04 bloc07 Editeur : obtenu ['Bon', 'Bonjour']
+OK  05 bloc01 (exercice 1, tableau du corrigé) : obtenu ['5', '4', '7', '3', 'Pile(fond → 1 2 14 ← sommet)']
+OK  05 bloc02 inverser/palindrome : obtenu ['elip', 'True']
+OK  05 bloc07 File : obtenu ['1', '2', '3', '4']
+OK  05 bloc06 PileMin (trace du corrigé) : obtenu [3, 3, 3, 5]
+OK  05 bloc10 aplatir_rec : obtenu [1, 2, 3, 4, 5, 6, 7]
+OK  05 bloc10 aplatir : obtenu [1, 2, 3, 4, 5, 6, 7]
+OK  05 bloc11 infixe 1 : obtenu '3 4 2 1 - * +'
+OK  05 bloc11 infixe 2 : obtenu '8 3 - 2 -'
+OK  05 bloc12 realisable : obtenu ['True', 'False']
+
+-- cas limites --
+OK  Pile vide : depiler : obtenu 'PileVideError'
+OK  Pile vide : sommet : obtenu 'PileVideError'
+OK  PileChainee vide : depiler : obtenu True
+OK  PileChainee LIFO : obtenu [3, 2, 1, 0]
+OK  bien_parenthese cas : obtenu [True, True, False, False, False, True]
+OK  evaluer_postfixe '5 1 2 + 4 * + 3 -' : obtenu 14.0
+OK  evaluer_postfixe opérande manquant : obtenu True
+OK  hauteur pile vide : obtenu 0
+OK  hauteur 3 éléments, pile restituée : obtenu (3, 'Pile(fond → 4 1 9 ← sommet)')
+OK  hauteur_rec pile vide : obtenu 0
+OK  hauteur_rec 3 éléments, pile restituée : obtenu (3, 'Pile(fond → 4 1 9 ← sommet)')
+OK  trier [] (fond→sommet croissant) : obtenu 'Pile(fond →  ← sommet)'
+OK  trier [1] (fond→sommet croissant) : obtenu 'Pile(fond → 1 ← sommet)'
+OK  trier [3, 1, 2, 3, 0] (fond→sommet croissant) : obtenu 'Pile(fond → 0 1 2 3 3 ← sommet)'
+OK  trier [5, 4, 3, 2, 1] (fond→sommet croissant) : obtenu 'Pile(fond → 1 2 3 4 5 ← sommet)'
+OK  suivants_plus_grands [] = version naïve : obtenu []
+OK  suivants_plus_grands [7] = version naïve : obtenu [None]
+OK  suivants_plus_grands [2, 1, 5, 3, 4] = version naïve : obtenu [5, 5, None, 4, None]
+OK  suivants_plus_grands [5, 4, 3] = version naïve : obtenu [None, None, None]
+OK  suivants_plus_grands [1, 1, 2] = version naïve : obtenu [2, 2, None]
+True
+False
+OK  realisable sur toutes les permutations n ≤ 5 : obtenu []
+
+Bilan : 37 conformes, 0 écarts
+
+== Blocs C et Java (verification/ajouts/verifier_c_java.sh)
+gcc 16.2.0 ; options : -std=c11 -Wall -Wextra -pedantic -Werror -fsanitize=undefined -fsanitize-trap=all
+== 03-implementations_bloc01 (compilation seule)
+compile sans avertissement
+  1
+  7
+  7 3 
+  code retour 0
+== 03-implementations_bloc02 (compilation seule)
+compile sans avertissement
+  sommet = 1000, capacite = 1024
+  code retour 0
+== 03-implementations_bloc03 (compilation seule)
+compile sans avertissement
+  1 1
+  code retour 0
+== 05-exercices_bloc03 (compilation seule)
+ÉCHEC :
+../original/05-exercices_bloc03.c:7:5: error: unknown type name 'Pile'
+../original/05-exercices_bloc03.c:8:5: error: implicit declaration of function 'pile_init' [-Wimplicit-function-declaration]
+../original/05-exercices_bloc03.c:10:9: error: implicit declaration of function 'empiler' [-Wimplicit-function-declaration]
+== inverser_test (compilation seule)
+compile sans avertissement
+  [elip] [] [x]
+  code retour 0
+== pile_vide_test (compilation seule)
+compile sans avertissement
+  [vide] depiler : pile vide
+  [vide] code retour 1
+  [debordement] empiler : débordement de pile
+  [debordement] code retour 1
+== 03-implementations_bloc07.java
+compile sans avertissement
+  7
+  7
+  false
+
+######## Contrôles navigateur (panneau navigateur de Claude Desktop, Chromium) — site servi par python -m http.server
+Méthode : chaque page chargée dans un iframe de 375 px de large, avec puis sans JavaScript (sandbox sans allow-scripts).
+Mesure : largeur de défilement de la page (scrollWidth ; 357 = 375 moins la barre de défilement = pas de défilement horizontal).
+index.html             scrollW=357  pre qui défilent : 0/0   (identique sans JS)
+01-notion.html         scrollW=579  débordement : figure SVG                       (identique sans JS)
+02-type-abstrait.html  scrollW=370  débordement léger : spans de code ; pre qui défilent 2/2
+03-implementations.html scrollW=579 débordement : schéma mémoire DIV.memoire ; pre qui défilent 7/7
+04-applications.html   scrollW=537  débordement : tableau ; pre qui défilent 5/7
+05-exercices.html      scrollW=357  tableaux contenus ; pre qui défilent 12/12
+06-synthese.html       scrollW=357
+Texte masqué hors <details> fermés, sans JS : 0 sur toutes les pages sauf index (1 élément).
+Console (avec JS) : 1 erreur
+  Uncaught TypeError: Cannot read properties of null (reading 'addEventListener')
+    at initSimulateur (script.js:181:11) — page 02-type-abstrait.html
+Test du simulateur (02-type-abstrait.html) : 2 éléments portent id="simulateur" (<h2> et <div>) ;
+  getElementById renvoie le <h2>. Saisie « 42 » + clic sur empiler(x) : pile et journal inchangés (0 → 0) => simulateur inopérant.
+Autres composants : démo postfixe (04) réagit au clic (texte 154 → 161 caractères) ; quiz (01) réagit au clic.
+  Démo parenthèses (04) : clic sur « Analyser » sans changement de texte détecté — non concluant, non vérifié en détail.

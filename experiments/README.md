@@ -20,6 +20,6 @@ Notes de 0 à 3 par critère (voir la grille). Aucune ligne n'est remplie tant q
 
 | Essai | Date | Version | Notion | Skill déclenché | G1 | G2 | G3 | G4 | C1 | C2 | C3 | C4 | S | P | U | T | Erreurs bloquantes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| — | — | — | — | — | | | | | | | | | | | | | |
+| [EXP-001](EXP-001_v0_piles/) | 18/12/2026 | v0 | piles | sans objet | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 12/12 | 14/15 | 11/15 | 10/12 | 0 |
 
 Colonnes S, P, U, T : somme des critères de la famille / maximum possible (ex. `9/12`).

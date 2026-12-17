@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3. Implémentations — Les piles (L2)</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+<header class="entete">
+  <div class="barre">
+    <a class="logo" href="index.html"><span class="logo-icone"><span></span><span></span><span></span></span> Les piles</a>
+    <nav class="principale" aria-label="Navigation principale">
+      <ul>
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="01-notion.html">1. La notion</a></li>
+        <li><a href="02-type-abstrait.html">2. Type abstrait</a></li>
+        <li><a href="03-implementations.html">3. Implémentations</a></li>
+        <li><a href="04-applications.html">4. Applications</a></li>
+        <li><a href="05-exercices.html">5. Exercices</a></li>
+        <li><a href="06-synthese.html">Synthèse</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="conteneur">
+<aside class="sommaire">
+  <h2>Sur cette page</h2>
+  <ol>
+    <li><a href="#choix">Deux grandes familles</a></li>
+    <li><a href="#tableau-fixe">Tableau de taille fixe (C)</a></li>
+    <li><a href="#tableau-dyn">Tableau dynamique (C)</a></li>
+    <li><a href="#amorti">Analyse amortie</a></li>
+    <li><a href="#chainee">Liste chaînée (C)</a></li>
+    <li><a href="#python">En Python</a></li>
+    <li><a href="#java">En Java</a></li>
+    <li><a href="#comparaison">Comparaison</a></li>
+  </ol>
+</aside>
+
+<main>
+  <h1>3. Implémentations</h1>
+  <p class="sous-titre">Comment réaliser concrètement le contrat du chapitre 2 — et à quel coût.</p>
+
+  <div class="objectifs">
+    <h2>Objectif du chapitre</h2>
+    <p>Pour chaque implémentation, nous voulons que <strong>toutes les opérations</strong> (<code>empiler</code>,
+      <code>dépiler</code>, <code>sommet</code>, <code>est_vide</code>) s'exécutent en <strong>temps constant</strong> O(1),
+      au moins en moyenne. C'est la clé : une pile n'est utile que si ses opérations sont gratuites ou presque.</p>
+  </div>
+
+  <h2 id="choix">3.1 Deux grandes familles</h2>
+  <ul>
+    <li><strong>Représentation contiguë</strong> : les éléments sont rangés dans un <strong>tableau</strong>, du fond
+      (indice 0) vers le sommet. On mémorise le nombre d'éléments.</li>
+    <li><strong>Représentation chaînée</strong> : chaque élément est stocké dans un <strong>maillon</strong> alloué
+      dynamiquement, qui pointe vers le maillon situé « en dessous ». On mémorise un pointeur vers le sommet.</li>
+  </ul>
+  <p>L'idée commune : placer le sommet <strong>là où l'ajout et le retrait sont les moins chers</strong> — la fin du
+    tableau, ou la tête de la liste.</p>
+
+  <h2 id="tableau-fixe">3.2 Tableau de taille fixe (en C)</h2>
+  <p>On réserve un tableau de <code>CAPACITE</code> cases et un entier <code>hauteur</code> qui compte les éléments.
+    Les éléments occupent les cases <code>0</code> à <code>hauteur - 1</code> ; le sommet est donc en
+    <code>donnees[hauteur - 1]</code> et <code>hauteur</code> est l'indice de la <strong>prochaine case libre</strong>.</p>
+
+  <figure class="figure">
+    <div class="memoire" aria-label="Tableau de 8 cases contenant 3, 7, 1 ; hauteur vaut 3">
+      <div class="case pleine"><div class="fleche"></div><div class="val">3</div><div class="ind">0</div></div>
+      <div class="case pleine"><div class="fleche"></div><div class="val">7</div><div class="ind">1</div></div>
+      <div class="case top"><div class="fleche">sommet<br>↓</div><div class="val">1</div><div class="ind">2</div></div>
+      <div class="case"><div class="fleche" style="color:#3346a8">hauteur<br>↓</div><div class="val"></div><div class="ind">3</div></div>
+      <div class="case"><div class="fleche"></div><div class="val"></div><div class="ind">4</div></div>
+      <div class="case"><div class="fleche"></div><div class="val"></div><div class="ind">5</div></div>
+      <div class="case"><div class="fleche"></div><div class="val"></div><div class="ind">6</div></div>
+      <div class="case"><div class="fleche"></div><div class="val"></div><div class="ind">7</div></div>
+    </div>
+    <figcaption>Figure 1 — La pile 3, 7, 1 (sommet = 1) dans un tableau de capacité 8 : <code>hauteur = 3</code>.
+      Le contenu des cases 3 à 7 est sans importance.</figcaption>
+  </figure>
+
+<pre><code data-lang="c">
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;stdbool.h&gt;
+
+#define CAPACITE 100
+
+/* Une pile d'entiers de capacité fixe.
+   Invariant : 0 &lt;= hauteur &lt;= CAPACITE,
+               les éléments sont dans donnees[0 .. hauteur-1],
+               donnees[0] est le fond, donnees[hauteur-1] le sommet. */
+typedef struct {
+    int donnees[CAPACITE];
+    int hauteur;            /* nombre d'éléments = indice de la prochaine case libre */
+} Pile;
+
+/* Initialise p à la pile vide. O(1) */
+void pile_init(Pile *p) {
+    p-&gt;hauteur = 0;         /* inutile d'effacer le tableau : seules les cases &lt; hauteur comptent */
+}
+
+bool pile_est_vide(const Pile *p) {
+    return p-&gt;hauteur == 0;
+}
+
+bool pile_est_pleine(const Pile *p) {
+    return p-&gt;hauteur == CAPACITE;
+}
+
+/* Ajoute x au sommet. O(1) */
+void empiler(Pile *p, int x) {
+    if (pile_est_pleine(p)) {
+        fprintf(stderr, "empiler : débordement de pile\n");
+        exit(EXIT_FAILURE);
+    }
+    p-&gt;donnees[p-&gt;hauteur] = x;   /* on écrit dans la première case libre... */
+    p-&gt;hauteur++;                 /* ...qui devient le sommet */
+}
+
+/* Retire et renvoie le sommet. Précondition : pile non vide. O(1) */
+int depiler(Pile *p) {
+    if (pile_est_vide(p)) {
+        fprintf(stderr, "depiler : pile vide\n");
+        exit(EXIT_FAILURE);
+    }
+    p-&gt;hauteur--;                 /* la case du sommet redevient "libre"... */
+    return p-&gt;donnees[p-&gt;hauteur]; /* ...mais sa valeur est encore lisible */
+}
+
+/* Renvoie le sommet sans le retirer. Précondition : pile non vide. O(1) */
+int sommet(const Pile *p) {
+    if (pile_est_vide(p)) {
+        fprintf(stderr, "sommet : pile vide\n");
+        exit(EXIT_FAILURE);
+    }
+    return p-&gt;donnees[p-&gt;hauteur - 1];
+}
+
+int main(void) {
+    Pile p;
+    pile_init(&amp;p);
+    empiler(&amp;p, 3);
+    empiler(&amp;p, 7);
+    empiler(&amp;p, 1);
+    printf("%d\n", depiler(&amp;p));   /* 1 */
+    printf("%d\n", sommet(&amp;p));    /* 7 */
+    while (!pile_est_vide(&amp;p))
+        printf("%d ", depiler(&amp;p)); /* 7 3 */
+    printf("\n");
+    return 0;
+}
+</code></pre>
+
+  <div class="encadre remarque">
+    <span class="titre-encadre">Pourquoi passer un pointeur <code>Pile *p</code> ?</span>
+    <p>En C, les arguments sont passés <strong>par valeur</strong>. Si <code>empiler</code> recevait une
+      <code>Pile</code> (et non un pointeur), elle modifierait une <em>copie</em> de la structure — copie de
+      100 entiers ! — et la pile de l'appelant resterait inchangée. Le <code>const</code> de <code>sommet</code>
+      et <code>pile_est_vide</code> documente (et garantit) qu'elles ne modifient pas la pile.</p>
+  </div>
+
+  <div class="encadre attention">
+    <span class="titre-encadre">Limite de cette version</span>
+    <p>La capacité est fixée <strong>à la compilation</strong>. Trop petite : débordement. Trop grande : gaspillage
+      de mémoire (et risque de saturer la pile d'exécution si la structure est déclarée en variable locale).
+      C'est pourtant la solution idéale lorsque la taille maximale est connue (systèmes embarqués, nombre borné
+      de niveaux d'imbrication…).</p>
+  </div>
+
+  <h2 id="tableau-dyn">3.3 Tableau dynamique (en C)</h2>
+  <p>Pour lever la limite de capacité, on alloue le tableau sur le tas avec <code>malloc</code> et, quand il est
+    plein, on le <strong>remplace par un tableau deux fois plus grand</strong> (avec <code>realloc</code>).</p>
+
+  <figure class="figure">
+    <svg width="520" height="160" viewBox="0 0 520 160" role="img" aria-label="Redimensionnement : un tableau plein de 4 cases est recopié dans un tableau de 8 cases">
+      <defs>
+        <marker id="fl3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#3346a8"/>
+        </marker>
+      </defs>
+      <g font-family="monospace" font-weight="bold" font-size="14" text-anchor="middle">
+        <text x="90" y="20" font-family="sans-serif" font-weight="normal" font-size="13">capacité 4 (pleine)</text>
+        <g stroke="#4a5170" stroke-width="2">
+          <rect x="10" y="30" width="40" height="36" fill="#dfe5ff"/><rect x="50" y="30" width="40" height="36" fill="#dfe5ff"/>
+          <rect x="90" y="30" width="40" height="36" fill="#dfe5ff"/><rect x="130" y="30" width="40" height="36" fill="#ffcb6b"/>
+        </g>
+        <text x="30" y="54">4</text><text x="70" y="54">8</text><text x="110" y="54">2</text><text x="150" y="54">9</text>
+
+        <path d="M180 60 Q230 100 260 110" fill="none" stroke="#3346a8" stroke-width="2.5" marker-end="url(#fl3)"/>
+        <text x="245" y="80" font-family="sans-serif" font-weight="normal" font-size="12" fill="#3346a8">empiler(5) : recopie</text>
+
+        <text x="350" y="92" font-family="sans-serif" font-weight="normal" font-size="13">capacité 8</text>
+        <g stroke="#4a5170" stroke-width="2">
+          <rect x="190" y="100" width="40" height="36" fill="#dfe5ff"/><rect x="230" y="100" width="40" height="36" fill="#dfe5ff"/>
+          <rect x="270" y="100" width="40" height="36" fill="#dfe5ff"/><rect x="310" y="100" width="40" height="36" fill="#dfe5ff"/>
+          <rect x="350" y="100" width="40" height="36" fill="#ffcb6b"/><rect x="390" y="100" width="40" height="36" fill="#fff"/>
+          <rect x="430" y="100" width="40" height="36" fill="#fff"/><rect x="470" y="100" width="40" height="36" fill="#fff"/>
+        </g>
+        <text x="210" y="124">4</text><text x="250" y="124">8</text><text x="290" y="124">2</text><text x="330" y="124">9</text><text x="370" y="124">5</text>
+      </g>
+    </svg>
+    <figcaption>Figure 2 — Quand le tableau est plein, on alloue un tableau de capacité double, on recopie, puis on empile.</figcaption>
+  </figure>
+
+<pre><code data-lang="c">
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;stdbool.h&gt;
+
+#define CAPACITE_INITIALE 4
+
+typedef struct {
+    int *donnees;    /* tableau alloué sur le tas */
+    int  hauteur;    /* nombre d'éléments */
+    int  capacite;   /* nombre de cases allouées ; invariant : hauteur &lt;= capacite */
+} PileDyn;
+
+static void erreur(const char *message) {
+    fprintf(stderr, "%s\n", message);
+    exit(EXIT_FAILURE);
+}
+
+void pile_init(PileDyn *p) {
+    p-&gt;donnees = malloc(CAPACITE_INITIALE * sizeof(int));
+    if (p-&gt;donnees == NULL) erreur("pile_init : mémoire insuffisante");
+    p-&gt;hauteur  = 0;
+    p-&gt;capacite = CAPACITE_INITIALE;
+}
+
+/* Double la capacité. Coût O(n) : realloc peut devoir recopier les n éléments. */
+static void agrandir(PileDyn *p) {
+    int nouvelle = 2 * p-&gt;capacite;
+    /* On passe par une variable temporaire : si realloc échoue, il renvoie NULL
+       mais l'ancien bloc reste valide ; écrire p-&gt;donnees = realloc(...) le perdrait. */
+    int *t = realloc(p-&gt;donnees, nouvelle * sizeof(int));
+    if (t == NULL) erreur("agrandir : mémoire insuffisante");
+    p-&gt;donnees  = t;
+    p-&gt;capacite = nouvelle;
+}
+
+/* O(1) amorti (voir section suivante) */
+void empiler(PileDyn *p, int x) {
+    if (p-&gt;hauteur == p-&gt;capacite)
+        agrandir(p);
+    p-&gt;donnees[p-&gt;hauteur++] = x;   /* écrit en case hauteur, puis incrémente */
+}
+
+/* O(1) */
+int depiler(PileDyn *p) {
+    if (p-&gt;hauteur == 0) erreur("depiler : pile vide");
+    return p-&gt;donnees[--p-&gt;hauteur]; /* décrémente, puis lit la case */
+}
+
+int sommet(const PileDyn *p) {
+    if (p-&gt;hauteur == 0) erreur("sommet : pile vide");
+    return p-&gt;donnees[p-&gt;hauteur - 1];
+}
+
+bool pile_est_vide(const PileDyn *p) {
+    return p-&gt;hauteur == 0;
+}
+
+/* Libère la mémoire : à appeler quand on n'a plus besoin de la pile. */
+void pile_liberer(PileDyn *p) {
+    free(p-&gt;donnees);
+    p-&gt;donnees  = NULL;
+    p-&gt;hauteur  = 0;
+    p-&gt;capacite = 0;
+}
+
+int main(void) {
+    PileDyn p;
+    pile_init(&amp;p);
+    for (int i = 1; i &lt;= 1000; i++)  /* bien plus que la capacité initiale */
+        empiler(&amp;p, i);
+    printf("sommet = %d, capacite = %d\n", sommet(&amp;p), p.capacite); /* 1000, 1024 */
+    pile_liberer(&amp;p);
+    return 0;
+}
+</code></pre>
+
+  <h2 id="amorti">3.4 Pourquoi doubler ? L'analyse amortie</h2>
+  <p>Un appel à <code>empiler</code> qui déclenche <code>agrandir</code> coûte O(n). Le pire cas d'<em>une</em>
+    opération est donc linéaire. Mais ces appels coûteux sont <strong>rares</strong>. Comptons le coût total de
+    <code>n</code> empilements successifs à partir d'une pile vide de capacité 1 :</p>
+  <ul>
+    <li>chaque empilement écrit 1 case : total <code>n</code> ;</li>
+    <li>les recopies ont lieu quand la taille atteint 1, 2, 4, 8, …, 2<sup>k</sup> &lt; n, et recopient ce nombre d'éléments :
+      total <code>1 + 2 + 4 + … + 2<sup>k</sup> = 2<sup>k+1</sup> − 1 &lt; 2n</code>.</li>
+  </ul>
+  <p>Le coût total est donc inférieur à <code>3n</code> : <strong>en moyenne sur la suite d'opérations</strong>, chaque
+    empilement coûte moins de 3 opérations élémentaires. On dit que <code>empiler</code> est en <strong>O(1) amorti</strong>.</p>
+
+  <div class="encadre definition">
+    <span class="titre-encadre">Coût amorti</span>
+    <p>Le <strong>coût amorti</strong> d'une opération est le coût total d'une suite quelconque de <code>n</code> opérations,
+      dans le pire cas, divisé par <code>n</code>. Contrairement au coût moyen, il ne fait <strong>aucune hypothèse
+      probabiliste</strong> : c'est une garantie sur toute suite d'opérations.</p>
+  </div>
+
+  <div class="encadre attention">
+    <span class="titre-encadre">Piège : agrandir d'une quantité constante</span>
+    <p>Si l'on agrandissait de <code>+10</code> cases au lieu de doubler, il y aurait une recopie toutes les 10 opérations,
+      de taille croissante : le coût total serait de l'ordre de <code>n²/20</code>, soit <strong>O(n) amorti</strong> par
+      opération. C'est l'objet de l'<a href="05-exercices.html#ex5">exercice 5</a>. La croissance doit être
+      <strong>géométrique</strong> (×2, ×1,5…).</p>
+  </div>
+
+  <p>On peut aussi <strong>réduire</strong> le tableau quand il se vide, pour rendre la mémoire. Il faut alors diviser la
+    capacité par 2 lorsque la pile est remplie <strong>au quart</strong> (et non à moitié), sinon une alternance
+    empiler/dépiler autour du seuil provoquerait une recopie à chaque opération.</p>
+
+  <h2 id="chainee">3.5 Liste chaînée (en C)</h2>
+  <p>Chaque élément est rangé dans un <strong>maillon</strong> qui contient la valeur et un pointeur vers le maillon
+    suivant (celui « du dessous »). La pile ne mémorise qu'un pointeur vers le maillon du <strong>sommet</strong>,
+    c'est-à-dire la <strong>tête</strong> de la liste : on empile et on dépile en tête, ce qui ne coûte que
+    quelques affectations de pointeurs.</p>
+
+  <figure class="figure">
+    <svg width="560" height="120" viewBox="0 0 560 120" role="img" aria-label="Liste chaînée : sommet pointe vers 1, qui pointe vers 7, qui pointe vers 3, qui pointe vers NULL">
+      <defs>
+        <marker id="fl4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#1f2330"/>
+        </marker>
+      </defs>
+      <g font-family="monospace" font-size="14" text-anchor="middle">
+        <text x="40" y="35" font-family="sans-serif" font-size="13">sommet</text>
+        <rect x="15" y="45" width="50" height="34" rx="4" fill="#fff" stroke="#4a5170" stroke-width="2"/>
+        <circle cx="40" cy="62" r="4" fill="#1f2330"/>
+        <path d="M44 62 H108" stroke="#1f2330" stroke-width="2" marker-end="url(#fl4)"/>
+
+        <rect x="110" y="45" width="60" height="34" fill="#ffcb6b" stroke="#4a5170" stroke-width="2"/>
+        <rect x="170" y="45" width="40" height="34" fill="#fff" stroke="#4a5170" stroke-width="2"/>
+        <text x="140" y="67" font-weight="bold">1</text>
+        <circle cx="190" cy="62" r="4" fill="#1f2330"/>
+        <path d="M194 62 H253" stroke="#1f2330" stroke-width="2" marker-end="url(#fl4)"/>
+
+        <rect x="255" y="45" width="60" height="34" fill="#dfe5ff" stroke="#4a5170" stroke-width="2"/>
+        <rect x="315" y="45" width="40" height="34" fill="#fff" stroke="#4a5170" stroke-width="2"/>
+        <text x="285" y="67" font-weight="bold">7</text>
+        <circle cx="335" cy="62" r="4" fill="#1f2330"/>
+        <path d="M339 62 H398" stroke="#1f2330" stroke-width="2" marker-end="url(#fl4)"/>
+
+        <rect x="400" y="45" width="60" height="34" fill="#dfe5ff" stroke="#4a5170" stroke-width="2"/>
+        <rect x="460" y="45" width="40" height="34" fill="#fff" stroke="#4a5170" stroke-width="2"/>
+        <text x="430" y="67" font-weight="bold">3</text>
+        <text x="480" y="67" font-size="12">NULL</text>
+
+        <text x="160" y="100" font-family="sans-serif" font-size="12" fill="#5a6072">valeur | suivant</text>
+        <text x="450" y="100" font-family="sans-serif" font-size="12" fill="#5a6072">fond</text>
+      </g>
+    </svg>
+    <figcaption>Figure 3 — La pile 3, 7, 1 (sommet = 1) en représentation chaînée.</figcaption>
+  </figure>
+
+  <p>Empiler <code>x</code> se fait en trois temps : (1) allouer un maillon, (2) le faire pointer vers l'ancien sommet,
+    (3) faire du nouveau maillon le sommet. <strong>L'ordre des étapes (2) et (3) est essentiel</strong> : dans l'ordre
+    inverse, on perdrait l'adresse du reste de la pile.</p>
+
+<pre><code data-lang="c">
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;stdbool.h&gt;
+
+typedef struct Maillon {
+    int valeur;
+    struct Maillon *suivant;   /* maillon situé juste en dessous (NULL pour le fond) */
+} Maillon;
+
+typedef struct {
+    Maillon *sommet;           /* NULL si la pile est vide */
+    int taille;                /* facultatif : permet d'obtenir la taille en O(1) */
+} PileChainee;
+
+void pile_init(PileChainee *p) {
+    p-&gt;sommet = NULL;
+    p-&gt;taille = 0;
+}
+
+bool pile_est_vide(const PileChainee *p) {
+    return p-&gt;sommet == NULL;
+}
+
+/* O(1) : allocation d'un maillon et deux affectations de pointeurs */
+void empiler(PileChainee *p, int x) {
+    Maillon *m = malloc(sizeof *m);     /* (1) nouveau maillon */
+    if (m == NULL) {
+        fprintf(stderr, "empiler : mémoire insuffisante\n");
+        exit(EXIT_FAILURE);
+    }
+    m-&gt;valeur  = x;
+    m-&gt;suivant = p-&gt;sommet;             /* (2) il pointe vers l'ancien sommet */
+    p-&gt;sommet  = m;                     /* (3) il devient le sommet */
+    p-&gt;taille++;
+}
+
+/* O(1). Précondition : pile non vide. */
+int depiler(PileChainee *p) {
+    if (pile_est_vide(p)) {
+        fprintf(stderr, "depiler : pile vide\n");
+        exit(EXIT_FAILURE);
+    }
+    Maillon *m = p-&gt;sommet;   /* on garde l'adresse du maillon à libérer */
+    int x = m-&gt;valeur;        /* on lit la valeur AVANT de libérer */
+    p-&gt;sommet = m-&gt;suivant;   /* le maillon du dessous devient le sommet */
+    free(m);                  /* m ne doit plus être utilisé après cette ligne */
+    p-&gt;taille--;
+    return x;
+}
+
+int sommet(const PileChainee *p) {
+    if (pile_est_vide(p)) {
+        fprintf(stderr, "sommet : pile vide\n");
+        exit(EXIT_FAILURE);
+    }
+    return p-&gt;sommet-&gt;valeur;
+}
+
+/* Libère tous les maillons : O(n) */
+void pile_liberer(PileChainee *p) {
+    while (!pile_est_vide(p))
+        depiler(p);
+}
+
+int main(void) {
+    PileChainee p;
+    pile_init(&amp;p);
+    empiler(&amp;p, 3);
+    empiler(&amp;p, 7);
+    empiler(&amp;p, 1);
+    printf("%d %d\n", depiler(&amp;p), sommet(&amp;p)); /* ordre d'évaluation non spécifié en C ! */
+    pile_liberer(&amp;p);
+    return 0;
+}
+</code></pre>
+
+  <div class="encadre attention">
+    <span class="titre-encadre">Attention à la dernière ligne de <code>main</code></span>
+    <p>En C, l'ordre d'évaluation des arguments d'une fonction <strong>n'est pas spécifié</strong> : le compilateur peut
+      appeler <code>sommet</code> avant <code>depiler</code>, et l'affichage peut être <code>1 7</code> ou <code>1 1</code>.
+      Avec des fonctions qui modifient la pile, on écrit toujours une instruction par opération :
+      <code>int a = depiler(&amp;p); int b = sommet(&amp;p);</code>. Le piège est volontaire — retenez-le !</p>
+  </div>
+
+  <h2 id="python">3.6 En Python</h2>
+  <p>La <code>list</code> de Python est un <strong>tableau dynamique</strong> (comme en 3.3). Ses méthodes
+    <code>append</code> et <code>pop()</code> agissent sur la <strong>fin</strong> de la liste, en O(1) amorti : la fin
+    de la liste sera notre sommet. On encapsule la liste dans une classe pour n'exposer <strong>que</strong> les
+    opérations du TAD.</p>
+
+<pre><code data-lang="python">
+class PileVideError(Exception):
+    """Levée lorsqu'on dépile ou consulte le sommet d'une pile vide."""
+
+
+class Pile:
+    """Pile implémentée par une liste Python ; le sommet est la fin de la liste."""
+
+    def __init__(self):
+        self._elements = []          # le "_" signale un attribut privé : ne pas y toucher de l'extérieur
+
+    def est_vide(self):
+        return len(self._elements) == 0
+
+    def empiler(self, x):
+        self._elements.append(x)     # ajout en fin : O(1) amorti
+
+    def depiler(self):
+        if self.est_vide():
+            raise PileVideError("dépiler une pile vide")
+        return self._elements.pop()  # retrait en fin : O(1)
+
+    def sommet(self):
+        if self.est_vide():
+            raise PileVideError("sommet d'une pile vide")
+        return self._elements[-1]    # dernier élément : O(1)
+
+    def __len__(self):
+        return len(self._elements)   # permet d'écrire len(p)
+
+    def __repr__(self):
+        # Affichage pour le débogage, du fond vers le sommet
+        return "Pile(fond → " + " ".join(map(str, self._elements)) + " ← sommet)"
+</code></pre>
+
+<pre><code data-lang="python">
+&gt;&gt;&gt; p = Pile()
+&gt;&gt;&gt; for c in "abc":
+...     p.empiler(c)
+&gt;&gt;&gt; p
+Pile(fond → a b c ← sommet)
+&gt;&gt;&gt; p.depiler(), p.depiler(), p.sommet()
+('c', 'b', 'a')
+</code></pre>
+
+  <div class="encadre attention">
+    <span class="titre-encadre">Erreur fréquente : utiliser le début de la liste</span>
+    <p><code>liste.insert(0, x)</code> et <code>liste.pop(0)</code> sont en <strong>O(n)</strong>, car tous les éléments
+      doivent être décalés. Une « pile » dont le sommet serait en position 0 rendrait un algorithme linéaire…
+      quadratique ! Le module <code>collections</code> propose aussi <code>deque</code>, efficace aux deux extrémités,
+      utilisable comme pile avec <code>append</code>/<code>pop</code>.</p>
+  </div>
+
+  <p>On peut bien sûr réaliser aussi une pile chaînée en Python, en utilisant des tuples <code>(valeur, suivant)</code>
+    comme maillons :</p>
+
+<pre><code data-lang="python">
+class PileChainee:
+    """Pile chaînée : chaque maillon est un couple (valeur, maillon_du_dessous)."""
+
+    def __init__(self):
+        self._sommet = None          # None représente la pile vide
+        self._taille = 0
+
+    def est_vide(self):
+        return self._sommet is None
+
+    def empiler(self, x):
+        self._sommet = (x, self._sommet)   # nouveau maillon en tête
+        self._taille += 1
+
+    def depiler(self):
+        if self.est_vide():
+            raise PileVideError("dépiler une pile vide")
+        x, self._sommet = self._sommet     # déstructuration du couple
+        self._taille -= 1
+        return x
+
+    def sommet(self):
+        if self.est_vide():
+            raise PileVideError("sommet d'une pile vide")
+        return self._sommet[0]
+
+    def __len__(self):
+        return self._taille
+</code></pre>
+
+  <div class="encadre remarque">
+    <span class="titre-encadre">Persistance gratuite</span>
+    <p>Les tuples étant immuables, deux piles peuvent partager leurs maillons du bas. C'est exactement la vision
+      <strong>fonctionnelle</strong> du chapitre 2 : <code>empiler(p, x)</code> crée une nouvelle pile en O(1) sans
+      détruire <code>p</code>. Les listes d'OCaml fonctionnent ainsi.</p>
+  </div>
+
+  <h2 id="java">3.7 En Java</h2>
+  <p>La bibliothèque standard fournit l'interface <code>Deque</code>, dont <code>ArrayDeque</code> est une implémentation
+    par tableau dynamique circulaire.</p>
+<pre><code data-lang="java">
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+public class ExemplePile {
+    public static void main(String[] args) {
+        Deque&lt;Integer&gt; pile = new ArrayDeque&lt;&gt;();
+        pile.push(3);                       // empiler
+        pile.push(7);
+        System.out.println(pile.peek());    // sommet : 7
+        System.out.println(pile.pop());     // dépiler : 7
+        System.out.println(pile.isEmpty()); // false
+    }
+}
+</code></pre>
+  <div class="encadre remarque">
+    <span class="titre-encadre">Et la classe <code>Stack</code> ?</span>
+    <p>La classe historique <code>java.util.Stack</code> hérite de <code>Vector</code> : elle est synchronisée (donc plus lente)
+      et expose des méthodes qui violent le principe LIFO (accès par indice, insertion au milieu…). La documentation
+      officielle recommande <code>ArrayDeque</code>. Bel exemple de mauvaise conception : une pile ne devrait
+      <strong>pas</strong> offrir plus que son TAD.</p>
+  </div>
+
+  <h2 id="comparaison">3.8 Comparaison des implémentations</h2>
+  <div class="table-scroll">
+  <table>
+    <thead>
+      <tr><th>Critère</th><th>Tableau fixe</th><th>Tableau dynamique</th><th>Liste chaînée</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>empiler</code></td><td class="centre">O(1)</td><td class="centre">O(1) amorti<br><small>O(n) au pire</small></td><td class="centre">O(1)<br><small>+ coût de <code>malloc</code></small></td></tr>
+      <tr><td><code>dépiler</code>, <code>sommet</code>, <code>est_vide</code></td><td class="centre">O(1)</td><td class="centre">O(1)</td><td class="centre">O(1)</td></tr>
+      <tr><td>Capacité</td><td>bornée</td><td>illimitée (mémoire)</td><td>illimitée (mémoire)</td></tr>
+      <tr><td>Mémoire par élément</td><td>1 case (mais tout le tableau réservé)</td><td>1 case + jusqu'à ×2 de cases libres</td><td>valeur + pointeur (+ en-tête d'allocation)</td></tr>
+      <tr><td>Localité mémoire / cache</td><td>excellente</td><td>excellente</td><td>médiocre (maillons dispersés)</td></tr>
+      <tr><td>Temps de chaque opération</td><td>constant garanti</td><td>pics ponctuels (recopie)</td><td>constant garanti</td></tr>
+      <tr><td>Partage / persistance</td><td>non</td><td>non</td><td>oui (version immuable)</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>En pratique, le <strong>tableau dynamique</strong> est le choix par défaut (Python <code>list</code>, Java
+    <code>ArrayDeque</code>, C++ <code>std::vector</code>/<code>std::stack</code>) : il est plus rapide grâce au cache.
+    La liste chaînée est préférable si l'on exige un temps constant <em>garanti</em> à chaque opération (systèmes
+    temps réel) ou une structure persistante.</p>
+
+  <div class="encadre retenir">
+    <span class="titre-encadre">À retenir</span>
+    <ul>
+      <li>Tableau : le sommet est en <strong>fin</strong> de tableau, à l'indice <code>hauteur − 1</code>.</li>
+      <li>Liste chaînée : le sommet est la <strong>tête</strong> de la liste.</li>
+      <li>Toutes les opérations sont en <strong>O(1)</strong> (amorti pour le tableau dynamique).</li>
+      <li>Un tableau dynamique doit croître de façon <strong>géométrique</strong> (doublement) pour garantir O(1) amorti.</li>
+      <li>En C, penser à <strong>libérer</strong> la mémoire et à ne jamais utiliser un maillon après <code>free</code>.</li>
+    </ul>
+  </div>
+
+  <nav class="nav-chapitres">
+    <a href="02-type-abstrait.html">← 2. Le type abstrait</a>
+    <a class="suivant" href="04-applications.html">4. Applications →</a>
+  </nav>
+</main>
+</div>
+
+<footer class="pied">
+  Cours « Les piles » — Licence 2 Informatique · Algorithmique et structures de données
+</footer>
+</body>
+</html>

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4. Applications — Les piles (L2)</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+<header class="entete">
+  <div class="barre">
+    <a class="logo" href="index.html"><span class="logo-icone"><span></span><span></span><span></span></span> Les piles</a>
+    <nav class="principale" aria-label="Navigation principale">
+      <ul>
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="01-notion.html">1. La notion</a></li>
+        <li><a href="02-type-abstrait.html">2. Type abstrait</a></li>
+        <li><a href="03-implementations.html">3. Implémentations</a></li>
+        <li><a href="04-applications.html">4. Applications</a></li>
+        <li><a href="05-exercices.html">5. Exercices</a></li>
+        <li><a href="06-synthese.html">Synthèse</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="conteneur">
+<aside class="sommaire">
+  <h2>Sur cette page</h2>
+  <ol>
+    <li><a href="#parentheses">Parenthésage</a></li>
+    <li><a href="#postfixe">Notation postfixée</a></li>
+    <li><a href="#appels">La pile d'appels</a></li>
+    <li><a href="#derecursivation">Dérécursiver : le DFS</a></li>
+    <li><a href="#annuler">Annuler / rétablir</a></li>
+    <li><a href="#reconnaitre">Reconnaître un problème « de pile »</a></li>
+  </ol>
+</aside>
+
+<main>
+  <h1>4. Applications</h1>
+  <p class="sous-titre">Cinq problèmes classiques où la pile est <em>la</em> bonne structure.</p>
+
+  <div class="encadre remarque">
+    <span class="titre-encadre">Convention</span>
+    <p>Les codes de ce chapitre utilisent la classe <code>Pile</code> (et l'exception <code>PileVideError</code>) écrites en
+      Python au <a href="03-implementations.html#python">chapitre 3</a>. Ils n'utilisent <strong>que</strong> les opérations
+      du TAD : ils fonctionneraient à l'identique avec n'importe quelle autre implémentation.</p>
+  </div>
+
+  <!-- ===================================================== -->
+  <h2 id="parentheses">4.1 Vérifier le parenthésage d'une expression</h2>
+  <p><strong>Problème.</strong> Étant donné un texte contenant des délimiteurs <code>( )</code>, <code>[ ]</code>,
+    <code>{ }</code>, déterminer s'il est <strong>bien parenthésé</strong> : chaque ouvrante est fermée par la fermante
+    du <strong>même type</strong>, et les paires sont correctement <strong>imbriquées</strong>.</p>
+  <ul>
+    <li><code>{ a[i] * (b + c) }</code> <span class="ok">bien parenthésé</span></li>
+    <li><code>( [ ) ]</code> <span class="ko">mal parenthésé</span> : les paires se chevauchent</li>
+    <li><code>( ( )</code> <span class="ko">mal parenthésé</span> : une ouvrante n'est jamais fermée</li>
+    <li><code>( ) )</code> <span class="ko">mal parenthésé</span> : une fermante ne ferme rien</li>
+  </ul>
+
+  <div class="encadre methode">
+    <span class="titre-encadre">Idée</span>
+    <p>La fermante rencontrée doit toujours correspondre à <strong>la dernière ouvrante encore non fermée</strong>.
+      « La dernière… » : c'est le sommet d'une pile ! On empile les ouvrantes ; à chaque fermante, on dépile et on
+      vérifie la correspondance. À la fin, la pile doit être vide.</p>
+  </div>
+
+<pre><code data-lang="python">
+CORRESPONDANCE = {")": "(", "]": "[", "}": "{"}   # fermante -> ouvrante associée
+OUVRANTES = set(CORRESPONDANCE.values())
+
+def bien_parenthese(texte):
+    """Renvoie True si et seulement si les délimiteurs de texte sont bien appariés."""
+    p = Pile()                     # contient les ouvrantes non encore fermées
+    for c in texte:
+        if c in OUVRANTES:
+            p.empiler(c)
+        elif c in CORRESPONDANCE:
+            # Une fermante doit fermer la DERNIÈRE ouvrante non fermée.
+            if p.est_vide():
+                return False       # fermante sans ouvrante : "( ) )"
+            if p.depiler() != CORRESPONDANCE[c]:
+                return False       # mauvais type : "( ]" ou chevauchement "( [ ) ]"
+        # tout autre caractère est ignoré
+    return p.est_vide()            # sinon des ouvrantes restent non fermées : "( ( )"
+</code></pre>
+
+  <p><strong>Complexité.</strong> Chaque caractère donne lieu à au plus une opération de pile en O(1) : le temps est
+    <strong>O(n)</strong>. L'espace est O(n) dans le pire cas (texte composé uniquement d'ouvrantes).</p>
+
+  <div class="interactif" id="demo-parentheses">
+    <p class="titre-interactif">Essayez : vérificateur pas à pas</p>
+    <div class="controles">
+      <input type="text" class="long" value="{ a[i] * (b + c) }" aria-label="Texte à analyser">
+      <button class="btn">Analyser</button>
+    </div>
+    <div class="message"></div>
+    <div class="trace table-scroll"></div>
+  </div>
+
+  <div class="encadre remarque">
+    <span class="titre-encadre">Et avec un seul type de parenthèses ?</span>
+    <p>Avec seulement <code>(</code> et <code>)</code>, un simple <strong>compteur</strong> suffit (+1 pour une ouvrante,
+      −1 pour une fermante ; il ne doit jamais devenir négatif et doit finir à 0). Le compteur n'est rien d'autre que la
+      hauteur d'une pile dont tous les éléments sont identiques. Dès qu'il y a plusieurs types, il faut mémoriser
+      <em>lesquels</em> sont ouverts : la pile devient indispensable.</p>
+  </div>
+
+  <!-- ===================================================== -->
+  <h2 id="postfixe">4.2 Évaluer une expression en notation postfixée</h2>
+  <p>Nous écrivons habituellement les opérations en notation <strong>infixe</strong> : l'opérateur est
+    <em>entre</em> ses opérandes, comme dans <code>(3 + 4) × 2</code>. Cette notation a besoin de parenthèses et de
+    règles de priorité. En notation <strong>postfixée</strong> (ou <em>notation polonaise inverse</em>, NPI), l'opérateur est
+    écrit <strong>après</strong> ses opérandes :</p>
+
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Infixe</th><th>Postfixée</th><th>Valeur</th></tr></thead>
+    <tbody>
+      <tr><td><code>3 + 4</code></td><td><code>3 4 +</code></td><td class="centre">7</td></tr>
+      <tr><td><code>(3 + 4) * 2</code></td><td><code>3 4 + 2 *</code></td><td class="centre">14</td></tr>
+      <tr><td><code>3 + 4 * 2</code></td><td><code>3 4 2 * +</code></td><td class="centre">11</td></tr>
+      <tr><td><code>(5 - 1) * (2 + 3) / 4</code></td><td><code>5 1 - 2 3 + * 4 /</code></td><td class="centre">5</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>La notation postfixée <strong>ne nécessite ni parenthèses ni priorités</strong>, et s'évalue très simplement avec une
+    pile. Elle est utilisée par les calculatrices HP, le langage PostScript, et c'est la forme du code produit par
+    les compilateurs pour les machines à pile (bytecode Java, Python).</p>
+
+  <div class="encadre methode">
+    <span class="titre-encadre">Algorithme d'évaluation</span>
+    <p>On lit les jetons de gauche à droite :</p>
+    <ul>
+      <li>un <strong>nombre</strong> : on l'empile ;</li>
+      <li>un <strong>opérateur</strong> binaire : on dépile l'opérande <strong>droit</strong>, puis l'opérande
+        <strong>gauche</strong>, on calcule, et on empile le résultat.</li>
+    </ul>
+    <p>À la fin, la pile doit contenir <strong>exactement un</strong> élément : la valeur de l'expression.</p>
+  </div>
+
+<pre><code data-lang="python">
+import operator
+
+OPERATIONS = {
+    "+": operator.add,
+    "-": operator.sub,
+    "*": operator.mul,
+    "/": operator.truediv,
+}
+
+def evaluer_postfixe(expression):
+    """Évalue une expression postfixée dont les jetons sont séparés par des espaces.
+    Exemple : evaluer_postfixe("3 4 + 2 *") renvoie 14.0"""
+    p = Pile()
+    for jeton in expression.split():
+        if jeton in OPERATIONS:
+            if len(p) &lt; 2:
+                raise ValueError("opérande manquant pour " + jeton)
+            droite = p.depiler()   # ATTENTION À L'ORDRE : le sommet est l'opérande DROIT
+            gauche = p.depiler()
+            p.empiler(OPERATIONS[jeton](gauche, droite))
+        else:
+            p.empiler(float(jeton))  # lève ValueError si le jeton n'est pas un nombre
+    if len(p) != 1:
+        raise ValueError("expression mal formée : il manque des opérateurs")
+    return p.depiler()
+</code></pre>
+
+  <div class="encadre attention">
+    <span class="titre-encadre">L'ordre des opérandes</span>
+    <p>Pour <code>8 2 -</code>, on empile 8 puis 2 ; le sommet est donc <strong>2</strong>, l'opérande <strong>droit</strong>.
+      Écrire <code>p.depiler() - p.depiler()</code> calculerait <code>2 − 8 = −6</code> au lieu de 6. Pour les
+      opérateurs non commutatifs (<code>-</code>, <code>/</code>), c'est une source d'erreurs fréquente.</p>
+  </div>
+
+  <div class="interactif" id="demo-postfixe">
+    <p class="titre-interactif">Essayez : évaluation pas à pas</p>
+    <div class="controles">
+      <input type="text" class="long" value="5 1 - 2 3 + * 4 /" aria-label="Expression postfixée">
+      <button class="btn" data-action="pas">Pas suivant</button>
+      <button class="btn secondaire" data-action="tout">Tout exécuter</button>
+      <button class="btn secondaire" data-action="reinit">Recommencer</button>
+    </div>
+    <div class="jetons"></div>
+    <div class="postfixe-corps">
+      <div class="pile"></div>
+      <div class="message" style="flex:1 1 260px"></div>
+    </div>
+  </div>
+
+  <p>Comment passer de la notation infixe à la notation postfixée ? Grâce à… une autre pile, qui stocke les opérateurs
+    en attente : c'est l'algorithme de la <strong>gare de triage</strong> de Dijkstra, traité dans
+    l'<a href="05-exercices.html#ex10">exercice 10</a>.</p>
+
+  <!-- ===================================================== -->
+  <h2 id="appels">4.3 La pile d'appels</h2>
+  <p>Lorsqu'une fonction en appelle une autre, l'appelante doit être <strong>suspendue</strong> puis
+    <strong>reprise</strong> exactement là où elle en était, avec ses variables locales intactes. La fonction appelée
+    se termine toujours <strong>avant</strong> l'appelante : le dernier appel commencé est le premier terminé. C'est du LIFO !</p>
+  <p>Chaque appel crée donc un <strong>bloc d'activation</strong> (<em>stack frame</em>) contenant ses paramètres, ses
+    variables locales et l'adresse de retour ; ce bloc est <strong>empilé</strong> sur la <strong>pile d'exécution</strong>
+    à l'appel et <strong>dépilé</strong> au retour.</p>
+
+<pre><code data-lang="python">
+def fact(n):
+    if n == 0:
+        return 1
+    return n * fact(n - 1)   # l'appel fact(n) attend le résultat de fact(n - 1)
+
+print(fact(3))
+</code></pre>
+
+  <figure class="figure">
+    <div class="sequence">
+      <div class="etape"><div class="pile large"><div class="cellule sommet">main</div></div><span class="operation">début</span><span class="resultat"></span></div>
+      <div class="etape"><div class="pile large"><div class="cellule sommet">fact(n=3)</div><div class="cellule">main</div></div><span class="operation">appel fact(3)</span><span class="resultat"></span></div>
+      <div class="etape"><div class="pile large"><div class="cellule sommet">fact(n=2)</div><div class="cellule">fact(n=3) attend</div><div class="cellule">main</div></div><span class="operation">appel fact(2)</span><span class="resultat"></span></div>
+      <div class="etape"><div class="pile large"><div class="cellule sommet">fact(n=0) → 1</div><div class="cellule">fact(n=1) attend</div><div class="cellule">fact(n=2) attend</div><div class="cellule">fact(n=3) attend</div><div class="cellule">main</div></div><span class="operation">appel fact(0)</span><span class="resultat">hauteur maximale</span></div>
+      <div class="etape"><div class="pile large"><div class="cellule sommet">fact(n=1) → 1×1</div><div class="cellule">fact(n=2) attend</div><div class="cellule">fact(n=3) attend</div><div class="cellule">main</div></div><span class="operation">retour de fact(0)</span><span class="resultat"></span></div>
+      <div class="etape"><div class="pile large"><div class="cellule sommet">fact(n=3) → 3×2</div><div class="cellule">main</div></div><span class="operation">retour de fact(2)</span><span class="resultat"></span></div>
+      <div class="etape"><div class="pile large"><div class="cellule sommet">main : affiche 6</div></div><span class="operation">retour de fact(3)</span><span class="resultat"></span></div>
+    </div>
+    <figcaption>Figure 1 — État de la pile d'exécution pendant le calcul de <code>fact(3)</code> (quelques étapes intermédiaires omises).</figcaption>
+  </figure>
+
+  <div class="encadre attention">
+    <span class="titre-encadre">Débordement de pile</span>
+    <p>La pile d'exécution a une taille limitée (souvent 1 à 8 Mo). Une récursion trop profonde — ou infinie, si l'on oublie
+      le cas de base — la fait déborder : <em>Segmentation fault</em> en C, <code>RecursionError: maximum recursion depth
+      exceeded</code> en Python (limite par défaut d'environ 1000 appels), <code>StackOverflowError</code> en Java.
+      C'est la vraie origine du nom <em>stack overflow</em>.</p>
+  </div>
+
+  <h2 id="derecursivation">4.4 Dérécursiver : le parcours en profondeur</h2>
+  <p>Puisque la récursivité repose sur une pile, on peut toujours <strong>remplacer la récursivité par une boucle et une
+    pile explicite</strong> : on parle de <strong>dérécursivation</strong>. Intérêts : ne plus être limité par la taille de la
+    pile d'exécution, et contrôler précisément ce qui est mémorisé.</p>
+  <p>Exemple : le parcours en profondeur (DFS) d'un graphe donné par listes d'adjacence.</p>
+
+  <figure class="figure">
+    <svg width="330" height="190" viewBox="0 0 330 190" role="img" aria-label="Graphe : A relié à B et C ; B relié à D et E ; C relié à F ; E relié à F">
+      <g stroke="#4a5170" stroke-width="2">
+        <line x1="165" y1="30" x2="90" y2="95"/><line x1="165" y1="30" x2="240" y2="95"/>
+        <line x1="90" y1="95" x2="40" y2="160"/><line x1="90" y1="95" x2="140" y2="160"/>
+        <line x1="240" y1="95" x2="260" y2="160"/><line x1="140" y1="160" x2="260" y2="160"/>
+      </g>
+      <g font-family="sans-serif" font-weight="bold" font-size="15" text-anchor="middle">
+        <circle cx="165" cy="30" r="18" fill="#ffcb6b" stroke="#c98a12" stroke-width="2"/><text x="165" y="35">A</text>
+        <circle cx="90" cy="95" r="18" fill="#dfe5ff" stroke="#3346a8" stroke-width="2"/><text x="90" y="100">B</text>
+        <circle cx="240" cy="95" r="18" fill="#dfe5ff" stroke="#3346a8" stroke-width="2"/><text x="240" y="100">C</text>
+        <circle cx="40" cy="160" r="18" fill="#dfe5ff" stroke="#3346a8" stroke-width="2"/><text x="40" y="165">D</text>
+        <circle cx="140" cy="160" r="18" fill="#dfe5ff" stroke="#3346a8" stroke-width="2"/><text x="140" y="165">E</text>
+        <circle cx="260" cy="160" r="18" fill="#dfe5ff" stroke="#3346a8" stroke-width="2"/><text x="260" y="165">F</text>
+      </g>
+    </svg>
+    <figcaption>Figure 2 — Graphe exemple ; le parcours part de A.</figcaption>
+  </figure>
+
+  <div class="deux-colonnes">
+<div>
+<h4>Version récursive</h4>
+<pre><code data-lang="python">
+def dfs_rec(graphe, s, vus, ordre):
+    vus.add(s)
+    ordre.append(s)
+    for v in graphe[s]:
+        if v not in vus:
+            dfs_rec(graphe, v, vus, ordre)
+</code></pre>
+</div>
+<div>
+<h4>Version itérative avec une pile</h4>
+<pre><code data-lang="python">
+def dfs_iter(graphe, depart):
+    vus, ordre = set(), []
+    p = Pile()
+    p.empiler(depart)
+    while not p.est_vide():
+        s = p.depiler()
+        if s in vus:
+            continue          # déjà traité via un autre chemin
+        vus.add(s)
+        ordre.append(s)
+        # on empile les voisins à l'envers pour les
+        # traiter dans le même ordre que la version récursive
+        for v in reversed(graphe[s]):
+            if v not in vus:
+                p.empiler(v)
+    return ordre
+</code></pre>
+</div>
+  </div>
+
+<pre><code data-lang="python">
+graphe = {
+    "A": ["B", "C"], "B": ["A", "D", "E"], "C": ["A", "F"],
+    "D": ["B"],      "E": ["B", "F"],      "F": ["C", "E"],
+}
+print(dfs_iter(graphe, "A"))   # ['A', 'B', 'D', 'E', 'F', 'C']
+</code></pre>
+
+  <div class="encadre remarque">
+    <span class="titre-encadre">Pile et file : une seule ligne de différence</span>
+    <p>Remplacez la pile par une file dans <code>dfs_iter</code> et vous obtenez (à un détail près sur le marquage) un
+      <strong>parcours en largeur</strong> (BFS). Le choix de la structure détermine entièrement l'ordre d'exploration.</p>
+  </div>
+
+  <!-- ===================================================== -->
+  <h2 id="annuler">4.5 Annuler et rétablir</h2>
+  <p>Un éditeur de texte mémorise les états successifs du document. Deux piles suffisent :</p>
+  <ul>
+    <li><strong>pile « annuler »</strong> : les états précédents, le plus récent au sommet ;</li>
+    <li><strong>pile « rétablir »</strong> : les états annulés, que l'on peut restaurer.</li>
+  </ul>
+
+<pre><code data-lang="python">
+class Editeur:
+    def __init__(self):
+        self.texte = ""
+        self._annuler = Pile()     # états antérieurs
+        self._retablir = Pile()    # états annulés
+
+    def ecrire(self, s):
+        self._annuler.empiler(self.texte)   # on sauvegarde l'état courant
+        self.texte += s
+        self._retablir = Pile()  # une nouvelle action rend l'historique "rétablir" caduc
+
+    def annuler(self):
+        if not self._annuler.est_vide():
+            self._retablir.empiler(self.texte)
+            self.texte = self._annuler.depiler()
+
+    def retablir(self):
+        if not self._retablir.est_vide():
+            self._annuler.empiler(self.texte)
+            self.texte = self._retablir.depiler()
+
+e = Editeur()
+e.ecrire("Bon"); e.ecrire("jour"); e.ecrire(" !")
+e.annuler(); e.annuler()
+print(e.texte)      # Bon
+e.retablir()
+print(e.texte)      # Bonjour
+</code></pre>
+  <p>Les deux opérations sont symétriques : ce que l'une dépile, l'autre l'empile. Les logiciels réels empilent plutôt
+    des <em>commandes</em> réversibles (« insérer 4 caractères en position 3 ») que des copies du document entier,
+    pour économiser la mémoire — mais le principe des deux piles est identique.</p>
+
+  <!-- ===================================================== -->
+  <h2 id="reconnaitre">4.6 Reconnaître un problème « de pile »</h2>
+  <div class="encadre methode">
+    <span class="titre-encadre">Les signaux qui doivent vous faire penser à une pile</span>
+    <ul>
+      <li><strong>Imbrication</strong> : structures emboîtées (parenthèses, balises HTML/XML, blocs de code, appels de fonctions).</li>
+      <li><strong>Retour en arrière</strong> : il faut revenir à l'état le plus récent (annuler, backtracking, labyrinthe, navigateur).</li>
+      <li><strong>Inversion</strong> : produire des éléments dans l'ordre inverse de leur lecture.</li>
+      <li><strong>Opérations différées</strong> : on lit un élément qu'on ne peut traiter qu'après avoir vu la suite
+        (opérateurs en attente, éléments « en attente d'un plus grand » — voir l'<a href="05-exercices.html#ex8">exercice 8</a>).</li>
+      <li><strong>Récursivité</strong> que l'on veut rendre itérative.</li>
+    </ul>
+  </div>
+
+  <nav class="nav-chapitres">
+    <a href="03-implementations.html">← 3. Implémentations</a>
+    <a class="suivant" href="05-exercices.html">5. Exercices corrigés →</a>
+  </nav>
+</main>
+</div>
+
+<footer class="pied">
+  Cours « Les piles » — Licence 2 Informatique · Algorithmique et structures de données
+</footer>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Les piles — Cours de structures de données (L2 Informatique)</title>
+  <meta name="description" content="Cours en ligne sur les piles (LIFO) pour la deuxième année de licence d'informatique : notion, type abstrait, implémentations, applications et exercices corrigés.">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+<header class="entete">
+  <div class="barre">
+    <a class="logo" href="index.html"><span class="logo-icone"><span></span><span></span><span></span></span> Les piles</a>
+    <nav class="principale" aria-label="Navigation principale">
+      <ul>
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="01-notion.html">1. La notion</a></li>
+        <li><a href="02-type-abstrait.html">2. Type abstrait</a></li>
+        <li><a href="03-implementations.html">3. Implémentations</a></li>
+        <li><a href="04-applications.html">4. Applications</a></li>
+        <li><a href="05-exercices.html">5. Exercices</a></li>
+        <li><a href="06-synthese.html">Synthèse</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="conteneur sans-sommaire">
+<main>
+
+  <section class="hero">
+    <div>
+      <h1>Les piles</h1>
+      <p class="sous-titre">Une structure de données simple, omniprésente et puissante.<br>
+        Cours d'algorithmique et structures de données — Licence 2 Informatique.</p>
+      <p>« Dernier arrivé, premier servi » : derrière ce principe se cachent la pile d'appels de vos programmes,
+        le bouton <kbd>Ctrl</kbd>+<kbd>Z</kbd> de votre éditeur, l'analyse des expressions par les compilateurs
+        et bien d'autres algorithmes. Ce cours vous guide pas à pas, de l'intuition jusqu'aux applications avancées.</p>
+      <p><a class="btn-lien" href="01-notion.html"><strong>Commencer le cours →</strong></a></p>
+    </div>
+    <svg width="210" height="230" viewBox="0 0 210 230" role="img" aria-label="Illustration : une pile de blocs avec une flèche d'empilement et une flèche de dépilement">
+      <defs>
+        <marker id="fl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#3346a8"/>
+        </marker>
+      </defs>
+      <path d="M45 85 V215 H165 V85" fill="none" stroke="#4a5170" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="55" y="173" width="100" height="34" rx="6" fill="#dfe5ff" stroke="#9aa6e0"/>
+      <text x="105" y="196" text-anchor="middle" font-family="monospace" font-weight="bold" fill="#1f2330">12</text>
+      <rect x="55" y="135" width="100" height="34" rx="6" fill="#dfe5ff" stroke="#9aa6e0"/>
+      <text x="105" y="158" text-anchor="middle" font-family="monospace" font-weight="bold" fill="#1f2330">7</text>
+      <rect x="55" y="97" width="100" height="34" rx="6" fill="#ffcb6b" stroke="#d79c2c"/>
+      <text x="105" y="120" text-anchor="middle" font-family="monospace" font-weight="bold" fill="#1f2330">3</text>
+      <path d="M75 15 V80" stroke="#3346a8" stroke-width="3" marker-end="url(#fl)"/>
+      <text x="70" y="40" text-anchor="end" font-size="13" fill="#3346a8">empiler</text>
+      <path d="M135 80 V15" stroke="#3346a8" stroke-width="3" marker-end="url(#fl)"/>
+      <text x="141" y="40" font-size="13" fill="#3346a8">dépiler</text>
+      <text x="172" y="118" font-size="12" fill="#b85c00">← sommet</text>
+    </svg>
+  </section>
+
+  <div class="objectifs">
+    <h2>Objectifs du cours</h2>
+    <p>À l'issue de ce cours, vous serez capable de :</p>
+    <ul>
+      <li>expliquer le principe <strong>LIFO</strong> et le vocabulaire associé aux piles ;</li>
+      <li>spécifier une pile comme <strong>type abstrait de données</strong> (signature, préconditions, axiomes) ;</li>
+      <li><strong>implémenter</strong> une pile avec un tableau (fixe ou dynamique) et avec une liste chaînée, en C et en Python ;</li>
+      <li>analyser la <strong>complexité</strong> des opérations, y compris en coût amorti ;</li>
+      <li>reconnaître et résoudre des problèmes classiques <strong>à l'aide d'une pile</strong> : parenthésage, expressions, récursivité, parcours, annulation…</li>
+    </ul>
+  </div>
+
+  <div class="encadre remarque">
+    <span class="titre-encadre">Prérequis</span>
+    <p>Bases de la programmation impérative (variables, boucles, fonctions), tableaux, notions de pointeurs et d'allocation
+      dynamique en C, classes simples en Python, notation <code>O(·)</code> pour la complexité.</p>
+  </div>
+
+  <h2>Plan du cours</h2>
+  <p>Les chapitres sont conçus pour être lus dans l'ordre : chacun s'appuie sur le précédent.</p>
+
+  <div class="cartes">
+    <a class="carte" href="01-notion.html">
+      <span class="num">1</span>
+      <h3>La notion de pile</h3>
+      <p>Intuition, principe LIFO, vocabulaire, exemples de la vie courante et de l'informatique.</p>
+    </a>
+    <a class="carte" href="02-type-abstrait.html">
+      <span class="num">2</span>
+      <h3>Le type abstrait Pile</h3>
+      <p>Signature, préconditions, axiomes, versions fonctionnelle et impérative. Simulateur interactif.</p>
+    </a>
+    <a class="carte" href="03-implementations.html">
+      <span class="num">3</span>
+      <h3>Implémentations</h3>
+      <p>Tableau fixe, tableau dynamique, liste chaînée. Code C et Python commenté, complexité amortie.</p>
+    </a>
+    <a class="carte" href="04-applications.html">
+      <span class="num">4</span>
+      <h3>Applications</h3>
+      <p>Parenthésage, notation polonaise inverse, pile d'appels, parcours en profondeur, annuler/rétablir.</p>
+    </a>
+    <a class="carte" href="05-exercices.html">
+      <span class="num">5</span>
+      <h3>Exercices corrigés</h3>
+      <p>Onze exercices progressifs (★ à ★★★) avec indices et corrigés détaillés.</p>
+    </a>
+    <a class="carte" href="06-synthese.html">
+      <span class="num">✓</span>
+      <h3>Fiche de synthèse</h3>
+      <p>L'essentiel sur une page, pour réviser avant l'examen, et un quiz final.</p>
+    </a>
+  </div>
+
+  <h2>Comment utiliser ce site</h2>
+  <ul>
+    <li>Les <strong>encadrés colorés</strong> signalent les définitions <span class="etiquette">bleu</span>, les points à retenir
+      <span class="etiquette">vert</span>, les pièges <span class="etiquette">orange</span> et les méthodes <span class="etiquette">violet</span>.</li>
+    <li>Les blocs <strong>▶ interactifs</strong> permettent de manipuler une pile directement dans le navigateur : n'hésitez pas à expérimenter.</li>
+    <li>Les exemples de code sont donnés en <strong>Python</strong> (pour la clarté des algorithmes) et en <strong>C</strong>
+      (pour comprendre la gestion de la mémoire). Chaque bloc possède un bouton « Copier ».</li>
+    <li>Dans les exercices, <strong>cherchez d'abord par vous-même</strong> ; ouvrez l'indice, puis seulement ensuite le corrigé.</li>
+  </ul>
+
+</main>
+</div>
+
+<footer class="pied">
+  Cours « Les piles » — Licence 2 Informatique · Algorithmique et structures de données
+</footer>
+
+</body>
+</html>

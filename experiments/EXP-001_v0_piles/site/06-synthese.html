@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fiche de synthèse — Les piles (L2)</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+<header class="entete">
+  <div class="barre">
+    <a class="logo" href="index.html"><span class="logo-icone"><span></span><span></span><span></span></span> Les piles</a>
+    <nav class="principale" aria-label="Navigation principale">
+      <ul>
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="01-notion.html">1. La notion</a></li>
+        <li><a href="02-type-abstrait.html">2. Type abstrait</a></li>
+        <li><a href="03-implementations.html">3. Implémentations</a></li>
+        <li><a href="04-applications.html">4. Applications</a></li>
+        <li><a href="05-exercices.html">5. Exercices</a></li>
+        <li><a href="06-synthese.html">Synthèse</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="conteneur sans-sommaire">
+<main>
+  <h1>Fiche de synthèse</h1>
+  <p class="sous-titre">L'essentiel du cours sur une page — imprimable (<kbd>Ctrl</kbd>+<kbd>P</kbd>).</p>
+
+  <div class="deux-colonnes">
+    <div class="encadre definition">
+      <span class="titre-encadre">Définition</span>
+      <p>Collection où insertions et suppressions se font au <strong>sommet</strong>.
+        Principe <strong>LIFO</strong> : dernier entré, premier sorti. Une pile <strong>inverse</strong> l'ordre.</p>
+    </div>
+    <div class="encadre definition">
+      <span class="titre-encadre">Axiomes</span>
+      <div class="axiome" style="margin:0">est_vide(pile_vide)     = vrai
+est_vide(empiler(p, x)) = faux
+sommet(empiler(p, x))   = x
+dépiler(empiler(p, x))  = p</div>
+      <p style="margin:.4rem 0 0"><small>Préconditions : <code>dépiler</code> et <code>sommet</code> exigent une pile non vide.</small></p>
+    </div>
+  </div>
+
+  <h2>Opérations et complexités</h2>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Opération</th><th>Python (<code>list</code>)</th><th>Java (<code>ArrayDeque</code>)</th><th>Tableau (C)</th><th>Liste chaînée (C)</th></tr></thead>
+    <tbody>
+      <tr><td>empiler</td><td><code>l.append(x)</code></td><td><code>d.push(x)</code></td><td>O(1) amorti*</td><td>O(1)</td></tr>
+      <tr><td>dépiler</td><td><code>l.pop()</code></td><td><code>d.pop()</code></td><td>O(1)</td><td>O(1)</td></tr>
+      <tr><td>sommet</td><td><code>l[-1]</code></td><td><code>d.peek()</code></td><td>O(1)</td><td>O(1)</td></tr>
+      <tr><td>est vide</td><td><code>not l</code></td><td><code>d.isEmpty()</code></td><td>O(1)</td><td>O(1)</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><small>* O(1) au pire avec un tableau de taille fixe (mais capacité bornée) ; O(1) amorti avec un tableau dynamique
+    à croissance <strong>géométrique</strong> (doublement).</small></p>
+
+  <h2>Implémentations en un coup d'œil</h2>
+  <div class="deux-colonnes">
+    <div>
+      <h4>Tableau</h4>
+      <ul>
+        <li>éléments dans <code>t[0 .. h−1]</code>, sommet en <code>t[h−1]</code> ;</li>
+        <li>empiler : <code>t[h] = x; h++</code> ; dépiler : <code>h--; return t[h]</code> ;</li>
+        <li>plein → doubler la capacité ; au quart → la diviser par 2.</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Liste chaînée</h4>
+      <ul>
+        <li>sommet = tête de liste ;</li>
+        <li>empiler : <code>m-&gt;suivant = sommet; sommet = m</code> (dans cet ordre !) ;</li>
+        <li>dépiler : lire la valeur, avancer le sommet, puis <code>free</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Schémas d'algorithmes à connaître</h2>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Problème</th><th>Ce que contient la pile</th><th>Idée clé</th><th>Coût</th></tr></thead>
+    <tbody>
+      <tr><td>Parenthésage</td><td>ouvrantes non fermées</td><td>une fermante doit correspondre au sommet ; pile vide à la fin</td><td>O(n)</td></tr>
+      <tr><td>Évaluation postfixée</td><td>valeurs calculées</td><td>opérateur : dépiler <em>droite</em> puis <em>gauche</em>, empiler le résultat</td><td>O(n)</td></tr>
+      <tr><td>Infixe → postfixe</td><td>opérateurs en attente</td><td>dépiler les opérateurs de priorité ≥ avant d'empiler</td><td>O(n)</td></tr>
+      <tr><td>Récursivité / DFS</td><td>tâches restant à faire</td><td>empiler les sous-tâches (à l'envers pour garder l'ordre)</td><td>O(n + m)</td></tr>
+      <tr><td>Annuler / rétablir</td><td>états passés / annulés</td><td>deux piles symétriques ; une nouvelle action vide « rétablir »</td><td>O(1) par action</td></tr>
+      <tr><td>Suivant plus grand</td><td>indices en attente (valeurs décroissantes)</td><td>pile monotone : chaque indice entre et sort une fois</td><td>O(n)</td></tr>
+      <tr><td>File avec 2 piles</td><td>entrée / sortie</td><td>transvaser seulement quand « sortie » est vide</td><td>O(1) amorti</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="encadre attention">
+    <span class="titre-encadre">Pièges classiques</span>
+    <ul>
+      <li>Dépiler sans avoir testé <code>est_vide()</code>.</li>
+      <li>Inverser les opérandes d'un opérateur non commutatif (<code>a - b</code> : <code>b</code> est au sommet).</li>
+      <li>Oublier de vérifier que la pile est vide à la fin (parenthésage, expression postfixée).</li>
+      <li>En Python : utiliser <code>insert(0, x)</code> / <code>pop(0)</code> (O(n)) au lieu de <code>append</code> / <code>pop()</code>.</li>
+      <li>En C : utiliser un maillon après <code>free</code>, perdre le reste de la liste en inversant deux affectations,
+        oublier de libérer la pile, écrire <code>f(depiler(&amp;p), depiler(&amp;p))</code> (ordre d'évaluation non spécifié).</li>
+      <li>Agrandir un tableau dynamique d'une quantité <strong>constante</strong> : O(n) amorti au lieu de O(1).</li>
+    </ul>
+  </div>
+
+  <h2>Quiz final</h2>
+
+  <div class="quiz" data-reponse="b">
+    <p class="question">1. Quelle est la valeur de l'expression postfixée <code>6 2 / 3 -</code> ?</p>
+    <ul>
+      <li><button class="choix" data-choix="a">−3</button></li>
+      <li><button class="choix" data-choix="b">0</button></li>
+      <li><button class="choix" data-choix="c">6</button></li>
+      <li><button class="choix" data-choix="d">−0,5</button></li>
+    </ul>
+    <p class="retour" data-explication="6 / 2 = 3, puis 3 − 3 = 0."></p>
+  </div>
+
+  <div class="quiz" data-reponse="c">
+    <p class="question">2. Quelle est la forme postfixée de <code>a * (b + c) - d</code> ?</p>
+    <ul>
+      <li><button class="choix" data-choix="a"><code>a b c * + d -</code></button></li>
+      <li><button class="choix" data-choix="b"><code>a b * c + d -</code></button></li>
+      <li><button class="choix" data-choix="c"><code>a b c + * d -</code></button></li>
+      <li><button class="choix" data-choix="d"><code>a b c d + * -</code></button></li>
+    </ul>
+    <p class="retour" data-explication="b + c devient « b c + », multiplié par a : « a b c + * », puis on soustrait d : « a b c + * d - »."></p>
+  </div>
+
+  <div class="quiz" data-reponse="a">
+    <p class="question">3. On empile n éléments dans un tableau dynamique qui double sa capacité quand il est plein. Le coût total est :</p>
+    <ul>
+      <li><button class="choix" data-choix="a">Θ(n)</button></li>
+      <li><button class="choix" data-choix="b">Θ(n log n)</button></li>
+      <li><button class="choix" data-choix="c">Θ(n²)</button></li>
+    </ul>
+    <p class="retour" data-explication="Les recopies coûtent 1 + 2 + 4 + … &lt; 2n ; avec les n écritures, le total est inférieur à 3n."></p>
+  </div>
+
+  <div class="quiz" data-reponse="d">
+    <p class="question">4. Lequel de ces textes est bien parenthésé ?</p>
+    <ul>
+      <li><button class="choix" data-choix="a"><code>( [ ) ]</code></button></li>
+      <li><button class="choix" data-choix="b"><code>{ ( ) ] }</code></button></li>
+      <li><button class="choix" data-choix="c"><code>) ( </code></button></li>
+      <li><button class="choix" data-choix="d"><code>[ ( { } ) ( ) ]</code></button></li>
+    </ul>
+    <p class="retour" data-explication="Chaque fermante y correspond à la dernière ouvrante non fermée, et la pile est vide à la fin."></p>
+  </div>
+
+  <div class="quiz" data-reponse="b">
+    <p class="question">5. Dans une pile chaînée, pourquoi place-t-on le sommet en <em>tête</em> de liste plutôt qu'en queue ?</p>
+    <ul>
+      <li><button class="choix" data-choix="a">Pour économiser de la mémoire.</button></li>
+      <li><button class="choix" data-choix="b">Parce que supprimer en queue d'une liste simplement chaînée demande de trouver l'avant-dernier maillon, en O(n).</button></li>
+      <li><button class="choix" data-choix="c">C'est une simple convention, sans conséquence.</button></li>
+    </ul>
+    <p class="retour" data-explication="En tête, ajout et suppression ne demandent que de modifier le pointeur de tête : O(1)."></p>
+  </div>
+
+  <div class="quiz" data-reponse="c">
+    <p class="question">6. Une file réalisée avec deux piles a des opérations en :</p>
+    <ul>
+      <li><button class="choix" data-choix="a">O(1) au pire pour toutes les opérations</button></li>
+      <li><button class="choix" data-choix="b">O(n) amorti pour défiler</button></li>
+      <li><button class="choix" data-choix="c">O(1) amorti, mais O(n) au pire pour un défilement isolé</button></li>
+    </ul>
+    <p class="retour" data-explication="Un défilement qui transvase coûte O(n), mais chaque élément n'est transvasé qu'une seule fois au cours de sa vie."></p>
+  </div>
+
+  <nav class="nav-chapitres">
+    <a href="05-exercices.html">← 5. Exercices corrigés</a>
+    <a class="suivant" href="index.html">Retour à l'accueil ↑</a>
+  </nav>
+</main>
+</div>
+
+<footer class="pied">
+  Cours « Les piles » — Licence 2 Informatique · Algorithmique et structures de données
+</footer>
+</body>
+</html>

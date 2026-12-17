@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2. Le type abstrait Pile — Les piles (L2)</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+<header class="entete">
+  <div class="barre">
+    <a class="logo" href="index.html"><span class="logo-icone"><span></span><span></span><span></span></span> Les piles</a>
+    <nav class="principale" aria-label="Navigation principale">
+      <ul>
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="01-notion.html">1. La notion</a></li>
+        <li><a href="02-type-abstrait.html">2. Type abstrait</a></li>
+        <li><a href="03-implementations.html">3. Implémentations</a></li>
+        <li><a href="04-applications.html">4. Applications</a></li>
+        <li><a href="05-exercices.html">5. Exercices</a></li>
+        <li><a href="06-synthese.html">Synthèse</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="conteneur">
+<aside class="sommaire">
+  <h2>Sur cette page</h2>
+  <ol>
+    <li><a href="#tad">Qu'est-ce qu'un TAD ?</a></li>
+    <li><a href="#signature">Signature</a></li>
+    <li><a href="#preconditions">Préconditions</a></li>
+    <li><a href="#axiomes">Axiomes</a></li>
+    <li><a href="#imperatif">Version impérative</a></li>
+    <li><a href="#interface">Interface en Python</a></li>
+    <li><a href="#erreurs">Gérer les erreurs</a></li>
+    <li><a href="#simulateur">Simulateur</a></li>
+  </ol>
+</aside>
+
+<main>
+  <h1>2. Le type abstrait Pile</h1>
+  <p class="sous-titre">Décrire <em>ce que fait</em> une pile, indépendamment de <em>comment</em> elle est programmée.</p>
+
+  <h2 id="tad">2.1 Qu'est-ce qu'un type abstrait de données ?</h2>
+  <div class="encadre definition">
+    <span class="titre-encadre">Définition</span>
+    <p>Un <strong>type abstrait de données</strong> (TAD) est la description d'un ensemble de valeurs et des
+      <strong>opérations</strong> qui les manipulent, par leur seul <strong>comportement</strong>, sans aucune référence
+      à leur représentation en mémoire.</p>
+  </div>
+  <p>Cette séparation entre <strong>interface</strong> (le « contrat ») et <strong>implémentation</strong> (le code)
+    a des avantages majeurs :</p>
+  <ul>
+    <li>l'utilisateur d'une pile n'a pas besoin de savoir si elle est codée avec un tableau ou une liste chaînée ;</li>
+    <li>on peut <strong>changer d'implémentation</strong> sans modifier le code qui utilise la pile ;</li>
+    <li>on peut <strong>raisonner</strong> et <strong>prouver</strong> des propriétés des algorithmes à partir du seul contrat.</li>
+  </ul>
+  <p>Une spécification de TAD comporte trois parties : la <strong>signature</strong>, les <strong>préconditions</strong>
+    et les <strong>axiomes</strong>.</p>
+
+  <h2 id="signature">2.2 Signature</h2>
+  <p>La signature indique les types utilisés et le profil (types des arguments et du résultat) de chaque opération.
+    On note <code>E</code> le type des éléments (entiers, caractères… la pile est <strong>générique</strong>).</p>
+
+  <div class="axiome"><strong>Type</strong>     Pile(E)
+<strong>Utilise</strong>  E, Booléen
+<strong>Opérations</strong>
+  pile_vide :           → Pile      <span class="c">— constructeur : crée une pile vide</span>
+  empiler   : Pile × E  → Pile      <span class="c">— constructeur : ajoute x au sommet</span>
+  dépiler   : Pile      → Pile      <span class="c">— modificateur : retire le sommet</span>
+  sommet    : Pile      → E         <span class="c">— observateur  : lit le sommet</span>
+  est_vide  : Pile      → Booléen   <span class="c">— observateur</span></div>
+
+  <div class="encadre remarque">
+    <span class="titre-encadre">Constructeurs, modificateurs, observateurs</span>
+    <p>Toute pile peut s'écrire en n'utilisant que <code>pile_vide</code> et <code>empiler</code> : par exemple la pile
+      contenant 3 (fond) puis 7 (sommet) est <code>empiler(empiler(pile_vide, 3), 7)</code>. Ce sont les
+      <strong>constructeurs</strong>. Les autres opérations se définissent en disant ce qu'elles font sur ces
+      constructeurs : c'est le rôle des axiomes.</p>
+  </div>
+
+  <h2 id="preconditions">2.3 Préconditions</h2>
+  <p>Certaines opérations sont <strong>partielles</strong> : elles n'ont pas de sens pour toutes les piles.</p>
+  <div class="axiome">dépiler(p) est défini si et seulement si est_vide(p) = faux
+sommet(p)  est défini si et seulement si est_vide(p) = faux</div>
+  <p>Une précondition est une <strong>obligation pour l'appelant</strong> : c'est à celui qui utilise la pile de
+    vérifier (ou de savoir) qu'elle n'est pas vide avant de dépiler. Ce que fait l'implémentation si la précondition
+    est violée (exception, arrêt du programme, comportement indéfini…) est un choix technique discuté en
+    <a href="#erreurs">2.7</a>.</p>
+
+  <h2 id="axiomes">2.4 Axiomes</h2>
+  <p>Les axiomes sont des équations qui définissent <strong>sans ambiguïté</strong> le comportement des opérations.
+    Pour toute pile <code>p</code> et tout élément <code>x</code> :</p>
+  <div class="axiome">(A1)  est_vide(pile_vide)      = vrai
+(A2)  est_vide(empiler(p, x))  = faux
+(A3)  sommet(empiler(p, x))    = x
+(A4)  dépiler(empiler(p, x))   = p</div>
+  <p>Ces quatre lignes suffisent à caractériser une pile ! L'axiome (A3) dit que le sommet est le dernier élément empilé,
+    et (A4) dit que dépiler <strong>annule exactement</strong> le dernier empilement : c'est le principe LIFO écrit
+    formellement. Il n'y a pas d'axiome pour <code>sommet(pile_vide)</code> ni <code>dépiler(pile_vide)</code> :
+    ces termes sont exclus par les préconditions.</p>
+
+  <h3>Exemple : calculer avec les axiomes</h3>
+  <p>Que vaut <code>sommet(dépiler(empiler(empiler(pile_vide, 3), 7)))</code> ? On pose <code>p₀ = empiler(pile_vide, 3)</code>.</p>
+  <div class="axiome">  sommet(dépiler(empiler(p₀, 7)))
+= sommet(p₀)                        <span class="c">par (A4)</span>
+= sommet(empiler(pile_vide, 3))     <span class="c">par définition de p₀</span>
+= 3                                 <span class="c">par (A3)</span></div>
+  <p>Ce raisonnement purement symbolique ne dépend d'aucune implémentation : <strong>toute</strong> implémentation
+    correcte d'une pile doit donner 3.</p>
+
+  <div class="encadre methode">
+    <span class="titre-encadre">Opérations dérivées</span>
+    <p>On peut définir de nouvelles opérations à partir des axiomes. Par exemple la hauteur :</p>
+    <div class="axiome" style="margin-bottom:0">hauteur(pile_vide)      = 0
+hauteur(empiler(p, x))  = 1 + hauteur(p)</div>
+  </div>
+
+  <h2 id="imperatif">2.5 Version fonctionnelle et version impérative</h2>
+  <p>Dans la spécification ci-dessus, les opérations <strong>renvoient une nouvelle pile</strong> : c'est le point
+    de vue <strong>fonctionnel</strong> (ou <em>persistant</em>), naturel en OCaml ou Haskell. En programmation impérative
+    (C, Python, Java), on préfère presque toujours une pile <strong>mutable</strong> qui est <strong>modifiée en place</strong>.</p>
+
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Opération</th><th>Vision fonctionnelle</th><th>Vision impérative (celle de ce cours)</th></tr></thead>
+    <tbody>
+      <tr><td>Créer</td><td><code>p = pile_vide</code></td><td><code>p = Pile()</code> — crée une pile vide</td></tr>
+      <tr><td>Empiler</td><td><code>p2 = empiler(p, x)</code> — <code>p</code> est inchangée</td><td><code>p.empiler(x)</code> — modifie <code>p</code>, ne renvoie rien</td></tr>
+      <tr><td>Dépiler</td><td><code>p2 = dépiler(p)</code></td><td><code>x = p.depiler()</code> — modifie <code>p</code> <strong>et renvoie</strong> l'ancien sommet</td></tr>
+      <tr><td>Sommet</td><td><code>sommet(p)</code></td><td><code>p.sommet()</code></td></tr>
+      <tr><td>Tester</td><td><code>est_vide(p)</code></td><td><code>p.est_vide()</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>En impératif, il est pratique que <code>dépiler</code> <strong>renvoie</strong> l'élément retiré : on écrit
+    <code>x = p.depiler()</code> au lieu de <code>x = p.sommet(); p.depiler()</code>.</p>
+
+  <h2 id="interface">2.6 L'interface en Python</h2>
+  <p>Voici le contrat que respecteront toutes nos implémentations Python. Les <em>docstrings</em> reprennent
+    les préconditions et les axiomes. Le <a href="03-implementations.html">chapitre 3</a> fournira le code.</p>
+
+<pre><code data-lang="python">
+class Pile:
+    """Pile (LIFO) d'éléments quelconques, modifiée en place."""
+
+    def __init__(self):
+        """Crée une pile vide."""
+
+    def est_vide(self):
+        """Renvoie True si et seulement si la pile ne contient aucun élément."""
+
+    def empiler(self, x):
+        """Ajoute x au sommet de la pile.
+        Après l'appel : self.sommet() == x et la pile n'est pas vide."""
+
+    def depiler(self):
+        """Retire l'élément du sommet et le renvoie.
+        Précondition : la pile n'est pas vide (sinon PileVideError).
+        Après p.empiler(x), l'appel p.depiler() renvoie x et remet p dans son état initial."""
+
+    def sommet(self):
+        """Renvoie l'élément du sommet SANS le retirer.
+        Précondition : la pile n'est pas vide (sinon PileVideError)."""
+
+    def __len__(self):
+        """Renvoie le nombre d'éléments (opération pratique, hors TAD minimal)."""
+</code></pre>
+
+  <p>Et un exemple d'utilisation, qui ne dépend que de ce contrat :</p>
+<pre><code data-lang="python">
+p = Pile()
+for x in [3, 7, 1]:
+    p.empiler(x)       # pile (fond → sommet) : 3 7 1
+print(p.depiler())     # 1     pile : 3 7
+print(p.sommet())      # 7     pile inchangée : 3 7
+p.empiler(5)           #       pile : 3 7 5
+while not p.est_vide():
+    print(p.depiler()) # 5 puis 7 puis 3
+</code></pre>
+
+  <h2 id="erreurs">2.7 Que faire quand une précondition est violée ?</h2>
+  <p>Trois stratégies coexistent dans les bibliothèques réelles :</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Stratégie</th><th>Exemple</th><th>Avantages</th><th>Inconvénients</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Lever une exception</strong></td><td>Python <code>list.pop()</code> → <code>IndexError</code> ; Java <code>ArrayDeque.pop()</code> → <code>NoSuchElementException</code></td>
+        <td>Erreur signalée immédiatement, au bon endroit ; peut être rattrapée.</td><td>Léger coût ; il faut documenter l'exception.</td></tr>
+      <tr><td><strong>Renvoyer une valeur spéciale</strong></td><td>Java <code>ArrayDeque.poll()</code> → <code>null</code></td>
+        <td>Pas d'exception à gérer.</td><td>L'appelant peut oublier de tester ; la valeur spéciale ne doit pas être un élément légitime.</td></tr>
+      <tr><td><strong>Arrêter le programme / comportement indéfini</strong></td><td>C : <code>assert</code>, <code>exit</code>, ou rien du tout</td>
+        <td>Aucun coût si l'on ne vérifie pas.</td><td>Sans vérification, lecture d'une case mémoire invalide : bug silencieux et dangereux.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="encadre attention">
+    <span class="titre-encadre">Bonne pratique</span>
+    <p>Dans un algorithme, <strong>ne comptez jamais</strong> sur l'erreur levée par <code>depiler</code> pour détecter
+      une situation normale : testez <code>est_vide()</code> explicitement. L'exception sert à signaler un
+      <strong>bug</strong>, pas à piloter la logique du programme.</p>
+  </div>
+
+  <h2 id="simulateur">2.8 Simulateur interactif</h2>
+  <p>Manipulez une pile pour vous approprier les opérations. Tapez une valeur (ou laissez vide pour un numéro automatique)
+    puis empilez. Essayez de dépiler une pile vide, ou de dépasser la capacité de 8 éléments.</p>
+
+  <div class="interactif" id="simulateur">
+    <p class="titre-interactif">Simulateur de pile</p>
+    <div class="controles">
+      <input type="text" id="simu-valeur" class="court" placeholder="valeur" maxlength="6" aria-label="Valeur à empiler">
+      <button class="btn" data-op="empiler">empiler(x)</button>
+      <button class="btn" data-op="depiler">dépiler()</button>
+      <button class="btn secondaire" data-op="sommet">sommet()</button>
+      <button class="btn secondaire" data-op="est_vide">est_vide()</button>
+      <button class="btn secondaire" data-op="reinit">Réinitialiser</button>
+    </div>
+    <div class="simu-corps">
+      <div class="zone-pile">
+        <div class="pile" aria-live="polite"></div>
+        <small class="infos-pile"></small>
+      </div>
+      <ol class="journal" aria-label="Journal des opérations"></ol>
+    </div>
+  </div>
+
+  <div class="encadre retenir">
+    <span class="titre-encadre">À retenir</span>
+    <ul>
+      <li>Un TAD sépare le <strong>contrat</strong> (ce que font les opérations) de l'<strong>implémentation</strong>.</li>
+      <li>Le TAD Pile : <code>pile_vide</code>, <code>empiler</code>, <code>dépiler</code>, <code>sommet</code>, <code>est_vide</code>.</li>
+      <li>Préconditions : <code>dépiler</code> et <code>sommet</code> exigent une pile <strong>non vide</strong>.</li>
+      <li>Axiomes clés : <code>sommet(empiler(p, x)) = x</code> et <code>dépiler(empiler(p, x)) = p</code>.</li>
+      <li>En impératif, la pile est modifiée en place et <code>depiler()</code> renvoie l'élément retiré.</li>
+    </ul>
+  </div>
+
+  <h2>Testez-vous</h2>
+  <div class="quiz" data-reponse="b">
+    <p class="question">Q1. D'après les axiomes, que vaut <code>est_vide(dépiler(empiler(pile_vide, 4)))</code> ?</p>
+    <ul>
+      <li><button class="choix" data-choix="a">faux</button></li>
+      <li><button class="choix" data-choix="b">vrai</button></li>
+      <li><button class="choix" data-choix="c">non défini</button></li>
+    </ul>
+    <p class="retour" data-explication="Par (A4), dépiler(empiler(pile_vide, 4)) = pile_vide, puis par (A1) est_vide(pile_vide) = vrai."></p>
+  </div>
+  <div class="quiz" data-reponse="c">
+    <p class="question">Q2. Le terme <code>sommet(dépiler(empiler(pile_vide, 4)))</code> est-il valide ?</p>
+    <ul>
+      <li><button class="choix" data-choix="a">Oui, il vaut 4.</button></li>
+      <li><button class="choix" data-choix="b">Oui, il vaut 0.</button></li>
+      <li><button class="choix" data-choix="c">Non : il revient à sommet(pile_vide), qui viole la précondition.</button></li>
+    </ul>
+    <p class="retour" data-explication="dépiler(empiler(pile_vide, 4)) = pile_vide, et sommet n'est pas défini sur la pile vide."></p>
+  </div>
+
+  <nav class="nav-chapitres">
+    <a href="01-notion.html">← 1. La notion de pile</a>
+    <a class="suivant" href="03-implementations.html">3. Implémentations →</a>
+  </nav>
+</main>
+</div>
+
+<footer class="pied">
+  Cours « Les piles » — Licence 2 Informatique · Algorithmique et structures de données
+</footer>
+</body>
+</html>

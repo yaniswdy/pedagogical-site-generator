@@ -54,3 +54,20 @@ Une entrée par séance : ce qui a été fait, appris, décidé, et ce qui reste
 **Reste à faire avant la phase 2**
 - Test de validation de l'environnement contrôlé (ADR-005), sans génération de site. Partie 1 (sans connexion) faite : outils disponibles, configuration isolée, plugins personnels absents ([environnement.md](environnement.md) §5). Partie 2 en attente de la connexion au compte dans le dossier dédié.
 - Environnement expérimental validé par l'étudiant le 18/12/2026 : la phase 2 peut commencer.
+
+## 18/12/2026 — Phase 2 : baseline v0
+
+**Fait**
+- [ADR-007](decisions/ADR-007-effort-et-permissions-des-essais.md) : effort `medium` et permissions (écriture de fichiers + gcc, javac, java, python) fixés pour tous les essais.
+- Script [outils/verifier_site.py](../outils/verifier_site.py) (T1, T2, T3, présence G2/G4/U5, extraction des blocs de code).
+- [EXP-001](../experiments/EXP-001_v0_piles/) — v0, piles : 13 min 50 s, environ 106 000 tokens de sortie. Premier lancement interrompu par l'application hôte, relancé dans un dossier vierge (incident consigné).
+- Notes : G 3/3/3/3, C 3/3/3/3, S 12/12, P 14/15, U 11/15, T 10/12, aucune erreur bloquante. Notes M proposées par Claude, retenues par l'étudiant.
+
+**Appris**
+- Sans skill, le modèle produit déjà un site complet et exact sur les piles : la marge de progrès porte surtout sur l'ergonomie (mobile, interactivité testée) plutôt que sur le contenu.
+- L'IA ne teste pas son JavaScript dans un navigateur : un identifiant en double a cassé le simulateur sans qu'elle le voie.
+- Le panneau navigateur ouvre les fichiers locaux sans leurs CSS/JS : les contrôles navigateur se font en servant le site en local.
+- Python choisi majoritairement, alors que l'ADR-004 prévoit le C par défaut pour le skill : point à surveiller dans les versions avec skill.
+
+**Reste à faire**
+- EXP-002 (listes chaînées) et EXP-003 (récursivité), après validation de l'étudiant.
