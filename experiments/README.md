@@ -1,0 +1,25 @@
+# Expérimentations
+
+Chaque essai suit le [protocole expérimental](../documentation/protocole-experimental.md) et est évalué avec la [grille](../documentation/grille-evaluation.md).
+
+## Convention
+
+Un dossier par essai : `EXP-NNN_<version>_<notion>/` (ex. `EXP-001_v0_piles/`), créé en copiant [`_modele/`](_modele/).
+
+| Fichier | Contenu |
+|---|---|
+| `prompt.md` | Prompt exact envoyé à l'IA, copié à l'identique |
+| `meta.md` | Date, modèle, effort, version et commit du skill, environnement, durée, incidents |
+| `site/` | Sortie brute de l'IA, **jamais retouchée** |
+| `check.txt` | Sorties brutes des vérifications automatiques |
+| `evaluation.md` | Grille remplie, registre des erreurs, preuves |
+
+## Tableau de synthèse
+
+Notes de 0 à 3 par critère (voir la grille). Aucune ligne n'est remplie tant que l'essai n'a pas réellement eu lieu.
+
+| Essai | Date | Version | Notion | Skill déclenché | G1 | G2 | G3 | G4 | C1 | C2 | C3 | C4 | S | P | U | T | Erreurs bloquantes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| — | — | — | — | — | | | | | | | | | | | | | |
+
+Colonnes S, P, U, T : somme des critères de la famille / maximum possible (ex. `9/12`).

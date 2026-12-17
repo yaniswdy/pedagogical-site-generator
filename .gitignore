@@ -1,0 +1,17 @@
+# --- IDE (WebStorm) : configuration personnelle, inutile au projet ---
+.idea/
+
+# --- Claude Code : réglages personnels locaux (jamais partagés) ---
+.claude/settings.local.json
+
+# --- Artefacts de compilation produits par la vérification du code ---
+*.exe
+*.o
+*.obj
+*.class
+__pycache__/
+*.pyc
+
+# --- Fichiers système Windows ---
+Thumbs.db
+Desktop.ini
