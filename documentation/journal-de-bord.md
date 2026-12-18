@@ -71,3 +71,20 @@ Une entrée par séance : ce qui a été fait, appris, décidé, et ce qui reste
 
 **Reste à faire**
 - EXP-002 (listes chaînées) et EXP-003 (récursivité), après validation de l'étudiant.
+
+## 18/12/2026 — Phase 2 : EXP-002 (listes chaînées)
+
+**Fait**
+- [EXP-002](../experiments/EXP-002_v0_listes-chainees/) — v0, listes chaînées : 17 min 01 s, environ 133 000 tokens de sortie, mêmes conditions qu'EXP-001, aucune interruption.
+- Notes : G 3/3/3/3, C 3/3/3/3, S 12/12, P 14/15, U 9/15, T 12/12, aucune erreur bloquante. Notes M proposées par Claude, retenues par l'étudiant.
+- Script [outils/resume_session.py](../outils/resume_session.py) : durée, tokens, coût, commandes et refus tirés de la trace d'une session (fonctionne aussi sur une trace interrompue).
+- [outils/verifier_site.py](../outils/verifier_site.py) : reconnaît aussi `class="lang-x"` et `data-lang` ; cas ajouté au test intégré.
+
+**Appris**
+- Approche différente d'EXP-001 sur une notion voisine : C comme langage principal, animations pas à pas, visualiseur interactif qui fonctionne. Contenu et code toujours exacts.
+- Le point faible se déplace vers la dépendance au JavaScript : sans JS, plus de navigation, ni de code en onglets, ni de schémas.
+- Débordement horizontal sur mobile et contraste de l'orange : mêmes défauts que dans EXP-001, donc probablement systématiques sans skill.
+- Les permissions de l'ADR-007 empêchent l'IA d'exécuter ses programmes (seule la compilation est autorisée) ; elle le signale, et ses sorties étaient justes.
+
+**Reste à faire**
+- EXP-003 (récursivité), après validation de l'étudiant.

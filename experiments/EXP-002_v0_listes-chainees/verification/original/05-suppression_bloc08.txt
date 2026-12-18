@@ -1,0 +1,5 @@
+
+valgrind --leak-check=full ./liste
+...
+==1234== All heap blocks were freed -- no leaks are possible
+      

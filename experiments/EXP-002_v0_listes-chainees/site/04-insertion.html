@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4. Insérer un élément — Listes chaînées</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar"></aside>
+  <main class="content">
+
+    <span class="chapter-tag">Chapitre 4</span>
+    <h1>Insérer un élément</h1>
+    <p class="subtitle">Créer un maillon, puis rebrancher les bonnes flèches dans le bon ordre.</p>
+
+    <div class="objectives">
+      <h2>Objectifs</h2>
+      <ul>
+        <li>Insérer en tête, en queue, à une position donnée, dans une liste triée.</li>
+        <li>Comprendre pourquoi une fonction qui modifie la tête doit recevoir <code>Liste *</code> ou renvoyer la nouvelle tête.</li>
+        <li>Respecter l'ordre des affectations pour ne jamais perdre la suite de la liste.</li>
+      </ul>
+    </div>
+
+    <h2>4.1 Insertion en tête</h2>
+    <p>C'est l'opération la plus simple et la plus rapide : le nouveau maillon devient le premier, et l'ancien premier devient son suivant.</p>
+
+    <div class="stepper">
+      <div class="step">
+        <div class="diagram" data-list='{"minX":-0.6,"values":[3,7,12],"ptrs":[{"name":"l","to":"n0"}]}'></div>
+        <p class="step-text"><strong>Situation de départ.</strong> On veut insérer 1 en tête de la liste (3, 7, 12).</p>
+      </div>
+      <div class="step">
+        <div class="diagram" data-list='{"values":[3,7,12],"nodes":[{"id":"m","v":1,"x":-0.6,"y":1,"cls":"new"}],"links":[["m",null]],"ptrs":[{"name":"l","to":"n0"},{"name":"m","to":"m"}]}'></div>
+        <p class="step-text"><strong>1.</strong> <code>Maillon *m = creer_maillon(1);</code> — un nouveau maillon isolé est créé.</p>
+      </div>
+      <div class="step">
+        <div class="diagram" data-list='{"values":[3,7,12],"nodes":[{"id":"m","v":1,"x":-0.6,"y":1,"cls":"new"}],"links":[["m","n0","new"]],"ptrs":[{"name":"l","to":"n0"},{"name":"m","to":"m"}]}'></div>
+        <p class="step-text"><strong>2.</strong> <code>m-&gt;suivant = l;</code> — le nouveau maillon pointe vers l'ancien premier. La liste n'est pas encore modifiée : <code>l</code> désigne toujours 3.</p>
+      </div>
+      <div class="step">
+        <div class="diagram" data-list='{"values":[3,7,12],"nodes":[{"id":"m","v":1,"x":-0.6,"y":1,"cls":"new"}],"links":[["m","n0","new"]],"ptrs":[{"name":"l","to":"m","below":true},{"name":"m","to":"m"}]}'></div>
+        <p class="step-text"><strong>3.</strong> <code>l = m;</code> — la tête désigne maintenant le nouveau maillon. La liste est (1, 3, 7, 12). Aucun parcours : l'opération est en <strong>O(1)</strong>.</p>
+      </div>
+    </div>
+
+    <div class="box danger">
+      <span class="box-title">Et si on inverse les étapes 2 et 3 ?</span>
+      <p>Avec <code>l = m;</code> puis <code>m-&gt;suivant = l;</code>, la deuxième instruction fait pointer <code>m</code> vers… lui-même (car <code>l</code> vaut déjà <code>m</code>). L'ancienne liste n'est plus accessible par aucun pointeur : elle est <strong>perdue</strong> (fuite mémoire), et la nouvelle liste est une boucle infinie d'un seul maillon.</p>
+      <p><strong>Règle d'or :</strong> on accroche d'abord le nouveau maillon à la suite, <em>puis</em> on raccroche la suite au nouveau maillon.</p>
+    </div>
+
+    <h2>4.2 Modifier la tête depuis une fonction</h2>
+    <p>Écrivons naïvement une fonction d'insertion en tête :</p>
+    <pre data-title="version FAUSSE"><code class="lang-c">
+void inserer_tete_faux(Liste l, int v) {
+    Maillon *m = creer_maillon(v);
+    m-&gt;suivant = l;
+    l = m;              /* modifie la COPIE locale de la tête... */
+}                       /* ...qui disparaît ici                  */
+
+int main(void) {
+    Liste l = NULL;
+    inserer_tete_faux(l, 5);
+    afficher(l);        /* affiche [] : la liste de main est toujours vide ! */
+}
+    </code></pre>
+
+    <p>Le paramètre <code>l</code> de la fonction est une <strong>copie</strong> de la variable <code>l</code> de <code>main</code> (passage par valeur). Modifier la copie ne change pas l'original. Le maillon créé est perdu. Il y a deux solutions classiques.</p>
+
+    <h3>Solution 1 : renvoyer la nouvelle tête</h3>
+    <pre data-title="liste.c"><code class="lang-c">
+/* Usage : l = inserer_tete(l, 5); */
+Liste inserer_tete(Liste l, int v) {
+    Maillon *m = creer_maillon(v);
+    m-&gt;suivant = l;
+    return m;            /* c'est l'appelant qui met à jour sa variable */
+}
+    </code></pre>
+    <p>Simple, mais il est facile d'oublier l'affectation à l'appel : écrire <code>inserer_tete(l, 5);</code> seul compile sans erreur et perd le maillon.</p>
+
+    <h3>Solution 2 : passer l'adresse de la tête</h3>
+    <p>Pour qu'une fonction modifie une variable de l'appelant, on lui passe <strong>l'adresse</strong> de cette variable. Ici la variable est de type <code>Liste</code>, son adresse est donc de type <code>Liste *</code>, c'est-à-dire <code>Maillon **</code> : un pointeur vers un pointeur.</p>
+
+    <pre data-title="liste.c"><code class="lang-c">
+/* Usage : ajouter_tete(&amp;l, 5); */
+void ajouter_tete(Liste *pl, int v) {
+    Maillon *m = creer_maillon(v);
+    m-&gt;suivant = *pl;    /* *pl : la tête de l'appelant              */
+    *pl = m;             /* on modifie directement la variable de l'appelant */
+}
+    </code></pre>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 640 170" width="640" role="img" aria-label="pl pointe sur la variable l de main, qui pointe sur le premier maillon">
+        <defs>
+          <marker id="pp1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--text)"/></marker>
+          <marker id="pp2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker>
+        </defs>
+        <text class="svg-cap" x="20" y="22">pile : main</text>
+        <rect x="20" y="30" width="110" height="44" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+        <text class="svg-ptr-label" x="34" y="57">l</text>
+        <circle class="svg-dot" cx="105" cy="52" r="4"/>
+        <text class="svg-cap" x="20" y="112">pile : ajouter_tete</text>
+        <rect x="20" y="120" width="110" height="44" style="fill:var(--purple-soft);stroke:var(--purple)"/>
+        <text class="svg-ptr-label" x="34" y="147" style="fill:var(--purple)">pl</text>
+        <circle class="svg-dot" cx="105" cy="142" r="4"/>
+        <path class="svg-arrow" d="M105,142 C150,142 150,90 132,74" marker-end="url(#pp1)" style="stroke:var(--purple)"/>
+        <line class="svg-arrow" x1="105" y1="52" x2="228" y2="52" marker-end="url(#pp1)"/>
+        <g class="svg-node"><rect class="cell-val" x="230" y="32" width="54" height="40"/><rect class="cell-ptr" x="284" y="32" width="30" height="40"/><text class="val" x="257" y="58" text-anchor="middle">3</text></g>
+        <circle class="svg-dot" cx="299" cy="52" r="3.5"/><line class="svg-arrow" x1="299" y1="52" x2="356" y2="52" marker-end="url(#pp1)"/>
+        <g class="svg-node"><rect class="cell-val" x="358" y="32" width="54" height="40"/><rect class="cell-ptr" x="412" y="32" width="30" height="40"/><text class="val" x="385" y="58" text-anchor="middle">7</text></g>
+        <circle class="svg-dot" cx="427" cy="52" r="3.5"/><line class="svg-arrow" x1="427" y1="52" x2="470" y2="52" marker-end="url(#pp1)"/>
+        <text class="svg-null" x="475" y="56">NULL</text>
+        <text class="svg-cap" x="230" y="100">pl     : adresse de la variable l de main</text>
+        <text class="svg-cap" x="230" y="118">*pl    : contenu de l = adresse du maillon 3</text>
+        <text class="svg-cap" x="230" y="136">*pl = m : modifie la variable l de main</text>
+      </svg>
+      <figcaption><code>pl</code> pointe sur la variable <code>l</code> de <code>main</code>. Écrire dans <code>*pl</code>, c'est écrire dans <code>l</code>.</figcaption>
+    </figure>
+
+    <div class="box method">
+      <span class="box-title">Quelle signature choisir ?</span>
+      <ul>
+        <li>La fonction <strong>lit</strong> seulement la liste (afficher, longueur, rechercher) : <code>Liste l</code>.</li>
+        <li>La fonction peut <strong>changer la tête</strong> (insérer ou supprimer en tête, vider la liste) : <code>Liste *pl</code>, ou bien renvoyer la nouvelle tête.</li>
+        <li>La fonction modifie des maillons mais <strong>jamais la tête</strong> : <code>Liste l</code> suffit (on modifie les maillons via les pointeurs).</li>
+      </ul>
+      <p>Dans la suite, on utilise principalement la convention <code>Liste *pl</code>.</p>
+    </div>
+
+    <h3>Et en Python ?</h3>
+    <p>Le même problème existe : réaffecter un paramètre ne modifie pas la variable de l'appelant. On renvoie donc la nouvelle tête, ou on encapsule la tête dans un objet <code>Liste</code> :</p>
+    <pre data-title="liste.py"><code class="lang-python">
+def inserer_tete(l, v):
+    return Maillon(v, l)        # usage : l = inserer_tete(l, 5)
+
+class Liste:
+    def __init__(self):
+        self.tete = None
+
+    def ajouter_tete(self, v):  # usage : ma_liste.ajouter_tete(5)
+        self.tete = Maillon(v, self.tete)
+    </code></pre>
+
+    <h2>4.3 Insertion en queue</h2>
+    <p>Pour ajouter un élément à la fin, il faut atteindre le dernier maillon (parcours qui s'arrête <em>sur</em> le dernier, voir §3.4), puis lui accrocher le nouveau. Le cas de la liste vide est particulier : il n'y a pas de dernier maillon, c'est la tête qui change.</p>
+
+    <div class="tabs">
+      <div class="tab-panel" data-label="C">
+        <pre data-title="liste.c"><code class="lang-c">
+void ajouter_queue(Liste *pl, int v) {
+    Maillon *m = creer_maillon(v);    /* m-&gt;suivant vaut déjà NULL */
+    if (*pl == NULL) {                /* liste vide : m devient la tête */
+        *pl = m;
+        return;
+    }
+    Maillon *p = *pl;
+    while (p-&gt;suivant != NULL)       /* on s'arrête SUR le dernier maillon */
+        p = p-&gt;suivant;
+    p-&gt;suivant = m;
+}
+        </code></pre>
+      </div>
+      <div class="tab-panel" data-label="Python">
+        <pre data-title="liste.py"><code class="lang-python">
+def ajouter_queue(l, v):
+    """Renvoie la tête (qui change si l était vide)."""
+    m = Maillon(v)
+    if l is None:
+        return m
+    p = l
+    while p.suivant is not None:
+        p = p.suivant
+    p.suivant = m
+    return l
+        </code></pre>
+      </div>
+    </div>
+
+    <figure class="diagram" data-list='{"values":[3,7,12],"nodes":[{"id":"m","v":20,"x":3,"cls":"new"}],"cut":["n2"],"links":[["n2","m","new"],["m",null]],"cls":{"n2":"hl"},"ptrs":[{"name":"l","to":"n0"},{"name":"p","to":"n2"},{"name":"m","to":"m"}]}'>
+      <figcaption>Ajout de 20 en queue : <code>p</code> s'est arrêté sur le dernier maillon, puis <code>p-&gt;suivant = m;</code></figcaption>
+    </figure>
+
+    <div class="box tip">
+      <span class="box-title">Coût</span>
+      <p>L'insertion en queue est en <strong>O(n)</strong> à cause du parcours. Si on doit souvent ajouter en fin, on mémorise aussi un pointeur vers le dernier maillon : l'opération devient O(1) (voir chapitre 6).</p>
+    </div>
+
+    <h2>4.4 Insertion à une position donnée</h2>
+    <p>On veut que le nouvel élément occupe la position <code>pos</code> (0 pour la tête). Il faut donc s'arrêter sur le maillon <strong>précédent</strong>, celui de position <code>pos − 1</code>, car c'est son champ <code>suivant</code> qui doit changer.</p>
+
+    <div class="stepper">
+      <div class="step">
+        <div class="diagram" data-list='{"values":[3,7,12],"cls":{"n0":"hl"},"ptrs":[{"name":"l","to":"n0"},{"name":"p","to":"n0"}]}'></div>
+        <p class="step-text">On veut insérer 5 en position 1. On avance <code>p</code> de <code>pos − 1 = 0</code> fois : <code>p</code> désigne le maillon de position 0, le futur précédent.</p>
+      </div>
+      <div class="step">
+        <div class="diagram" data-list='{"values":[3,7,12],"nodes":[{"id":"m","v":5,"x":0.75,"y":1,"cls":"new"}],"links":[["m",null]],"cls":{"n0":"hl"},"ptrs":[{"name":"l","to":"n0"},{"name":"p","to":"n0"},{"name":"m","to":"m"}]}'></div>
+        <p class="step-text"><code>Maillon *m = creer_maillon(5);</code></p>
+      </div>
+      <div class="step">
+        <div class="diagram" data-list='{"values":[3,7,12],"nodes":[{"id":"m","v":5,"x":0.75,"y":1,"cls":"new"}],"links":[["m","n1","new"]],"cls":{"n0":"hl"},"ptrs":[{"name":"l","to":"n0"},{"name":"p","to":"n0"},{"name":"m","to":"m"}]}'></div>
+        <p class="step-text"><strong>1)</strong> <code>m-&gt;suivant = p-&gt;suivant;</code> — le nouveau maillon pointe vers 7. Deux flèches pointent maintenant vers 7 : c'est normal et transitoire.</p>
+      </div>
+      <div class="step">
+        <div class="diagram" data-list='{"values":[3,7,12],"nodes":[{"id":"m","v":5,"x":0.75,"y":1,"cls":"new"}],"cut":["n0"],"links":[["n0","m","new"],["m","n1","new"]],"cls":{"n0":"hl"},"ptrs":[{"name":"l","to":"n0"},{"name":"p","to":"n0"},{"name":"m","to":"m"}]}'></div>
+        <p class="step-text"><strong>2)</strong> <code>p-&gt;suivant = m;</code> — le précédent pointe vers le nouveau. La liste est (3, 5, 7, 12).</p>
+      </div>
+    </div>
+
+    <pre data-title="liste.c"><code class="lang-c">
+/* Insère v pour qu'il occupe la position pos (0 = tête).
+   Renvoie false si pos est invalide (pos &lt; 0 ou pos &gt; longueur). */
+bool inserer_position(Liste *pl, int pos, int v) {
+    if (pos &lt; 0) return false;
+    if (pos == 0) {                   /* cas particulier : la tête change */
+        ajouter_tete(pl, v);
+        return true;
+    }
+    Maillon *p = *pl;
+    for (int i = 0; i &lt; pos - 1 &amp;&amp; p != NULL; i++)   /* p -&gt; maillon pos-1 */
+        p = p-&gt;suivant;
+    if (p == NULL) return false;      /* la liste est trop courte */
+    Maillon *m = creer_maillon(v);
+    m-&gt;suivant = p-&gt;suivant;        /* 1) le nouveau pointe vers la suite */
+    p-&gt;suivant = m;                 /* 2) le précédent pointe vers lui    */
+    return true;
+}
+    </code></pre>
+
+    <div class="box danger">
+      <span class="box-title">Ici encore, l'ordre est essentiel</span>
+      <p>Si on écrit d'abord <code>p-&gt;suivant = m;</code>, plus aucun pointeur ne désigne le maillon 7 : l'instruction suivante <code>m-&gt;suivant = p-&gt;suivant;</code> ferait pointer <code>m</code> sur lui-même, et toute la fin de la liste serait perdue.</p>
+    </div>
+
+    <h2>4.5 Insertion dans une liste triée</h2>
+    <p>Si la liste est triée par ordre croissant, on cherche le premier maillon de valeur ≥ <code>v</code>, et on insère juste avant. Comme pour la position, il faut garder un pointeur sur le maillon précédent. Une première version, avec deux cas :</p>
+
+    <pre data-title="version avec cas particulier"><code class="lang-c">
+void inserer_trie_v1(Liste *pl, int v) {
+    if (*pl == NULL || (*pl)-&gt;valeur &gt;= v) {  /* insertion en tête */
+        ajouter_tete(pl, v);
+        return;
+    }
+    Maillon *p = *pl;              /* invariant : p-&gt;valeur &lt; v */
+    while (p-&gt;suivant != NULL &amp;&amp; p-&gt;suivant-&gt;valeur &lt; v)
+        p = p-&gt;suivant;
+    Maillon *m = creer_maillon(v);
+    m-&gt;suivant = p-&gt;suivant;
+    p-&gt;suivant = m;
+}
+    </code></pre>
+
+    <div class="box method">
+      <span class="box-title">Pour aller plus loin : la technique du pointeur de pointeur</span>
+      <p>On remarque que l'insertion consiste toujours à modifier <em>un champ de type <code>Liste</code></em> : soit la tête <code>*pl</code>, soit un champ <code>suivant</code>. Si on parcourt la liste avec un pointeur <code>pp</code> vers <em>ce champ</em> (et non vers le maillon), le cas particulier disparaît :</p>
+      <pre data-title="liste.c"><code class="lang-c">
+void inserer_trie(Liste *pl, int v) {
+    Liste *pp = pl;                     /* pp : adresse du champ à modifier */
+    while (*pp != NULL &amp;&amp; (*pp)-&gt;valeur &lt; v)
+        pp = &amp;(*pp)-&gt;suivant;         /* adresse du champ suivant          */
+    Maillon *m = creer_maillon(v);
+    m-&gt;suivant = *pp;
+    *pp = m;                            /* modifie la tête OU un champ suivant */
+}
+      </code></pre>
+      <p>Au départ, <code>pp</code> pointe sur la tête ; ensuite, sur le champ <code>suivant</code> du maillon courant. Cette technique est puissante mais demande d'être à l'aise avec les pointeurs : maîtrisez d'abord la version 1.</p>
+    </div>
+
+    <h2>Testez-vous</h2>
+    <div class="quiz" data-answer="a">
+      <div class="q">On appelle <code>ajouter_tete(l, 5);</code> alors que <code>l</code> est de type <code>Liste</code>. Que se passe-t-il ?</div>
+      <label><input type="radio" name="q1" value="a"> Le compilateur signale un type incompatible : il attend un <code>Liste *</code>, il faut écrire <code>&amp;l</code>.</label>
+      <label><input type="radio" name="q1" value="b"> Ça fonctionne, car <code>Liste</code> est déjà un pointeur.</label>
+      <label><input type="radio" name="q1" value="c"> La liste est modifiée, mais seulement localement.</label>
+      <div class="feedback"><code>l</code> est un <code>Maillon *</code> alors que la fonction attend un <code>Maillon **</code>. Compilez toujours avec <code>-Wall -Wextra</code> pour voir ce genre d'avertissement… et ne l'ignorez pas.</div>
+    </div>
+    <div class="quiz" data-answer="c">
+      <div class="q">Quelle est la complexité de l'insertion en position <code>k</code> dans une liste de <code>n</code> éléments ?</div>
+      <label><input type="radio" name="q2" value="a"> O(1) toujours</label>
+      <label><input type="radio" name="q2" value="b"> O(n) toujours</label>
+      <label><input type="radio" name="q2" value="c"> O(k) : le parcours jusqu'à la position, puis O(1) pour rebrancher</label>
+      <div class="feedback">Le rebranchement est en temps constant ; c'est la recherche de l'emplacement qui coûte. En tête, k = 0 : O(1). En queue, k = n : O(n).</div>
+    </div>
+
+    <nav class="page-nav"></nav>
+  </main>
+</div>
+</body>
+</html>

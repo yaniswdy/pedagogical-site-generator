@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1. Pourquoi des listes chaînées ? — Listes chaînées</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar"></aside>
+  <main class="content">
+
+    <span class="chapter-tag">Chapitre 1</span>
+    <h1>Pourquoi des listes chaînées ?</h1>
+    <p class="subtitle">Avant d'apprendre une nouvelle structure, il faut comprendre quel problème elle résout.</p>
+
+    <div class="objectives">
+      <h2>Objectifs</h2>
+      <ul>
+        <li>Identifier les limites d'un tableau pour stocker une séquence qui change.</li>
+        <li>Comprendre l'idée du <em>chaînage</em> : chaque élément connaît l'adresse du suivant.</li>
+        <li>Connaître le vocabulaire : maillon, tête, pointeur suivant, <code>NULL</code>.</li>
+      </ul>
+    </div>
+
+    <h2>1.1 Le tableau : rapide mais rigide</h2>
+    <p>Un tableau range ses éléments <strong>côte à côte</strong> en mémoire. Si le tableau commence à l'adresse <code>a</code> et que chaque case occupe <code>k</code> octets, la case <code>i</code> se trouve à l'adresse <code>a + i×k</code>. C'est pour ça que l'accès <code>t[i]</code> est immédiat, quel que soit <code>i</code> : on parle d'<strong>accès direct</strong>, en temps constant <code>O(1)</code>.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 620 120" width="620" role="img" aria-label="Un tableau de 6 entiers rangés côte à côte en mémoire">
+        <g class="svg-mem">
+          <g class="used"><rect x="40" y="30" width="80" height="44"/><rect x="120" y="30" width="80" height="44"/><rect x="200" y="30" width="80" height="44"/><rect x="280" y="30" width="80" height="44"/></g>
+          <rect x="360" y="30" width="80" height="44"/><rect x="440" y="30" width="80" height="44"/>
+          <text class="addr" x="80" y="92" text-anchor="middle">1000</text><text class="addr" x="160" y="92" text-anchor="middle">1004</text><text class="addr" x="240" y="92" text-anchor="middle">1008</text><text class="addr" x="320" y="92" text-anchor="middle">1012</text><text class="addr" x="400" y="92" text-anchor="middle">1016</text><text class="addr" x="480" y="92" text-anchor="middle">1020</text>
+          <text class="addr" x="80" y="20" text-anchor="middle">t[0]</text><text class="addr" x="160" y="20" text-anchor="middle">t[1]</text><text class="addr" x="240" y="20" text-anchor="middle">t[2]</text><text class="addr" x="320" y="20" text-anchor="middle">t[3]</text><text class="addr" x="400" y="20" text-anchor="middle">t[4]</text><text class="addr" x="480" y="20" text-anchor="middle">t[5]</text>
+        </g>
+        <g class="svg-node"><text class="val" x="80" y="58" text-anchor="middle">3</text><text class="val" x="160" y="58" text-anchor="middle">7</text><text class="val" x="240" y="58" text-anchor="middle">12</text><text class="val" x="320" y="58" text-anchor="middle">25</text></g>
+        <text class="svg-cap" x="545" y="48">cases</text><text class="svg-cap" x="545" y="64">libres</text>
+      </svg>
+      <figcaption>Un tableau <code>int t[6]</code> contenant 4 valeurs. Les cases sont contiguës : l'adresse de <code>t[i]</code> se calcule directement.</figcaption>
+    </figure>
+
+    <p>Cette contiguïté a deux revers dès qu'on veut <strong>modifier</strong> la séquence :</p>
+    <ol>
+      <li><strong>La taille est fixée.</strong> Un tableau déclaré avec 6 cases en a 6 pour toujours. Pour en avoir plus, il faut allouer un nouveau tableau plus grand et tout recopier.</li>
+      <li><strong>Insérer ou supprimer au milieu coûte cher.</strong> Pour insérer 5 entre 3 et 7, il faut décaler d'une case vers la droite <em>tous</em> les éléments situés après la position d'insertion.</li>
+    </ol>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 620 170" width="620" role="img" aria-label="Insertion de 5 en position 1 : 7, 12 et 25 doivent être décalés">
+        <defs><marker id="arr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--orange)"/></marker></defs>
+        <g class="svg-mem">
+          <g class="used"><rect x="40" y="20" width="80" height="40"/><rect x="120" y="20" width="80" height="40"/><rect x="200" y="20" width="80" height="40"/><rect x="280" y="20" width="80" height="40"/></g>
+          <rect x="360" y="20" width="80" height="40"/>
+          <g class="used"><rect x="40" y="110" width="80" height="40"/><rect x="200" y="110" width="80" height="40"/><rect x="280" y="110" width="80" height="40"/><rect x="360" y="110" width="80" height="40"/></g>
+        </g>
+        <rect x="120" y="110" width="80" height="40" style="fill:var(--green-soft);stroke:var(--green);stroke-width:2"/>
+        <g class="svg-node">
+          <text class="val" x="80" y="46" text-anchor="middle">3</text><text class="val" x="160" y="46" text-anchor="middle">7</text><text class="val" x="240" y="46" text-anchor="middle">12</text><text class="val" x="320" y="46" text-anchor="middle">25</text>
+          <text class="val" x="80" y="136" text-anchor="middle">3</text><text class="val" x="160" y="136" text-anchor="middle" style="fill:var(--green)">5</text><text class="val" x="240" y="136" text-anchor="middle">7</text><text class="val" x="320" y="136" text-anchor="middle">12</text><text class="val" x="400" y="136" text-anchor="middle">25</text>
+        </g>
+        <path d="M160,62 L235,106" style="stroke:var(--orange);stroke-width:1.8;fill:none" marker-end="url(#arr1)"/>
+        <path d="M240,62 L315,106" style="stroke:var(--orange);stroke-width:1.8;fill:none" marker-end="url(#arr1)"/>
+        <path d="M320,62 L395,106" style="stroke:var(--orange);stroke-width:1.8;fill:none" marker-end="url(#arr1)"/>
+        <text class="svg-cap" x="460" y="44">avant</text>
+        <text class="svg-cap" x="460" y="134">après insertion de 5</text>
+        <text class="svg-cap" x="460" y="88" style="fill:var(--orange)">3 décalages</text>
+      </svg>
+      <figcaption>Insérer en position <code>i</code> dans un tableau de <code>n</code> éléments demande <code>n − i</code> décalages : jusqu'à <code>n</code> dans le pire cas (insertion en tête).</figcaption>
+    </figure>
+
+    <pre data-title="insertion dans un tableau"><code class="lang-c">
+/* Insère v à la position pos dans t, qui contient *n éléments
+   (on suppose qu'il reste au moins une case libre). */
+void inserer_tableau(int t[], int *n, int pos, int v) {
+    for (int i = *n; i &gt; pos; i--)   /* décalage vers la droite,     */
+        t[i] = t[i - 1];               /* en partant de la fin         */
+    t[pos] = v;
+    (*n)++;
+}
+    </code></pre>
+
+    <h2>1.2 L'idée du chaînage</h2>
+    <p>Changeons de point de vue : au lieu d'imposer aux éléments d'être <em>voisins</em> en mémoire, on les laisse être <strong>n'importe où</strong>, et chacun mémorise <strong>l'adresse de l'élément suivant</strong>. C'est comme une chasse au trésor : chaque indice indique où trouver le prochain.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 680 190" width="680" role="img" aria-label="Trois maillons dispersés en mémoire reliés par des pointeurs">
+        <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--text)"/></marker>
+        <marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker></defs>
+        <g class="svg-mem">
+          <rect x="20" y="90" width="640" height="50" style="fill:none"/>
+          <text class="addr" x="20" y="160">mémoire (tas)</text>
+        </g>
+        <!-- maillon 3 @ 2048 -->
+        <g class="svg-node"><rect class="cell-val" x="80" y="95" width="50" height="40"/><rect class="cell-ptr" x="130" y="95" width="70" height="40"/><text class="val" x="105" y="121" text-anchor="middle">3</text><text class="svg-null" x="165" y="120" text-anchor="middle">5120</text></g>
+        <text class="addr svg-cap" x="80" y="88">@2048</text>
+        <!-- maillon 12 @ 3200 -->
+        <g class="svg-node"><rect class="cell-val" x="260" y="95" width="50" height="40"/><rect class="cell-ptr" x="310" y="95" width="70" height="40"/><text class="val" x="285" y="121" text-anchor="middle">12</text><text class="svg-null" x="345" y="120" text-anchor="middle">NULL</text></g>
+        <text class="addr svg-cap" x="260" y="88">@3200</text>
+        <!-- maillon 7 @ 5120 -->
+        <g class="svg-node"><rect class="cell-val" x="470" y="95" width="50" height="40"/><rect class="cell-ptr" x="520" y="95" width="70" height="40"/><text class="val" x="495" y="121" text-anchor="middle">7</text><text class="svg-null" x="555" y="120" text-anchor="middle">3200</text></g>
+        <text class="addr svg-cap" x="470" y="88">@5120</text>
+        <path d="M165,95 C220,20 420,20 490,93" class="svg-arrow" marker-end="url(#arr2)"/>
+        <path d="M555,135 C540,185 330,185 290,137" class="svg-arrow" marker-end="url(#arr2)"/>
+        <text class="svg-ptr-label" x="20" y="40">tete = 2048</text>
+        <path d="M60,46 C70,70 85,80 95,93" class="svg-ptr-arrow" marker-end="url(#arr3)"/>
+      </svg>
+      <figcaption>La liste (3, 7, 12) en mémoire. Les maillons ne sont pas dans l'ordre, ni contigus : ce sont les adresses qui donnent l'ordre.</figcaption>
+    </figure>
+
+    <p>On ne dessine presque jamais les adresses réelles : on les remplace par des <strong>flèches</strong>. La même liste devient :</p>
+
+    <figure class="diagram" data-list='{"values":[3,7,12],"ptrs":[{"name":"tete","to":"n0"}]}'>
+      <figcaption>Représentation habituelle : une boîte par maillon, une flèche par pointeur.</figcaption>
+    </figure>
+
+    <div class="box def">
+      <span class="box-title">Définition — liste chaînée</span>
+      <p>Une <strong>liste chaînée</strong> est une suite de <strong>maillons</strong> (ou <em>nœuds</em>, <em>cellules</em>). Chaque maillon contient :</p>
+      <ul>
+        <li>une <strong>valeur</strong> (la donnée stockée) ;</li>
+        <li>un <strong>pointeur vers le maillon suivant</strong>, qui vaut <code>NULL</code> pour le dernier maillon.</li>
+      </ul>
+      <p>La liste est connue par l'adresse de son premier maillon, appelée la <strong>tête</strong>. La <strong>liste vide</strong> est représentée par une tête égale à <code>NULL</code>.</p>
+    </div>
+
+    <h2>1.3 Ce que l'on gagne… et ce que l'on perd</h2>
+    <p>Pour insérer 5 entre 3 et 7, plus besoin de décaler quoi que ce soit : on crée un maillon n'importe où en mémoire, et on <strong>modifie deux flèches</strong>.</p>
+
+    <figure class="diagram" data-list='{"values":[3,7,12],"nodes":[{"id":"x","v":5,"x":0.5,"y":1,"cls":"new"}],"cut":["n0"],"links":[["n0","x","new"],["x","n1","new"]],"ptrs":[{"name":"tete","to":"n0"}]}'>
+      <figcaption>Insertion de 5 : seuls deux pointeurs changent (en vert), quelle que soit la longueur de la liste.</figcaption>
+    </figure>
+
+    <p>En contrepartie, on perd l'accès direct : pour atteindre le 100<sup>e</sup> élément, il n'y a pas de formule d'adresse. Il faut partir de la tête et suivre 99 flèches. On parle d'<strong>accès séquentiel</strong>.</p>
+
+    <table>
+      <thead><tr><th>Opération</th><th>Tableau</th><th>Liste chaînée</th></tr></thead>
+      <tbody>
+        <tr><td>Accéder au i<sup>e</sup> élément</td><td class="good">O(1), direct</td><td class="bad">O(i), il faut parcourir</td></tr>
+        <tr><td>Insérer / supprimer en tête</td><td class="bad">O(n), décalages</td><td class="good">O(1)</td></tr>
+        <tr><td>Insérer / supprimer après un élément connu</td><td class="bad">O(n)</td><td class="good">O(1)</td></tr>
+        <tr><td>Taille</td><td>fixée à la création</td><td class="good">s'adapte, maillon par maillon</td></tr>
+        <tr><td>Mémoire par élément</td><td class="good">la valeur seule</td><td>la valeur + un pointeur</td></tr>
+      </tbody>
+    </table>
+    <p>Le chapitre 7 revient en détail sur ces coûts. Pour l'instant, retenez : <strong>la liste chaînée échange l'accès direct contre la souplesse des modifications.</strong></p>
+
+    <div class="box tip">
+      <span class="box-title">Où rencontre-t-on des listes chaînées ?</span>
+      <ul>
+        <li>Pour implémenter des <strong>piles</strong> et des <strong>files</strong> (chapitre 6).</li>
+        <li>Dans les <strong>tables de hachage</strong> : chaque case contient une liste des éléments qui y tombent (« chaînage »).</li>
+        <li>Dans les systèmes d'exploitation : listes de processus, de blocs mémoire libres…</li>
+        <li>Dans les langages fonctionnels (OCaml, Haskell, Lisp) : la liste est <em>la</em> structure de base.</li>
+        <li>Les historiques « précédent / suivant » (navigateur, éditeur) utilisent des listes doublement chaînées.</li>
+      </ul>
+    </div>
+
+    <h2>Testez-vous</h2>
+    <div class="quiz" data-answer="c">
+      <div class="q">Dans une liste chaînée, comment sait-on qu'on est sur le dernier maillon ?</div>
+      <label><input type="radio" name="q1" value="a"> Sa valeur vaut 0.</label>
+      <label><input type="radio" name="q1" value="b"> On compare son adresse à celle de la tête.</label>
+      <label><input type="radio" name="q1" value="c"> Son champ « suivant » vaut <code>NULL</code>.</label>
+      <label><input type="radio" name="q1" value="d"> On ne peut pas le savoir sans connaître la longueur.</label>
+      <div class="feedback">Le pointeur <code>NULL</code> joue le rôle de marqueur de fin. La valeur stockée peut être n'importe quoi, y compris 0.</div>
+    </div>
+    <div class="quiz" data-answer="b">
+      <div class="q">Pour quelle opération un tableau est-il nettement plus efficace qu'une liste chaînée ?</div>
+      <label><input type="radio" name="q2" value="a"> Insérer un élément en première position.</label>
+      <label><input type="radio" name="q2" value="b"> Lire l'élément d'indice 5000.</label>
+      <label><input type="radio" name="q2" value="c"> Supprimer le premier élément.</label>
+      <div class="feedback">L'accès par indice est en O(1) dans un tableau (calcul d'adresse), mais en O(i) dans une liste (il faut suivre i pointeurs).</div>
+    </div>
+
+    <nav class="page-nav"></nav>
+  </main>
+</div>
+</body>
+</html>

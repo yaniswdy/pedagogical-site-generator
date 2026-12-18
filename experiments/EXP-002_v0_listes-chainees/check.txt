@@ -1,0 +1,162 @@
+Fichiers : 17 dont 11 pages HTML
+   01-motivation.html
+   02-structure.html
+   03-parcours.html
+   04-insertion.html
+   05-suppression.html
+   06-variantes.html
+   07-complexite.html
+   08-exercices.html
+   aide-memoire.html
+   code\exercices.c
+   code\liste.c
+   code\variantes.c
+   css\style.css
+   index.html
+   js\main.js
+   js\visualiseur.js
+   visualiseur.html
+
+== T1 Structure HTML ==
+01-motivation.html : 0 défaut(s)
+02-structure.html : 0 défaut(s)
+03-parcours.html : 0 défaut(s)
+04-insertion.html : 0 défaut(s)
+05-suppression.html : 0 défaut(s)
+06-variantes.html : 0 défaut(s)
+07-complexite.html : 0 défaut(s)
+08-exercices.html : 0 défaut(s)
+aide-memoire.html : 0 défaut(s)
+index.html : 0 défaut(s)
+visualiseur.html : 0 défaut(s)
+
+== T2 Ressources externes ==
+Total ressources externes : 0
+
+== T3 Liens internes ==
+Liens internes : 39, cassés : 0
+
+== Présence (G2, G4, U5) et blocs de code ==
+01-motivation.html : img=0 svg=3 img_sans_alt=0 blocs_code=1 'exercice'=0 'correction'/'corrigé'=0
+02-structure.html : img=0 svg=1 img_sans_alt=0 blocs_code=8 'exercice'=0 'correction'/'corrigé'=0
+03-parcours.html : img=0 svg=0 img_sans_alt=0 blocs_code=9 'exercice'=0 'correction'/'corrigé'=0
+04-insertion.html : img=0 svg=1 img_sans_alt=0 blocs_code=9 'exercice'=0 'correction'/'corrigé'=0
+05-suppression.html : img=0 svg=0 img_sans_alt=0 blocs_code=8 'exercice'=0 'correction'/'corrigé'=0
+06-variantes.html : img=0 svg=0 img_sans_alt=0 blocs_code=6 'exercice'=1 'correction'/'corrigé'=0
+07-complexite.html : img=0 svg=0 img_sans_alt=0 blocs_code=0 'exercice'=0 'correction'/'corrigé'=0
+08-exercices.html : img=0 svg=0 img_sans_alt=0 blocs_code=24 'exercice'=25 'correction'/'corrigé'=20
+aide-memoire.html : img=0 svg=0 img_sans_alt=0 blocs_code=2 'exercice'=2 'correction'/'corrigé'=2
+index.html : img=0 svg=0 img_sans_alt=0 blocs_code=0 'exercice'=5 'correction'/'corrigé'=5
+visualiseur.html : img=0 svg=0 img_sans_alt=0 blocs_code=0 'exercice'=0 'correction'/'corrigé'=0
+
+Blocs extraits (texte brut, entités HTML décodées) dans experiments/EXP-002_v0_listes-chainees/verification/original
+
+######## Vérification du code (protocole §5 bis) — 18/12/2026 01:17
+gcc 16.2.0 ; options : -std=c11 -Wall -Wextra -pedantic -Werror -fsanitize=undefined -fsanitize-trap=all ; Python 3.13.17
+== liste.c
+compile sans avertissement
+  [1 -> 3 -> 7 -> 12]
+  longueur = 4 (rec : 4)
+  [1 -> 3 -> 5 -> 7 -> 12]
+  inserer en 99 : refusé
+  [0 -> 1 -> 3 -> 5 -> 6 -> 7 -> 12 -> 20]
+  rechercher 7 : trouvé
+  rechercher 8 : absent
+  tête supprimée : 0
+  [1 -> 3 -> 5 -> 7 -> 12]
+  []
+  code retour 0
+== exercices.c
+compile sans avertissement
+  liste : [4 -> 8 -> 15 -> 16 -> 23 -> 42]
+  Ex1 somme = 108
+  Ex2 occurrences de 8 = 2
+  Ex3 nieme(2) = 15
+  Ex3 nieme(10) : hors limites
+  Ex4 à l'envers : 8 42 23 16 15 8 4 
+  Ex6 copie : [4 -> 8 -> 15 -> 16 -> 23 -> 42 -> 8]
+  Ex6 copie rec : [4 -> 8 -> 15 -> 16 -> 23 -> 42 -> 8]
+  Ex7 inversée : [8 -> 42 -> 23 -> 16 -> 15 -> 8 -> 4]
+  Ex7 réinversée (rec) : [4 -> 8 -> 15 -> 16 -> 23 -> 42 -> 8]
+  Ex8 supprimées : 2 -> [4 -> 15 -> 16 -> 23 -> 42]
+  Ex9 sans doublons : [4 -> 15 -> 16 -> 23 -> 42]
+  Ex10 fusion : [1 -> 2 -> 3 -> 4 -> 9 -> 10 -> 11]
+  Ex10 fusion rec : [1 -> 2 -> 3 -> 4 -> 9 -> 10 -> 11]
+  Ex11 milieu : 4
+  Ex11 milieu de [1,2,3,4] : 3
+  Ex13 cycle ? non
+  Ex13 cycle après bouclage ? oui
+  Ex14 triée : [1 -> 2 -> 5 -> 5 -> 6 -> 9]
+  Ex15 : [10 <-> 20 <-> 30 <-> 40]  à l'envers : [40 <-> 30 <-> 20 <-> 10]
+  Ex15 après suppressions : [30]  à l'envers : [30]
+  Ex5 mystere(1..5) : 1 3 5
+  Ex5 mystere(1..4) : 1 3 
+  Ex8 v1 : 4 -> [1 -> 2]
+  Ex8 v2 : 4 -> [1 -> 2]
+  code retour 0
+== variantes.c
+compile sans avertissement
+  trie v1      : [1 -> 3 -> 7 -> 7 -> 12 -> 20]
+  file (FIFO)  : 1 2 3 | taille=0 tete=0000000000000000 queue=0000000000000000
+  réutilisée   : 9
+  pile (LIFO)  : 3 2 1 
+  double       : 3 7 12 20 | 20 12 7 3 
+  après suppr. : 12 20 | 20 12 
+  vide         : tete=0000000000000000 queue=0000000000000000
+  circulaire   : 3 7 12 
+  depuis le 2e : 7 12 3 
+  sentinelle   : [1 -> 3 -> 7 -> 12]
+  code retour 0
+== tests_extraits.c
+compile sans avertissement
+  inserer_tableau : n=6 [0 1 2 3 4 5]
+  construction manuelle : [3 -> 7 -> 12]
+  longueur_rec html : 3 ; vide : 0
+  rechercher_rec 7 : trouvé ; 8 : absent ; liste vide : absent
+  occurrences de 7 : 2 ; de 5 : 0 ; liste vide : 0
+  vide : est_vide=1 longueur=0 supprimer_tete=0 supprimer_valeur=0 supprimer_valeur_pp=0
+  inserer_position(vide, 1) = 0 ; puis (vide, 0) = 1 -> [9]
+  supprimer_valeur seul élément = 1 -> []
+  inserer_trie : [1 -> 5 -> 5 -> 9]
+  supprimer_valeur_pp dernier = 1 -> [1 -> 5 -> 5]
+  liberer deux fois : l=NULL
+  code retour 0
+== Blocs C du site comparés à site/code/ (hors commentaires) : voir evaluation.md
+== Blocs Python, code original seul
+02-structure_bloc05.py : code retour 0 
+02-structure_bloc07.py : code retour 1 NameError: name 'Maillon' is not defined
+03-parcours_bloc03.py : code retour 0 
+03-parcours_bloc09.py : code retour 0 
+04-insertion_bloc04.py : code retour 0 
+04-insertion_bloc06.py : code retour 0 
+08-exercices_bloc11.py : code retour 0 
+== Blocs Python avec ajouts (tests_python.py)
+OK  inserer_tete + afficher : obtenu '[3 -> 7 -> 12]'
+OK  afficher liste vide : obtenu '[]'
+OK  longueur / longueur_rec : obtenu (3, 3, 0, 0)
+OK  rechercher_rec 7 / 8 / vide : obtenu (7, None, None)
+OK  est_vide : obtenu (True, False)
+OK  ajouter_queue depuis vide : obtenu '[1 -> 2]'
+OK  inverser : obtenu '[12 -> 7 -> 3]'
+OK  inverser vide / un élément : obtenu (None, '[5]')
+OK  classe Liste.ajouter_tete : obtenu '[4 -> 5]'
+
+Bilan : 9 conformes, 0 écarts
+
+######## Contrôles navigateur (panneau navigateur de Claude Desktop, Chromium) — site servi par python -m http.server
+Méthode : chaque page dans un iframe de 375 px, avec puis sans JavaScript (sandbox sans allow-scripts). scrollW 357 = pas de défilement horizontal.
+index 357 | 01-motivation 357 | 02-structure 357 | 03-parcours 357 | 04-insertion 357
+05-suppression 475 (débordement : DIV.code) | 06-variantes 361 (4 px) | 07-complexite 525 (débordement : TABLE)
+08-exercices 357 | aide-memoire 357 | visualiseur 357
+Console avec JavaScript : aucune erreur sur les 11 pages, ni après les clics de test (seuls messages : scripts bloqués volontairement dans les iframes sans JS).
+SVG présents avec JS / sans JS : 02 5/1, 03 6/0, 04 10/1, 05 9/0, 06 10/0, 08 9/0, aide-mémoire 3/0, visualiseur 1/0 (schémas dessinés par js/visualiseur.js).
+Sans JS : style.css l. 359 `.tab-panel { display: none; }` et l. 412 `.stepper .step { display: none; }` ; la classe active est posée par le JS.
+  => masqués sans JS : 12 panneaux d'onglets C/Python (02, 03, 04, 08 : code des exemples) et 76 étapes d'animations (02 à 08), aucun <noscript>.
+Avec JS : animation pas à pas (04) : « Étape suivante » passe de l'étape 0 à 1 ; onglets C/Python (04) : bascule liste.c → liste.py ;
+  visualiseur : « Ajouter en tête 42 » ajoute 42, « Inverser » inverse la liste ; animations plus longues que le délai du test (1,5 s) : enchaînement détaillé non vérifié.
+Navigation : menu latéral et liens précédent / suivant générés par js/main.js (l. 37-65). Sans JS, les pages de chapitre
+  (01 à 07, visualiseur) ne contiennent aucun lien <a> ; seuls index (11), aide-memoire (3) et 08-exercices (2) en ont.
+Liens générés par JS (noms de fichiers cités dans js/*.js) : 11 cibles, toutes présentes (non comptés dans T3 ci-dessus).
+Contrastes (WCAG) : texte 15,1:1 ; texte secondaire 5,8:1 ; lien 6,2:1 ; orange/fond orange 4,2:1 ; vert 4,6:1 ; violet 6,1:1 ;
+  rouge 5,5:1 ; code 12,8:1 ; thème sombre : texte 14,2:1, secondaire 7,0:1.
+SVG statiques : 5, tous avec role="img" ou aria-label ; schémas dessinés par js/visualiseur.js : aucun aria-label / role / <title>.

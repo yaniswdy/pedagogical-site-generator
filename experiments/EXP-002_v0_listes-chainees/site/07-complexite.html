@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>7. Complexité et choix — Listes chaînées</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar"></aside>
+  <main class="content">
+
+    <span class="chapter-tag">Chapitre 7</span>
+    <h1>Complexité et choix de structure</h1>
+    <p class="subtitle">Liste ou tableau ? La réponse dépend des opérations que l'on fait le plus souvent.</p>
+
+    <div class="objectives">
+      <h2>Objectifs</h2>
+      <ul>
+        <li>Connaître le coût des opérations usuelles sur chaque variante de liste.</li>
+        <li>Les comparer avec les tableaux statiques et les tableaux dynamiques.</li>
+        <li>Savoir justifier le choix d'une structure pour un problème donné.</li>
+      </ul>
+    </div>
+
+    <h2>7.1 Tableau récapitulatif</h2>
+    <p>Notations : <code>n</code> est le nombre d'éléments ; « maillon connu » signifie qu'on dispose déjà d'un pointeur vers le maillon concerné (on ne compte pas le temps pour le trouver).</p>
+
+    <table>
+      <thead>
+        <tr><th>Opération</th><th>Tableau dynamique</th><th>Liste simple</th><th>Liste simple + queue</th><th>Liste double + queue</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Accès au i<sup>e</sup> élément</td><td class="good">O(1)</td><td class="bad">O(i)</td><td class="bad">O(i)</td><td class="bad">O(min(i, n−i))</td></tr>
+        <tr><td>Recherche d'une valeur</td><td>O(n)<br><small>O(log n) si trié</small></td><td>O(n)</td><td>O(n)</td><td>O(n)</td></tr>
+        <tr><td>Insertion en tête</td><td class="bad">O(n)</td><td class="good">O(1)</td><td class="good">O(1)</td><td class="good">O(1)</td></tr>
+        <tr><td>Insertion en queue</td><td class="good">O(1) amorti</td><td class="bad">O(n)</td><td class="good">O(1)</td><td class="good">O(1)</td></tr>
+        <tr><td>Suppression en tête</td><td class="bad">O(n)</td><td class="good">O(1)</td><td class="good">O(1)</td><td class="good">O(1)</td></tr>
+        <tr><td>Suppression en queue</td><td class="good">O(1)</td><td class="bad">O(n)</td><td class="bad">O(n)</td><td class="good">O(1)</td></tr>
+        <tr><td>Insertion après un maillon connu</td><td class="bad">O(n)</td><td class="good">O(1)</td><td class="good">O(1)</td><td class="good">O(1)</td></tr>
+        <tr><td>Suppression d'un maillon connu</td><td class="bad">O(n)</td><td class="bad">O(n)<br><small>il faut le prédécesseur</small></td><td class="bad">O(n)</td><td class="good">O(1)</td></tr>
+        <tr><td>Longueur</td><td class="good">O(1)</td><td class="bad">O(n)</td><td class="good">O(1)<br><small>si on stocke la taille</small></td><td class="good">O(1)</td></tr>
+        <tr><td>Concaténation de deux listes</td><td>O(n + m)</td><td>O(n)</td><td class="good">O(1)</td><td class="good">O(1)</td></tr>
+        <tr><td>Mémoire supplémentaire</td><td>jusqu'à ×2 (capacité &gt; taille)</td><td>1 pointeur / élément</td><td>1 pointeur / élément</td><td>2 pointeurs / élément</td></tr>
+      </tbody>
+    </table>
+
+    <div class="box def">
+      <span class="box-title">Rappel : tableau dynamique</span>
+      <p>Un <strong>tableau dynamique</strong> (<code>list</code> en Python, <code>std::vector</code> en C++, <code>ArrayList</code> en Java) est un tableau alloué avec une capacité supérieure au nombre d'éléments. Quand il est plein, on alloue un tableau deux fois plus grand et on recopie. Une recopie coûte O(n), mais elle est assez rare pour que le coût <em>moyen</em> d'un ajout en fin soit O(1) : on parle de coût <strong>amorti</strong>.</p>
+    </div>
+
+    <h2>7.2 Ce que les notations O ne disent pas</h2>
+    <p>Deux opérations en O(n) peuvent avoir des durées réelles très différentes. Sur les machines actuelles, un parcours de tableau est souvent <strong>bien plus rapide</strong> qu'un parcours de liste de même taille :</p>
+    <ul>
+      <li><strong>Localité mémoire.</strong> Les éléments d'un tableau sont contigus : quand le processeur charge une case, il charge aussi ses voisines dans le <em>cache</em>. Les maillons d'une liste sont dispersés dans le tas : chaque <code>p = p-&gt;suivant</code> peut provoquer un accès lent à la mémoire principale (<em>cache miss</em>).</li>
+      <li><strong>Coût de l'allocation.</strong> Chaque maillon nécessite un appel à <code>malloc</code> et à <code>free</code>, qui ne sont pas gratuits.</li>
+      <li><strong>Encombrement.</strong> Pour une liste d'<code>int</code> (4 octets) sur une machine 64 bits, chaque maillon occupe 16 octets (valeur + pointeur + alignement), sans compter l'en-tête ajouté par <code>malloc</code> : on utilise 4 fois plus de mémoire qu'un tableau.</li>
+    </ul>
+    <p>Conséquence pratique : pour de petites séquences, ou quand on insère surtout en fin, un tableau dynamique est généralement le meilleur choix par défaut. La liste chaînée s'impose quand ses atouts sont réellement exploités.</p>
+
+    <h2>7.3 Quand choisir une liste chaînée ?</h2>
+    <div class="two-cols">
+      <div class="box tip" style="margin:0">
+        <span class="box-title">La liste est un bon choix si…</span>
+        <ul>
+          <li>on insère ou supprime souvent <strong>en tête</strong>, ou <strong>au milieu à un endroit déjà atteint</strong> (pendant un parcours, via un pointeur conservé) ;</li>
+          <li>la taille varie beaucoup et n'est pas connue à l'avance ;</li>
+          <li>on veut des pointeurs stables : l'adresse d'un maillon ne change pas quand on modifie la liste (alors qu'un tableau peut être réalloué) ;</li>
+          <li>on implémente une pile, une file, une table de hachage par chaînage, un cache LRU…</li>
+        </ul>
+      </div>
+      <div class="box warn" style="margin:0">
+        <span class="box-title">Préférez un tableau si…</span>
+        <ul>
+          <li>on accède souvent aux éléments <strong>par leur indice</strong> ;</li>
+          <li>on veut trier et faire de la <strong>recherche dichotomique</strong> (impossible efficacement sur une liste) ;</li>
+          <li>on ajoute surtout en fin et on parcourt beaucoup ;</li>
+          <li>la mémoire est contrainte.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>7.4 Exemples de raisonnement</h2>
+
+    <div class="box method">
+      <span class="box-title">Exemple 1 — Historique d'un éditeur (annuler / rétablir)</span>
+      <p>On ajoute une action à chaque modification, on revient en arrière avec « annuler », on avance avec « rétablir ». On se déplace d'un pas à la fois, dans les deux sens, et on coupe la fin quand on fait une nouvelle action après avoir annulé. <strong>Liste doublement chaînée</strong> avec un pointeur sur la position courante : chaque opération est en O(1).</p>
+    </div>
+
+    <div class="box method">
+      <span class="box-title">Exemple 2 — Classement de 10 000 joueurs affiché par pages de 20</span>
+      <p>On a besoin d'accéder directement au rang 4 200 pour afficher la page 211, et de trier. <strong>Tableau</strong> : accès direct en O(1) et tri en O(n log n) avec de bonnes performances de cache.</p>
+    </div>
+
+    <div class="box method">
+      <span class="box-title">Exemple 3 — File d'attente d'impression</span>
+      <p>Les documents arrivent à la fin et sont traités depuis le début, dans l'ordre d'arrivée. <strong>File</strong>, implémentée par une liste simple avec pointeur de queue : enfiler et défiler en O(1). (Un tableau circulaire conviendrait aussi.)</p>
+    </div>
+
+    <h2>Testez-vous</h2>
+    <div class="quiz" data-answer="c">
+      <div class="q">On doit retirer le dernier élément d'une liste <strong>simplement</strong> chaînée possédant un pointeur de queue. Quelle est la complexité ?</div>
+      <label><input type="radio" name="q1" value="a"> O(1), grâce au pointeur de queue.</label>
+      <label><input type="radio" name="q1" value="b"> O(log n)</label>
+      <label><input type="radio" name="q1" value="c"> O(n), car il faut trouver l'avant-dernier pour mettre son <code>suivant</code> à <code>NULL</code> et mettre à jour la queue.</label>
+      <div class="feedback">Le pointeur de queue permet d'<em>ajouter</em> en fin en O(1), pas de <em>supprimer</em> : il faudrait remonter d'un maillon, ce qu'une liste simplement chaînée ne permet pas.</div>
+    </div>
+    <div class="quiz" data-answer="b">
+      <div class="q">Peut-on faire une recherche dichotomique efficace (en O(log n)) sur une liste chaînée triée ?</div>
+      <label><input type="radio" name="q2" value="a"> Oui, comme sur un tableau trié.</label>
+      <label><input type="radio" name="q2" value="b"> Non : atteindre l'élément du milieu coûte déjà O(n).</label>
+      <div class="feedback">La dichotomie repose sur l'accès direct au milieu. Sur une liste, chaque « saut » au milieu demande un parcours : le total reste en O(n). (Les <em>skip lists</em> sont une variante de liste conçue pour contourner ce problème.)</div>
+    </div>
+
+    <nav class="page-nav"></nav>
+  </main>
+</div>
+</body>
+</html>

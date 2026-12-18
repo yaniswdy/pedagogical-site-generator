@@ -150,7 +150,7 @@ def main(site, extraction=None):
         for f, a in analyses.items():
             base = os.path.splitext(os.path.relpath(f, site))[0].replace(os.sep, "_")
             for i, (classe, texte) in enumerate(a.code, 1):
-                lang = re.search(r"language-(\w+)", classe)
+                lang = re.search(r"(?:language|lang)-(\w+)", classe)
                 suffixe = ext.get(lang.group(1).lower(), ".txt") if lang else ".txt"
                 nom = os.path.join(extraction, f"{base}_bloc{i:02d}{suffixe}")
                 with open(nom, "w", encoding="utf-8", newline="\n") as out:
@@ -168,6 +168,13 @@ def selftest():
     assert any("<span>" in e for e in a.erreurs), a.erreurs
     assert a.code == [("language-c", "int a < 1;")], a.code
     assert a.sans_alt == ["https://x/y.png"]
+    # extraction : class="lang-x" doit donner la bonne extension (cas d'EXP-002)
+    with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
+        f.write('<html><body><pre><code class="lang-python">x = 1</code></pre></body></html>')
+    import contextlib, io
+    with contextlib.redirect_stdout(io.StringIO()):
+        main(d, os.path.join(d, "ext"))
+    assert os.listdir(os.path.join(d, "ext")) == ["index_bloc01.py"], os.listdir(os.path.join(d, "ext"))
     print("selftest OK")
 
 

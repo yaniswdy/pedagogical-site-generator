@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aide-mémoire — Listes chaînées</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar"></aside>
+  <main class="content">
+
+    <span class="chapter-tag">Synthèse</span>
+    <h1>Aide-mémoire</h1>
+    <p class="subtitle">L'essentiel du cours sur une page, à relire avant un TP ou un examen. (Imprimable : les pas-à-pas et les corrections s'affichent en entier à l'impression.)</p>
+
+    <h2>Définitions</h2>
+    <div class="two-cols">
+      <pre><code class="lang-c">
+typedef struct Maillon {
+    int valeur;
+    struct Maillon *suivant;
+} Maillon;
+
+typedef Maillon *Liste;
+
+Liste l = NULL;   /* liste vide */
+      </code></pre>
+      <div class="diagram" data-list='{"values":[3,7,12],"ptrs":[{"name":"l","to":"n0"}]}'></div>
+    </div>
+
+    <h2>Les gestes de base</h2>
+    <table>
+      <thead><tr><th>Je veux…</th><th>J'écris…</th></tr></thead>
+      <tbody>
+        <tr><td>Créer un maillon</td><td><code>Maillon *m = malloc(sizeof(Maillon));</code> + test <code>NULL</code> + initialiser <strong>tous</strong> les champs</td></tr>
+        <tr><td>Parcourir</td><td><code>for (Maillon *p = l; p != NULL; p = p-&gt;suivant)</code></td></tr>
+        <tr><td>M'arrêter sur le dernier</td><td><code>while (p-&gt;suivant != NULL) p = p-&gt;suivant;</code> (liste non vide !)</td></tr>
+        <tr><td>Insérer <code>m</code> après <code>p</code></td><td><code>m-&gt;suivant = p-&gt;suivant;</code> <strong>puis</strong> <code>p-&gt;suivant = m;</code></td></tr>
+        <tr><td>Supprimer le maillon après <code>p</code></td><td><code>a = p-&gt;suivant; p-&gt;suivant = a-&gt;suivant; free(a);</code></td></tr>
+        <tr><td>Modifier la tête dans une fonction</td><td>paramètre <code>Liste *pl</code> et appel <code>f(&amp;l)</code>, ou <code>l = f(l);</code></td></tr>
+        <tr><td>Libérer toute la liste</td><td>mémoriser <code>suiv</code>, <code>free(p)</code>, <code>p = suiv</code>, puis <code>*pl = NULL</code></td></tr>
+      </tbody>
+    </table>
+
+    <h2>Les cinq règles d'or</h2>
+    <ol>
+      <li><strong>Dessiner</strong> avant de coder : boîtes, flèches, et l'état après chaque instruction.</li>
+      <li><strong>Ne jamais perdre la suite</strong> : on accroche le nouveau maillon à la suite avant de rediriger vers lui.</li>
+      <li><strong>Ne jamais déréférencer <code>NULL</code></strong> : avant <code>p-&gt;…</code>, être sûr que <code>p != NULL</code> (attention à l'ordre des tests dans un <code>&amp;&amp;</code>).</li>
+      <li><strong>Ne jamais toucher un maillon libéré</strong> : raccrocher, <em>puis</em> <code>free</code>.</li>
+      <li><strong>Tester les cas limites</strong> : liste vide, un élément, en tête, en queue, élément absent.</li>
+    </ol>
+
+    <h2>Complexités à connaître</h2>
+    <table>
+      <thead><tr><th>Opération</th><th>Liste simple</th><th>Tableau</th></tr></thead>
+      <tbody>
+        <tr><td>Accès au i<sup>e</sup></td><td class="bad">O(i)</td><td class="good">O(1)</td></tr>
+        <tr><td>Insertion / suppression en tête</td><td class="good">O(1)</td><td class="bad">O(n)</td></tr>
+        <tr><td>Insertion en queue</td><td>O(n) — O(1) avec pointeur de queue</td><td>O(1) amorti (dynamique)</td></tr>
+        <tr><td>Insertion après un maillon connu</td><td class="good">O(1)</td><td class="bad">O(n)</td></tr>
+        <tr><td>Recherche</td><td>O(n)</td><td>O(n), O(log n) si trié</td></tr>
+        <tr><td>Longueur</td><td>O(n) — O(1) si stockée</td><td>O(1)</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Variantes en un coup d'œil</h2>
+    <div class="diagram" data-list='{"kind":"double","values":[3,7,12],"ptrs":[{"name":"tete","to":"n0"},{"name":"queue","to":"n2"}]}'><figcaption>Doublement chaînée : suppression d'un maillon connu en O(1).</figcaption></div>
+    <div class="diagram" data-list='{"kind":"circular","values":[3,7,12],"ptrs":[{"name":"l","to":"n0"}]}'><figcaption>Circulaire : parcours avec <code>do { … } while (p != l);</code></figcaption></div>
+
+    <h2>Les techniques à reconnaître</h2>
+    <ul>
+      <li><strong>Pointeur précédent</strong> (<code>prec</code>) : pour supprimer ou insérer avant un maillon.</li>
+      <li><strong>Pointeur de pointeur</strong> (<code>Liste *pp</code>) : supprime le cas particulier de la tête.</li>
+      <li><strong>Sentinelle</strong> (maillon fictif) : même objectif, par la structure de données.</li>
+      <li><strong>Lièvre et tortue</strong> : milieu de liste, détection de cycle.</li>
+      <li><strong>Trois pointeurs</strong> <code>prec</code> / <code>cour</code> / <code>suiv</code> : inversion en place.</li>
+      <li><strong>Récursion</strong> : une liste est vide, ou une tête suivie d'une liste.</li>
+    </ul>
+
+    <h2>Code source</h2>
+    <ul>
+      <li><a href="code/liste.c">liste.c</a> — toutes les fonctions du cours (chapitres 2 à 5) avec un <code>main</code> de test ;</li>
+      <li><a href="code/variantes.c">variantes.c</a> — insertion triée, file, pile, listes doublement chaînée, circulaire et avec sentinelle (chapitres 4 à 6) ;</li>
+      <li><a href="code/exercices.c">exercices.c</a> — les corrections des exercices.</li>
+    </ul>
+    <pre><code class="lang-text">
+gcc -Wall -Wextra -std=c99 -g -fsanitize=address -o liste liste.c &amp;&amp; ./liste
+    </code></pre>
+
+    <nav class="page-nav"></nav>
+  </main>
+</div>
+</body>
+</html>

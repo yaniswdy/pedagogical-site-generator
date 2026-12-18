@@ -1,0 +1,4 @@
+
+Ex15 : [10 <-> 20 <-> 30 <-> 40]  à l'envers : [40 <-> 30 <-> 20 <-> 10]
+Ex15 après suppressions : [30]  à l'envers : [30]
+        

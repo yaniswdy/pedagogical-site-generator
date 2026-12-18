@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3. Parcourir une liste — Listes chaînées</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar"></aside>
+  <main class="content">
+
+    <span class="chapter-tag">Chapitre 3</span>
+    <h1>Parcourir une liste</h1>
+    <p class="subtitle">Le geste de base : suivre les flèches, une à une, jusqu'à <code>NULL</code>.</p>
+
+    <div class="objectives">
+      <h2>Objectifs</h2>
+      <ul>
+        <li>Maîtriser le schéma de parcours avec un pointeur courant.</li>
+        <li>Écrire <code>afficher</code>, <code>longueur</code> et <code>rechercher</code>.</li>
+        <li>Savoir s'arrêter <em>sur</em> le dernier maillon ou <em>après</em> lui.</li>
+        <li>Écrire les mêmes fonctions de façon récursive.</li>
+      </ul>
+    </div>
+
+    <h2>3.1 Le pointeur courant</h2>
+    <p>Pour visiter tous les maillons, on utilise un pointeur auxiliaire, souvent appelé <code>p</code> ou <code>courant</code>, qui part de la tête et avance d'un maillon à chaque tour de boucle grâce à l'instruction <code>p = p-&gt;suivant;</code>.</p>
+
+    <div class="stepper">
+      <div class="step">
+        <div class="diagram" data-list='{"values":[3,7,12],"cls":{"n0":"hl"},"ptrs":[{"name":"l","to":"n0"},{"name":"p","to":"n0"}]}'></div>
+        <p class="step-text"><code>Maillon *p = l;</code> — <code>p</code> désigne le premier maillon. Le test <code>p != NULL</code> est vrai : on traite <code>p-&gt;valeur</code> (3).</p>
+      </div>
+      <div class="step">
+        <div class="diagram" data-list='{"values":[3,7,12],"cls":{"n1":"hl"},"ptrs":[{"name":"l","to":"n0"},{"name":"p","to":"n1"}]}'></div>
+        <p class="step-text"><code>p = p-&gt;suivant;</code> — <code>p</code> prend la valeur de la flèche qui sort du maillon 3 : il désigne maintenant le maillon 7. On traite 7.</p>
+      </div>
+      <div class="step">
+        <div class="diagram" data-list='{"values":[3,7,12],"cls":{"n2":"hl"},"ptrs":[{"name":"l","to":"n0"},{"name":"p","to":"n2"}]}'></div>
+        <p class="step-text"><code>p = p-&gt;suivant;</code> — <code>p</code> désigne le maillon 12. On traite 12.</p>
+      </div>
+      <div class="step">
+        <div class="diagram" data-list='{"values":[3,7,12],"ptrs":[{"name":"l","to":"n0"},{"name":"p","to":null,"x":2.97,"shared":true}]}'></div>
+        <p class="step-text"><code>p = p-&gt;suivant;</code> — la flèche qui sort de 12 vaut <code>NULL</code>, donc <code>p</code> vaut <code>NULL</code>. Le test <code>p != NULL</code> est faux : la boucle s'arrête. <strong>La tête <code>l</code> n'a jamais bougé.</strong></p>
+      </div>
+    </div>
+
+    <div class="box method">
+      <span class="box-title">Schéma général de parcours</span>
+      <pre><code class="lang-c">
+Maillon *p = l;              /* 1. on part de la tête             */
+while (p != NULL) {          /* 2. tant qu'on est sur un maillon  */
+    /* traiter p-&gt;valeur */
+    p = p-&gt;suivant;         /* 3. on avance d'un maillon         */
+}
+      </code></pre>
+      <p>Ou, de façon équivalente et plus compacte : <code>for (Maillon *p = l; p != NULL; p = p-&gt;suivant) { … }</code></p>
+    </div>
+
+    <h2>3.2 Afficher et compter</h2>
+
+    <div class="tabs">
+      <div class="tab-panel" data-label="C">
+        <pre data-title="liste.c"><code class="lang-c">
+void afficher(Liste l) {
+    Maillon *p = l;
+    printf("[");
+    while (p != NULL) {
+        printf("%d", p-&gt;valeur);
+        if (p-&gt;suivant != NULL) printf(" -&gt; ");   /* pas de flèche après le dernier */
+        p = p-&gt;suivant;
+    }
+    printf("]\n");
+}
+
+int longueur(Liste l) {
+    int n = 0;
+    for (Maillon *p = l; p != NULL; p = p-&gt;suivant)
+        n++;                      /* un tour de boucle = un maillon */
+    return n;
+}
+        </code></pre>
+      </div>
+      <div class="tab-panel" data-label="Python">
+        <pre data-title="liste.py"><code class="lang-python">
+def afficher(l):
+    p = l
+    elements = []
+    while p is not None:
+        elements.append(str(p.valeur))
+        p = p.suivant
+    print("[" + " -> ".join(elements) + "]")
+
+def longueur(l):
+    n = 0
+    p = l
+    while p is not None:
+        n += 1
+        p = p.suivant
+    return n
+        </code></pre>
+      </div>
+    </div>
+
+    <pre data-title="sortie pour la liste (3, 7, 12)"><code class="lang-text">
+[3 -&gt; 7 -&gt; 12]
+    </code></pre>
+
+    <div class="box tip">
+      <span class="box-title">Et la liste vide ?</span>
+      <p>Testez <strong>toujours</strong> mentalement vos fonctions sur la liste vide. Ici, si <code>l == NULL</code>, la boucle n'est jamais exécutée : <code>afficher</code> écrit <code>[]</code> et <code>longueur</code> renvoie 0. Parfait, aucun cas particulier n'est nécessaire.</p>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Pourquoi peut-on modifier <code>l</code> dans la fonction sans risque ?</span>
+      <p>En C, les paramètres sont passés <strong>par valeur</strong> : <code>l</code> est une <em>copie</em> de la tête de l'appelant. On pourrait parcourir avec <code>l = l-&gt;suivant</code> sans perdre la liste de l'appelant. Utiliser un pointeur <code>p</code> distinct reste plus lisible, et indispensable quand on a encore besoin de la tête après le parcours.</p>
+    </div>
+
+    <h2>3.3 Rechercher un élément</h2>
+    <p>On parcourt la liste jusqu'à trouver la valeur, <strong>ou</strong> jusqu'à la fin. La fonction renvoie l'adresse du maillon trouvé (utile pour le modifier ensuite), ou <code>NULL</code>.</p>
+
+    <pre data-title="liste.c"><code class="lang-c">
+/* Renvoie l'adresse du premier maillon contenant v, ou NULL. */
+Maillon *rechercher(Liste l, int v) {
+    Maillon *p = l;
+    while (p != NULL &amp;&amp; p-&gt;valeur != v)
+        p = p-&gt;suivant;
+    return p;       /* soit le maillon trouvé, soit NULL (fin atteinte) */
+}
+    </code></pre>
+
+    <div class="box danger">
+      <span class="box-title">L'ordre des conditions compte !</span>
+      <p>Dans <code>p != NULL &amp;&amp; p-&gt;valeur != v</code>, si <code>p</code> vaut <code>NULL</code>, le C n'évalue pas la seconde condition (évaluation <em>paresseuse</em> du <code>&amp;&amp;</code>). Si on inverse l'ordre, <code>p-&gt;valeur</code> est évalué avec <code>p == NULL</code> : plantage lorsque <code>v</code> est absent.</p>
+    </div>
+
+    <h2>3.4 S'arrêter sur le dernier maillon</h2>
+    <p>Pour ajouter un élément en fin de liste (chapitre 4), il ne faut pas aller jusqu'à <code>NULL</code> : il faut s'arrêter <strong>sur</strong> le dernier maillon pour pouvoir modifier son champ <code>suivant</code>. On change alors la condition de boucle :</p>
+
+    <div class="two-cols">
+      <div>
+        <pre data-title="s'arrête APRÈS le dernier"><code class="lang-c">
+while (p != NULL)
+    p = p-&gt;suivant;
+/* ici p == NULL : inutilisable */
+        </code></pre>
+      </div>
+      <div>
+        <pre data-title="s'arrête SUR le dernier"><code class="lang-c">
+/* précondition : p != NULL */
+while (p-&gt;suivant != NULL)
+    p = p-&gt;suivant;
+/* ici p est le dernier maillon */
+        </code></pre>
+      </div>
+    </div>
+
+    <figure class="diagram" data-list='{"values":[3,7,12],"cls":{"n2":"hl"},"ptrs":[{"name":"l","to":"n0"},{"name":"p","to":"n2"}]}'>
+      <figcaption>Avec <code>while (p-&gt;suivant != NULL)</code>, la boucle s'arrête quand <code>p</code> désigne le maillon dont le suivant est <code>NULL</code>, c'est-à-dire le dernier.</figcaption>
+    </figure>
+
+    <div class="box warn">
+      <span class="box-title">Attention à la précondition</span>
+      <p>La seconde version accède à <code>p-&gt;suivant</code> dès le premier test : elle plante si la liste est vide. Il faut traiter le cas <code>l == NULL</code> à part, avant la boucle.</p>
+    </div>
+
+    <h2>3.5 Version récursive</h2>
+    <p>Une liste chaînée a une définition naturellement récursive :</p>
+    <div class="box def">
+      <span class="box-title">Définition récursive</span>
+      <p>Une liste est <strong>soit vide</strong> (<code>NULL</code>), <strong>soit</strong> un maillon contenant une valeur (la <em>tête</em>) suivie d'une <strong>liste</strong> (la <em>queue</em>, <code>l-&gt;suivant</code>).</p>
+    </div>
+
+    <figure class="diagram" data-list='{"values":[3,7,12],"cls":{"n0":"hl"},"ptrs":[{"name":"l","to":"n0"},{"name":"l->suivant","to":"n1"}]}'>
+      <figcaption>À partir de <code>l-&gt;suivant</code>, on voit une liste complète : (7, 12). Toute fonction récursive sur les listes exploite cette remarque.</figcaption>
+    </figure>
+
+    <p>Les fonctions récursives suivent alors directement cette définition : un cas de base pour la liste vide, un cas général qui traite la tête et fait un appel récursif sur la queue.</p>
+
+    <div class="tabs">
+      <div class="tab-panel" data-label="C">
+        <pre data-title="liste.c"><code class="lang-c">
+int longueur_rec(Liste l) {
+    if (l == NULL) return 0;                 /* cas de base : liste vide     */
+    return 1 + longueur_rec(l-&gt;suivant);    /* 1 (la tête) + longueur(queue) */
+}
+
+Maillon *rechercher_rec(Liste l, int v) {
+    if (l == NULL) return NULL;              /* liste vide : absent           */
+    if (l-&gt;valeur == v) return l;           /* trouvé en tête                */
+    return rechercher_rec(l-&gt;suivant, v);   /* sinon on cherche dans la queue */
+}
+        </code></pre>
+      </div>
+      <div class="tab-panel" data-label="Python">
+        <pre data-title="liste.py"><code class="lang-python">
+def longueur_rec(l):
+    if l is None:
+        return 0
+    return 1 + longueur_rec(l.suivant)
+
+def rechercher_rec(l, v):
+    if l is None:
+        return None
+    if l.valeur == v:
+        return l
+    return rechercher_rec(l.suivant, v)
+        </code></pre>
+      </div>
+    </div>
+
+    <div class="box warn">
+      <span class="box-title">Récursif ou itératif ?</span>
+      <p>Les versions récursives sont élégantes et proches de la définition, mais chaque appel occupe de la place sur la <strong>pile d'exécution</strong>. Sur une liste d'un million d'éléments, <code>longueur_rec</code> peut provoquer un débordement de pile (<em>stack overflow</em>), alors que la version itérative utilise une mémoire constante. En C, on privilégie donc l'itératif pour les longues listes. (En Python, la limite par défaut est d'environ 1000 appels.)</p>
+    </div>
+
+    <h2>Testez-vous</h2>
+    <div class="quiz" data-answer="c">
+      <div class="q">Que se passe-t-il si on oublie l'instruction <code>p = p-&gt;suivant;</code> dans une boucle de parcours <code>while (p != NULL)</code> ?</div>
+      <label><input type="radio" name="q1" value="a"> Erreur de compilation.</label>
+      <label><input type="radio" name="q1" value="b"> Segmentation fault immédiate.</label>
+      <label><input type="radio" name="q1" value="c"> Boucle infinie (si la liste est non vide).</label>
+      <div class="feedback"><code>p</code> ne change jamais, donc <code>p != NULL</code> reste vrai indéfiniment. C'est un oubli très fréquent.</div>
+    </div>
+    <div class="quiz" data-answer="b">
+      <div class="q">Quelle est la complexité de <code>longueur</code> sur une liste de <code>n</code> éléments ?</div>
+      <label><input type="radio" name="q2" value="a"> O(1)</label>
+      <label><input type="radio" name="q2" value="b"> O(n)</label>
+      <label><input type="radio" name="q2" value="c"> O(n²)</label>
+      <div class="feedback">Il faut visiter chaque maillon une fois. Si on a besoin souvent de la longueur, on peut la stocker dans une structure englobante (voir chapitre 6).</div>
+    </div>
+
+    <nav class="page-nav"></nav>
+  </main>
+</div>
+</body>
+</html>

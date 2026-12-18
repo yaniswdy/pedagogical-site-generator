@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>8. Exercices corrigés — Listes chaînées</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar"></aside>
+  <main class="content">
+
+    <span class="chapter-tag">Pratique</span>
+    <h1>Exercices corrigés</h1>
+    <p class="subtitle">Quinze exercices progressifs. Cherchez d'abord sur papier, avec un dessin, avant de regarder l'indice puis la correction.</p>
+
+    <div class="box def">
+      <span class="box-title">Conventions</span>
+      <p>On réutilise les définitions du cours : <code>Maillon</code>, <code>Liste</code>, <code>creer_maillon</code>, <code>ajouter_tete</code>, <code>afficher</code>, etc. Toutes les corrections sont regroupées dans <a href="code/exercices.c">exercices.c</a>, avec un <code>main</code> de test (à compiler à côté de <a href="code/liste.c">liste.c</a>) :</p>
+      <pre><code class="lang-text">
+gcc -Wall -Wextra -std=c99 -o exercices exercices.c
+      </code></pre>
+    </div>
+
+    <div class="box method">
+      <span class="box-title">Méthode pour chaque exercice</span>
+      <ol>
+        <li>Dessiner une liste d'exemple (3 ou 4 maillons) et l'état attendu après l'opération.</li>
+        <li>Choisir la signature : la tête peut-elle changer ? (→ <code>Liste *</code>)</li>
+        <li>Écrire le cas général, puis vérifier les cas limites : liste vide, un seul élément, élément en tête / en queue.</li>
+        <li>Se demander : chaque <code>malloc</code> a-t-il son <code>free</code> ? ai-je lu un maillon après l'avoir libéré ?</li>
+      </ol>
+    </div>
+
+    <div class="filter-bar">
+      <button type="button" class="active" data-filter="all">Tous</button>
+      <button type="button" data-filter="1">★ Échauffement</button>
+      <button type="button" data-filter="2">★★ Intermédiaire</button>
+      <button type="button" data-filter="3">★★★ Approfondissement</button>
+      <button type="button" id="toggle-all" class="btn" style="margin-left:auto">Afficher toutes les corrections</button>
+    </div>
+
+    <!-- ===================== NIVEAU 1 ===================== -->
+
+    <section class="exercise" data-level="1" id="ex1">
+      <h3>Exercice 1 — Somme des éléments <span class="difficulty d1">★ Échauffement</span></h3>
+      <p>Écrire une fonction <code>int somme(Liste l)</code> qui renvoie la somme des valeurs de la liste (0 pour la liste vide).</p>
+      <details class="hint"><summary>Indice</summary><div class="details-body"><p>C'est le schéma de parcours du chapitre 3, avec un accumulateur initialisé à 0.</p></div></details>
+      <details class="solution"><summary>Correction</summary><div class="details-body">
+        <pre><code class="lang-c">
+int somme(Liste l) {
+    int s = 0;                                   /* accumulateur          */
+    for (Maillon *p = l; p != NULL; p = p-&gt;suivant)
+        s += p-&gt;valeur;                         /* on ajoute chaque valeur */
+    return s;                                    /* liste vide : 0        */
+}
+        </code></pre>
+        <p><strong>Complexité :</strong> O(n) en temps, O(1) en mémoire. La liste vide ne nécessite aucun cas particulier : la boucle ne s'exécute pas.</p>
+      </div></details>
+    </section>
+
+    <section class="exercise" data-level="1" id="ex2">
+      <h3>Exercice 2 — Nombre d'occurrences <span class="difficulty d1">★ Échauffement</span></h3>
+      <p>Écrire une fonction <strong>récursive</strong> <code>int occurrences(Liste l, int v)</code> qui compte le nombre de maillons contenant <code>v</code>.</p>
+      <details class="hint"><summary>Indice</summary><div class="details-body"><p>Cas de base : liste vide → 0. Sinon : (1 si la tête vaut <code>v</code>, 0 sinon) + occurrences dans la queue.</p></div></details>
+      <details class="solution"><summary>Correction</summary><div class="details-body">
+        <pre><code class="lang-c">
+int occurrences(Liste l, int v) {
+    if (l == NULL) return 0;                              /* cas de base   */
+    return (l-&gt;valeur == v) + occurrences(l-&gt;suivant, v);
+}
+        </code></pre>
+        <p>En C, une comparaison vaut 1 si elle est vraie et 0 sinon : <code>(l-&gt;valeur == v)</code> s'ajoute donc directement. Si cette écriture vous semble obscure, un <code>if</code> est tout aussi correct :</p>
+        <pre><code class="lang-c">
+int occurrences(Liste l, int v) {
+    if (l == NULL) return 0;
+    if (l-&gt;valeur == v) return 1 + occurrences(l-&gt;suivant, v);
+    return occurrences(l-&gt;suivant, v);
+}
+        </code></pre>
+      </div></details>
+    </section>
+
+    <section class="exercise" data-level="1" id="ex3">
+      <h3>Exercice 3 — Le n-ième élément <span class="difficulty d1">★ Échauffement</span></h3>
+      <p>Écrire <code>bool nieme(Liste l, int n, int *res)</code> qui place dans <code>*res</code> la valeur du maillon d'indice <code>n</code> (la tête a l'indice 0) et renvoie <code>true</code>, ou renvoie <code>false</code> si cet indice n'existe pas.</p>
+      <p>Pourquoi renvoie-t-on un booléen plutôt que la valeur directement ?</p>
+      <details class="hint"><summary>Indice</summary><div class="details-body"><p>Avancer <code>n</code> fois, mais en s'arrêtant si on atteint <code>NULL</code> en route. Après la boucle, tester si <code>p</code> est <code>NULL</code>.</p></div></details>
+      <details class="solution"><summary>Correction</summary><div class="details-body">
+        <pre><code class="lang-c">
+bool nieme(Liste l, int n, int *res) {
+    if (n &lt; 0) return false;
+    Maillon *p = l;
+    for (int i = 0; i &lt; n &amp;&amp; p != NULL; i++)   /* au plus n pas */
+        p = p-&gt;suivant;
+    if (p == NULL) return false;                 /* liste trop courte */
+    *res = p-&gt;valeur;
+    return true;
+}
+        </code></pre>
+        <p><strong>Pourquoi un booléen ?</strong> Toute valeur <code>int</code> peut être stockée dans la liste : il n'existe aucune valeur « spéciale » (comme −1) qui pourrait signaler une erreur sans ambiguïté. On sépare donc le compte rendu (<code>bool</code>) du résultat (<code>*res</code>).</p>
+        <p><strong>Complexité :</strong> O(n) — c'est la grande différence avec <code>t[n]</code> sur un tableau.</p>
+      </div></details>
+    </section>
+
+    <section class="exercise" data-level="1" id="ex4">
+      <h3>Exercice 4 — Afficher à l'envers <span class="difficulty d1">★ Échauffement</span></h3>
+      <p>Écrire une fonction <code>void afficher_envers(Liste l)</code> qui affiche les éléments du dernier au premier, <strong>sans modifier la liste</strong> et sans tableau auxiliaire.</p>
+      <details class="hint"><summary>Indice</summary><div class="details-body"><p>Une liste simplement chaînée ne se parcourt que dans un sens… mais la pile des appels récursifs, elle, se « dépile » dans l'ordre inverse. Où placer le <code>printf</code> par rapport à l'appel récursif ?</p></div></details>
+      <details class="solution"><summary>Correction</summary><div class="details-body">
+        <pre><code class="lang-c">
+void afficher_envers(Liste l) {
+    if (l == NULL) return;
+    afficher_envers(l-&gt;suivant);   /* d'abord toute la suite...       */
+    printf("%d ", l-&gt;valeur);      /* ...puis l'élément courant       */
+}
+        </code></pre>
+        <p>Sur (3, 7, 12) : l'appel sur 3 appelle celui sur 7, qui appelle celui sur 12, qui appelle celui sur <code>NULL</code> (rien). Au retour, 12 est affiché, puis 7, puis 3. Si on place le <code>printf</code> <em>avant</em> l'appel, on obtient l'affichage dans l'ordre normal.</p>
+        <p><strong>Complexité :</strong> O(n) en temps, mais aussi O(n) en mémoire (pile d'appels).</p>
+      </div></details>
+    </section>
+
+    <section class="exercise" data-level="1" id="ex5">
+      <h3>Exercice 5 — Que fait ce code ? <span class="difficulty d1">★ Échauffement</span></h3>
+      <p>Sans l'exécuter, déterminer ce qu'affiche <code>mystere</code> sur la liste (1, 2, 3, 4, 5), puis sur (1, 2, 3, 4). Décrire en une phrase ce que fait la fonction. Pourquoi la condition de la boucle contient-elle deux tests ?</p>
+      <pre><code class="lang-c">
+void mystere(Liste l) {
+    while (l != NULL &amp;&amp; l-&gt;suivant != NULL) {
+        printf("%d ", l-&gt;valeur);
+        l = l-&gt;suivant-&gt;suivant;
+    }
+    if (l != NULL) printf("%d", l-&gt;valeur);
+    printf("\n");
+}
+      </code></pre>
+      <details class="hint"><summary>Indice</summary><div class="details-body"><p>Faites un tableau avec une ligne par tour de boucle et une colonne pour « valeur pointée par <code>l</code> » et « affichage ».</p></div></details>
+      <details class="solution"><summary>Correction</summary><div class="details-body">
+        <table>
+          <thead><tr><th>Liste</th><th>Valeurs successives de <code>l</code></th><th>Affichage</th></tr></thead>
+          <tbody>
+            <tr><td>(1, 2, 3, 4, 5)</td><td>1 → 3 → 5 (la boucle s'arrête car <code>l-&gt;suivant == NULL</code>)</td><td><code>1 3 5</code></td></tr>
+            <tr><td>(1, 2, 3, 4)</td><td>1 → 3 → <code>NULL</code></td><td><code>1 3</code></td></tr>
+          </tbody>
+        </table>
+        <p>La fonction affiche <strong>un élément sur deux</strong>, ceux d'indice pair (0, 2, 4…).</p>
+        <p><strong>Les deux tests</strong> sont nécessaires car <code>l</code> avance de deux maillons : il faut que <code>l</code> existe (<code>l != NULL</code>) <em>et</em> que <code>l-&gt;suivant</code> existe, sinon <code>l-&gt;suivant-&gt;suivant</code> déréférence <code>NULL</code>. L'ordre est important : <code>l-&gt;suivant</code> n'est évalué que si <code>l != NULL</code>.</p>
+      </div></details>
+    </section>
+
+    <!-- ===================== NIVEAU 2 ===================== -->
+
+    <section class="exercise" data-level="2" id="ex6">
+      <h3>Exercice 6 — Copier une liste <span class="difficulty d2">★★ Intermédiaire</span></h3>
+      <p>Écrire <code>Liste copier(Liste l)</code> qui renvoie une <strong>nouvelle</strong> liste contenant les mêmes valeurs dans le même ordre. Les deux listes ne doivent partager aucun maillon.</p>
+      <p>a) Pourquoi <code>Liste c = l;</code> n'est-il pas une copie ? b) Écrire une version récursive. c) Écrire une version itérative en un seul parcours.</p>
+      <details class="hint"><summary>Indice</summary><div class="details-body">
+        <p>a) Dessinez les deux variables après <code>c = l;</code>. b) La copie d'une liste non vide est un nouveau maillon (même valeur) suivi de la copie de la queue. c) Insérer en tête inverserait l'ordre ; insérer en queue avec <code>ajouter_queue</code> coûte O(n) à chaque fois… Gardez un pointeur sur la fin de la copie.</p>
+      </div></details>
+      <details class="solution"><summary>Correction</summary><div class="details-body">
+        <p><strong>a)</strong> <code>c = l</code> copie seulement l'<em>adresse</em> de la tête : <code>c</code> et <code>l</code> désignent les mêmes maillons. Modifier l'une modifie l'autre, et libérer les deux provoquerait un double <code>free</code>.</p>
+        <div class="diagram" data-list='{"values":[3,7,12],"ptrs":[{"name":"l","to":"n0"},{"name":"c","to":"n0"}]}'><figcaption>Après <code>c = l;</code> : une seule liste, deux noms.</figcaption></div>
+        <p><strong>b) Version récursive :</strong></p>
+        <pre><code class="lang-c">
+Liste copier_rec(Liste l) {
+    if (l == NULL) return NULL;
+    Maillon *m = creer_maillon(l-&gt;valeur);  /* copie de la tête            */
+    m-&gt;suivant = copier_rec(l-&gt;suivant);    /* suivie de la copie de la queue */
+    return m;
+}
+        </code></pre>
+        <p><strong>c) Version itérative</strong>, avec un pointeur <code>fin</code> vers le champ où accrocher le prochain maillon (technique du pointeur de pointeur, §4.5) :</p>
+        <pre><code class="lang-c">
+Liste copier(Liste l) {
+    Liste copie = NULL;
+    Liste *fin = &amp;copie;          /* au début : on accroche à la tête de la copie */
+    for (Maillon *p = l; p != NULL; p = p-&gt;suivant) {
+        *fin = creer_maillon(p-&gt;valeur);
+        fin = &amp;(*fin)-&gt;suivant;  /* la prochaine fois : au suivant du nouveau */
+    }
+    return copie;
+}
+        </code></pre>
+        <p><strong>Complexité :</strong> O(n) pour les deux. Une version utilisant <code>ajouter_queue</code> à chaque tour serait correcte mais en O(n²).</p>
+      </div></details>
+    </section>
+
+    <section class="exercise" data-level="2" id="ex7">
+      <h3>Exercice 7 — Inverser une liste en place <span class="difficulty d2">★★ Intermédiaire</span></h3>
+      <p>Écrire <code>Liste inverser(Liste l)</code> qui inverse l'ordre des maillons <strong>sans allouer de nouveau maillon</strong> (on modifie seulement les champs <code>suivant</code>) et renvoie la nouvelle tête. Exemple : (1, 2, 3, 4) devient (4, 3, 2, 1).</p>
+      <div class="diagram" data-list='{"values":[1,2,3,4],"ptrs":[{"name":"l","to":"n0"}]}'></div>
+      <details class="hint"><summary>Indice</summary><div class="details-body">
+        <p>Chaque flèche doit être retournée. Utilisez trois pointeurs : <code>prec</code> (la partie déjà inversée), <code>cour</code> (le maillon à traiter) et <code>suiv</code> (pour ne pas perdre la suite quand on retourne la flèche de <code>cour</code>).</p>
+      </div></details>
+      <details class="solution"><summary>Correction</summary><div class="details-body">
+        <div class="tabs">
+          <div class="tab-panel" data-label="C">
+            <pre><code class="lang-c">
+Liste inverser(Liste l) {
+    Maillon *prec = NULL;              /* partie déjà inversée (vide au départ) */
+    Maillon *cour = l;                 /* maillon à traiter                     */
+    while (cour != NULL) {
+        Maillon *suiv = cour-&gt;suivant; /* 1. sauvegarder la suite      */
+        cour-&gt;suivant = prec;          /* 2. retourner la flèche       */
+        prec = cour;                    /* 3. avancer prec...           */
+        cour = suiv;                    /*    ...et cour                */
+    }
+    return prec;                        /* prec = ancien dernier maillon */
+}
+            </code></pre>
+          </div>
+          <div class="tab-panel" data-label="Python">
+            <pre><code class="lang-python">
+def inverser(l):
+    prec, cour = None, l
+    while cour is not None:
+        suiv = cour.suivant
+        cour.suivant = prec
+        prec, cour = cour, suiv
+    return prec
+            </code></pre>
+          </div>
+        </div>
+
+        <div class="stepper">
+          <div class="step">
+            <div class="diagram" data-list='{"dx":170,"minX":-0.8,"values":[1,2,3,4],"ptrs":[{"name":"prec","to":null,"x":-0.7},{"name":"cour","to":"n0"}]}'></div>
+            <p class="step-text">Avant la boucle : <code>prec = NULL</code>, <code>cour</code> sur 1.</p>
+          </div>
+          <div class="step">
+            <div class="diagram" data-list='{"dx":170,"minX":-0.8,"values":[1,2,3,4],"cut":["n0"],"links":[["n0",null,"new"]],"ptrs":[{"name":"prec","to":"n0"},{"name":"cour","to":"n1"}]}'></div>
+            <p class="step-text">Après le 1<sup>er</sup> tour : la flèche de 1 pointe vers <code>NULL</code> (ancien <code>prec</code>). La partie inversée est (1).</p>
+          </div>
+          <div class="step">
+            <div class="diagram" data-list='{"dx":170,"minX":-0.8,"values":[1,2,3,4],"cut":["n0","n1"],"links":[["n0",null],["n1","n0","new"]],"ptrs":[{"name":"prec","to":"n1"},{"name":"cour","to":"n2"}]}'></div>
+            <p class="step-text">Après le 2<sup>e</sup> tour : 2 pointe vers 1. La partie inversée, accessible depuis <code>prec</code>, est (2, 1) ; la partie restante, depuis <code>cour</code>, est (3, 4).</p>
+          </div>
+          <div class="step">
+            <div class="diagram" data-list='{"dx":170,"minX":-0.8,"values":[1,2,3,4],"cut":["n0","n1","n2"],"links":[["n0",null],["n1","n0"],["n2","n1","new"]],"ptrs":[{"name":"prec","to":"n2"},{"name":"cour","to":"n3"}]}'></div>
+            <p class="step-text">Après le 3<sup>e</sup> tour : (3, 2, 1) d'un côté, (4) de l'autre.</p>
+          </div>
+          <div class="step">
+            <div class="diagram" data-list='{"dx":170,"minX":-0.8,"values":[4,3,2,1],"ptrs":[{"name":"prec","to":"n0"}]}'></div>
+            <p class="step-text">Après le 4<sup>e</sup> tour, <code>cour</code> vaut <code>NULL</code> : fin de boucle. On renvoie <code>prec</code>, qui désigne 4. Redessinée, la liste est (4, 3, 2, 1).</p>
+          </div>
+        </div>
+
+        <p><strong>Invariant de boucle :</strong> <code>prec</code> est la tête des maillons déjà traités, dans l'ordre inverse ; <code>cour</code> est la tête des maillons restants, dans l'ordre initial. <strong>Complexité :</strong> O(n) en temps, O(1) en mémoire.</p>
+        <p><strong>Version récursive</strong> (plus délicate) : on inverse la queue, puis on accroche la tête à la fin de la queue inversée — qui est justement l'ancien deuxième maillon, <code>l-&gt;suivant</code>.</p>
+        <pre><code class="lang-c">
+Liste inverser_rec(Liste l) {
+    if (l == NULL || l-&gt;suivant == NULL) return l;  /* 0 ou 1 élément     */
+    Liste reste = inverser_rec(l-&gt;suivant);         /* tête de la queue inversée */
+    l-&gt;suivant-&gt;suivant = l;                       /* l'ancien 2e pointe vers l */
+    l-&gt;suivant = NULL;                              /* l devient le dernier      */
+    return reste;
+}
+        </code></pre>
+        <p>Usage dans les deux cas : <code>l = inverser(l);</code></p>
+      </div></details>
+    </section>
+
+    <section class="exercise" data-level="2" id="ex8">
+      <h3>Exercice 8 — Supprimer toutes les occurrences <span class="difficulty d2">★★ Intermédiaire</span></h3>
+      <p>Écrire <code>int supprimer_toutes(Liste *pl, int v)</code> qui supprime (et libère) <strong>tous</strong> les maillons contenant <code>v</code>, et renvoie leur nombre. Tester sur (5, 5, 1, 5, 2, 5).</p>
+      <details class="hint"><summary>Indice</summary><div class="details-body">
+        <p>Appeler <code>supprimer_valeur</code> en boucle fonctionne mais coûte O(n²). En un seul parcours : quand on supprime le maillon courant, il ne faut <strong>pas</strong> avancer, car le nouveau « suivant » n'a pas encore été examiné. La technique du pointeur de pointeur évite le cas particulier des occurrences en tête (il peut y en avoir plusieurs d'affilée !).</p>
+      </div></details>
+      <details class="solution"><summary>Correction</summary><div class="details-body">
+        <pre><code class="lang-c">
+int supprimer_toutes(Liste *pl, int v) {
+    int n = 0;
+    Liste *pp = pl;                    /* champ qui pointe sur le maillon examiné */
+    while (*pp != NULL) {
+        if ((*pp)-&gt;valeur == v) {
+            Maillon *a_suppr = *pp;
+            *pp = a_suppr-&gt;suivant;    /* court-circuit ; on n'avance PAS pp */
+            free(a_suppr);
+            n++;
+        } else {
+            pp = &amp;(*pp)-&gt;suivant;     /* on avance seulement si on garde le maillon */
+        }
+    }
+    return n;
+}
+        </code></pre>
+        <p>Version sans pointeur de pointeur, pour comparaison : on traite d'abord toutes les occurrences en tête, puis le reste avec un pointeur <code>prec</code>.</p>
+        <pre><code class="lang-c">
+int supprimer_toutes_v2(Liste *pl, int v) {
+    int n = 0;
+    while (*pl != NULL &amp;&amp; (*pl)-&gt;valeur == v) {   /* occurrences en tête */
+        supprimer_tete(pl, NULL);
+        n++;
+    }
+    if (*pl == NULL) return n;
+    Maillon *prec = *pl;                            /* prec-&gt;valeur != v */
+    while (prec-&gt;suivant != NULL) {
+        if (prec-&gt;suivant-&gt;valeur == v) {
+            Maillon *a_suppr = prec-&gt;suivant;
+            prec-&gt;suivant = a_suppr-&gt;suivant;
+            free(a_suppr);
+            n++;
+        } else {
+            prec = prec-&gt;suivant;
+        }
+    }
+    return n;
+}
+        </code></pre>
+        <p>Sur (5, 5, 1, 5, 2, 5), les deux renvoient 4 et la liste devient (1, 2). <strong>Complexité :</strong> O(n).</p>
+      </div></details>
+    </section>
+
+    <section class="exercise" data-level="2" id="ex9">
+      <h3>Exercice 9 — Supprimer les doublons d'une liste triée <span class="difficulty d2">★★ Intermédiaire</span></h3>
+      <p>La liste est triée par ordre croissant. Écrire <code>void supprimer_doublons(Liste l)</code> qui ne garde qu'un exemplaire de chaque valeur. Exemple : (1, 1, 2, 3, 3, 3, 7) devient (1, 2, 3, 7). Pourquoi la signature peut-elle prendre une <code>Liste</code> et non une <code>Liste *</code> ?</p>
+      <details class="hint"><summary>Indice</summary><div class="details-body"><p>Dans une liste triée, les doublons sont voisins. Comparez <code>p-&gt;valeur</code> et <code>p-&gt;suivant-&gt;valeur</code>.</p></div></details>
+      <details class="solution"><summary>Correction</summary><div class="details-body">
+        <pre><code class="lang-c">
+void supprimer_doublons(Liste l) {
+    Maillon *p = l;
+    while (p != NULL &amp;&amp; p-&gt;suivant != NULL) {
+        if (p-&gt;valeur == p-&gt;suivant-&gt;valeur) {
+            Maillon *a_suppr = p-&gt;suivant;
+            p-&gt;suivant = a_suppr-&gt;suivant;
+            free(a_suppr);        /* p ne bouge pas : il peut y avoir un 3e exemplaire */
+        } else {
+            p = p-&gt;suivant;
+        }
+    }
+}
+        </code></pre>
+        <p>On garde toujours le <em>premier</em> exemplaire de chaque valeur, donc la tête n'est jamais supprimée : <code>Liste</code> suffit. <strong>Complexité :</strong> O(n). (Sur une liste non triée, il faudrait, pour chaque élément, parcourir la suite : O(n²).)</p>
+      </div></details>
+    </section>
+
+    <section class="exercise" data-level="2" id="ex10">
+      <h3>Exercice 10 — Fusion de deux listes triées <span class="difficulty d2">★★ Intermédiaire</span></h3>
+      <p>Écrire <code>Liste fusionner(Liste a, Liste b)</code> qui, à partir de deux listes triées, construit une liste triée contenant tous leurs éléments, <strong>en réutilisant leurs maillons</strong> (aucun <code>malloc</code>). Exemple : (1, 4, 9) et (2, 3, 10, 11) donnent (1, 2, 3, 4, 9, 10, 11). Cette opération est au cœur du <em>tri fusion</em>.</p>
+      <details class="hint"><summary>Indice</summary><div class="details-body">
+        <p>À chaque étape, on prend le plus petit des deux maillons de tête et on l'accroche à la fin du résultat. Pour éviter le cas particulier « le résultat est encore vide », utilisez une <strong>sentinelle</strong> (§6.4) : un <code>Maillon</code> local, dont le champ <code>suivant</code> sera la tête du résultat.</p>
+      </div></details>
+      <details class="solution"><summary>Correction</summary><div class="details-body">
+        <pre><code class="lang-c">
+Liste fusionner(Liste a, Liste b) {
+    Maillon tete_fictive;               /* sentinelle sur la pile (pas de malloc) */
+    Maillon *fin = &amp;tete_fictive;      /* dernier maillon du résultat           */
+    while (a != NULL &amp;&amp; b != NULL) {
+        if (a-&gt;valeur &lt;= b-&gt;valeur) {
+            fin-&gt;suivant = a;           /* on accroche la tête de a */
+            a = a-&gt;suivant;
+        } else {
+            fin-&gt;suivant = b;
+            b = b-&gt;suivant;
+        }
+        fin = fin-&gt;suivant;
+    }
+    fin-&gt;suivant = (a != NULL) ? a : b; /* l'une des deux est vide : on accroche l'autre */
+    return tete_fictive.suivant;
+}
+        </code></pre>
+        <p>La version récursive est très élégante :</p>
+        <pre><code class="lang-c">
+Liste fusionner_rec(Liste a, Liste b) {
+    if (a == NULL) return b;
+    if (b == NULL) return a;
+    if (a-&gt;valeur &lt;= b-&gt;valeur) {
+        a-&gt;suivant = fusionner_rec(a-&gt;suivant, b);
+        return a;
+    }
+    b-&gt;suivant = fusionner_rec(a, b-&gt;suivant);
+    return b;
+}
+        </code></pre>
+        <p><strong>Complexité :</strong> O(n + m). Après l'appel, <code>a</code> et <code>b</code> ne doivent plus être utilisées par l'appelant : leurs maillons appartiennent au résultat (et on ne libère que le résultat).</p>
+      </div></details>
+    </section>
+
+    <section class="exercise" data-level="2" id="ex11">
+      <h3>Exercice 11 — Le milieu en un seul parcours <span class="difficulty d2">★★ Intermédiaire</span></h3>
+      <p>Écrire <code>Maillon *milieu(Liste l)</code> qui renvoie le maillon du milieu (pour une longueur paire, le second des deux maillons centraux), en <strong>un seul parcours</strong> et sans calculer la longueur.</p>
+      <details class="hint"><summary>Indice</summary><div class="details-body"><p>Deux pointeurs partent de la tête : la « tortue » avance d'un maillon par tour, le « lièvre » de deux. Où est la tortue quand le lièvre arrive au bout ?</p></div></details>
+      <details class="solution"><summary>Correction</summary><div class="details-body">
+        <pre><code class="lang-c">
+Maillon *milieu(Liste l) {
+    Maillon *lent = l, *rapide = l;
+    while (rapide != NULL &amp;&amp; rapide-&gt;suivant != NULL) {
+        lent = lent-&gt;suivant;                /* avance de 1 */
+        rapide = rapide-&gt;suivant-&gt;suivant;   /* avance de 2 */
+    }
+    return lent;                              /* NULL si la liste est vide */
+}
+        </code></pre>
+        <div class="diagram" data-list='{"values":[1,2,3,4,5],"cls":{"n2":"hl"},"ptrs":[{"name":"lent","to":"n2"},{"name":"rapide","to":"n4"}]}'><figcaption>Sur (1, 2, 3, 4, 5) : après 2 tours, <code>rapide-&gt;suivant</code> vaut <code>NULL</code> ; <code>lent</code> est sur 3.</figcaption></div>
+        <p>Après <code>k</code> tours, la tortue est à l'indice <code>k</code> et le lièvre à l'indice <code>2k</code>. Quand le lièvre atteint la fin (indice ≈ n), la tortue est à l'indice ≈ n/2. <strong>Complexité :</strong> O(n), un seul parcours.</p>
+      </div></details>
+    </section>
+
+    <section class="exercise" data-level="2" id="ex12">
+      <h3>Exercice 12 — Chasse aux bugs <span class="difficulty d2">★★ Intermédiaire</span></h3>
+      <p>Cette fonction est censée ajouter <code>v</code> en fin de liste. Elle contient <strong>cinq</strong> erreurs. Trouvez-les et corrigez la fonction.</p>
+      <pre><code class="lang-c">
+void ajouter_queue_bug(Liste l, int v) {
+    Maillon *m = malloc(sizeof(Maillon *));
+    m-&gt;valeur = v;
+    Maillon *p = l;
+    while (p != NULL)
+        p = p-&gt;suivant;
+    p-&gt;suivant = m;
+}
+      </code></pre>
+      <details class="hint"><summary>Indice</summary><div class="details-body"><p>Regardez : la taille allouée ; ce qui se passe si <code>malloc</code> échoue ; les champs non initialisés ; où s'arrête la boucle ; ce qui se passe pour une liste vide.</p></div></details>
+      <details class="solution"><summary>Correction</summary><div class="details-body">
+        <ol>
+          <li><code>sizeof(Maillon *)</code> : taille d'un <em>pointeur</em>, pas d'un maillon → débordement mémoire. Il faut <code>sizeof(Maillon)</code>.</li>
+          <li>Le résultat de <code>malloc</code> n'est pas testé.</li>
+          <li><code>m-&gt;suivant</code> n'est pas initialisé : le nouveau dernier maillon pointe n'importe où.</li>
+          <li>La boucle <code>while (p != NULL)</code> s'arrête <em>après</em> le dernier : ensuite <code>p-&gt;suivant</code> déréférence <code>NULL</code>. Il faut s'arrêter <em>sur</em> le dernier (§3.4).</li>
+          <li>Si la liste est vide, c'est la tête qui doit changer : il faut un paramètre <code>Liste *</code> (§4.2).</li>
+        </ol>
+        <pre><code class="lang-c">
+void ajouter_queue(Liste *pl, int v) {
+    Maillon *m = creer_maillon(v);     /* corrige 1, 2 et 3 */
+    if (*pl == NULL) {                 /* corrige 5         */
+        *pl = m;
+        return;
+    }
+    Maillon *p = *pl;
+    while (p-&gt;suivant != NULL)        /* corrige 4         */
+        p = p-&gt;suivant;
+    p-&gt;suivant = m;
+}
+        </code></pre>
+      </div></details>
+    </section>
+
+    <!-- ===================== NIVEAU 3 ===================== -->
+
+    <section class="exercise" data-level="3" id="ex13">
+      <h3>Exercice 13 — Détecter un cycle <span class="difficulty d3">★★★ Approfondissement</span></h3>
+      <p>Suite à une erreur, le dernier maillon d'une liste peut pointer vers un maillon précédent au lieu de <code>NULL</code> : la liste contient un <strong>cycle</strong>, et tout parcours classique boucle indéfiniment.</p>
+      <div class="diagram" data-list='{"values":[1,2,3,4,5],"cut":["n4"],"links":[["n4","n2","","loop"]],"ptrs":[{"name":"l","to":"n0"}]}'><figcaption>Une liste « cassée » : 5 pointe vers 3.</figcaption></div>
+      <p>Écrire <code>bool a_un_cycle(Liste l)</code> en temps O(n) et en mémoire O(1) (donc sans marquer les maillons ni les stocker dans un tableau).</p>
+      <details class="hint"><summary>Indice</summary><div class="details-body"><p>Reprenez le lièvre et la tortue de l'exercice 11. S'il n'y a pas de cycle, le lièvre atteint <code>NULL</code>. S'il y en a un, que se passe-t-il quand les deux sont dans la boucle ?</p></div></details>
+      <details class="solution"><summary>Correction</summary><div class="details-body">
+        <pre><code class="lang-c">
+bool a_un_cycle(Liste l) {
+    Maillon *lent = l, *rapide = l;
+    while (rapide != NULL &amp;&amp; rapide-&gt;suivant != NULL) {
+        lent = lent-&gt;suivant;
+        rapide = rapide-&gt;suivant-&gt;suivant;
+        if (lent == rapide) return true;    /* on compare des ADRESSES, pas des valeurs */
+    }
+    return false;                           /* le lièvre a trouvé la fin */
+}
+        </code></pre>
+        <p><strong>Pourquoi ça marche (algorithme de Floyd) :</strong></p>
+        <ul>
+          <li>Sans cycle, le lièvre atteint <code>NULL</code> en au plus n/2 tours : on renvoie <code>false</code>.</li>
+          <li>Avec un cycle de longueur λ, les deux pointeurs finissent par y entrer. À partir de là, à chaque tour, le lièvre se rapproche de la tortue d'exactement un maillon (il avance de 2, elle de 1). La distance qui les sépare dans le cycle diminue donc de 1 à chaque tour : ils se rencontrent en moins de λ tours.</li>
+        </ul>
+        <p>On compare <code>lent == rapide</code> (adresses), et non les valeurs : deux maillons différents peuvent contenir la même valeur. <strong>Complexité :</strong> O(n) en temps, O(1) en mémoire.</p>
+      </div></details>
+    </section>
+
+    <section class="exercise" data-level="3" id="ex14">
+      <h3>Exercice 14 — Trier une liste par insertion <span class="difficulty d3">★★★ Approfondissement</span></h3>
+      <p>Écrire <code>Liste trier(Liste l)</code> qui trie la liste par ordre croissant avec le <strong>tri par insertion</strong> : on détache les maillons un par un et on les insère à leur place dans une nouvelle liste triée. Aucun <code>malloc</code> ni <code>free</code> ne doit être fait.</p>
+      <details class="hint"><summary>Indice</summary><div class="details-body"><p>C'est <code>inserer_trie</code> (§4.5), mais au lieu de créer un maillon, on insère un maillon existant qu'on vient de détacher de <code>l</code>. Attention à avancer dans <code>l</code> <em>avant</em> de modifier le champ <code>suivant</code> du maillon détaché.</p></div></details>
+      <details class="solution"><summary>Correction</summary><div class="details-body">
+        <pre><code class="lang-c">
+Liste trier(Liste l) {
+    Liste triee = NULL;
+    while (l != NULL) {
+        Maillon *m = l;
+        l = l-&gt;suivant;                /* on détache m (AVANT de modifier m-&gt;suivant) */
+        Liste *pp = &amp;triee;            /* on cherche où insérer m dans triee          */
+        while (*pp != NULL &amp;&amp; (*pp)-&gt;valeur &lt; m-&gt;valeur)
+            pp = &amp;(*pp)-&gt;suivant;
+        m-&gt;suivant = *pp;
+        *pp = m;
+    }
+    return triee;
+}
+        </code></pre>
+        <p><strong>Complexité :</strong> O(n²) dans le pire cas (chaque insertion parcourt la liste triée), O(1) en mémoire. Pour les listes, le tri le plus adapté est le <strong>tri fusion</strong> (O(n log n)) : couper la liste en deux avec l'exercice 11, trier récursivement chaque moitié, puis fusionner avec l'exercice 10. Essayez de l'écrire !</p>
+      </div></details>
+    </section>
+
+    <section class="exercise" data-level="3" id="ex15">
+      <h3>Exercice 15 — Liste doublement chaînée <span class="difficulty d3">★★★ Approfondissement</span></h3>
+      <p>Avec les types <code>MaillonD</code> et <code>ListeD</code> du §6.2 (pointeurs <code>tete</code> et <code>queue</code>), écrire :</p>
+      <ol>
+        <li><code>void ajouter_queue_d(ListeD *l, int v)</code> en O(1) ;</li>
+        <li><code>void supprimer_maillon_d(ListeD *l, MaillonD *m)</code> qui retire et libère le maillon <code>m</code> en O(1) ;</li>
+        <li>une fonction d'affichage dans les deux sens, pour vérifier la cohérence des pointeurs.</li>
+      </ol>
+      <details class="hint"><summary>Indice</summary><div class="details-body"><p>Pour la suppression, deux questions indépendantes : « <code>m</code> a-t-il un précédent ? » (sinon c'est la tête qui change) et « <code>m</code> a-t-il un suivant ? » (sinon c'est la queue qui change). Testez les 4 combinaisons, dont le maillon unique.</p></div></details>
+      <details class="solution"><summary>Correction</summary><div class="details-body">
+        <pre><code class="lang-c">
+void ajouter_queue_d(ListeD *l, int v) {
+    MaillonD *m = malloc(sizeof(MaillonD));
+    if (m == NULL) exit(EXIT_FAILURE);
+    m-&gt;valeur = v;
+    m-&gt;suiv = NULL;
+    m-&gt;prec = l-&gt;queue;
+    if (l-&gt;queue != NULL) l-&gt;queue-&gt;suiv = m;
+    else l-&gt;tete = m;                       /* la liste était vide */
+    l-&gt;queue = m;
+}
+
+void supprimer_maillon_d(ListeD *l, MaillonD *m) {
+    if (m-&gt;prec != NULL) m-&gt;prec-&gt;suiv = m-&gt;suiv;
+    else l-&gt;tete = m-&gt;suiv;                 /* m était la tête  */
+    if (m-&gt;suiv != NULL) m-&gt;suiv-&gt;prec = m-&gt;prec;
+    else l-&gt;queue = m-&gt;prec;                /* m était la queue */
+    free(m);
+}
+
+void afficher_d(ListeD l) {
+    printf("[");
+    for (MaillonD *p = l.tete; p != NULL; p = p-&gt;suiv)
+        printf("%d%s", p-&gt;valeur, p-&gt;suiv ? " &lt;-&gt; " : "");
+    printf("]  à l'envers : [");
+    for (MaillonD *p = l.queue; p != NULL; p = p-&gt;prec)
+        printf("%d%s", p-&gt;valeur, p-&gt;prec ? " &lt;-&gt; " : "");
+    printf("]\n");
+}
+        </code></pre>
+        <pre data-title="sortie du test de exercices.c"><code class="lang-text">
+Ex15 : [10 &lt;-&gt; 20 &lt;-&gt; 30 &lt;-&gt; 40]  à l'envers : [40 &lt;-&gt; 30 &lt;-&gt; 20 &lt;-&gt; 10]
+Ex15 après suppressions : [30]  à l'envers : [30]
+        </code></pre>
+        <p>Si <code>m</code> est le seul maillon, les deux <code>else</code> s'exécutent : <code>tete</code> et <code>queue</code> deviennent <code>NULL</code>. Afficher la liste dans les deux sens est une excellente façon de détecter un pointeur <code>prec</code> mal mis à jour.</p>
+      </div></details>
+    </section>
+
+    <h2>Pour aller plus loin</h2>
+    <ul>
+      <li>Écrire le <strong>tri fusion</strong> d'une liste chaînée (couper au milieu, trier, fusionner).</li>
+      <li>Représenter un <strong>polynôme creux</strong> par une liste de couples (coefficient, degré) triée par degré, et écrire l'addition de deux polynômes.</li>
+      <li>Résoudre le <strong>problème de Josèphe</strong> avec une liste circulaire : n personnes en cercle, on élimine une personne sur k ; qui reste à la fin ?</li>
+      <li>Implémenter une <strong>table de hachage</strong> par chaînage : un tableau de listes.</li>
+    </ul>
+
+    <nav class="page-nav"></nav>
+  </main>
+</div>
+</body>
+</html>

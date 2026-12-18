@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2. Maillons et pointeurs — Listes chaînées</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar"></aside>
+  <main class="content">
+
+    <span class="chapter-tag">Chapitre 2</span>
+    <h1>Maillons et pointeurs</h1>
+    <p class="subtitle">Traduire le dessin « boîtes et flèches » en code C.</p>
+
+    <div class="objectives">
+      <h2>Objectifs</h2>
+      <ul>
+        <li>Revoir les outils C nécessaires : <code>struct</code>, pointeurs, <code>-&gt;</code>, <code>malloc</code>.</li>
+        <li>Définir le type <code>Maillon</code> et le type <code>Liste</code>.</li>
+        <li>Écrire une fonction qui crée un maillon, et construire une liste à la main.</li>
+      </ul>
+    </div>
+
+    <h2>2.1 Rappels indispensables</h2>
+
+    <h3>Structures</h3>
+    <p>Une <code>struct</code> regroupe plusieurs champs dans une même variable :</p>
+    <pre><code class="lang-c">
+struct Point {
+    int x;
+    int y;
+};
+
+struct Point a = {2, 5};
+a.x = 3;              /* accès à un champ avec le point */
+    </code></pre>
+
+    <h3>Pointeurs et flèche <code>-&gt;</code></h3>
+    <p>Un pointeur contient une adresse. Quand on a un <strong>pointeur vers une structure</strong>, on accède aux champs avec <code>-&gt;</code> :</p>
+    <pre><code class="lang-c">
+struct Point *p = &amp;a;   /* p contient l'adresse de a           */
+(*p).x = 10;             /* on « suit » p puis on prend le champ x */
+p-&gt;x = 10;              /* écriture équivalente, plus lisible    */
+    </code></pre>
+    <div class="box def">
+      <span class="box-title">À retenir</span>
+      <p><code>p-&gt;champ</code> est une abréviation de <code>(*p).champ</code>. Si <code>p</code> vaut <code>NULL</code>, écrire <code>p-&gt;champ</code> provoque un comportement indéfini, en pratique presque toujours un plantage (<em>segmentation fault</em>).</p>
+    </div>
+
+    <h3>Allocation dynamique</h3>
+    <p>Une variable locale disparaît à la fin de la fonction qui l'a déclarée. Les maillons d'une liste doivent survivre aux fonctions qui les créent : on les alloue donc dans le <strong>tas</strong> avec <code>malloc</code>, et on les rend avec <code>free</code> quand on n'en a plus besoin.</p>
+    <pre><code class="lang-c">
+#include &lt;stdlib.h&gt;
+
+int *q = malloc(sizeof(int));  /* réserve la place d'un int dans le tas  */
+if (q == NULL) { /* plus de mémoire : il faut gérer l'erreur */ }
+*q = 42;
+free(q);                       /* rend la mémoire                         */
+q = NULL;                      /* bonne habitude : q ne pointe plus nulle part */
+    </code></pre>
+
+    <h2>2.2 Le type <code>Maillon</code></h2>
+    <p>Un maillon contient une valeur et l'adresse du maillon suivant. Le champ suivant est donc un <strong>pointeur vers un maillon</strong> : la structure fait référence à elle-même, on dit qu'elle est <em>récursive</em>.</p>
+
+    <div class="tabs">
+      <div class="tab-panel" data-label="C">
+        <pre data-title="liste.c"><code class="lang-c">
+typedef struct Maillon {
+    int valeur;                 /* la donnée stockée            */
+    struct Maillon *suivant;    /* adresse du maillon suivant   */
+} Maillon;
+
+typedef Maillon *Liste;         /* une liste = adresse du 1er maillon */
+        </code></pre>
+      </div>
+      <div class="tab-panel" data-label="Python">
+        <pre data-title="liste.py"><code class="lang-python">
+class Maillon:
+    def __init__(self, valeur, suivant=None):
+        self.valeur = valeur      # la donnée stockée
+        self.suivant = suivant    # référence vers le maillon suivant (ou None)
+
+# En Python, toute variable est déjà une référence :
+# une liste est simplement la référence vers son premier maillon (ou None).
+        </code></pre>
+      </div>
+    </div>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 520 120" width="520" role="img" aria-label="Anatomie d'un maillon">
+        <defs><marker id="arr4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--text)"/></marker></defs>
+        <g class="svg-node"><rect class="cell-val" x="150" y="40" width="90" height="46" rx="3"/><rect class="cell-ptr" x="240" y="40" width="50" height="46" rx="3"/><text class="val" x="195" y="69" text-anchor="middle">7</text></g>
+        <circle class="svg-dot" cx="265" cy="63" r="4"/>
+        <line class="svg-arrow" x1="265" y1="63" x2="360" y2="63" marker-end="url(#arr4)"/>
+        <text class="svg-cap" x="370" y="67">vers le maillon suivant</text>
+        <text class="svg-cap" x="195" y="28" text-anchor="middle">champ valeur (int)</text>
+        <text class="svg-cap" x="265" y="108" text-anchor="middle">champ suivant (Maillon *)</text>
+        <text class="svg-cap" x="20" y="67">un Maillon :</text>
+      </svg>
+    </figure>
+
+    <div class="box warn">
+      <span class="box-title">Pourquoi écrire <code>struct Maillon *suivant</code> et pas <code>Maillon *suivant</code> ?</span>
+      <p>À l'intérieur des accolades, le <code>typedef</code> n'est pas encore terminé : le nom court <code>Maillon</code> n'existe pas encore. On doit donc utiliser le nom complet <code>struct Maillon</code>, d'où la nécessité de nommer la structure (<code>typedef struct Maillon { … }</code>).</p>
+    </div>
+
+    <div class="box warn">
+      <span class="box-title">Pourquoi un pointeur, et pas un <code>Maillon suivant</code> ?</span>
+      <p>Une structure qui contiendrait <em>directement</em> une autre structure du même type serait de taille infinie (un maillon contient un maillon qui contient un maillon…). Un pointeur, lui, a une taille fixe (8 octets sur une machine 64 bits), quelle que soit la chose pointée.</p>
+    </div>
+
+    <p>Le type <code>Liste</code> n'est qu'un autre nom pour <code>Maillon *</code>. Il n'apporte rien au compilateur, mais il rend les signatures plus parlantes : <code>int longueur(Liste l)</code> se lit mieux que <code>int longueur(Maillon *l)</code>.</p>
+
+    <h2>2.3 Créer un maillon</h2>
+    <p>Toute création de maillon suit les mêmes étapes : allouer, vérifier, initialiser <strong>tous</strong> les champs. On les regroupe dans une fonction.</p>
+
+    <div class="tabs">
+      <div class="tab-panel" data-label="C">
+        <pre data-title="liste.c"><code class="lang-c">
+/* Alloue un maillon isolé (suivant = NULL). */
+Maillon *creer_maillon(int v) {
+    Maillon *m = malloc(sizeof(Maillon));   /* taille d'un MAILLON, pas d'un pointeur */
+    if (m == NULL) {                        /* l'allocation peut échouer */
+        fprintf(stderr, "Erreur : mémoire insuffisante\n");
+        exit(EXIT_FAILURE);
+    }
+    m-&gt;valeur = v;
+    m-&gt;suivant = NULL;                     /* jamais de champ non initialisé ! */
+    return m;
+}
+
+bool est_vide(Liste l) {
+    return l == NULL;
+}
+        </code></pre>
+      </div>
+      <div class="tab-panel" data-label="Python">
+        <pre data-title="liste.py"><code class="lang-python">
+# En Python, le constructeur joue le rôle de creer_maillon :
+m = Maillon(7)          # m.suivant vaut None par défaut
+
+def est_vide(l):
+    return l is None
+        </code></pre>
+      </div>
+    </div>
+
+    <div class="box danger">
+      <span class="box-title">Erreur classique : <code>sizeof(Maillon *)</code></span>
+      <p><code>malloc(sizeof(Maillon *))</code> réserve la place d'un <em>pointeur</em> (8 octets), pas d'un maillon (16 octets ici, avec l'alignement). Le programme compile, semble parfois fonctionner… puis corrompt la mémoire. Une écriture robuste : <code>malloc(sizeof *m)</code>, qui prend automatiquement la taille de l'objet pointé.</p>
+    </div>
+
+    <h2>2.4 Construire une liste à la main</h2>
+    <p>Construisons la liste (3, 7, 12) maillon par maillon. Suivez le schéma étape par étape :</p>
+
+    <pre data-title="construction manuelle"><code class="lang-c">
+Liste tete = NULL;                       /* étape 1 : liste vide      */
+Maillon *a = creer_maillon(3);           /* étape 2                   */
+Maillon *b = creer_maillon(7);
+Maillon *c = creer_maillon(12);
+a-&gt;suivant = b;                         /* étape 3 : on chaîne       */
+b-&gt;suivant = c;
+tete = a;                                /* étape 4 : on donne la tête */
+    </code></pre>
+
+    <div class="stepper">
+      <div class="step">
+        <div class="diagram" data-list='{"values":[],"ptrs":[{"name":"tete","to":null,"x":0}]}'></div>
+        <p class="step-text"><strong>Étape 1.</strong> <code>Liste tete = NULL;</code> La liste est vide : la tête ne pointe sur aucun maillon. <em>Initialiser à <code>NULL</code> est obligatoire</em> : une variable locale non initialisée contient une adresse quelconque.</p>
+      </div>
+      <div class="step">
+        <div class="diagram" data-list='{"dx":190,"values":[3,7,12],"cut":["n0","n1"],"links":[["n0",null],["n1",null]],"ptrs":[{"name":"a","to":"n0"},{"name":"b","to":"n1"},{"name":"c","to":"n2"}]}'></div>
+        <p class="step-text"><strong>Étape 2.</strong> Trois maillons sont créés. Ils sont isolés : chacun a son champ <code>suivant</code> à <code>NULL</code>. Ils ne forment pas encore une liste.</p>
+      </div>
+      <div class="step">
+        <div class="diagram" data-list='{"dx":190,"values":[3,7,12],"cut":["n0","n1"],"links":[["n0","n1","new"],["n1","n2","new"]],"ptrs":[{"name":"a","to":"n0"},{"name":"b","to":"n1"},{"name":"c","to":"n2"}]}'></div>
+        <p class="step-text"><strong>Étape 3.</strong> <code>a-&gt;suivant = b;</code> puis <code>b-&gt;suivant = c;</code> On écrit dans le champ <code>suivant</code> de <code>a</code> l'adresse contenue dans <code>b</code>. Les maillons sont chaînés.</p>
+      </div>
+      <div class="step">
+        <div class="diagram" data-list='{"dx":190,"values":[3,7,12],"ptrs":[{"name":"tete","to":"n0"},{"name":"a","to":"n0"},{"name":"b","to":"n1"},{"name":"c","to":"n2"}]}'></div>
+        <p class="step-text"><strong>Étape 4.</strong> <code>tete = a;</code> La variable <code>tete</code> contient maintenant l'adresse du premier maillon. Les variables <code>a</code>, <code>b</code>, <code>c</code> ne servent plus : toute la liste est accessible depuis <code>tete</code> seule.</p>
+      </div>
+    </div>
+
+    <div class="box method">
+      <span class="box-title">Lire une affectation de pointeur</span>
+      <p><code>x-&gt;suivant = y;</code> se lit : « la flèche qui part du maillon pointé par <code>x</code> va désormais vers le maillon pointé par <code>y</code> ». À gauche du <code>=</code>, on désigne <em>la flèche qu'on déplace</em> ; à droite, <em>sa nouvelle cible</em>.</p>
+    </div>
+
+    <h3>Les chemins d'accès</h3>
+    <p>Depuis la seule variable <code>tete</code>, on peut atteindre chaque maillon :</p>
+    <table>
+      <thead><tr><th>Expression</th><th>Désigne</th><th>Valeur</th></tr></thead>
+      <tbody>
+        <tr><td><code>tete-&gt;valeur</code></td><td>valeur du 1<sup>er</sup> maillon</td><td>3</td></tr>
+        <tr><td><code>tete-&gt;suivant-&gt;valeur</code></td><td>valeur du 2<sup>e</sup> maillon</td><td>7</td></tr>
+        <tr><td><code>tete-&gt;suivant-&gt;suivant-&gt;valeur</code></td><td>valeur du 3<sup>e</sup> maillon</td><td>12</td></tr>
+        <tr><td><code>tete-&gt;suivant-&gt;suivant-&gt;suivant</code></td><td>pointeur suivant du 3<sup>e</sup></td><td><code>NULL</code></td></tr>
+      </tbody>
+    </table>
+    <p>Évidemment, on n'écrira jamais <code>-&gt;suivant</code> 1000 fois : on utilisera une boucle. C'est l'objet du chapitre suivant.</p>
+
+    <h2>Testez-vous</h2>
+    <div class="quiz" data-answer="b">
+      <div class="q">Après <code>Maillon *m = malloc(sizeof(Maillon));</code>, que vaut <code>m-&gt;suivant</code> ?</div>
+      <label><input type="radio" name="q1" value="a"> <code>NULL</code>, car <code>malloc</code> initialise à zéro.</label>
+      <label><input type="radio" name="q1" value="b"> Une valeur indéterminée : il faut l'initialiser soi-même.</label>
+      <label><input type="radio" name="q1" value="c"> L'adresse de <code>m</code> lui-même.</label>
+      <div class="feedback"><code>malloc</code> n'initialise pas la mémoire (contrairement à <code>calloc</code>). D'où l'intérêt de <code>creer_maillon</code>, qui initialise systématiquement tous les champs.</div>
+    </div>
+    <div class="quiz" data-answer="a">
+      <div class="q">Avec la liste (3, 7, 12) ci-dessus, que fait <code>tete-&gt;suivant = tete-&gt;suivant-&gt;suivant;</code> ?</div>
+      <label><input type="radio" name="q2" value="a"> Le maillon 7 n'est plus dans la liste, qui devient (3, 12).</label>
+      <label><input type="radio" name="q2" value="b"> Le maillon 12 n'est plus dans la liste, qui devient (3, 7).</label>
+      <label><input type="radio" name="q2" value="c"> Rien, l'instruction ne modifie pas la liste.</label>
+      <div class="feedback">La flèche partant de 3 pointe désormais vers la cible de la flèche partant de 7, c'est-à-dire 12. Le maillon 7 est « court-circuité ». Attention : il n'a pas été libéré (voir chapitre 5).</div>
+    </div>
+
+    <nav class="page-nav"></nav>
+  </main>
+</div>
+</body>
+</html>

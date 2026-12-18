@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Les listes chaînées — cours de L2 informatique</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar"></aside>
+  <main class="content">
+
+    <section class="hero">
+      <h1>Les listes chaînées</h1>
+      <p class="subtitle">Un cours progressif pour les étudiants de L2 informatique : des pointeurs aux structures dynamiques, avec schémas, code C commenté et exercices corrigés.</p>
+      <div class="diagram" style="background:transparent;border:none;padding:0;margin:0" data-list='{"values":[3,7,12,25],"ptrs":[{"name":"tete","to":"n0"}]}'></div>
+    </section>
+
+    <h2>À qui s'adresse ce cours ?</h2>
+    <p>Ce cours est pensé pour un étudiant qui a déjà suivi un premier cours de programmation impérative (variables, boucles, fonctions, tableaux) et qui découvre les <strong>structures de données dynamiques</strong>. Le langage principal est le <strong>C</strong>, parce qu'il oblige à manipuler explicitement la mémoire ; les équivalents en <strong>Python</strong> sont donnés pour les opérations clés.</p>
+
+    <div class="box def">
+      <span class="box-title">Prérequis</span>
+      <ul>
+        <li>Les bases du C : types, <code>if</code>/<code>while</code>/<code>for</code>, fonctions, tableaux ;</li>
+        <li>les <code>struct</code> et les pointeurs : <code>&amp;x</code>, <code>*p</code>, <code>p-&gt;champ</code> (rappelés au chapitre 2) ;</li>
+        <li>l'allocation dynamique <code>malloc</code> / <code>free</code> (rappelée aussi).</li>
+      </ul>
+    </div>
+
+    <h2>Plan du cours</h2>
+    <div class="cards">
+      <a class="card" href="01-motivation.html">
+        <span class="card-num">CHAPITRE 1</span>
+        <h3>Pourquoi des listes chaînées ?</h3>
+        <p>Les limites des tableaux, l'idée du chaînage, la mémoire vue de près.</p>
+      </a>
+      <a class="card" href="02-structure.html">
+        <span class="card-num">CHAPITRE 2</span>
+        <h3>Maillons et pointeurs</h3>
+        <p>Définir un maillon en C, allouer avec <code>malloc</code>, construire une liste à la main.</p>
+      </a>
+      <a class="card" href="03-parcours.html">
+        <span class="card-num">CHAPITRE 3</span>
+        <h3>Parcourir une liste</h3>
+        <p>Le schéma de parcours, la longueur, la recherche, la version récursive.</p>
+      </a>
+      <a class="card" href="04-insertion.html">
+        <span class="card-num">CHAPITRE 4</span>
+        <h3>Insérer un élément</h3>
+        <p>En tête, en queue, à une position, dans une liste triée. <code>Liste</code> ou <code>Liste *</code> ?</p>
+      </a>
+      <a class="card" href="05-suppression.html">
+        <span class="card-num">CHAPITRE 5</span>
+        <h3>Supprimer et libérer</h3>
+        <p>Retirer un maillon sans rien casser, libérer toute la liste, les erreurs classiques.</p>
+      </a>
+      <a class="card" href="06-variantes.html">
+        <span class="card-num">CHAPITRE 6</span>
+        <h3>Variantes de listes</h3>
+        <p>Doublement chaînées, circulaires, avec sentinelle, avec pointeur de queue ; piles et files.</p>
+      </a>
+      <a class="card" href="07-complexite.html">
+        <span class="card-num">CHAPITRE 7</span>
+        <h3>Complexité et choix</h3>
+        <p>Comparer listes et tableaux, choisir la bonne structure.</p>
+      </a>
+      <a class="card" href="08-exercices.html">
+        <span class="card-num">PRATIQUE</span>
+        <h3>Exercices corrigés</h3>
+        <p>15 exercices progressifs, avec indices et corrections commentées.</p>
+      </a>
+      <a class="card" href="visualiseur.html">
+        <span class="card-num">OUTIL</span>
+        <h3>Visualiseur interactif</h3>
+        <p>Manipulez une liste et observez les pointeurs bouger.</p>
+      </a>
+    </div>
+
+    <h2>Comment utiliser ce site</h2>
+    <ul>
+      <li>Les chapitres se suivent : chacun réutilise les fonctions écrites dans les précédents.</li>
+      <li>Les <strong>schémas pas à pas</strong> se parcourent avec les boutons « Étape suivante ». Prenez le temps de prédire l'étape suivante avant de cliquer.</li>
+      <li>Les blocs de code ont un bouton <kbd>Copier</kbd>. Le code complet est téléchargeable : <a href="code/liste.c">liste.c</a> (cours) et <a href="code/exercices.c">exercices.c</a> (corrections).</li>
+      <li>Chaque chapitre se termine par un petit quiz. Les exercices proposent un <em>indice</em> avant la correction : essayez vraiment avant de l'ouvrir.</li>
+    </ul>
+
+    <div class="box tip">
+      <span class="box-title">Conseil</span>
+      <p>Avec les listes chaînées, <strong>dessinez toujours</strong> avant de coder : des boîtes pour les maillons, des flèches pour les pointeurs. Presque toutes les erreurs (pointeur perdu, maillon oublié, accès à <code>NULL</code>) se voient tout de suite sur un dessin.</p>
+    </div>
+
+    <nav class="page-nav"></nav>
+    <footer class="site-footer">Cours de L2 informatique — structures de données : les listes chaînées.</footer>
+  </main>
+</div>
+</body>
+</html>

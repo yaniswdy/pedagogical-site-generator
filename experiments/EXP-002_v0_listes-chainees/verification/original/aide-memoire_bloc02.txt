@@ -1,0 +1,3 @@
+
+gcc -Wall -Wextra -std=c99 -g -fsanitize=address -o liste liste.c && ./liste
+    

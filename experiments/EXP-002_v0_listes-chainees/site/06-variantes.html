@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6. Variantes de listes — Listes chaînées</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar"></aside>
+  <main class="content">
+
+    <span class="chapter-tag">Chapitre 6</span>
+    <h1>Variantes de listes</h1>
+    <p class="subtitle">En ajoutant un pointeur ici ou là, on rend certaines opérations beaucoup plus rapides.</p>
+
+    <div class="objectives">
+      <h2>Objectifs</h2>
+      <ul>
+        <li>Encapsuler une liste dans une structure qui mémorise la queue et la taille.</li>
+        <li>Connaître les listes doublement chaînées, circulaires, et à sentinelle.</li>
+        <li>Implémenter une pile et une file avec une liste chaînée.</li>
+      </ul>
+    </div>
+
+    <h2>6.1 Mémoriser la queue et la taille</h2>
+    <p>Deux opérations sont lentes sur la liste « nue » : <code>longueur</code> et <code>ajouter_queue</code>, toutes deux en O(n). Il suffit de regrouper, dans une structure, la tête, un pointeur vers le dernier maillon et le nombre d'éléments :</p>
+
+    <figure class="diagram" data-list='{"values":[3,7,12],"ptrs":[{"name":"tete","to":"n0"},{"name":"queue","to":"n2"}]}'>
+      <figcaption>Une liste avec pointeur de queue. La structure englobante contient aussi <code>taille = 3</code>.</figcaption>
+    </figure>
+
+    <pre data-title="liste_tq.c"><code class="lang-c">
+typedef struct {
+    Maillon *tete;
+    Maillon *queue;    /* dernier maillon (NULL si la liste est vide) */
+    int taille;
+} File;                /* on verra plus bas pourquoi ce nom */
+
+void initialiser(File *f) {
+    f-&gt;tete = f-&gt;queue = NULL;
+    f-&gt;taille = 0;
+}
+
+/* Ajout en queue en O(1) : plus aucun parcours. */
+void ajouter_fin(File *f, int v) {
+    Maillon *m = creer_maillon(v);
+    if (f-&gt;queue == NULL)         /* liste vide : m est à la fois tête et queue */
+        f-&gt;tete = m;
+    else
+        f-&gt;queue-&gt;suivant = m;   /* on accroche m après l'ancien dernier       */
+    f-&gt;queue = m;
+    f-&gt;taille++;
+}
+    </code></pre>
+
+    <div class="box warn">
+      <span class="box-title">Le prix à payer : maintenir les invariants</span>
+      <p>Chaque fonction qui modifie la liste doit maintenant tenir à jour <code>queue</code> et <code>taille</code>. Par exemple, supprimer le dernier élément restant doit remettre <code>queue</code> à <code>NULL</code>. Un oubli et la structure devient incohérente. Notez aussi que <strong>supprimer</strong> la queue reste en O(n) : il faudrait connaître l'avant-dernier maillon.</p>
+    </div>
+
+    <h2>6.2 Liste doublement chaînée</h2>
+    <p>Chaque maillon possède deux pointeurs : vers le <strong>suivant</strong> et vers le <strong>précédent</strong>. On peut alors parcourir la liste dans les deux sens et, surtout, supprimer un maillon dont on connaît l'adresse <strong>sans chercher son prédécesseur</strong>.</p>
+
+    <figure class="diagram" data-list='{"kind":"double","values":[3,7,12],"ptrs":[{"name":"tete","to":"n0"},{"name":"queue","to":"n2"}]}'>
+      <figcaption>Liste doublement chaînée : en noir les pointeurs <code>suiv</code>, en violet les pointeurs <code>prec</code>.</figcaption>
+    </figure>
+
+    <pre data-title="liste_double.c"><code class="lang-c">
+typedef struct MaillonD {
+    int valeur;
+    struct MaillonD *prec;   /* maillon précédent (NULL pour le premier) */
+    struct MaillonD *suiv;   /* maillon suivant   (NULL pour le dernier) */
+} MaillonD;
+
+typedef struct {
+    MaillonD *tete;
+    MaillonD *queue;
+} ListeD;
+    </code></pre>
+
+    <h3>Insérer après un maillon <code>p</code></h3>
+    <p>Quatre pointeurs sont à mettre à jour, et l'ordre compte toujours : on commence par ceux du nouveau maillon, qui ne cassent rien.</p>
+
+    <div class="stepper">
+      <div class="step">
+        <div class="diagram" data-list='{"kind":"double","dx":190,"values":[3,12],"nodes":[{"id":"m","v":7,"x":0.5,"y":1,"cls":"new"}],"links":[["m",null]],"prevLinks":[["m",null]],"cls":{"n0":"hl"},"ptrs":[{"name":"p","to":"n0"},{"name":"m","to":"m"}]}'></div>
+        <p class="step-text">On veut insérer 7 après <code>p</code> (qui contient 3). Le maillon <code>m</code> est créé.</p>
+      </div>
+      <div class="step">
+        <div class="diagram" data-list='{"kind":"double","dx":190,"values":[3,12],"nodes":[{"id":"m","v":7,"x":0.5,"y":1,"cls":"new"}],"links":[["m","n1","new"]],"prevLinks":[["m","n0","new"]],"cls":{"n0":"hl"},"ptrs":[{"name":"p","to":"n0"},{"name":"m","to":"m"}]}'></div>
+        <p class="step-text"><strong>1.</strong> <code>m-&gt;prec = p;</code> et <code>m-&gt;suiv = p-&gt;suiv;</code> — le nouveau maillon connaît ses voisins. La liste n'a pas encore changé.</p>
+      </div>
+      <div class="step">
+        <div class="diagram" data-list='{"kind":"double","dx":190,"values":[3,12],"nodes":[{"id":"m","v":7,"x":0.5,"y":1,"cls":"new"}],"links":[["m","n1","new"]],"cutPrev":["n1"],"prevLinks":[["m","n0","new"],["n1","m","new"]],"cls":{"n0":"hl"},"ptrs":[{"name":"p","to":"n0"},{"name":"m","to":"m"}]}'></div>
+        <p class="step-text"><strong>2.</strong> <code>if (p-&gt;suiv != NULL) p-&gt;suiv-&gt;prec = m;</code> — le maillon 12 désigne <code>m</code> comme précédent. (Si <code>p</code> était le dernier, c'est <code>queue</code> qu'il faudrait mettre à jour.)</p>
+      </div>
+      <div class="step">
+        <div class="diagram" data-list='{"kind":"double","dx":190,"values":[3,12],"nodes":[{"id":"m","v":7,"x":0.5,"y":1,"cls":"new"}],"cut":["n0"],"links":[["n0","m","new"],["m","n1","new"]],"cutPrev":["n1"],"prevLinks":[["m","n0","new"],["n1","m","new"]],"cls":{"n0":"hl"},"ptrs":[{"name":"p","to":"n0"},{"name":"m","to":"m"}]}'></div>
+        <p class="step-text"><strong>3.</strong> <code>p-&gt;suiv = m;</code> — en dernier, puisqu'on avait besoin de l'ancienne valeur de <code>p-&gt;suiv</code>. La liste est (3, 7, 12) dans les deux sens.</p>
+      </div>
+    </div>
+
+    <pre data-title="liste_double.c"><code class="lang-c">
+void inserer_apres(ListeD *l, MaillonD *p, int v) {
+    MaillonD *m = malloc(sizeof *m);
+    if (m == NULL) exit(EXIT_FAILURE);
+    m-&gt;valeur = v;
+    m-&gt;prec = p;
+    m-&gt;suiv = p-&gt;suiv;
+    if (p-&gt;suiv != NULL) p-&gt;suiv-&gt;prec = m;
+    else l-&gt;queue = m;                    /* p était le dernier */
+    p-&gt;suiv = m;
+}
+
+/* Suppression d'un maillon connu : O(1), aucun parcours ! */
+void supprimer_maillon(ListeD *l, MaillonD *m) {
+    if (m-&gt;prec != NULL) m-&gt;prec-&gt;suiv = m-&gt;suiv;
+    else l-&gt;tete = m-&gt;suiv;               /* m était la tête  */
+    if (m-&gt;suiv != NULL) m-&gt;suiv-&gt;prec = m-&gt;prec;
+    else l-&gt;queue = m-&gt;prec;              /* m était la queue */
+    free(m);
+}
+    </code></pre>
+
+    <div class="box tip">
+      <span class="box-title">Avantages et inconvénients</span>
+      <ul>
+        <li><strong>+</strong> parcours dans les deux sens ; suppression d'un maillon connu et suppression en queue en O(1).</li>
+        <li><strong>−</strong> un pointeur de plus par maillon (mémoire) ; deux fois plus de pointeurs à maintenir, donc plus de risques d'erreur.</li>
+        <li>Exemples : historique « précédent / suivant » d'un navigateur, liste de lecture, cache LRU.</li>
+      </ul>
+    </div>
+
+    <h2>6.3 Liste circulaire</h2>
+    <p>Le dernier maillon ne pointe plus vers <code>NULL</code> mais vers le <strong>premier</strong>. Il n'y a plus de « fin » : depuis n'importe quel maillon, on peut atteindre tous les autres.</p>
+
+    <figure class="diagram" data-list='{"kind":"circular","values":[3,7,12,25],"ptrs":[{"name":"l","to":"n0"}]}'>
+      <figcaption>Liste simplement chaînée circulaire.</figcaption>
+    </figure>
+
+    <p>Attention, le schéma de parcours habituel (<code>while (p != NULL)</code>) boucle indéfiniment ! On s'arrête quand on revient au point de départ. La boucle <code>do … while</code> est idéale, car elle traite le premier maillon avant de tester la condition :</p>
+
+    <pre data-title="liste_circulaire.c"><code class="lang-c">
+void afficher_circulaire(Liste l) {
+    if (l == NULL) { printf("[]\n"); return; }
+    Maillon *p = l;
+    do {
+        printf("%d ", p-&gt;valeur);
+        p = p-&gt;suivant;
+    } while (p != l);           /* on s'arrête quand on est revenu au début */
+    printf("\n");
+}
+    </code></pre>
+
+    <div class="box tip">
+      <span class="box-title">Astuce : désigner la queue plutôt que la tête</span>
+      <p>Si on mémorise un pointeur vers le <strong>dernier</strong> maillon d'une liste circulaire, on a accès au premier en O(1) (<code>dernier-&gt;suivant</code>). On peut donc ajouter en tête et en queue en temps constant avec un seul pointeur.</p>
+      <p>Utilisations : ordonnancement « tourniquet » (<em>round-robin</em>) des processus, tampons circulaires, jeux à tour de rôle (problème de Josèphe).</p>
+    </div>
+
+    <h2>6.4 Liste avec sentinelle</h2>
+    <p>Beaucoup de fonctions ont un cas particulier « si on modifie la tête ». Une astuce consiste à placer en tête un <strong>maillon fictif</strong>, la <em>sentinelle</em>, qui ne contient pas de donnée utile et n'est jamais supprimé. Tout maillon réel a alors un prédécesseur.</p>
+
+    <figure class="diagram" data-list='{"values":["—",3,7,12],"cls":{"n0":"hl"},"sub":{"n0":"sentinelle"},"ptrs":[{"name":"l","to":"n0"}]}'>
+      <figcaption>La liste (3, 7, 12) avec une sentinelle. La liste vide est réduite à la sentinelle seule.</figcaption>
+    </figure>
+
+    <pre data-title="liste_sentinelle.c"><code class="lang-c">
+/* l désigne la sentinelle : la tête ne change jamais, Liste suffit. */
+void inserer_trie_s(Liste l, int v) {
+    Maillon *prec = l;                       /* la sentinelle est un prédécesseur valable */
+    while (prec-&gt;suivant != NULL &amp;&amp; prec-&gt;suivant-&gt;valeur &lt; v)
+        prec = prec-&gt;suivant;
+    Maillon *m = creer_maillon(v);
+    m-&gt;suivant = prec-&gt;suivant;
+    prec-&gt;suivant = m;                      /* aucun cas particulier ! */
+}
+    </code></pre>
+    <p>On retrouve la même idée dans la fonction <code>fusionner</code> de l'exercice 10, avec une sentinelle temporaire déclarée sur la pile.</p>
+
+    <h2>6.5 Piles et files</h2>
+    <p>Les listes chaînées sont la façon la plus naturelle d'implémenter deux structures fondamentales :</p>
+
+    <div class="two-cols">
+      <div class="box def" style="margin:0">
+        <span class="box-title">Pile (LIFO)</span>
+        <p><em>Dernier entré, premier sorti.</em> On empile et on dépile <strong>au même bout</strong> : la tête. Les deux opérations sont en O(1).</p>
+        <div class="diagram" data-list='{"values":[9,4,1],"ptrs":[{"name":"sommet","to":"n0"}]}'></div>
+      </div>
+      <div class="box def" style="margin:0">
+        <span class="box-title">File (FIFO)</span>
+        <p><em>Premier entré, premier sorti.</em> On enfile <strong>en queue</strong> et on défile <strong>en tête</strong>. Avec un pointeur de queue, les deux sont en O(1).</p>
+        <div class="diagram" data-list='{"values":[1,4,9],"ptrs":[{"name":"tete","to":"n0"},{"name":"queue","to":"n2"}]}'></div>
+      </div>
+    </div>
+
+    <pre data-title="pile_file.c"><code class="lang-c">
+/* ----- Pile : la liste elle-même, la tête est le sommet ----- */
+typedef Liste Pile;
+
+void empiler(Pile *p, int v)  { ajouter_tete(p, v); }
+bool depiler(Pile *p, int *v) { return supprimer_tete(p, v); }
+
+/* ----- File : la structure File du §6.1 ----- */
+void enfiler(File *f, int v) { ajouter_fin(f, v); }
+
+bool defiler(File *f, int *v) {
+    if (f-&gt;tete == NULL) return false;
+    Maillon *a_suppr = f-&gt;tete;
+    *v = a_suppr-&gt;valeur;
+    f-&gt;tete = a_suppr-&gt;suivant;
+    if (f-&gt;tete == NULL) f-&gt;queue = NULL;   /* la file est devenue vide : invariant ! */
+    free(a_suppr);
+    f-&gt;taille--;
+    return true;
+}
+    </code></pre>
+
+    <div class="box warn">
+      <span class="box-title">Pourquoi ne pas défiler en queue ?</span>
+      <p>Avec une liste simplement chaînée, supprimer le dernier maillon nécessite de trouver l'avant-dernier : O(n). Ajouter en queue et retirer en tête, c'est l'inverse qui est rapide. Le choix du « bon bout » est essentiel.</p>
+    </div>
+
+    <h2>6.6 Récapitulatif</h2>
+    <table>
+      <thead><tr><th>Variante</th><th>Ce qu'on ajoute</th><th>Ce qu'on gagne</th></tr></thead>
+      <tbody>
+        <tr><td>Avec queue et taille</td><td>2 champs dans une structure englobante</td><td><code>ajouter_queue</code> et <code>longueur</code> en O(1)</td></tr>
+        <tr><td>Doublement chaînée</td><td>1 pointeur <code>prec</code> par maillon</td><td>parcours inverse, suppression d'un maillon connu en O(1)</td></tr>
+        <tr><td>Circulaire</td><td>rien (le dernier pointe vers le premier)</td><td>accès au début depuis la fin, parcours cyclique</td></tr>
+        <tr><td>Avec sentinelle</td><td>1 maillon fictif</td><td>suppression des cas particuliers de la tête</td></tr>
+      </tbody>
+    </table>
+    <p>Ces variantes se combinent : la bibliothèque standard de nombreux langages utilise une liste <em>doublement chaînée circulaire avec sentinelle</em> (par exemple <code>std::list</code> dans certaines implémentations C++, ou les listes du noyau Linux).</p>
+
+    <h2>Testez-vous</h2>
+    <div class="quiz" data-answer="b">
+      <div class="q">Dans une liste doublement chaînée de <code>n</code> éléments, combien de pointeurs (champs <code>prec</code>/<code>suiv</code>) faut-il modifier pour insérer un maillon au milieu ?</div>
+      <label><input type="radio" name="q1" value="a"> 2</label>
+      <label><input type="radio" name="q1" value="b"> 4</label>
+      <label><input type="radio" name="q1" value="c"> n</label>
+      <div class="feedback">Les deux pointeurs du nouveau maillon, plus <code>p-&gt;suiv</code> et <code>p-&gt;suiv-&gt;prec</code>.</div>
+    </div>
+    <div class="quiz" data-answer="a">
+      <div class="q">Une file est implémentée par une liste simplement chaînée avec pointeurs de tête et de queue. Où faut-il enfiler ?</div>
+      <label><input type="radio" name="q2" value="a"> En queue (et défiler en tête).</label>
+      <label><input type="radio" name="q2" value="b"> En tête (et défiler en queue).</label>
+      <label><input type="radio" name="q2" value="c"> Peu importe.</label>
+      <div class="feedback">Défiler en queue demanderait de trouver l'avant-dernier maillon, en O(n). Enfiler en queue et défiler en tête donne deux opérations en O(1).</div>
+    </div>
+
+    <nav class="page-nav"></nav>
+  </main>
+</div>
+</body>
+</html>

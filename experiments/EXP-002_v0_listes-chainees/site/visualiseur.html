@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visualiseur interactif — Listes chaînées</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js"></script>
+  <script src="js/visualiseur.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar"></aside>
+  <main class="content">
+
+    <span class="chapter-tag">Outil</span>
+    <h1>Visualiseur interactif</h1>
+    <p class="subtitle">Manipulez une liste chaînée et observez les pointeurs se déplacer. Le journal indique l'appel C équivalent et son coût.</p>
+
+    <div class="viz-panel wide">
+      <div class="viz-controls">
+        <label>Valeur <input type="number" id="viz-value" value="5"></label>
+        <label>Position <input type="number" id="viz-pos" value="1" min="0"></label>
+        <label>Représentation
+          <select id="viz-kind" style="width:auto">
+            <option value="simple">simplement chaînée</option>
+            <option value="double">doublement chaînée</option>
+            <option value="circular">circulaire</option>
+          </select>
+        </label>
+        <label style="margin-left:auto">Vitesse
+          <select id="viz-speed" style="width:auto">
+            <option value="1.8">lente</option>
+            <option value="1" selected>normale</option>
+            <option value="0.4">rapide</option>
+          </select>
+        </label>
+      </div>
+      <div class="viz-controls">
+        <button type="button" class="btn" id="btn-tete">Ajouter en tête</button>
+        <button type="button" class="btn" id="btn-queue">Ajouter en queue</button>
+        <button type="button" class="btn" id="btn-pos">Insérer à la position</button>
+        <button type="button" class="btn" id="btn-rech">Rechercher la valeur</button>
+      </div>
+      <div class="viz-controls">
+        <button type="button" class="btn danger" id="btn-suppr-tete">Supprimer la tête</button>
+        <button type="button" class="btn danger" id="btn-suppr-val">Supprimer la valeur</button>
+        <button type="button" class="btn" id="btn-inv">Inverser</button>
+        <button type="button" class="btn" id="btn-alea">Liste aléatoire</button>
+        <button type="button" class="btn danger" id="btn-vider">Libérer la liste</button>
+      </div>
+      <div class="viz-canvas" id="viz-canvas" aria-live="polite"></div>
+      <div class="viz-log" id="viz-log"></div>
+      <p style="margin:.4rem 0 0;text-align:right"><button type="button" class="btn" id="viz-clear-log" style="font-size:.8rem;padding:.2rem .6rem">Effacer le journal</button></p>
+    </div>
+
+    <h2>Légende</h2>
+    <ul>
+      <li><span class="pill" style="background:var(--orange-soft);color:var(--orange)">orange</span> : maillon en cours d'examen par le pointeur de parcours ;</li>
+      <li><span class="pill" style="background:var(--green-soft);color:var(--green)">vert</span> : maillon créé ou pointeur modifié ;</li>
+      <li><span class="pill" style="background:var(--red-soft);color:var(--red)">rouge pointillé</span> : maillon sur le point d'être libéré ;</li>
+      <li>en bleu : les variables pointeurs (<code>tete</code>, <code>p</code>, <code>prec</code>…).</li>
+    </ul>
+
+    <h2>Suggestions d'expériences</h2>
+    <ol>
+      <li>Ajoutez 5 éléments en tête, puis 5 en queue en mode « simplement chaînée » : comparez les coûts dans le journal. Refaites-le en mode « doublement chaînée » (avec pointeur de queue).</li>
+      <li>Insérez à la position 0, puis à la position égale à la longueur, puis à une position trop grande. Quels cas sont particuliers ?</li>
+      <li>Recherchez une valeur absente. Combien de comparaisons sont nécessaires ? Et pour une valeur en tête ?</li>
+      <li>Lancez « Inverser » en vitesse lente et vérifiez, à chaque étape, que <code>prec</code> désigne bien la partie déjà inversée.</li>
+    </ol>
+
+    <nav class="page-nav"></nav>
+  </main>
+</div>
+</body>
+</html>

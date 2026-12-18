@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5. Supprimer et libérer — Listes chaînées</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar"></aside>
+  <main class="content">
+
+    <span class="chapter-tag">Chapitre 5</span>
+    <h1>Supprimer et libérer</h1>
+    <p class="subtitle">Retirer un maillon, c'est d'abord le contourner, puis rendre sa mémoire, dans cet ordre.</p>
+
+    <div class="objectives">
+      <h2>Objectifs</h2>
+      <ul>
+        <li>Supprimer le premier maillon, puis un maillon quelconque.</li>
+        <li>Libérer toute une liste sans fuite mémoire.</li>
+        <li>Reconnaître et éviter les erreurs mémoire classiques : fuite, <em>use-after-free</em>, double <code>free</code>.</li>
+      </ul>
+    </div>
+
+    <h2>5.1 Supprimer la tête</h2>
+
+    <div class="stepper">
+      <div class="step">
+        <div class="diagram" data-list='{"values":[3,7,12],"ptrs":[{"name":"*pl","to":"n0"}]}'></div>
+        <p class="step-text">On veut supprimer le premier maillon de (3, 7, 12).</p>
+      </div>
+      <div class="step">
+        <div class="diagram" data-list='{"values":[3,7,12],"cls":{"n0":"del"},"ptrs":[{"name":"*pl","to":"n0"},{"name":"a_suppr","to":"n0"}]}'></div>
+        <p class="step-text"><strong>1.</strong> <code>Maillon *a_suppr = *pl;</code> — on garde l'adresse du maillon à supprimer, sinon on ne pourra plus le libérer.</p>
+      </div>
+      <div class="step">
+        <div class="diagram" data-list='{"values":[3,7,12],"cls":{"n0":"del"},"ptrs":[{"name":"a_suppr","to":"n0"},{"name":"*pl","to":"n1"}]}'></div>
+        <p class="step-text"><strong>2.</strong> <code>*pl = a_suppr-&gt;suivant;</code> — la tête désigne désormais le deuxième maillon. La liste est (7, 12) ; le maillon 3 n'en fait plus partie, mais il occupe encore de la mémoire.</p>
+      </div>
+      <div class="step">
+        <div class="diagram" data-list='{"values":[7,12],"minX":-1,"ptrs":[{"name":"*pl","to":"n0"}]}'></div>
+        <p class="step-text"><strong>3.</strong> <code>free(a_suppr);</code> — la mémoire du maillon 3 est rendue au système. <code>a_suppr</code> contient encore l'ancienne adresse, mais elle n'est plus valide : on ne doit plus s'en servir.</p>
+      </div>
+    </div>
+
+    <pre data-title="liste.c"><code class="lang-c">
+/* Supprime la tête et renvoie sa valeur dans *v (si v != NULL).
+   Renvoie false si la liste était vide. */
+bool supprimer_tete(Liste *pl, int *v) {
+    if (*pl == NULL) return false;      /* rien à supprimer          */
+    Maillon *a_suppr = *pl;
+    if (v != NULL) *v = a_suppr-&gt;valeur;
+    *pl = a_suppr-&gt;suivant;            /* on raccroche AVANT de libérer */
+    free(a_suppr);
+    return true;
+}
+    </code></pre>
+
+    <div class="box danger">
+      <span class="box-title">Pourquoi pas <code>free(*pl); *pl = (*pl)-&gt;suivant;</code> ?</span>
+      <p>Après <code>free(*pl)</code>, lire <code>(*pl)-&gt;suivant</code> revient à lire une zone mémoire qui ne nous appartient plus : c'est un <strong>use-after-free</strong>. Le programme peut sembler marcher (la mémoire n'a pas encore été réutilisée)… puis planter de manière aléatoire plus tard. <strong>On ne touche jamais à un maillon après l'avoir libéré.</strong></p>
+    </div>
+
+    <h2>5.2 Supprimer un maillon quelconque</h2>
+    <p>Pour retirer le maillon contenant <code>v</code>, il faut modifier le champ <code>suivant</code> de son <strong>prédécesseur</strong>. On parcourt donc la liste avec un pointeur <code>prec</code> en regardant <em>un maillon en avance</em> : on teste <code>prec-&gt;suivant-&gt;valeur</code>.</p>
+
+    <div class="stepper">
+      <div class="step">
+        <div class="diagram" data-list='{"values":[3,7,12,25],"cls":{"n0":"hl"},"ptrs":[{"name":"*pl","to":"n0"},{"name":"prec","to":"n0"}]}'></div>
+        <p class="step-text">Supprimer 12. On part de <code>prec = *pl</code>. <code>prec-&gt;suivant-&gt;valeur</code> vaut 7 ≠ 12 : on avance.</p>
+      </div>
+      <div class="step">
+        <div class="diagram" data-list='{"values":[3,7,12,25],"cls":{"n1":"hl"},"ptrs":[{"name":"*pl","to":"n0"},{"name":"prec","to":"n1"}]}'></div>
+        <p class="step-text"><code>prec-&gt;suivant-&gt;valeur</code> vaut 12 : on s'arrête. <code>prec</code> est le prédécesseur du maillon à supprimer.</p>
+      </div>
+      <div class="step">
+        <div class="diagram" data-list='{"values":[3,7,12,25],"cls":{"n1":"hl","n2":"del"},"ptrs":[{"name":"*pl","to":"n0"},{"name":"prec","to":"n1"},{"name":"a_suppr","to":"n2"}]}'></div>
+        <p class="step-text"><code>Maillon *a_suppr = prec-&gt;suivant;</code></p>
+      </div>
+      <div class="step">
+        <div class="diagram" data-list='{"values":[3,7,12,25],"cls":{"n1":"hl","n2":"del"},"cut":["n1"],"links":[["n1","n3","new","loop"]],"ptrs":[{"name":"*pl","to":"n0"},{"name":"prec","to":"n1"},{"name":"a_suppr","to":"n2"}]}'></div>
+        <p class="step-text"><code>prec-&gt;suivant = a_suppr-&gt;suivant;</code> — le maillon 12 est <strong>court-circuité</strong> : en suivant les flèches depuis la tête, on obtient (3, 7, 25).</p>
+      </div>
+      <div class="step">
+        <div class="diagram" data-list='{"values":[3,7,25],"ptrs":[{"name":"*pl","to":"n0"},{"name":"prec","to":"n1"}]}'></div>
+        <p class="step-text"><code>free(a_suppr);</code> — le maillon est libéré. Résultat : (3, 7, 25).</p>
+      </div>
+    </div>
+
+    <pre data-title="liste.c"><code class="lang-c">
+/* Supprime la première occurrence de v. Renvoie true si elle a été trouvée. */
+bool supprimer_valeur(Liste *pl, int v) {
+    if (*pl == NULL) return false;                     /* liste vide          */
+    if ((*pl)-&gt;valeur == v)                           /* v est en tête :     */
+        return supprimer_tete(pl, NULL);               /* la tête change      */
+    Maillon *prec = *pl;
+    while (prec-&gt;suivant != NULL &amp;&amp; prec-&gt;suivant-&gt;valeur != v)
+        prec = prec-&gt;suivant;
+    if (prec-&gt;suivant == NULL) return false;          /* v absent            */
+    Maillon *a_suppr = prec-&gt;suivant;
+    prec-&gt;suivant = a_suppr-&gt;suivant;                /* court-circuit       */
+    free(a_suppr);
+    return true;
+}
+    </code></pre>
+
+    <div class="box tip">
+      <span class="box-title">Vérifiez les cas limites</span>
+      <p>Pour toute fonction de suppression, testez : liste vide ; élément en tête ; élément en queue ; élément absent ; liste d'un seul élément. Ici : la liste vide et la tête sont traitées au début ; pour la queue, <code>a_suppr-&gt;suivant</code> vaut <code>NULL</code> et <code>prec</code> devient le dernier, ce qui est correct ; pour un élément absent, la boucle s'arrête sur le dernier maillon et on renvoie <code>false</code>.</p>
+    </div>
+
+    <div class="box method">
+      <span class="box-title">Variante avec pointeur de pointeur (cf. §4.5)</span>
+      <pre><code class="lang-c">
+bool supprimer_valeur_pp(Liste *pl, int v) {
+    Liste *pp = pl;                     /* adresse du champ qui pointe sur le maillon courant */
+    while (*pp != NULL &amp;&amp; (*pp)-&gt;valeur != v)
+        pp = &amp;(*pp)-&gt;suivant;
+    if (*pp == NULL) return false;
+    Maillon *a_suppr = *pp;
+    *pp = a_suppr-&gt;suivant;             /* modifie la tête ou un champ suivant */
+    free(a_suppr);
+    return true;
+}
+      </code></pre>
+    </div>
+
+    <h2>5.3 Libérer toute une liste</h2>
+    <p>Chaque <code>malloc</code> doit avoir son <code>free</code>. Quand une liste n'est plus utile, on libère tous ses maillons. Le piège : après <code>free(p)</code>, on n'a plus le droit de lire <code>p-&gt;suivant</code>. Il faut donc <strong>mémoriser la suite avant de libérer</strong>.</p>
+
+    <div class="two-cols">
+      <div>
+        <pre data-title="FAUX : use-after-free"><code class="lang-c">
+void liberer_faux(Liste l) {
+    Maillon *p = l;
+    while (p != NULL) {
+        free(p);
+        p = p-&gt;suivant;  /* p est déjà libéré ! */
+    }
+}
+        </code></pre>
+      </div>
+      <div>
+        <pre data-title="CORRECT"><code class="lang-c">
+void liberer(Liste *pl) {
+    Maillon *p = *pl;
+    while (p != NULL) {
+        Maillon *suiv = p-&gt;suivant; /* 1. mémoriser */
+        free(p);                     /* 2. libérer   */
+        p = suiv;                    /* 3. avancer   */
+    }
+    *pl = NULL;  /* la liste de l'appelant est vide */
+}
+        </code></pre>
+      </div>
+    </div>
+
+    <p>Pourquoi <code>Liste *pl</code> ? Pour pouvoir remettre la tête de l'appelant à <code>NULL</code>. Sans cela, la variable de l'appelant contiendrait l'adresse d'un maillon libéré (un <strong>pointeur pendant</strong>, <em>dangling pointer</em>), et un appel ultérieur à <code>afficher(l)</code> provoquerait un use-after-free.</p>
+
+    <p>La version récursive est très courte : on libère d'abord la queue, puis la tête.</p>
+    <pre><code class="lang-c">
+void liberer_rec(Liste l) {
+    if (l == NULL) return;
+    liberer_rec(l-&gt;suivant);   /* la suite d'abord...           */
+    free(l);                    /* ...puis le maillon courant     */
+}
+    </code></pre>
+
+    <h2>5.4 Les erreurs mémoire classiques</h2>
+    <table>
+      <thead><tr><th>Erreur</th><th>Exemple</th><th>Conséquence</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Fuite mémoire</strong></td><td>Court-circuiter un maillon sans le libérer ; oublier <code>liberer</code> en fin de programme.</td><td>La mémoire n'est jamais rendue. Grave dans un programme qui tourne longtemps.</td></tr>
+        <tr><td><strong>Use-after-free</strong></td><td><code>free(p); p = p-&gt;suivant;</code></td><td>Comportement indéfini : résultats faux, plantage aléatoire, faille de sécurité.</td></tr>
+        <tr><td><strong>Double free</strong></td><td>Libérer une liste deux fois ; libérer un maillon encore chaîné puis libérer la liste.</td><td>Corruption de l'allocateur, plantage (souvent <code>free(): double free detected</code>).</td></tr>
+        <tr><td><strong>Déréférencement de <code>NULL</code></strong></td><td><code>l-&gt;valeur</code> sur une liste vide ; <code>p-&gt;suivant-&gt;valeur</code> sur le dernier maillon.</td><td><em>Segmentation fault</em>.</td></tr>
+        <tr><td><strong>Pointeur non initialisé</strong></td><td><code>Liste l;</code> au lieu de <code>Liste l = NULL;</code></td><td>Le parcours suit une adresse aléatoire.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="box tip">
+      <span class="box-title">Les outils qui trouvent ces erreurs pour vous</span>
+      <p><strong>AddressSanitizer</strong> (intégré à gcc et clang) détecte use-after-free, double free et fuites à l'exécution :</p>
+      <pre><code class="lang-text">
+gcc -Wall -Wextra -g -fsanitize=address liste.c -o liste
+./liste
+      </code></pre>
+      <p><strong>Valgrind</strong> (Linux) fait de même sans recompiler, et indique combien d'octets n'ont pas été libérés :</p>
+      <pre><code class="lang-text">
+valgrind --leak-check=full ./liste
+...
+==1234== All heap blocks were freed -- no leaks are possible
+      </code></pre>
+      <p>Prenez l'habitude de lancer l'un des deux sur chacun de vos TP de listes.</p>
+    </div>
+
+    <h2>Testez-vous</h2>
+    <div class="quiz" data-answer="b">
+      <div class="q">Dans <code>supprimer_valeur</code>, pourquoi la boucle teste-t-elle <code>prec-&gt;suivant-&gt;valeur</code> plutôt que <code>prec-&gt;valeur</code> ?</div>
+      <label><input type="radio" name="q1" value="a"> Pour aller plus vite.</label>
+      <label><input type="radio" name="q1" value="b"> Pour s'arrêter sur le prédécesseur, dont il faut modifier le champ <code>suivant</code>.</label>
+      <label><input type="radio" name="q1" value="c"> Pour éviter de traiter la tête.</label>
+      <div class="feedback">Dans une liste simplement chaînée, on ne peut pas revenir en arrière : une fois sur le maillon à supprimer, il est trop tard pour modifier son prédécesseur. On regarde donc un maillon en avance.</div>
+    </div>
+    <div class="quiz" data-answer="c">
+      <div class="q">On exécute <code>l-&gt;suivant = NULL;</code> sur une liste de 5 éléments, sans autre instruction. Que se passe-t-il ?</div>
+      <label><input type="radio" name="q2" value="a"> Les 4 derniers maillons sont automatiquement libérés.</label>
+      <label><input type="radio" name="q2" value="b"> Erreur à l'exécution.</label>
+      <label><input type="radio" name="q2" value="c"> La liste ne contient plus que son premier élément, et les 4 autres maillons sont perdus (fuite mémoire).</label>
+      <div class="feedback">Le C n'a pas de ramasse-miettes : la mémoire qu'on ne libère pas reste occupée. Plus aucun pointeur ne désignant ces maillons, on ne pourra même plus les libérer.</div>
+    </div>
+
+    <nav class="page-nav"></nav>
+  </main>
+</div>
+</body>
+</html>
