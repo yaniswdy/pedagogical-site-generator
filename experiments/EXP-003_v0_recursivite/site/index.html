@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La récursivité — Cours de L2 informatique</title>
+<meta name="description" content="Cours interactif sur la récursivité pour les étudiants de L2 informatique : explications progressives, illustrations, code commenté et exercices corrigés.">
+<link rel="stylesheet" href="css/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-toggle" class="btn-icone" aria-label="Ouvrir le menu">☰</button>
+  <a href="index.html" class="logo"><span class="logo-icone">↻</span> La récursivité</a>
+  <span class="espace"></span>
+  <button id="theme-toggle" class="btn-icone" title="Thème clair / sombre" aria-label="Changer de thème">◐</button>
+</header>
+<nav id="sidebar" aria-label="Sommaire du cours"></nav>
+
+<main class="contenu">
+
+  <section class="hero">
+    <div>
+      <p class="fil">Licence 2 — Informatique</p>
+      <h1>La récursivité</h1>
+      <p class="chapo">Résoudre un problème en le ramenant à une version plus petite de lui-même. Une idée simple, une puissance
+        considérable — et quelques pièges à connaître.</p>
+      <p class="citation">« Pour comprendre la récursivité, il faut d'abord comprendre la récursivité. »</p>
+      <p><a class="btn primaire" href="introduction.html">Commencer le cours →</a>
+         <a class="btn" href="exercices.html">Aller aux exercices</a></p>
+    </div>
+    <div class="poupees" aria-label="Appels imbriqués de la factorielle">
+      <div>fact(4) = 4 × fact(3)
+        <div>fact(3) = 3 × fact(2)
+          <div>fact(2) = 2 × fact(1)
+            <div>fact(1) = 1 × fact(0)
+              <div>fact(0) = 1 <span class="badge">cas de base</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <h2>Objectifs du cours</h2>
+  <p>À la fin de ce parcours, vous serez capables de :</p>
+  <ul>
+    <li><strong>expliquer</strong> ce qu'est une fonction récursive et comment elle s'exécute en mémoire (pile d'appels) ;</li>
+    <li><strong>concevoir</strong> une fonction récursive correcte à partir d'une définition par récurrence, en identifiant cas de base et cas récursifs ;</li>
+    <li><strong>prouver</strong> sa terminaison (avec un variant) et sa correction (par récurrence) ;</li>
+    <li><strong>reconnaître</strong> les différentes formes de récursivité (simple, multiple, mutuelle, imbriquée, terminale) et transformer une récursion terminale en boucle ;</li>
+    <li><strong>analyser</strong> la complexité d'un algorithme récursif à l'aide d'une équation de récurrence et l'<strong>améliorer</strong> par mémoïsation ;</li>
+    <li><strong>appliquer</strong> la récursivité aux structures récursives (listes, arbres), au paradigme « diviser pour régner » et à l'exploration par retour sur trace.</li>
+  </ul>
+
+  <h2>Le parcours</h2>
+  <div class="cartes">
+    <a class="carte" href="introduction.html"><span class="num">1</span><h3>Premiers pas</h3>
+      <p>L'idée, les définitions par récurrence, les deux ingrédients indispensables, une fractale à manipuler.</p></a>
+    <a class="carte" href="pile-appels.html"><span class="num">2</span><h3>La pile d'appels</h3>
+      <p>Ce qui se passe vraiment en mémoire, pas à pas. Descente, remontée, débordement de pile.</p></a>
+    <a class="carte" href="concevoir.html"><span class="num">3</span><h3>Concevoir et prouver</h3>
+      <p>Une méthode en quatre questions, l'« acte de foi » récursif, variants et preuves par récurrence.</p></a>
+    <a class="carte" href="formes.html"><span class="num">4</span><h3>Formes de récursivité</h3>
+      <p>Simple, multiple, mutuelle, imbriquée, terminale. Accumulateurs et dérécursivation.</p></a>
+    <a class="carte" href="complexite.html"><span class="num">5</span><h3>Complexité et mémoïsation</h3>
+      <p>Équations de récurrence, arbre des appels de Fibonacci, théorème maître, mémoïsation.</p></a>
+    <a class="carte" href="structures.html"><span class="num">6</span><h3>Structures et diviser pour régner</h3>
+      <p>Listes chaînées, arbres binaires, recherche dichotomique, tri fusion, tours de Hanoï.</p></a>
+    <a class="carte" href="backtracking.html"><span class="num">7</span><h3>Retour sur trace</h3>
+      <p>Explorer un arbre de choix : sous-ensembles, permutations, problème des N reines.</p></a>
+    <a class="carte" href="exercices.html"><span class="num">✎</span><h3>Exercices corrigés</h3>
+      <p>Seize exercices de difficulté progressive, avec indices et corrections détaillées.</p></a>
+    <a class="carte" href="memo.html"><span class="num">★</span><h3>Fiche mémo</h3>
+      <p>L'essentiel sur une page, pour réviser avant un TP ou un examen.</p></a>
+  </div>
+
+  <h2>Prérequis</h2>
+  <ul>
+    <li>Programmation de base en Python : fonctions, conditionnelles, boucles, listes.</li>
+    <li>Le raisonnement par récurrence vu en mathématiques (il sera rappelé).</li>
+    <li>Les notations de complexité <span class="math">O</span> et <span class="math">Θ</span> (rappelées au chapitre 5).</li>
+  </ul>
+
+  <h2>Comment utiliser ce site</h2>
+  <div class="encadre info">
+    <span class="titre-encadre">Conseils de lecture</span>
+    <ul>
+      <li>Les chapitres sont <strong>progressifs</strong> : lisez-les dans l'ordre la première fois.</li>
+      <li>Les blocs marqués <span class="badge">▶</span> sont <strong>interactifs</strong> : manipulez-les, faites des prédictions avant de cliquer sur « Suivant ».</li>
+      <li>Les exemples sont écrits en <strong>Python 3</strong> ; quelques comparaisons en <strong>C</strong> et en <strong>OCaml</strong> montrent ce qui change d'un langage à l'autre. Copiez-les (bouton « Copier ») et exécutez-les.</li>
+      <li>Dans les exercices, <strong>cherchez vraiment</strong> avant d'ouvrir la correction. Les indices sont là pour vous débloquer sans tout dévoiler.</li>
+      <li>Le bouton <kbd>◐</kbd> en haut à droite bascule entre thème clair et sombre.</li>
+    </ul>
+  </div>
+
+  <nav id="pagination"></nav>
+</main>
+<footer class="pied">Cours de L2 informatique — La récursivité. Exemples en Python 3, avec quelques comparaisons en C et en OCaml.</footer>
+<script src="js/main.js"></script>
+</body>
+</html>

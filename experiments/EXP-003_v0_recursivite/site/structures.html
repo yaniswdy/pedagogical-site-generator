@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. Structures récursives et diviser pour régner — La récursivité</title>
+<link rel="stylesheet" href="css/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-toggle" class="btn-icone" aria-label="Ouvrir le menu">☰</button>
+  <a href="index.html" class="logo"><span class="logo-icone">↻</span> La récursivité</a>
+  <span class="espace"></span>
+  <button id="theme-toggle" class="btn-icone" title="Thème clair / sombre" aria-label="Changer de thème">◐</button>
+</header>
+<nav id="sidebar" aria-label="Sommaire du cours"></nav>
+
+<main class="contenu">
+  <p class="fil">Chapitre 6</p>
+  <h1>Structures récursives et « diviser pour régner »</h1>
+  <p class="chapo">La récursivité devient indispensable lorsque les <strong>données</strong> elles-mêmes sont récursives
+    (listes chaînées, arbres) ou lorsque l'on découpe un problème en plusieurs sous-problèmes indépendants.
+    C'est là qu'elle donne les programmes les plus courts et les plus clairs.</p>
+
+  <h2>Les listes chaînées</h2>
+  <div class="encadre definition">
+    <span class="titre-encadre">Définition récursive</span>
+    <p>Une liste est <strong>soit vide</strong>, <strong>soit</strong> formée d'une <strong>tête</strong> (le premier
+      élément) et d'une <strong>queue</strong>, qui est elle-même <em>une liste</em>.</p>
+  </div>
+  <figure>
+    <div class="liste-chainee">
+      <div class="cellule"><span>3</span><span>•</span></div><span class="fleche">→</span>
+      <div class="cellule"><span>1</span><span>•</span></div><span class="fleche">→</span>
+      <div class="cellule"><span>4</span><span>•</span></div><span class="fleche">→</span>
+      <span><code>None</code></span>
+    </div>
+    <figcaption>La liste <code>3 → 1 → 4</code> : la tête est 3, la queue est la liste <code>1 → 4</code>.</figcaption>
+  </figure>
+  <p>La définition du type dicte la forme des fonctions : <strong>un cas par cas de la définition</strong>. Le cas
+    « liste vide » donne le cas de base, le cas « tête + queue » donne le cas récursif (sur la queue, plus courte).</p>
+<pre><code class="lang-python">
+class Cellule:
+    """Une cellule de liste chaînée : une valeur et la suite de la liste (None si vide)."""
+    def __init__(self, valeur, suivante=None):
+        self.valeur = valeur
+        self.suivante = suivante
+
+L = Cellule(3, Cellule(1, Cellule(4)))     # la liste 3 → 1 → 4
+
+def longueur(liste):
+    if liste is None:                       # liste vide
+        return 0
+    return 1 + longueur(liste.suivante)     # la tête + la longueur de la queue
+
+def appartient(x, liste):
+    if liste is None:
+        return False
+    return liste.valeur == x or appartient(x, liste.suivante)
+
+def ajouter_fin(liste, x):
+    """Renvoie une NOUVELLE liste : les éléments de liste, suivis de x."""
+    if liste is None:
+        return Cellule(x)
+    return Cellule(liste.valeur, ajouter_fin(liste.suivante, x))
+
+print(longueur(L), appartient(4, L))       # 3 True
+</code></pre>
+  <p>En OCaml, où les listes sont nativement définies ainsi, le <em>filtrage par motif</em> rend la correspondance
+    encore plus visible :</p>
+<pre><code class="lang-ocaml">
+let rec longueur l =
+  match l with
+  | [] -> 0                              (* liste vide *)
+  | _ :: queue -> 1 + longueur queue     (* tête :: queue *)
+
+let rec appartient x l =
+  match l with
+  | [] -> false
+  | tete :: queue -> tete = x || appartient x queue
+</code></pre>
+
+  <h2>Les arbres binaires</h2>
+  <div class="encadre definition">
+    <span class="titre-encadre">Définition récursive</span>
+    <p>Un arbre binaire est <strong>soit vide</strong>, <strong>soit</strong> formé d'une <strong>racine</strong>
+      (portant une valeur) et de deux arbres binaires : le <strong>sous-arbre gauche</strong> et le
+      <strong>sous-arbre droit</strong>.</p>
+  </div>
+  <p>Cette fois, le cas récursif comporte <em>deux</em> sous-structures : les fonctions sur les arbres font
+    naturellement <strong>deux appels récursifs</strong>. Les écrire de façon itérative est nettement plus pénible.</p>
+<pre><code class="lang-python">
+class Noeud:
+    def __init__(self, valeur, gauche=None, droit=None):
+        self.valeur = valeur
+        self.gauche = gauche      # sous-arbre gauche (None = arbre vide)
+        self.droit = droit        # sous-arbre droit
+
+#            8
+#          /   \
+#         3     10
+#        / \      \
+#       1   6      14
+#          / \    /
+#         4   7  13
+arbre = Noeud(8,
+              Noeud(3, Noeud(1), Noeud(6, Noeud(4), Noeud(7))),
+              Noeud(10, None, Noeud(14, Noeud(13))))
+
+def taille(a):
+    """Nombre de nœuds."""
+    if a is None:
+        return 0
+    return 1 + taille(a.gauche) + taille(a.droit)
+
+def hauteur(a):
+    """Nombre de niveaux (convention : arbre vide → 0, feuille → 1)."""
+    if a is None:
+        return 0
+    return 1 + max(hauteur(a.gauche), hauteur(a.droit))
+
+def somme(a):
+    if a is None:
+        return 0
+    return a.valeur + somme(a.gauche) + somme(a.droit)
+
+print(taille(arbre), hauteur(arbre), somme(arbre))   # 9 4 66
+</code></pre>
+  <div class="encadre info">
+    <span class="titre-encadre">Une question de convention</span>
+    <p>Selon les cours, la hauteur de l'arbre vide vaut 0 ou −1 (et celle d'une feuille 1 ou 0). Les deux conventions sont
+      cohérentes tant qu'on n'en change pas en cours de route ; précisez toujours celle que vous utilisez.</p>
+  </div>
+
+  <h3>Les trois parcours en profondeur</h3>
+  <p>Parcourir un arbre, c'est visiter tous ses nœuds. Le schéma récursif est toujours le même — traiter la racine,
+    parcourir le sous-arbre gauche, parcourir le sous-arbre droit — seul l'<strong>ordre</strong> change :</p>
+<pre><code class="lang-python">
+def prefixe(a):
+    if a is None:
+        return
+    print(a.valeur, end=" ")   # 1. la racine D'ABORD
+    prefixe(a.gauche)          # 2. le sous-arbre gauche
+    prefixe(a.droit)           # 3. le sous-arbre droit
+
+def infixe(a):
+    if a is None:
+        return
+    infixe(a.gauche)
+    print(a.valeur, end=" ")   # la racine AU MILIEU
+    infixe(a.droit)
+
+def suffixe(a):
+    if a is None:
+        return
+    suffixe(a.gauche)
+    suffixe(a.droit)
+    print(a.valeur, end=" ")   # la racine À LA FIN
+</code></pre>
+
+  <div class="widget" id="widget-parcours">
+    <p class="widget-titre">Visualiser les parcours</p>
+    <div class="controles">
+      <button class="btn" data-parcours="prefixe">Préfixe</button>
+      <button class="btn" data-parcours="infixe">Infixe</button>
+      <button class="btn" data-parcours="suffixe">Suffixe</button>
+      <span class="stat">Le numéro orange indique l'ordre de visite.</span>
+    </div>
+    <div id="parcours-svg" style="text-align:center"></div>
+    <div class="sortie-parcours" id="parcours-sortie"></div>
+  </div>
+  <p>Le parcours <strong>infixe</strong> de cet arbre donne les valeurs <strong>dans l'ordre croissant</strong>.
+    Ce n'est pas un hasard : c'est un <em>arbre binaire de recherche</em>.</p>
+
+  <h3>Arbres binaires de recherche (ABR)</h3>
+  <p>Dans un ABR, pour chaque nœud, toutes les valeurs du sous-arbre gauche sont plus petites que la racine, et toutes
+    celles du sous-arbre droit sont plus grandes. La recherche n'explore alors qu'<strong>un seul</strong> des deux
+    sous-arbres :</p>
+<pre><code class="lang-python">
+def rechercher(a, x):
+    if a is None:                      # arbre vide : x est absent
+        return False
+    if x == a.valeur:
+        return True
+    if x &lt; a.valeur:
+        return rechercher(a.gauche, x) # x ne peut être qu'à gauche
+    return rechercher(a.droit, x)      # x ne peut être qu'à droite
+
+def inserer(a, x):
+    """Insère x dans l'ABR a (s'il n'y est pas) et renvoie la racine de l'arbre obtenu."""
+    if a is None:
+        return Noeud(x)                # on crée une feuille à la bonne place
+    if x &lt; a.valeur:
+        a.gauche = inserer(a.gauche, x)
+    elif x > a.valeur:
+        a.droit = inserer(a.droit, x)
+    return a
+</code></pre>
+  <p>Ces deux fonctions suivent un seul chemin de la racine vers une feuille : leur coût est en
+    <span class="math">O(h)</span>, où <span class="math">h</span> est la hauteur de l'arbre — soit
+    <span class="math">O(log n)</span> si l'arbre est équilibré, mais <span class="math">O(n)</span> s'il est « filiforme ».</p>
+
+  <h2>Diviser pour régner</h2>
+  <div class="encadre definition">
+    <span class="titre-encadre">Le paradigme</span>
+    <ol>
+      <li><strong>Diviser</strong> le problème en sous-problèmes du même type, de tailles nettement plus petites
+        (typiquement des moitiés) ;</li>
+      <li><strong>Régner</strong> : résoudre les sous-problèmes récursivement (directement s'ils sont assez petits) ;</li>
+      <li><strong>Combiner</strong> les solutions des sous-problèmes en une solution du problème initial.</li>
+    </ol>
+  </div>
+
+  <h3>Recherche dichotomique</h3>
+  <p>Chercher <code>x</code> dans un tableau <strong>trié</strong> : on compare <code>x</code> à l'élément du milieu, et
+    l'on sait aussitôt dans quelle moitié continuer. Un seul sous-problème, pas de combinaison.</p>
+<pre><code class="lang-python">
+def recherche_dicho(T, x, g=0, d=None):
+    """Indice de x dans la zone T[g:d] du tableau TRIÉ T, ou -1 s'il est absent."""
+    if d is None:
+        d = len(T)
+    if g >= d:                                  # zone vide : x est absent
+        return -1
+    m = (g + d) // 2                            # indice du milieu
+    if T[m] == x:
+        return m
+    if x &lt; T[m]:
+        return recherche_dicho(T, x, g, m)      # moitié gauche : T[g:m]
+    return recherche_dicho(T, x, m + 1, d)      # moitié droite : T[m+1:d]
+
+T = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]
+print(recherche_dicho(T, 23), recherche_dicho(T, 7))   # 5 -1
+</code></pre>
+  <p>Variant : la taille <code>d - g</code> de la zone, qui est au moins divisée par deux. Complexité
+    <span class="math">T(n) = T(n/2) + O(1) = Θ(log n)</span> : au plus une vingtaine d'appels pour un million d'éléments.</p>
+
+  <h3>Le tri fusion</h3>
+  <p>Pour trier une liste : on la coupe en deux moitiés, on trie <em>récursivement</em> chaque moitié, puis on
+    <strong>fusionne</strong> les deux moitiés triées, ce qui est facile et rapide (on compare les têtes et on prend la
+    plus petite).</p>
+<pre><code class="lang-python">
+def fusion(A, B):
+    """Fusionne deux listes triées A et B en une liste triée (en temps len(A) + len(B))."""
+    res = []
+    i, j = 0, 0
+    while i &lt; len(A) and j &lt; len(B):
+        if A[i] &lt;= B[j]:              # &lt;= : le tri est stable
+            res.append(A[i])
+            i += 1
+        else:
+            res.append(B[j])
+            j += 1
+    res.extend(A[i:])                  # l'une des deux listes est épuisée :
+    res.extend(B[j:])                  # on recopie le reste de l'autre
+    return res
+
+def tri_fusion(L):
+    if len(L) &lt;= 1:                    # 0 ou 1 élément : déjà trié
+        return L
+    milieu = len(L) // 2
+    gauche = tri_fusion(L[:milieu])    # diviser et régner...
+    droite = tri_fusion(L[milieu:])
+    return fusion(gauche, droite)      # ... puis combiner
+
+print(tri_fusion([38, 27, 43, 3, 9, 82, 10, 5]))   # [3, 5, 9, 10, 27, 38, 43, 82]
+</code></pre>
+
+  <div class="widget large" id="widget-fusion">
+    <p class="widget-titre">Le tri fusion, niveau par niveau</p>
+    <div class="controles">
+      <button class="btn" id="fusion-nouveau">Nouveau tableau aléatoire</button>
+      <label>Taille <select id="fusion-taille"><option>5</option><option>6</option><option>7</option><option selected>8</option><option>10</option><option>12</option></select></label>
+    </div>
+    <div class="fusion-diagramme" id="fusion-diagramme"></div>
+  </div>
+  <p>Il y a <span class="math">log<sub>2</sub> n</span> niveaux de découpage, et à chaque niveau, les fusions manipulent
+    au total <span class="math">n</span> éléments. D'où <span class="math">T(n) = 2T(n/2) + Θ(n) = Θ(n log n)</span>,
+    bien mieux que les tris naïfs en <span class="math">Θ(n²)</span> : pour un million d'éléments, environ
+    20 millions d'opérations au lieu de mille milliards.</p>
+
+  <h2>Les tours de Hanoï</h2>
+  <p>Trois tiges A, B, C ; <span class="math">n</span> disques de tailles différentes empilés sur A, du plus grand
+    (en bas) au plus petit. Objectif : tout déplacer sur C, en ne déplaçant qu'<strong>un disque à la fois</strong> et
+    sans jamais poser un disque sur un disque plus petit.</p>
+  <p>Le raisonnement itératif est difficile ; le raisonnement récursif est limpide. Concentrons-nous sur le
+    <strong>plus grand disque</strong>. Pour le déplacer de A vers C, il faut que les <span class="math">n − 1</span>
+    autres soient tous sur B. D'où :</p>
+  <ol>
+    <li>déplacer les <span class="math">n − 1</span> petits disques de A vers B (en utilisant C) — <em>acte de foi</em> ;</li>
+    <li>déplacer le grand disque de A vers C ;</li>
+    <li>déplacer les <span class="math">n − 1</span> petits disques de B vers C (en utilisant A) — <em>acte de foi</em>.</li>
+  </ol>
+<pre><code class="lang-python">
+def hanoi(n, depart, arrivee, intermediaire):
+    """Affiche les déplacements qui amènent n disques de depart vers arrivee."""
+    if n == 0:                                     # aucun disque : rien à faire
+        return
+    hanoi(n - 1, depart, intermediaire, arrivee)   # 1. libérer le plus grand disque
+    print(f"disque {n} : {depart} → {arrivee}")    # 2. déplacer le plus grand disque
+    hanoi(n - 1, intermediaire, arrivee, depart)   # 3. reposer les n-1 disques dessus
+
+hanoi(3, "A", "C", "B")
+</code></pre>
+<pre class="sortie">disque 1 : A → C
+disque 2 : A → B
+disque 1 : C → B
+disque 3 : A → C
+disque 1 : B → A
+disque 2 : B → C
+disque 1 : A → C</pre>
+
+  <div class="widget" id="widget-hanoi">
+    <p class="widget-titre">Tours de Hanoï</p>
+    <div class="controles">
+      <label>Disques <select id="hanoi-n"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+      <button class="btn" id="hanoi-debut">⏮ Début</button>
+      <button class="btn" id="hanoi-prec">◀ Précédent</button>
+      <button class="btn primaire" id="hanoi-suiv">Suivant ▶</button>
+      <button class="btn" id="hanoi-auto">⏵ Lecture auto</button>
+      <label>Vitesse <input type="range" id="hanoi-vitesse" min="1" max="10" value="5"></label>
+    </div>
+    <div class="hanoi-plateau" id="hanoi-plateau">
+      <div class="tige"><span class="nom-tige">A</span></div>
+      <div class="tige"><span class="nom-tige">B</span></div>
+      <div class="tige"><span class="nom-tige">C</span></div>
+    </div>
+    <div class="hanoi-infos">
+      <div>
+        <div class="stat" id="hanoi-compteur"></div>
+        <div class="message-widget" id="hanoi-message"></div>
+      </div>
+      <div>
+        <div class="pile-etiquette">Appels en cours au moment de ce coup (sommet en bas)</div>
+        <div class="hanoi-appels" id="hanoi-appels"></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Combien de coups ?</h3>
+  <p>Soit <span class="math">H(n)</span> le nombre de déplacements effectués. Le code donne immédiatement
+    <span class="math">H(0) = 0</span> et <span class="math">H(n) = 2H(n−1) + 1</span>.</p>
+  <div class="encadre preuve">
+    <span class="titre-encadre">Proposition</span>
+    <p><span class="math">H(n) = 2<sup>n</sup> − 1</span>, et c'est le nombre <strong>minimal</strong> de coups possible.</p>
+    <p><em>Formule.</em> Par récurrence : <span class="math">H(0) = 0 = 2<sup>0</sup> − 1</span>, et si
+      <span class="math">H(n−1) = 2<sup>n−1</sup> − 1</span>, alors
+      <span class="math">H(n) = 2(2<sup>n−1</sup> − 1) + 1 = 2<sup>n</sup> − 1</span>.</p>
+    <p><em>Optimalité.</em> Dans toute solution, le plus grand disque doit bouger au moins une fois. Juste avant son
+      premier déplacement, les <span class="math">n − 1</span> autres disques sont tous empilés sur la troisième tige,
+      ce qui a demandé au moins <span class="math">H(n−1)</span> coups (par récurrence) ; après son dernier déplacement,
+      il faut encore au moins <span class="math">H(n−1)</span> coups pour les reposer dessus. Au total, au moins
+      <span class="math">2H(n−1) + 1</span>. <span class="qed">∎</span></p>
+  </div>
+  <p>La légende parle de 64 disques d'or que des moines déplacent à raison d'un par seconde :
+    <span class="math">2<sup>64</sup> − 1 ≈ 1,8 × 10<sup>19</sup></span> secondes, soit environ
+    <strong>585 milliards d'années</strong>. Le programme est court, mais sa complexité est exponentielle… et c'est
+    inévitable, puisque le nombre minimal de coups l'est lui-même.</p>
+
+  <nav id="pagination"></nav>
+</main>
+<footer class="pied">Cours de L2 informatique — La récursivité. Exemples en Python 3, avec quelques comparaisons en C et en OCaml.</footer>
+<script src="js/main.js"></script>
+<script src="js/structures.js"></script>
+<script src="js/hanoi.js"></script>
+</body>
+</html>

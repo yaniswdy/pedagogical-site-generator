@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4. Formes de récursivité — La récursivité</title>
+<link rel="stylesheet" href="css/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-toggle" class="btn-icone" aria-label="Ouvrir le menu">☰</button>
+  <a href="index.html" class="logo"><span class="logo-icone">↻</span> La récursivité</a>
+  <span class="espace"></span>
+  <button id="theme-toggle" class="btn-icone" title="Thème clair / sombre" aria-label="Changer de thème">◐</button>
+</header>
+<nav id="sidebar" aria-label="Sommaire du cours"></nav>
+
+<main class="contenu">
+  <p class="fil">Chapitre 4</p>
+  <h1>Les différentes formes de récursivité</h1>
+  <p class="chapo">Toutes les fonctions récursives ne se ressemblent pas. Selon le nombre d'appels, leur position et
+    les fonctions impliquées, on distingue plusieurs formes, qui ont des conséquences directes sur le coût et sur la
+    façon de transformer le code en boucle.</p>
+
+  <h2>Récursivité simple</h2>
+  <p>La fonction effectue <strong>au plus un appel récursif</strong> à chaque exécution. On parle aussi de récursivité
+    <em>linéaire</em> : les appels forment une simple chaîne. Exemples déjà vus : <code>fact</code>,
+    <code>somme_rec</code>, <code>maximum</code>, <code>puissance_rapide</code>, <code>est_palindrome</code>.</p>
+  <figure>
+    <svg viewBox="0 0 560 70" role="img" aria-label="Chaîne d'appels">
+      <g font-family="monospace" font-size="14" text-anchor="middle" fill="currentColor">
+        <g fill="none" stroke="#3b5bdb" stroke-width="2">
+          <rect x="5" y="15" width="90" height="34" rx="6"/><rect x="120" y="15" width="90" height="34" rx="6"/>
+          <rect x="235" y="15" width="90" height="34" rx="6"/><rect x="350" y="15" width="90" height="34" rx="6"/>
+          <rect x="465" y="15" width="90" height="34" rx="6"/>
+          <path d="M95,32 H118 M210,32 H233 M325,32 H348 M440,32 H463"/>
+        </g>
+        <text x="50" y="37">fact(4)</text><text x="165" y="37">fact(3)</text><text x="280" y="37">fact(2)</text>
+        <text x="395" y="37">fact(1)</text><text x="510" y="37">fact(0)</text>
+      </g>
+    </svg>
+    <figcaption>Récursivité simple : les appels forment une chaîne.</figcaption>
+  </figure>
+
+  <h2>Récursivité multiple</h2>
+  <p>La fonction peut effectuer <strong>plusieurs appels récursifs</strong> lors d'une même exécution. Les appels forment
+    alors un <strong>arbre</strong>. L'exemple emblématique est la suite de Fibonacci :</p>
+<pre><code class="lang-python">
+def fib(n):
+    """Renvoie le n-ième nombre de Fibonacci : F(0)=0, F(1)=1, F(n)=F(n-1)+F(n-2)."""
+    if n &lt; 2:                          # deux cas de base : F(0) = 0 et F(1) = 1
+        return n
+    return fib(n - 1) + fib(n - 2)     # DEUX appels récursifs
+</code></pre>
+  <figure>
+    <svg viewBox="0 0 520 230" role="img" aria-label="Arbre des appels de fib(4)">
+      <g stroke="currentColor" stroke-opacity=".45" stroke-width="1.5">
+        <line x1="260" y1="30" x2="150" y2="85"/><line x1="260" y1="30" x2="390" y2="85"/>
+        <line x1="150" y1="85" x2="85" y2="140"/><line x1="150" y1="85" x2="215" y2="140"/>
+        <line x1="390" y1="85" x2="340" y2="140"/><line x1="390" y1="85" x2="440" y2="140"/>
+        <line x1="85" y1="140" x2="45" y2="195"/><line x1="85" y1="140" x2="125" y2="195"/>
+      </g>
+      <g font-family="monospace" font-size="13" text-anchor="middle" font-weight="bold">
+        <g fill="#e7ecff" stroke="#3b5bdb" stroke-width="2">
+          <rect x="225" y="15" width="70" height="28" rx="14"/>
+          <rect x="115" y="70" width="70" height="28" rx="14"/>
+          <rect x="355" y="70" width="70" height="28" rx="14" fill="#fff0e6" stroke="#e8590c"/>
+          <rect x="50" y="125" width="70" height="28" rx="14" fill="#fff0e6" stroke="#e8590c"/>
+          <rect x="180" y="125" width="70" height="28" rx="14"/>
+          <rect x="305" y="125" width="70" height="28" rx="14"/>
+          <rect x="405" y="125" width="70" height="28" rx="14"/>
+          <rect x="10" y="180" width="70" height="28" rx="14"/>
+          <rect x="90" y="180" width="70" height="28" rx="14"/>
+        </g>
+        <g fill="#1f2328">
+          <text x="260" y="34">fib(4)</text><text x="150" y="89">fib(3)</text><text x="390" y="89">fib(2)</text>
+          <text x="85" y="144">fib(2)</text><text x="215" y="144">fib(1)</text><text x="340" y="144">fib(1)</text>
+          <text x="440" y="144">fib(0)</text><text x="45" y="199">fib(1)</text><text x="125" y="199">fib(0)</text>
+        </g>
+      </g>
+    </svg>
+    <figcaption>Récursivité multiple : l'arbre des appels de <code>fib(4)</code>. Le calcul de <code>fib(2)</code>
+      (en orange) est fait deux fois : ce gaspillage explose quand <span class="math">n</span> grandit (chapitre 5).</figcaption>
+  </figure>
+  <p>D'autres exemples : les tours de Hanoï, le tri fusion, le parcours d'un arbre binaire (chapitre 6), l'arbre fractal
+    du chapitre 1. La récursivité multiple est souvent la façon la plus naturelle d'écrire ces algorithmes, mais il faut
+    surveiller son coût : un nombre d'appels qui double à chaque niveau, c'est une complexité exponentielle… sauf si les
+    données sont elles-mêmes divisées (diviser pour régner).</p>
+
+  <h2>Récursivité mutuelle (ou croisée)</h2>
+  <p>Deux fonctions (ou plus) s'appellent <strong>l'une l'autre</strong>. L'exemple d'école :</p>
+<pre><code class="lang-python">
+def est_pair(n):
+    """n est pair ssi n = 0 ou n - 1 est impair."""
+    if n == 0:
+        return True
+    return est_impair(n - 1)
+
+def est_impair(n):
+    """n est impair ssi n ≠ 0 et n - 1 est pair."""
+    if n == 0:
+        return False
+    return est_pair(n - 1)
+</code></pre>
+  <p>Cet exemple est artificiel (on écrirait <code>n % 2 == 0</code>), mais la récursivité mutuelle est très naturelle
+    dès qu'on traite des <strong>langages</strong> décrits par une grammaire. Une expression arithmétique est une somme
+    de termes ; un terme est un produit de facteurs ; un facteur est un nombre ou… une expression entre parenthèses.
+    L'analyseur suit exactement la grammaire : trois fonctions mutuellement récursives.</p>
+<pre><code class="lang-python">
+def evaluer(texte):
+    """Évalue une expression comme "2*(3+4)+1" (entiers positifs, +, * et parenthèses, sans espaces)."""
+    pos = 0                                # position de lecture dans le texte
+
+    def expression():                      # expression = terme ("+" terme)*
+        nonlocal pos
+        valeur = terme()
+        while pos &lt; len(texte) and texte[pos] == "+":
+            pos += 1
+            valeur += terme()
+        return valeur
+
+    def terme():                           # terme = facteur ("*" facteur)*
+        nonlocal pos
+        valeur = facteur()
+        while pos &lt; len(texte) and texte[pos] == "*":
+            pos += 1
+            valeur *= facteur()
+        return valeur
+
+    def facteur():                         # facteur = nombre | "(" expression ")"
+        nonlocal pos
+        if texte[pos] == "(":
+            pos += 1                       # on consomme "("
+            valeur = expression()          # appel mutuellement récursif
+            pos += 1                       # on consomme ")"
+            return valeur
+        debut = pos
+        while pos &lt; len(texte) and texte[pos].isdigit():
+            pos += 1
+        return int(texte[debut:pos])
+
+    return expression()
+
+print(evaluer("2*(3+4)+1"))   # 15
+</code></pre>
+
+  <h2>Récursivité imbriquée</h2>
+  <p>Un appel récursif prend en <strong>argument</strong> le résultat d'un autre appel récursif. L'exemple le plus connu est
+    la fonction d'Ackermann :</p>
+<pre><code class="lang-python">
+def ackermann(m, n):
+    if m == 0:
+        return n + 1
+    if n == 0:
+        return ackermann(m - 1, 1)
+    return ackermann(m - 1, ackermann(m, n - 1))   # appel dans un appel
+</code></pre>
+  <div class="tableau-conteneur">
+    <table>
+      <thead><tr><th></th><th>n = 0</th><th>n = 1</th><th>n = 2</th><th>n = 3</th><th>formule</th></tr></thead>
+      <tbody>
+        <tr><th>m = 0</th><td>1</td><td>2</td><td>3</td><td>4</td><td><span class="math">n + 1</span></td></tr>
+        <tr><th>m = 1</th><td>2</td><td>3</td><td>4</td><td>5</td><td><span class="math">n + 2</span></td></tr>
+        <tr><th>m = 2</th><td>3</td><td>5</td><td>7</td><td>9</td><td><span class="math">2n + 3</span></td></tr>
+        <tr><th>m = 3</th><td>5</td><td>13</td><td>29</td><td>61</td><td><span class="math">2<sup>n+3</sup> − 3</span></td></tr>
+        <tr><th>m = 4</th><td>13</td><td>65 533</td><td>2<sup>65 536</sup> − 3</td><td>…</td><td>tour d'exponentielles</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Cette fonction termine toujours (le couple <span class="math">(m, n)</span> décroît pour l'ordre lexicographique),
+    mais sa croissance est vertigineuse : <code>ackermann(4, 2)</code> a 19 729 chiffres. Elle a une importance
+    théorique : c'est l'exemple classique de fonction calculable qui n'est pas <em>récursive primitive</em>, c'est-à-dire
+    qu'on ne peut pas la calculer avec seulement des boucles <code>for</code> dont le nombre de tours est connu à l'avance.</p>
+
+  <h2>Récursivité terminale</h2>
+  <div class="encadre definition">
+    <span class="titre-encadre">Définition</span>
+    <p>Un appel récursif est <strong>terminal</strong> lorsqu'il est la <strong>toute dernière opération</strong>
+      effectuée par la fonction : son résultat est renvoyé tel quel, sans aucun calcul supplémentaire.
+      Une fonction est <strong>récursive terminale</strong> si tous ses appels récursifs sont terminaux.</p>
+  </div>
+  <p><code>fact</code> n'est <strong>pas</strong> récursive terminale : dans <code>return n * fact(n - 1)</code>, il
+    reste une multiplication à faire <em>après</em> le retour de l'appel. C'est précisément pour cela que le cadre de
+    l'appelant doit être conservé dans la pile.</p>
+
+  <h3>La technique de l'accumulateur</h3>
+  <p>Pour rendre une fonction terminale, on ajoute un paramètre, l'<strong>accumulateur</strong>, qui transporte le calcul
+    déjà effectué. Au lieu de faire la multiplication « en remontant », on la fait « en descendant » :</p>
+  <div class="deux-colonnes">
+    <div>
+      <h4>Non terminale</h4>
+<pre><code class="lang-python">
+def fact(n):
+    if n == 0:
+        return 1
+    return n * fact(n - 1)
+    #      ^ calcul APRÈS l'appel
+</code></pre>
+      <div class="trace">
+        <div>fact(4)</div>
+        <div>= 4 × fact(3)</div>
+        <div>= 4 × (3 × fact(2))</div>
+        <div>= 4 × (3 × (2 × fact(1)))</div>
+        <div>= 4 × (3 × (2 × (1 × fact(0))))</div>
+        <div>= … = 24</div>
+      </div>
+      <p>Les calculs en attente s'accumulent : la pile grandit.</p>
+    </div>
+    <div>
+      <h4>Terminale, avec accumulateur</h4>
+<pre><code class="lang-python">
+def fact_acc(n, acc=1):
+    if n == 0:
+        return acc
+    return fact_acc(n - 1, acc * n)
+    #      ^ rien à faire après l'appel
+</code></pre>
+      <div class="trace">
+        <div>fact_acc(4, 1)</div>
+        <div>= fact_acc(3, 4)</div>
+        <div>= fact_acc(2, 12)</div>
+        <div>= fact_acc(1, 24)</div>
+        <div>= fact_acc(0, 24)</div>
+        <div>= 24</div>
+      </div>
+      <p>Aucun calcul en attente : l'expression ne grossit pas.</p>
+    </div>
+  </div>
+  <p>L'accumulateur vérifie un <strong>invariant</strong> : à chaque appel <code>fact_acc(k, acc)</code>, on a
+    <span class="math">acc × k! = n!</span>. Au cas de base (<span class="math">k = 0</span>), on obtient
+    <span class="math">acc = n!</span>. Autre exemple, Fibonacci avec deux accumulateurs (et un seul appel récursif !) :</p>
+<pre><code class="lang-python">
+def fib_acc(n, a=0, b=1):
+    """Invariant : (a, b) = (F(k), F(k+1)), où k est le nombre d'appels déjà effectués."""
+    if n == 0:
+        return a
+    return fib_acc(n - 1, b, a + b)    # on « décale la fenêtre » d'un cran
+
+print(fib_acc(50))   # 12586269025, instantanément
+</code></pre>
+
+  <h3>Pourquoi est-ce intéressant ? L'optimisation des appels terminaux</h3>
+  <p>Lors d'un appel terminal, le cadre de l'appelant ne sert plus à rien : il n'a plus rien à calculer. Un compilateur
+    peut donc <strong>réutiliser ce cadre</strong> au lieu d'en empiler un nouveau. La récursion s'exécute alors en
+    espace constant, comme une boucle. C'est l'<strong>optimisation des appels terminaux</strong>
+    (<em>tail call optimization</em>, TCO).</p>
+  <div class="tableau-conteneur">
+    <table>
+      <thead><tr><th>Langage</th><th>Optimisation des appels terminaux</th></tr></thead>
+      <tbody>
+        <tr><td>OCaml, Scheme, Haskell…</td><td><strong>Garantie</strong> : la récursion terminale est la manière normale d'écrire une boucle.</td></tr>
+        <tr><td>C, C++ (gcc, clang)</td><td>Souvent réalisée avec les optimisations (<code>-O2</code>), mais <strong>non garantie</strong> par la norme.</td></tr>
+        <tr><td>Python</td><td><strong>Jamais</strong> : choix délibéré de ses concepteurs, pour conserver des traces d'erreur complètes. <code>fact_acc(5000)</code> provoque une <code>RecursionError</code>.</td></tr>
+        <tr><td>Java</td><td>Non réalisée par la machine virtuelle standard.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>En OCaml, la différence est très concrète :</p>
+<pre><code class="lang-ocaml">
+(* Non terminale : la multiplication a lieu APRÈS le retour de l'appel *)
+let rec fact n =
+  if n = 0 then 1 else n * fact (n - 1)
+
+(* Terminale : l'appel récursif est la dernière opération *)
+let rec fact_acc n acc =
+  if n = 0 then acc else fact_acc (n - 1) (acc * n)
+
+let fact2 n = fact_acc n 1
+
+(* Même idée sur les listes : longueur d'une liste d'un million d'éléments *)
+let rec longueur_acc l acc =
+  match l with
+  | [] -> acc
+  | _ :: queue -> longueur_acc queue (acc + 1)   (* appel terminal : aucun débordement *)
+</code></pre>
+
+  <h2>Du récursif terminal à la boucle</h2>
+  <p>Une fonction récursive terminale se transforme <strong>mécaniquement</strong> en boucle : le cas de base devient la
+    condition d'arrêt, l'appel terminal devient une mise à jour des paramètres.</p>
+  <div class="deux-colonnes">
+    <div>
+<pre data-titre="Schéma récursif"><code class="lang-python">
+def f(x):
+    if condition_arret(x):
+        return resultat(x)
+    return f(suivant(x))
+</code></pre>
+    </div>
+    <div>
+<pre data-titre="Schéma itératif"><code class="lang-python">
+def f(x):
+    while not condition_arret(x):
+        x = suivant(x)
+    return resultat(x)
+</code></pre>
+    </div>
+  </div>
+  <p>Appliquons-le à <code>fact_acc</code> et à l'algorithme d'Euclide :</p>
+  <div class="deux-colonnes">
+    <div>
+<pre><code class="lang-python">
+def fact_iter(n):
+    acc = 1
+    while n != 0:
+        n, acc = n - 1, acc * n
+    return acc
+</code></pre>
+    </div>
+    <div>
+<pre><code class="lang-python">
+def pgcd(a, b):            # récursif terminal
+    if b == 0:
+        return a
+    return pgcd(b, a % b)
+
+def pgcd_iter(a, b):       # version boucle
+    while b != 0:
+        a, b = b, a % b
+    return a
+</code></pre>
+    </div>
+  </div>
+  <div class="encadre attention">
+    <span class="titre-encadre">Attention à l'affectation simultanée</span>
+    <p>Les nouveaux paramètres sont calculés à partir des <em>anciennes</em> valeurs. Écrire <code>a = b</code> puis
+      <code>b = a % b</code> sur deux lignes est faux (le second calcul utiliserait le nouveau <code>a</code>).
+      En Python, utilisez l'affectation multiple <code>a, b = b, a % b</code> ; en C, une variable temporaire.</p>
+  </div>
+
+  <h2>Dérécursiver dans le cas général : la pile explicite</h2>
+  <p>Quand la fonction n'est pas terminale (récursivité multiple notamment), on peut toujours éliminer la récursion en
+    gérant <strong>soi-même une pile</strong> : c'est ce que fait la machine en coulisses. Exemple : la somme des nombres
+    d'une liste qui peut contenir des listes, à n'importe quelle profondeur.</p>
+  <div class="deux-colonnes">
+    <div>
+<pre data-titre="Récursif"><code class="lang-python">
+def somme_imbriquee(L):
+    total = 0
+    for x in L:
+        if isinstance(x, list):
+            total += somme_imbriquee(x)
+        else:
+            total += x
+    return total
+</code></pre>
+    </div>
+    <div>
+<pre data-titre="Pile explicite"><code class="lang-python">
+def somme_imbriquee_pile(L):
+    total = 0
+    pile = [L]               # listes restant à traiter
+    while pile:
+        courante = pile.pop()
+        for x in courante:
+            if isinstance(x, list):
+                pile.append(x)   # au lieu d'appeler
+            else:
+                total += x
+    return total
+</code></pre>
+    </div>
+  </div>
+<pre><code class="lang-python">
+L = [1, [2, [3, 4]], [], 5]
+print(somme_imbriquee(L), somme_imbriquee_pile(L))   # 15 15
+</code></pre>
+  <p>La version à pile explicite n'est limitée que par la mémoire disponible (le tas), pas par la taille de la pile
+    d'appels. Elle est en revanche moins lisible : on ne s'y résout que lorsque la profondeur de récursion peut être grande.</p>
+
+  <h2>Récapitulatif</h2>
+  <div class="tableau-conteneur">
+    <table>
+      <thead><tr><th>Forme</th><th>Caractéristique</th><th>Exemples</th><th>Point d'attention</th></tr></thead>
+      <tbody>
+        <tr><td>Simple</td><td>au plus un appel récursif</td><td>factorielle, maximum, dichotomie</td><td>profondeur = nombre d'appels</td></tr>
+        <tr><td>Multiple</td><td>plusieurs appels : arbre d'appels</td><td>Fibonacci, Hanoï, tri fusion</td><td>risque de coût exponentiel</td></tr>
+        <tr><td>Mutuelle</td><td>plusieurs fonctions s'appellent l'une l'autre</td><td>pair/impair, analyseurs syntaxiques</td><td>variant commun à toutes les fonctions</td></tr>
+        <tr><td>Imbriquée</td><td>un appel en argument d'un appel</td><td>Ackermann, fonction 91</td><td>terminaison délicate</td></tr>
+        <tr><td>Terminale</td><td>l'appel récursif est la dernière opération</td><td><code>fact_acc</code>, <code>pgcd</code></td><td>se traduit directement en boucle</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <nav id="pagination"></nav>
+</main>
+<footer class="pied">Cours de L2 informatique — La récursivité. Exemples en Python 3, avec quelques comparaisons en C et en OCaml.</footer>
+<script src="js/main.js"></script>
+</body>
+</html>

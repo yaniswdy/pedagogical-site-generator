@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1. Premiers pas — La récursivité</title>
+<link rel="stylesheet" href="css/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-toggle" class="btn-icone" aria-label="Ouvrir le menu">☰</button>
+  <a href="index.html" class="logo"><span class="logo-icone">↻</span> La récursivité</a>
+  <span class="espace"></span>
+  <button id="theme-toggle" class="btn-icone" title="Thème clair / sombre" aria-label="Changer de thème">◐</button>
+</header>
+<nav id="sidebar" aria-label="Sommaire du cours"></nav>
+
+<main class="contenu">
+  <p class="fil">Chapitre 1</p>
+  <h1>Premiers pas avec la récursivité</h1>
+  <p class="chapo">Avant d'écrire la moindre ligne de code, voyons que la récursivité est une manière de penser que vous
+    utilisez déjà : décrire un problème à l'aide d'une version plus petite de ce même problème.</p>
+
+  <h2>Une idée familière</h2>
+
+  <h3>La file d'attente</h3>
+  <p>Vous faites la queue au cinéma, il fait nuit, vous ne voyez pas le guichet. Vous voulez connaître votre position
+    dans la file. Plutôt que de compter tout le monde (impossible), vous demandez à la personne devant vous :
+    « Quelle est ta position ? ». Vous ajouterez 1 à sa réponse.</p>
+  <p>Elle ne la connaît pas non plus… alors elle pose la même question à la personne devant elle, et ainsi de suite.
+    La première personne de la file, elle, n'a personne devant : elle <em>sait</em> qu'elle est en position 1.
+    Les réponses repartent alors vers l'arrière : 1, puis 2, puis 3…</p>
+
+  <figure>
+    <svg viewBox="0 0 720 230" role="img" aria-label="Les questions remontent la file, les réponses redescendent">
+      <defs>
+        <marker id="fl-bleu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#3b5bdb"/></marker>
+        <marker id="fl-vert" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#2b8a3e"/></marker>
+      </defs>
+      <rect x="8" y="80" width="50" height="70" rx="6" fill="none" stroke="currentColor" opacity=".5"/>
+      <text x="33" y="170" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">guichet</text>
+      <g font-family="sans-serif" font-size="14" text-anchor="middle" fill="currentColor">
+        <!-- personnes -->
+        <g><circle cx="120" cy="100" r="16" fill="#e8590c"/><rect x="104" y="118" width="32" height="34" rx="8" fill="#e8590c"/></g>
+        <g><circle cx="250" cy="100" r="16" fill="#7048e8"/><rect x="234" y="118" width="32" height="34" rx="8" fill="#7048e8"/></g>
+        <g><circle cx="380" cy="100" r="16" fill="#1971c2"/><rect x="364" y="118" width="32" height="34" rx="8" fill="#1971c2"/></g>
+        <g><circle cx="510" cy="100" r="16" fill="#2b8a3e"/><rect x="494" y="118" width="32" height="34" rx="8" fill="#2b8a3e"/></g>
+        <g><circle cx="640" cy="100" r="16" fill="#c2255c"/><rect x="624" y="118" width="32" height="34" rx="8" fill="#c2255c"/></g>
+        <text x="640" y="75" font-weight="bold">vous</text>
+        <!-- questions -->
+        <g stroke="#3b5bdb" stroke-width="2" fill="none" stroke-dasharray="5 4">
+          <path d="M620,60 Q575,25 530,60" marker-end="url(#fl-bleu)"/>
+          <path d="M490,60 Q445,25 400,60" marker-end="url(#fl-bleu)"/>
+          <path d="M360,60 Q315,25 270,60" marker-end="url(#fl-bleu)"/>
+          <path d="M230,60 Q185,25 140,60" marker-end="url(#fl-bleu)"/>
+        </g>
+        <g fill="#3b5bdb" font-size="13"><text x="575" y="22">position ?</text><text x="445" y="22">position ?</text>
+          <text x="315" y="22">position ?</text><text x="185" y="22">position ?</text></g>
+        <!-- réponses -->
+        <g stroke="#2b8a3e" stroke-width="2.5" fill="none">
+          <path d="M140,168 Q185,205 230,168" marker-end="url(#fl-vert)"/>
+          <path d="M270,168 Q315,205 360,168" marker-end="url(#fl-vert)"/>
+          <path d="M400,168 Q445,205 490,168" marker-end="url(#fl-vert)"/>
+          <path d="M530,168 Q575,205 620,168" marker-end="url(#fl-vert)"/>
+        </g>
+        <g fill="#2b8a3e" font-weight="bold"><text x="185" y="222">« 1 »</text><text x="315" y="222">« 2 »</text>
+          <text x="445" y="222">« 3 »</text><text x="575" y="222">« 4 »</text></g>
+        <text x="120" y="140" font-size="13" fill="#fff" font-weight="bold">1ʳᵉ</text>
+      </g>
+    </svg>
+    <figcaption>Les questions remontent la file (en bleu) jusqu'à quelqu'un qui connaît la réponse ;
+      les réponses redescendent ensuite (en vert), chacun ajoutant 1. Vous êtes en position 5.</figcaption>
+  </figure>
+
+  <p>Ce raisonnement contient déjà tout ce qui fait une fonction récursive :</p>
+  <ul>
+    <li>un <strong>cas de base</strong> : « si personne n'est devant moi, ma position est 1 » ;</li>
+    <li>un <strong>cas récursif</strong> : « sinon, ma position est la position de la personne devant moi, plus 1 » ;</li>
+    <li>une <strong>progression</strong> : chaque question est posée à quelqu'un de plus proche du guichet, on finit donc
+      forcément par atteindre la première personne.</li>
+  </ul>
+
+  <h3>D'autres exemples</h3>
+  <ul>
+    <li><strong>Les poupées russes</strong> : une poupée est soit une petite poupée pleine, soit une coquille qui contient… une poupée.</li>
+    <li><strong>Un dossier sur votre disque</strong> contient des fichiers et des dossiers, qui contiennent eux-mêmes des fichiers et des dossiers.
+      Calculer la taille d'un dossier, c'est additionner la taille de ses fichiers et la taille (calculée de la même façon) de ses sous-dossiers.</li>
+    <li><strong>Un arbre généalogique</strong> : mes ancêtres sont mes parents et les ancêtres de mes parents.</li>
+    <li><strong>Une phrase en français</strong> peut contenir une proposition subordonnée, qui est elle-même une phrase : la grammaire est récursive.</li>
+  </ul>
+
+  <h2>Les définitions par récurrence</h2>
+  <p>En mathématiques, vous avez déjà rencontré des objets <em>définis par récurrence</em>. La factorielle d'un entier
+    naturel <span class="math">n</span> en est l'exemple le plus classique :</p>
+  <div class="math-bloc">
+    <span class="accolade"><span><i>n</i>! =</span><span class="crochet">{</span>
+      <span class="cas"><span>1</span><span>si <i>n</i> = 0</span>
+        <span><i>n</i> × (<i>n</i> − 1)!</span><span>si <i>n</i> ≥ 1</span></span></span>
+  </div>
+  <p>Cette définition est <strong>autoréférente</strong> (la factorielle apparaît des deux côtés) mais elle n'est pas
+    circulaire : pour calculer <span class="math">n!</span>, on n'a besoin que de <span class="math">(n−1)!</span>,
+    qui concerne un entier plus petit, et la descente s'arrête à <span class="math">0! = 1</span>.</p>
+  <p>On définit de la même manière les puissances (<span class="math">x<sup>0</sup> = 1</span>,
+    <span class="math">x<sup>n</sup> = x × x<sup>n−1</sup></span>), la suite de Fibonacci
+    (<span class="math">F<sub>0</sub> = 0</span>, <span class="math">F<sub>1</sub> = 1</span>,
+    <span class="math">F<sub>n</sub> = F<sub>n−1</sub> + F<sub>n−2</sub></span>), et même les entiers naturels eux-mêmes :
+    un entier naturel est soit <span class="math">0</span>, soit le successeur d'un entier naturel.</p>
+
+  <div class="encadre info">
+    <span class="titre-encadre">Récurrence et récursivité : les deux faces d'une même pièce</span>
+    <p>La <strong>récurrence</strong> est un outil de <em>définition</em> et de <em>preuve</em> (mathématiques) ;
+      la <strong>récursivité</strong> est un outil de <em>calcul</em> (programmation). Une définition par récurrence se
+      traduit presque mot pour mot en une fonction récursive, et une preuve par récurrence est l'outil naturel pour montrer
+      qu'une fonction récursive est correcte (chapitre 3).</p>
+  </div>
+
+  <h2>Fonction récursive : définition</h2>
+  <div class="encadre definition">
+    <span class="titre-encadre">Définition</span>
+    <p>Une fonction est <strong>récursive</strong> lorsque son exécution peut conduire à un appel d'elle-même,
+      directement (la fonction <code>f</code> contient un appel à <code>f</code>) ou indirectement (<code>f</code> appelle
+      <code>g</code> qui appelle <code>f</code> : on parle alors de récursivité <em>mutuelle</em> ou <em>croisée</em>).</p>
+  </div>
+
+  <h3>Premier exemple : la factorielle</h3>
+  <p>Traduisons directement la définition mathématique :</p>
+<pre><code class="lang-python">
+def fact(n):
+    """Renvoie n! pour un entier naturel n."""
+    if n == 0:                  # cas de base : 0! = 1, on répond directement
+        return 1
+    return n * fact(n - 1)      # cas récursif : n! = n × (n-1)!
+
+print(fact(5))   # 120
+</code></pre>
+  <p>Comment Python calcule-t-il <code>fact(4)</code> ? On peut le comprendre par <strong>substitutions
+    successives</strong>, exactement comme on le ferait sur papier :</p>
+  <div class="trace">
+    <div>fact(4)</div>
+    <div class="desc">= 4 × fact(3)</div>
+    <div class="desc">= 4 × (3 × fact(2))</div>
+    <div class="desc">= 4 × (3 × (2 × fact(1)))</div>
+    <div class="desc">= 4 × (3 × (2 × (1 × fact(0))))&nbsp;&nbsp;&nbsp;← on atteint le cas de base</div>
+    <div class="rem">= 4 × (3 × (2 × (1 × 1)))</div>
+    <div class="rem">= 4 × (3 × (2 × 1))</div>
+    <div class="rem">= 4 × (3 × 2)</div>
+    <div class="rem">= 4 × 6</div>
+    <div class="rem">= 24</div>
+  </div>
+  <p>On distingue nettement deux phases : une <span style="color:var(--primary)"><strong>phase de descente</strong></span>,
+    pendant laquelle les appels s'empilent et les multiplications restent « en attente », puis une
+    <span style="color:var(--ok)"><strong>phase de remontée</strong></span>, pendant laquelle les résultats reviennent et
+    les calculs en attente sont effectués. Le chapitre 2 montre comment la machine gère concrètement ces calculs en attente.</p>
+
+  <h2>Les deux ingrédients indispensables</h2>
+  <div class="encadre retenir">
+    <span class="titre-encadre">À retenir</span>
+    <p>Toute fonction récursive correcte possède :</p>
+    <ol>
+      <li><strong>Au moins un cas de base</strong> (ou cas d'arrêt) : une situation où le résultat est calculé
+        <em>directement</em>, sans appel récursif.</li>
+      <li><strong>Au moins un cas récursif</strong> dont les appels portent sur des données <strong>« plus petites »</strong>,
+        qui <strong>se rapprochent</strong> d'un cas de base.</li>
+    </ol>
+    <p>Si l'un des deux manque, la fonction ne termine pas (ou ne sert à rien).</p>
+  </div>
+
+  <h3>Un deuxième exemple : la somme des entiers de 1 à n</h3>
+  <p>On veut calculer <span class="math">S(n) = 1 + 2 + … + n</span>. Remarquons que
+    <span class="math">S(n) = S(n−1) + n</span> et que <span class="math">S(0) = 0</span> (somme vide).
+    Comparons la version itérative, que vous connaissez, et la version récursive :</p>
+  <div class="deux-colonnes">
+    <div>
+      <h4>Version itérative</h4>
+<pre><code class="lang-python">
+def somme_iter(n):
+    s = 0
+    # on accumule explicitement
+    for i in range(1, n + 1):
+        s = s + i
+    return s
+</code></pre>
+      <p>On décrit <em>comment</em> calculer : une variable, une boucle, des mises à jour.</p>
+    </div>
+    <div>
+      <h4>Version récursive</h4>
+<pre><code class="lang-python">
+def somme_rec(n):
+    if n == 0:          # somme vide
+        return 0
+    # S(n) = S(n-1) + n
+    return somme_rec(n - 1) + n
+</code></pre>
+      <p>On décrit <em>ce qu'est</em> le résultat : pas de variable modifiée, pas de boucle.</p>
+    </div>
+  </div>
+  <p>Les deux fonctions calculent la même chose. La version récursive est plus proche de la définition mathématique,
+    ce qui la rend souvent plus facile à écrire et à prouver. Elle a en revanche un coût en mémoire (chapitre 2).
+    Sur des problèmes « naturellement récursifs » (arbres, diviser pour régner, exploration), la récursivité devient
+    vraiment indispensable : les versions itératives y sont nettement plus compliquées.</p>
+
+  <h2>Une illustration visuelle : l'arbre fractal</h2>
+  <p>Un arbre, c'est un tronc qui porte… deux arbres plus petits, inclinés. Cette définition récursive suffit à dessiner
+    une figure étonnamment réaliste. Le cas de base est la profondeur 0 : on ne dessine rien.</p>
+<pre><code class="lang-python">
+import turtle  # module de dessin de la bibliothèque standard
+
+def arbre(longueur, profondeur):
+    if profondeur == 0:          # cas de base : rien à dessiner
+        return
+    turtle.forward(longueur)     # le tronc
+    turtle.left(25)
+    arbre(longueur * 0.7, profondeur - 1)   # sous-arbre gauche, plus petit
+    turtle.right(50)
+    arbre(longueur * 0.7, profondeur - 1)   # sous-arbre droit, plus petit
+    turtle.left(25)
+    turtle.backward(longueur)    # on revient au pied du tronc
+
+turtle.left(90)
+arbre(100, 7)
+turtle.done()
+</code></pre>
+
+  <div class="widget" id="widget-fractale">
+    <p class="widget-titre">Faites varier la profondeur de récursion</p>
+    <div class="controles">
+      <label>Profondeur <input type="range" id="fr-profondeur" min="0" max="13" value="1"> <output id="fr-profondeur-val">1</output></label>
+      <label>Angle <input type="range" id="fr-angle" min="5" max="90" value="25"> <output id="fr-angle-val">25°</output></label>
+      <label>Rapport <input type="range" id="fr-rapport" min="50" max="80" value="70"> <output id="fr-rapport-val">0,70</output></label>
+    </div>
+    <div class="canvas-conteneur"><canvas id="fr-canvas" width="760" height="420"></canvas></div>
+    <p class="stat" id="fr-stat"></p>
+  </div>
+  <p>Observez : à profondeur 1, seul le tronc est dessiné ; chaque profondeur supplémentaire <strong>double</strong> le nombre
+    de nouvelles branches. Avec une profondeur <span class="math">p</span>, on dessine
+    <span class="math">1 + 2 + 4 + … + 2<sup>p−1</sup> = 2<sup>p</sup> − 1</span> segments. Retenez cette croissance
+    exponentielle : on la retrouvera au chapitre 5.</p>
+
+  <h2>Quand ça tourne mal</h2>
+  <h3>Oubli du cas de base</h3>
+<pre><code class="lang-python">
+def fact_sans_fin(n):
+    return n * fact_sans_fin(n - 1)    # aucun cas de base !
+
+fact_sans_fin(3)
+</code></pre>
+<pre class="sortie">Traceback (most recent call last):
+  ...
+  File "&lt;stdin&gt;", line 2, in fact_sans_fin
+RecursionError: maximum recursion depth exceeded</pre>
+  <p>Les appels <code>fact_sans_fin(3)</code>, <code>fact_sans_fin(2)</code>, …, <code>fact_sans_fin(-995)</code>…
+    s'enchaînent sans jamais s'arrêter. Python interrompt le programme quand le nombre d'appels en cours dépasse une limite
+    (1000 par défaut). En C, le programme planterait avec une erreur de segmentation (<em>stack overflow</em>).</p>
+
+  <h3>Cas de base jamais atteint</h3>
+<pre><code class="lang-python">
+def fact(n):
+    if n == 0:
+        return 1
+    return n * fact(n - 1)
+
+fact(-1)     # -1, -2, -3, ... on s'éloigne de 0 : RecursionError
+fact(2.5)    # 2.5, 1.5, 0.5, -0.5, ... on « saute » par-dessus 0 : RecursionError
+</code></pre>
+  <p>Le cas de base existe, mais certains appels ne l'atteignent jamais. Deux remèdes, selon le contexte :
+    documenter et vérifier la <strong>précondition</strong> (<code>assert isinstance(n, int) and n &gt;= 0</code>),
+    ou écrire un cas de base plus robuste (<code>if n &lt;= 0</code>) quand cela a du sens.</p>
+
+  <h3>Appel qui ne réduit pas le problème</h3>
+<pre><code class="lang-python">
+def somme(n):
+    if n == 0:
+        return 0
+    return somme(n) + n     # erreur : on rappelle somme sur le MÊME n
+</code></pre>
+  <p>Ici, rien ne progresse : <code>somme(5)</code> appelle <code>somme(5)</code> qui appelle <code>somme(5)</code>…</p>
+
+  <h2>Testez-vous</h2>
+  <p>Pour chaque fonction, dites pour quelles valeurs entières <span class="math">n ≥ 0</span> l'appel <code>f(n)</code>
+    termine, puis ouvrez la réponse.</p>
+
+  <h4>Question 1</h4>
+<pre><code class="lang-python">
+def f(n):
+    if n == 0:
+        return 0
+    return f(n - 2) + 1
+</code></pre>
+  <details class="reponse"><summary>Réponse</summary><div class="details-corps">
+    <p>Termine uniquement pour <strong><span class="math">n</span> pair</strong>. Si <span class="math">n</span> est impair,
+      les appels passent par 1, puis −1, −3… et ne rencontrent jamais 0. Un cas de base <code>if n &lt;= 0</code> ou
+      un second cas de base <code>if n == 1</code> corrigerait le problème.</p>
+  </div></details>
+
+  <h4>Question 2</h4>
+<pre><code class="lang-python">
+def g(n):
+    if n &lt;= 1:
+        return 0
+    return g(n // 2) + 1
+</code></pre>
+  <details class="reponse"><summary>Réponse</summary><div class="details-corps">
+    <p>Termine pour <strong>tout</strong> <span class="math">n ≥ 0</span> : si <span class="math">n ≥ 2</span>, alors
+      <span class="math">n // 2 &lt; n</span>, donc l'argument décroît strictement tant qu'il est supérieur à 1,
+      et finit par valoir 1. Cette fonction calcule d'ailleurs <span class="math">⌊log<sub>2</sub> n⌋</span> pour
+      <span class="math">n ≥ 1</span> (le nombre de fois qu'on peut diviser par 2).</p>
+  </div></details>
+
+  <h4>Question 3</h4>
+<pre><code class="lang-python">
+def h(n):
+    if n == 0:
+        return 1
+    return h(n + 1) - 1
+</code></pre>
+  <details class="reponse"><summary>Réponse</summary><div class="details-corps">
+    <p>Termine <strong>uniquement pour <span class="math">n = 0</span></strong>. Pour <span class="math">n ≥ 1</span>,
+      l'argument augmente et s'éloigne du cas de base.</p>
+  </div></details>
+
+  <h4>Question 4 — Que calcule cette fonction ?</h4>
+<pre><code class="lang-python">
+def mystere(n):
+    if n &lt; 10:
+        return 1
+    return 1 + mystere(n // 10)
+</code></pre>
+  <details class="reponse"><summary>Réponse</summary><div class="details-corps">
+    <p>Elle renvoie le <strong>nombre de chiffres</strong> de l'écriture décimale de <span class="math">n</span>.
+      Un nombre inférieur à 10 a un chiffre ; sinon, il a un chiffre de plus que le nombre obtenu en supprimant son
+      dernier chiffre (<code>n // 10</code>). Par exemple <code>mystere(2024)</code> = 1 + <code>mystere(202)</code> =
+      2 + <code>mystere(20)</code> = 3 + <code>mystere(2)</code> = 4.</p>
+  </div></details>
+
+  <nav id="pagination"></nav>
+</main>
+<footer class="pied">Cours de L2 informatique — La récursivité. Exemples en Python 3, avec quelques comparaisons en C et en OCaml.</footer>
+<script src="js/main.js"></script>
+<script src="js/fractale.js"></script>
+</body>
+</html>

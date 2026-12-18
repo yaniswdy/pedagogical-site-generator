@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5. Complexité et mémoïsation — La récursivité</title>
+<link rel="stylesheet" href="css/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-toggle" class="btn-icone" aria-label="Ouvrir le menu">☰</button>
+  <a href="index.html" class="logo"><span class="logo-icone">↻</span> La récursivité</a>
+  <span class="espace"></span>
+  <button id="theme-toggle" class="btn-icone" title="Thème clair / sombre" aria-label="Changer de thème">◐</button>
+</header>
+<nav id="sidebar" aria-label="Sommaire du cours"></nav>
+
+<main class="contenu">
+  <p class="fil">Chapitre 5</p>
+  <h1>Complexité des algorithmes récursifs</h1>
+  <p class="chapo">Une fonction récursive peut être élégante et désastreusement lente. Pour le savoir avant de lancer le
+    programme, on traduit le code en une <strong>équation de récurrence</strong> sur son coût, puis on la résout.</p>
+
+  <h2>L'équation de récurrence</h2>
+  <p>Notons <span class="math">T(n)</span> le nombre d'opérations élémentaires effectuées par un appel sur une donnée de
+    taille <span class="math">n</span>. Le code de la fonction se lit directement comme une équation :</p>
+  <ul>
+    <li>chaque <strong>cas de base</strong> donne une valeur initiale (en général une constante) ;</li>
+    <li>chaque <strong>appel récursif</strong> sur une donnée de taille <span class="math">m</span> coûte <span class="math">T(m)</span> ;</li>
+    <li>le <strong>reste</strong> du travail (tests, découpage, combinaison des résultats) s'ajoute.</li>
+  </ul>
+
+  <h3>Exemple : la factorielle</h3>
+  <div class="deux-colonnes">
+    <div>
+<pre><code class="lang-python">
+def fact(n):
+    if n == 0:                 # coût constant
+        return 1
+    return n * fact(n - 1)     # T(n-1) + constante
+</code></pre>
+    </div>
+    <div class="math-bloc" style="margin-top:0">
+      <span class="accolade"><span>T(n) =</span><span class="crochet">{</span>
+      <span class="cas"><span>a</span><span>si n = 0</span><span>T(n − 1) + b</span><span>si n ≥ 1</span></span></span>
+    </div>
+  </div>
+  <p>On la résout par <strong>déroulement</strong> (on remplace successivement) :</p>
+  <div class="math-bloc">
+    T(n) = T(n−1) + b = T(n−2) + 2b = … = T(n−k) + kb = … = T(0) + nb = a + nb
+  </div>
+  <p>Donc <span class="math">T(n) = Θ(n)</span> : le temps est linéaire.</p>
+
+  <h3>Exemple : la puissance rapide</h3>
+  <p>Chaque appel fait un seul appel récursif sur <span class="math">⌊n/2⌋</span> et un travail constant :
+    <span class="math">T(n) = T(⌊n/2⌋) + b</span>. En déroulant, après <span class="math">k</span> étapes
+    <span class="math">T(n) = T(n/2<sup>k</sup>) + kb</span> ; on atteint le cas de base quand
+    <span class="math">2<sup>k</sup> ≈ n</span>, soit <span class="math">k ≈ log<sub>2</sub> n</span>.
+    Donc <span class="math">T(n) = Θ(log n)</span>.</p>
+
+  <h3>Le piège du double appel</h3>
+  <p>Avec <code>return puissance_rapide(x, n // 2) * puissance_rapide(x, n // 2)</code>, l'équation devient
+    <span class="math">T(n) = 2T(n/2) + b</span>. Les appels forment un arbre binaire complet de hauteur
+    <span class="math">log<sub>2</sub> n</span> : <span class="math">1 + 2 + 4 + … + 2<sup>log₂ n</sup> ≈ 2n</span> appels.
+    On retombe sur <span class="math">Θ(n)</span>, comme la version naïve : tout le gain de la division par deux a été
+    perdu à cause de la duplication.</p>
+
+  <h2>La méthode de l'arbre des appels</h2>
+  <p>Pour une récursivité multiple, il est souvent plus parlant de dessiner l'<strong>arbre des appels</strong> : chaque
+    nœud est un appel, ses enfants sont les appels qu'il déclenche. Le coût total est la <strong>somme des coûts de tous
+    les nœuds</strong> ; on l'évalue souvent niveau par niveau.</p>
+
+  <h3>Le cas de Fibonacci</h3>
+  <p>Rappelons la version naïve : <code>return fib(n - 1) + fib(n - 2)</code>. Explorez son arbre des appels ;
+    survolez un nœud pour mettre en évidence tous les appels identiques.</p>
+
+  <div class="widget large" id="widget-fib">
+    <p class="widget-titre">Arbre des appels de <code>fib(n)</code></p>
+    <div class="controles">
+      <label>n = <input type="range" id="fib-n" min="1" max="8" value="5"> <output id="fib-n-val">5</output></label>
+      <label><input type="checkbox" id="fib-memo"> avec mémoïsation</label>
+    </div>
+    <div class="svg-defilant" id="fib-svg"></div>
+    <p class="stat" id="fib-stat"></p>
+    <div class="compteurs-fib" id="fib-compteurs"></div>
+  </div>
+
+  <p>Notons <span class="math">A(n)</span> le nombre total d'appels déclenchés par <code>fib(n)</code>. On a
+    <span class="math">A(0) = A(1) = 1</span> et <span class="math">A(n) = 1 + A(n−1) + A(n−2)</span>. Une récurrence
+    immédiate montre que <span class="math">A(n) = 2F<sub>n+1</sub> − 1</span>, où <span class="math">F<sub>k</sub></span>
+    est le <span class="math">k</span>-ième nombre de Fibonacci.</p>
+  <div class="encadre preuve">
+    <span class="titre-encadre">Vérification de la formule</span>
+    <p>Pour <span class="math">n = 0</span> et <span class="math">n = 1</span> : <span class="math">2F<sub>1</sub> − 1 = 2F<sub>2</sub> − 1 = 1</span>.
+      Pour <span class="math">n ≥ 2</span>, si la formule est vraie aux rangs <span class="math">n−1</span> et <span class="math">n−2</span> :
+      <span class="math">A(n) = 1 + (2F<sub>n</sub> − 1) + (2F<sub>n−1</sub> − 1) = 2(F<sub>n</sub> + F<sub>n−1</sub>) − 1 = 2F<sub>n+1</sub> − 1</span>. <span class="qed">∎</span></p>
+  </div>
+  <p>Or <span class="math">F<sub>n</sub> ≈ φ<sup>n</sup>/√5</span> avec <span class="math">φ = (1 + √5)/2 ≈ 1,618</span>
+    (le nombre d'or). Le coût est donc <strong>exponentiel</strong> : <span class="math">Θ(φ<sup>n</sup>)</span>.</p>
+  <div class="tableau-conteneur">
+    <table>
+      <thead><tr><th>n</th><th>appels de <code>fib(n)</code> naïf</th><th>ordre de grandeur du temps en Python</th></tr></thead>
+      <tbody>
+        <tr><td>10</td><td>177</td><td>instantané</td></tr>
+        <tr><td>20</td><td>21 891</td><td>quelques millisecondes</td></tr>
+        <tr><td>30</td><td>2 692 537</td><td>quelques dixièmes de seconde</td></tr>
+        <tr><td>40</td><td>331 160 281</td><td>de l'ordre de la minute</td></tr>
+        <tr><td>50</td><td>40 730 022 147</td><td>de l'ordre de plusieurs heures</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>La cause est visible sur l'arbre : les mêmes sous-problèmes sont résolus encore et encore. <code>fib(1)</code>
+    est appelé <span class="math">F<sub>n</sub></span> fois !</p>
+
+  <h2>La mémoïsation</h2>
+  <div class="encadre definition">
+    <span class="titre-encadre">Définition</span>
+    <p>La <strong>mémoïsation</strong> consiste à enregistrer le résultat de chaque appel dans une table (un dictionnaire)
+      et, avant tout calcul, à vérifier si le résultat n'est pas déjà connu. Chaque sous-problème n'est alors résolu
+      qu'une seule fois.</p>
+  </div>
+<pre><code class="lang-python">
+def fib_memo(n, memo=None):
+    """Fibonacci avec mémoïsation : chaque valeur n'est calculée qu'une fois."""
+    if memo is None:          # nouveau dictionnaire à chaque appel « externe »
+        memo = {}
+    if n &lt; 2:
+        return n
+    if n not in memo:         # pas encore calculé : on calcule et on stocke
+        memo[n] = fib_memo(n - 1, memo) + fib_memo(n - 2, memo)
+    return memo[n]            # sinon : simple lecture dans la table
+
+print(fib_memo(100))          # 354224848179261915075, instantanément
+</code></pre>
+  <div class="encadre attention">
+    <span class="titre-encadre">Pourquoi <code>memo=None</code> et pas <code>memo={}</code> ?</span>
+    <p>En Python, la valeur par défaut d'un paramètre est évaluée <strong>une seule fois</strong>, à la définition de la
+      fonction. Avec <code>memo={}</code>, le même dictionnaire serait partagé par tous les appels du programme. Ici ce
+      serait sans danger (le cache resterait juste), mais c'est une source de bogues très classique avec les listes et
+      dictionnaires : prenez l'habitude du motif <code>None</code>.</p>
+  </div>
+  <p>Python fournit un <strong>décorateur</strong> qui fait exactement ce travail :</p>
+<pre><code class="lang-python">
+from functools import cache       # Python ≥ 3.9 ; sinon : lru_cache(maxsize=None)
+
+@cache
+def fib(n):
+    if n &lt; 2:
+        return n
+    return fib(n - 1) + fib(n - 2)   # code inchangé, mais chaque fib(k) n'est calculé qu'une fois
+</code></pre>
+  <p>Avec mémoïsation, il y a au plus <span class="math">2n − 1</span> appels : le temps devient <span class="math">Θ(n)</span>
+    (en comptant les additions comme des opérations élémentaires). Cochez la case « avec mémoïsation » dans le widget
+    ci-dessus pour voir l'arbre s'effondrer en une simple « tige ».</p>
+
+  <h3>Limites, et passage à la programmation dynamique</h3>
+  <p>La profondeur de récursion reste <span class="math">n</span> : <code>fib_memo(5000)</code> provoque une
+    <code>RecursionError</code>. L'étape suivante consiste à calculer les valeurs <strong>dans l'ordre croissant</strong>,
+    des petits sous-problèmes vers les grands, sans récursion : c'est la <strong>programmation dynamique</strong>.</p>
+<pre><code class="lang-python">
+def fib_iter(n):
+    a, b = 0, 1                 # (F(0), F(1))
+    for _ in range(n):
+        a, b = b, a + b         # (F(k), F(k+1)) devient (F(k+1), F(k+2))
+    return a                    # temps Θ(n), espace Θ(1)
+</code></pre>
+  <div class="encadre retenir">
+    <span class="titre-encadre">À retenir</span>
+    <p>Récursion naïve → <strong>mémoïsation</strong> (« de haut en bas ») → <strong>programmation dynamique</strong>
+      (« de bas en haut »). La mémoïsation est utile dès que des sous-problèmes <em>se répètent</em> ; elle ne sert à rien
+      pour <code>fact</code> ou le tri fusion, où chaque sous-problème n'apparaît qu'une fois.</p>
+  </div>
+
+  <h2>Récurrences classiques à connaître</h2>
+  <div class="tableau-conteneur">
+    <table>
+      <thead><tr><th>Récurrence</th><th>Solution</th><th>Exemple typique</th></tr></thead>
+      <tbody>
+        <tr><td><span class="math">T(n) = T(n−1) + O(1)</span></td><td><span class="math">Θ(n)</span></td><td>factorielle, somme, parcours d'une liste</td></tr>
+        <tr><td><span class="math">T(n) = T(n−1) + Θ(n)</span></td><td><span class="math">Θ(n²)</span></td><td>tri par sélection récursif, récursion avec copie <code>L[1:]</code></td></tr>
+        <tr><td><span class="math">T(n) = T(n/2) + O(1)</span></td><td><span class="math">Θ(log n)</span></td><td>recherche dichotomique, puissance rapide</td></tr>
+        <tr><td><span class="math">T(n) = T(n/2) + Θ(n)</span></td><td><span class="math">Θ(n)</span></td><td>sélection rapide (en moyenne)</td></tr>
+        <tr><td><span class="math">T(n) = 2T(n/2) + O(1)</span></td><td><span class="math">Θ(n)</span></td><td>maximum par diviser pour régner, parcours d'arbre équilibré</td></tr>
+        <tr><td><span class="math">T(n) = 2T(n/2) + Θ(n)</span></td><td><span class="math">Θ(n log n)</span></td><td>tri fusion</td></tr>
+        <tr><td><span class="math">T(n) = 2T(n−1) + O(1)</span></td><td><span class="math">Θ(2<sup>n</sup>)</span></td><td>tours de Hanoï</td></tr>
+        <tr><td><span class="math">T(n) = T(n−1) + T(n−2) + O(1)</span></td><td><span class="math">Θ(φ<sup>n</sup>)</span></td><td>Fibonacci naïf</td></tr>
+        <tr><td><span class="math">T(n) = n · T(n−1) + O(1)</span></td><td><span class="math">Θ(n!)</span></td><td>énumération des permutations</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Le théorème maître (version simplifiée)</h2>
+  <p>Pour les algorithmes « diviser pour régner » qui découpent un problème de taille <span class="math">n</span> en
+    <span class="math">a</span> sous-problèmes de taille <span class="math">n/b</span>, avec un travail de découpage et de
+    combinaison en <span class="math">Θ(n<sup>d</sup>)</span> :</p>
+  <div class="math-bloc">T(n) = a · T(n/b) + Θ(n<sup>d</sup>)&nbsp;&nbsp;&nbsp;avec a ≥ 1, b &gt; 1, d ≥ 0</div>
+  <div class="tableau-conteneur">
+    <table>
+      <thead><tr><th>Cas</th><th>Solution</th><th>Interprétation</th></tr></thead>
+      <tbody>
+        <tr><td><span class="math">d &gt; log<sub>b</sub> a</span></td><td><span class="math">Θ(n<sup>d</sup>)</span></td><td>le travail à la racine domine</td></tr>
+        <tr><td><span class="math">d = log<sub>b</sub> a</span></td><td><span class="math">Θ(n<sup>d</sup> log n)</span></td><td>chaque niveau coûte autant : coût × nombre de niveaux</td></tr>
+        <tr><td><span class="math">d &lt; log<sub>b</sub> a</span></td><td><span class="math">Θ(n<sup>log<sub>b</sub> a</sup>)</span></td><td>les feuilles (très nombreuses) dominent</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Exemples :</p>
+  <ul>
+    <li><strong>Recherche dichotomique</strong> : <span class="math">a = 1, b = 2, d = 0</span> ; <span class="math">log<sub>2</sub> 1 = 0 = d</span>
+      donc <span class="math">Θ(log n)</span>.</li>
+    <li><strong>Tri fusion</strong> : <span class="math">a = 2, b = 2, d = 1</span> ; <span class="math">log<sub>2</sub> 2 = 1 = d</span>
+      donc <span class="math">Θ(n log n)</span>.</li>
+    <li><strong>Multiplication de Karatsuba</strong> : <span class="math">a = 3, b = 2, d = 1</span> ;
+      <span class="math">log<sub>2</sub> 3 ≈ 1,585 &gt; 1</span> donc <span class="math">Θ(n<sup>1,585</sup>)</span>,
+      mieux que la multiplication scolaire en <span class="math">Θ(n²)</span>.</li>
+  </ul>
+  <p>Attention : le théorème maître ne s'applique pas aux récurrences de la forme <span class="math">T(n−1)</span>
+    (factorielle, Hanoï, Fibonacci) ; pour celles-ci, on déroule ou on dessine l'arbre.</p>
+
+  <h2>La complexité en espace</h2>
+  <p>Ne pas oublier la mémoire utilisée par la pile : elle est proportionnelle à la <strong>profondeur</strong> de l'arbre
+    des appels, c'est-à-dire à la plus longue chaîne d'appels simultanément actifs, et non au nombre total de nœuds.</p>
+  <ul>
+    <li><code>fib</code> naïf : temps <span class="math">Θ(φ<sup>n</sup>)</span> mais pile de profondeur <span class="math">n</span>,
+      donc espace <span class="math">Θ(n)</span> seulement.</li>
+    <li>Tri fusion : profondeur <span class="math">log<sub>2</sub> n</span> pour la pile, mais <span class="math">Θ(n)</span>
+      pour les tableaux auxiliaires de la fusion.</li>
+    <li>Dichotomie récursive : espace <span class="math">Θ(log n)</span> ; la version itérative : <span class="math">Θ(1)</span>.</li>
+  </ul>
+
+  <h2>Un coût caché : les copies</h2>
+  <p>Les tranches Python (<code>L[1:]</code>, <code>s[1:-1]</code>) <strong>copient</strong> les éléments. Une fonction
+    apparemment linéaire peut devenir quadratique :</p>
+<pre><code class="lang-python">
+def somme_tranches(L):
+    if not L:
+        return 0
+    return L[0] + somme_tranches(L[1:])   # L[1:] copie len(L) - 1 éléments !
+
+def somme_indices(L, i=0):
+    if i == len(L):
+        return 0
+    return L[i] + somme_indices(L, i + 1) # aucune copie
+</code></pre>
+  <p>Pour <code>somme_tranches</code>, <span class="math">T(n) = T(n−1) + Θ(n)</span>, soit
+    <span class="math">Θ(n²)</span> en temps (et aussi en mémoire, toutes les copies coexistant dans la pile) ;
+    pour <code>somme_indices</code>, <span class="math">T(n) = T(n−1) + Θ(1)</span>, soit <span class="math">Θ(n)</span>.
+    Les versions à tranches restent acceptables pour illustrer une idée sur de petites données, mais en TP, préférez les indices.</p>
+
+  <nav id="pagination"></nav>
+</main>
+<footer class="pied">Cours de L2 informatique — La récursivité. Exemples en Python 3, avec quelques comparaisons en C et en OCaml.</footer>
+<script src="js/main.js"></script>
+<script src="js/arbre-fib.js"></script>
+</body>
+</html>

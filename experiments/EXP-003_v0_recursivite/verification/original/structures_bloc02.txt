@@ -1,0 +1,10 @@
+
+let rec longueur l =
+  match l with
+  | [] -> 0                              (* liste vide *)
+  | _ :: queue -> 1 + longueur queue     (* tête :: queue *)
+
+let rec appartient x l =
+  match l with
+  | [] -> false
+  | tete :: queue -> tete = x || appartient x queue

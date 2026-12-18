@@ -1,0 +1,81 @@
+Fichiers : 18 dont 10 pages HTML
+   backtracking.html
+   complexite.html
+   concevoir.html
+   css\style.css
+   exercices.html
+   formes.html
+   index.html
+   introduction.html
+   js\arbre-fib.js
+   js\backtracking.js
+   js\fractale.js
+   js\hanoi.js
+   js\main.js
+   js\pile.js
+   js\structures.js
+   memo.html
+   pile-appels.html
+   structures.html
+
+== T1 Structure HTML ==
+backtracking.html : 0 défaut(s)
+complexite.html : 0 défaut(s)
+concevoir.html : 0 défaut(s)
+exercices.html : 0 défaut(s)
+formes.html : 0 défaut(s)
+index.html : 0 défaut(s)
+introduction.html : 0 défaut(s)
+memo.html : 0 défaut(s)
+pile-appels.html : 0 défaut(s)
+structures.html : 0 défaut(s)
+
+== T2 Ressources externes ==
+Total ressources externes : 0
+
+== T3 Liens internes ==
+Liens internes : 47, cassés : 0
+
+== Présence (G2, G4, U5) et blocs de code ==
+backtracking.html : img=0 svg=0 img_sans_alt=0 blocs_code=4 'exercice'=1 'correction'/'corrigé'=0
+complexite.html : img=0 svg=0 img_sans_alt=0 blocs_code=5 'exercice'=0 'correction'/'corrigé'=0
+concevoir.html : img=0 svg=0 img_sans_alt=0 blocs_code=6 'exercice'=0 'correction'/'corrigé'=3
+exercices.html : img=0 svg=0 img_sans_alt=0 blocs_code=19 'exercice'=20 'correction'/'corrigé'=20
+formes.html : img=0 svg=2 img_sans_alt=0 blocs_code=15 'exercice'=0 'correction'/'corrigé'=0
+index.html : img=0 svg=0 img_sans_alt=0 blocs_code=0 'exercice'=4 'correction'/'corrigé'=4
+introduction.html : img=0 svg=1 img_sans_alt=0 blocs_code=11 'exercice'=0 'correction'/'corrigé'=0
+memo.html : img=0 svg=0 img_sans_alt=0 blocs_code=4 'exercice'=0 'correction'/'corrigé'=1
+pile-appels.html : img=0 svg=0 img_sans_alt=0 blocs_code=7 'exercice'=0 'correction'/'corrigé'=0
+structures.html : img=0 svg=0 img_sans_alt=0 blocs_code=8 'exercice'=0 'correction'/'corrigé'=0
+
+Blocs extraits (texte brut, entités HTML décodées) dans experiments/EXP-003_v0_recursivite/verification/original
+
+== Vérification du code (protocole §5 bis) ==
+Blocs extraits : 76 Python, 1 C, 2 OCaml (.txt ; OCaml non installé : non exécutés).
+Python, chaque bloc seul : 69/76 sans erreur. Échecs : 5 erreurs volontaires annoncées dans le code (concevoir_bloc06 TypeError « BUG », introduction_bloc05/06 et pile-appels_bloc06 RecursionError), 1 fragment (formes_bloc15, fonctions définies au bloc précédent), 1 bloc dépendant de l'énoncé (exercices_bloc17, variable carte), turtle (introduction_bloc04) ouvre une fenêtre : délai dépassé.
+Harnais verification/ajouts/tests_python.py (blocs d'une page dans un espace commun, turtle factice) :
+  print annotés conformes : 19 ; assert du site passés : 16
+  écarts à examiner (1) :
+    exercices_bloc10.py l.17 : sortie '90548514656103281165404177077484163874504589675413336841320' / annoncé 'un entier de 59 chiffres, instantané'
+  erreurs levées (5) :
+    concevoir_bloc06.py l.8 : TypeError — print(somme_liste([1, 2, 3]))       # TypeError: unsupported operand t
+    introduction_bloc05.py l.5 : RecursionError — fact_sans_fin(3)
+    introduction_bloc06.py l.7 : RecursionError — fact(-1)     # -1, -2, -3, ... on s'éloigne de 0 : RecursionError
+    introduction_bloc06.py l.8 : RecursionError — fact(2.5)    # 2.5, 1.5, 0.5, -0.5, ... on « saute » par-dessus 0 : Re
+    pile-appels_bloc06.py l.11 : RecursionError — somme_rec(100_000)   # RecursionError
+  Écart unique examiné : binom_memo(200, 100) annoncé « un entier de 59 chiffres » ; sortie de 59 chiffres -> conforme (20/20 print annotés).
+C (pile-appels_bloc06.c) : compile sans avertissement (-std=c11 -Wall -Wextra -pedantic -Werror, UBSan trap). À -O0 : arrêt anormal sans sortie (plantage annoncé « // plantage »). À -O2 : affiche 500500 puis 987459712 (pas de plantage, comme le texte l'annonce pour -O2 ; la 2e valeur est un dépassement de long 32 bits sous Windows, le résultat exact 5000000050000000 tient sur 64 bits).
+
+== Navigateur (http://127.0.0.1:8773, iframes 375 px, avec et sans JS) ==
+Défilement horizontal (scrollWidth > 357) : pile-appels 466 (CODE), formes 474 (CODE), complexite 443 (DIV), memo 398 (CODE) ; 6 autres pages sans débordement.
+Console : aucune erreur JS sur les 10 pages, ni après clic sur tous les boutons de chaque page (100 clics).
+Sans JS : menu latéral absent (1 lien par page de chapitre, 12 sur index) ; texte quasi inchangé (perte de 1 à 7 %) ; aucun contenu masqué par CSS ; 32 <details> lisibles ; schémas animés absents sur structures, backtracking, complexite (svg/canvas 1 -> 0) ; introduction et formes gardent leurs SVG statiques ; pas de <noscript>.
+Alternatives textuelles : 1 svg/canvas sans aria-label ni légende (introduction), les autres décrits.
+Contrastes (WCAG, calcul sur chaque élément de texte) :
+  thème clair : corps de texte conforme ; commentaires de code 4,3:1 ; titres d'encadrés 3,9-4,4:1 ; <summary> des corrections 4,2:1 ; étiquettes niveau 3,9:1 ; disques de Hanoï 2,1:1.
+  thème sombre : texte blanc sur --primary #7b93ff 2,8:1 (étiquettes, bouton principal, lien actif du menu, logo) ; disques 2,1:1.
+
+Relance du harnais après ajout de 28 cas limites (n = 0, liste/chaîne vide, un élément, valeur absente, arbre vide) :
+  cas limites conformes : 28
+  print annotés conformes : 19 ; assert du site passés : 16
+  (seul écart restant : binom_memo(200, 100), conforme — voir plus haut)

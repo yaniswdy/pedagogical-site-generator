@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche mémo — La récursivité</title>
+<link rel="stylesheet" href="css/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-toggle" class="btn-icone" aria-label="Ouvrir le menu">☰</button>
+  <a href="index.html" class="logo"><span class="logo-icone">↻</span> La récursivité</a>
+  <span class="espace"></span>
+  <button id="theme-toggle" class="btn-icone" title="Thème clair / sombre" aria-label="Changer de thème">◐</button>
+</header>
+<nav id="sidebar" aria-label="Sommaire du cours"></nav>
+
+<main class="contenu">
+  <p class="fil">Réviser</p>
+  <h1>Fiche mémo</h1>
+  <p class="chapo">L'essentiel du cours sur une page. Imprimable (<kbd>Ctrl</kbd> + <kbd>P</kbd>).</p>
+
+  <h2>Définitions</h2>
+  <dl>
+    <dt><strong>Fonction récursive</strong></dt>
+    <dd>Fonction dont l'exécution peut conduire à un appel d'elle-même, directement ou via d'autres fonctions.</dd>
+    <dt><strong>Cas de base</strong></dt>
+    <dd>Cas traité directement, sans appel récursif. Il en faut au moins un, et il doit être atteint.</dd>
+    <dt><strong>Cas récursif</strong></dt>
+    <dd>Cas où l'on se ramène au même problème sur des données strictement plus « petites ».</dd>
+    <dt><strong>Cadre d'appel</strong></dt>
+    <dd>Zone de la pile d'appels propre à un appel : paramètres, variables locales, adresse de retour.</dd>
+    <dt><strong>Variant</strong></dt>
+    <dd>Quantité entière positive qui décroît strictement à chaque appel : elle prouve la terminaison.</dd>
+    <dt><strong>Appel terminal</strong></dt>
+    <dd>Appel dont le résultat est renvoyé tel quel, sans calcul ultérieur.</dd>
+    <dt><strong>Mémoïsation</strong></dt>
+    <dd>Stocker les résultats déjà calculés pour ne jamais résoudre deux fois le même sous-problème.</dd>
+  </dl>
+
+  <h2>Écrire une fonction récursive</h2>
+  <ol class="liste-etapes">
+    <li><strong>Taille</strong> : quel entier positif diminue à chaque appel ?</li>
+    <li><strong>Cas de base</strong> : les plus petites instances, résolues directement.</li>
+    <li><strong>Réduction</strong> : exprimer le problème à partir de sous-problèmes plus petits.</li>
+    <li><strong>Acte de foi</strong> : supposer l'appel récursif correct, et combiner.</li>
+    <li><strong>Vérifier</strong> : chaque branche fait-elle un <code>return</code> ? Les cas limites sont-ils couverts ?</li>
+  </ol>
+<pre data-titre="Modèle"><code class="lang-python">
+def f(donnee):
+    if est_petite(donnee):              # cas de base
+        return solution_directe(donnee)
+    r = f(reduire(donnee))              # appel sur une donnée strictement plus petite
+    return combiner(donnee, r)          # ne pas oublier le return !
+</code></pre>
+
+  <h2>Prouver</h2>
+  <div class="deux-colonnes">
+    <div class="encadre preuve" style="margin:0">
+      <span class="titre-encadre">Terminaison</span>
+      <p>Exhiber un <strong>variant</strong> : <span class="math">v ∈ ℕ</span> et <span class="math">v</span> décroît
+        strictement d'un appel à l'appel récursif suivant.</p>
+    </div>
+    <div class="encadre preuve" style="margin:0">
+      <span class="titre-encadre">Correction</span>
+      <p><strong>Récurrence</strong> (souvent forte) sur la taille : cas de base = initialisation ; cas récursif =
+        hérédité, avec l'hypothèse de récurrence comme acte de foi.</p>
+    </div>
+  </div>
+
+  <h2>Exécution</h2>
+  <ul>
+    <li>Chaque appel empile un cadre ; chaque <code>return</code> dépile.</li>
+    <li>Code <strong>avant</strong> l'appel récursif : exécuté à la descente. Code <strong>après</strong> : à la remontée,
+      en ordre inverse.</li>
+    <li>Espace mémoire = <span class="math">Θ(profondeur maximale)</span>.</li>
+    <li>Python : limite d'environ 1000 appels imbriqués (<code>RecursionError</code>), pas d'optimisation des appels
+      terminaux. C : <code>Segmentation fault</code> en cas de débordement. OCaml : appels terminaux optimisés.</li>
+  </ul>
+
+  <h2>Formes</h2>
+  <div class="tableau-conteneur">
+    <table>
+      <thead><tr><th>Forme</th><th>Reconnaître</th><th>Exemple</th></tr></thead>
+      <tbody>
+        <tr><td>Simple</td><td>un appel au plus</td><td><code>return n * fact(n - 1)</code></td></tr>
+        <tr><td>Multiple</td><td>plusieurs appels</td><td><code>return fib(n - 1) + fib(n - 2)</code></td></tr>
+        <tr><td>Mutuelle</td><td><code>f</code> appelle <code>g</code> qui appelle <code>f</code></td><td><code>est_pair</code> / <code>est_impair</code></td></tr>
+        <tr><td>Imbriquée</td><td>appel en argument d'un appel</td><td><code>ackermann(m - 1, ackermann(m, n - 1))</code></td></tr>
+        <tr><td>Terminale</td><td>rien après l'appel</td><td><code>return fact_acc(n - 1, acc * n)</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Terminale → boucle : <code>while not cas_de_base: params = nouveaux_params</code> (affectation simultanée).
+    Non terminale → boucle : pile explicite.</p>
+
+  <h2>Complexité</h2>
+  <div class="tableau-conteneur">
+    <table>
+      <thead><tr><th>Récurrence</th><th>Solution</th><th>Exemple</th></tr></thead>
+      <tbody>
+        <tr><td>T(n) = T(n−1) + O(1)</td><td>Θ(n)</td><td>factorielle</td></tr>
+        <tr><td>T(n) = T(n−1) + Θ(n)</td><td>Θ(n²)</td><td>récursion avec tranches <code>L[1:]</code></td></tr>
+        <tr><td>T(n) = T(n/2) + O(1)</td><td>Θ(log n)</td><td>dichotomie, puissance rapide</td></tr>
+        <tr><td>T(n) = 2T(n/2) + O(1)</td><td>Θ(n)</td><td>maximum diviser pour régner</td></tr>
+        <tr><td>T(n) = 2T(n/2) + Θ(n)</td><td>Θ(n log n)</td><td>tri fusion</td></tr>
+        <tr><td>T(n) = 2T(n−1) + O(1)</td><td>Θ(2<sup>n</sup>)</td><td>Hanoï</td></tr>
+        <tr><td>T(n) = T(n−1) + T(n−2) + O(1)</td><td>Θ(φ<sup>n</sup>)</td><td>Fibonacci naïf</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><strong>Théorème maître</strong> pour <span class="math">T(n) = aT(n/b) + Θ(n<sup>d</sup>)</span> : compare
+    <span class="math">d</span> à <span class="math">log<sub>b</sub> a</span> — plus grand : <span class="math">Θ(n<sup>d</sup>)</span> ;
+    égal : <span class="math">Θ(n<sup>d</sup> log n)</span> ; plus petit : <span class="math">Θ(n<sup>log<sub>b</sub> a</sup>)</span>.</p>
+  <p>Sous-problèmes qui se répètent → <strong>mémoïsation</strong> (<code>@cache</code>) ou programmation dynamique.</p>
+
+  <h2>Schémas classiques</h2>
+  <div class="deux-colonnes">
+    <div>
+<pre data-titre="Diviser pour régner"><code class="lang-python">
+def dpr(probleme):
+    if est_petit(probleme):
+        return resoudre_directement(probleme)
+    parties = diviser(probleme)
+    solutions = [dpr(p) for p in parties]
+    return combiner(solutions)
+</code></pre>
+    </div>
+    <div>
+<pre data-titre="Retour sur trace"><code class="lang-python">
+def explorer(partielle):
+    if est_complete(partielle):
+        traiter(partielle)   # copie !
+        return
+    for choix in choix_possibles(partielle):
+        if est_valide(partielle, choix):
+            appliquer(partielle, choix)
+            explorer(partielle)
+            annuler(partielle, choix)
+</code></pre>
+    </div>
+  </div>
+<pre data-titre="Structure récursive (arbre)"><code class="lang-python">
+def f(arbre):
+    if arbre is None:                       # arbre vide
+        return valeur_neutre
+    g = f(arbre.gauche)                     # acte de foi sur chaque sous-arbre
+    d = f(arbre.droit)
+    return combiner(arbre.valeur, g, d)
+</code></pre>
+
+  <h2>Pièges à éviter</h2>
+  <div class="encadre attention">
+    <span class="titre-encadre">Check-list avant de rendre un TP</span>
+    <ul>
+      <li>☐ Un cas de base existe et il est <strong>atteint</strong> pour toutes les entrées valides (variant).</li>
+      <li>☐ Chaque appel récursif porte sur une donnée <strong>strictement plus petite</strong>.</li>
+      <li>☐ Chaque branche renvoie une valeur (pas de <code>return</code> oublié → <code>None</code>).</li>
+      <li>☐ Le résultat de l'appel récursif est <strong>utilisé</strong>.</li>
+      <li>☐ Pas deux fois le même appel : stocker le résultat dans une variable.</li>
+      <li>☐ Pas de tranches <code>L[1:]</code> dans une récursion sur de grandes listes : passer des indices.</li>
+      <li>☐ Pas de valeur par défaut mutable (<code>memo={}</code>) : utiliser <code>None</code>.</li>
+      <li>☐ En retour sur trace : chaque choix est <strong>annulé</strong>, et on stocke des <strong>copies</strong>.</li>
+      <li>☐ Profondeur maximale raisonnable (≪ 1000 en Python), sinon version itérative.</li>
+    </ul>
+  </div>
+
+  <nav id="pagination"></nav>
+</main>
+<footer class="pied">Cours de L2 informatique — La récursivité. Exemples en Python 3, avec quelques comparaisons en C et en OCaml.</footer>
+<script src="js/main.js"></script>
+</body>
+</html>

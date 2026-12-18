@@ -22,5 +22,6 @@ Notes de 0 à 3 par critère (voir la grille). Aucune ligne n'est remplie tant q
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | [EXP-001](EXP-001_v0_piles/) | 18/12/2026 | v0 | piles | sans objet | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 12/12 | 14/15 | 11/15 | 10/12 | 0 |
 | [EXP-002](EXP-002_v0_listes-chainees/) | 18/12/2026 | v0 | listes chaînées | sans objet | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 12/12 | 14/15 | 9/15 | 12/12 | 0 |
+| [EXP-003](EXP-003_v0_recursivite/) | 18/12/2026 | v0 | récursivité | sans objet | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 12/12 | 14/15 | 9/15 | 12/12 | 0 |
 
 Colonnes S, P, U, T : somme des critères de la famille / maximum possible (ex. `9/12`).

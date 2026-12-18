@@ -88,3 +88,20 @@ Une entrée par séance : ce qui a été fait, appris, décidé, et ce qui reste
 
 **Reste à faire**
 - EXP-003 (récursivité), après validation de l'étudiant.
+
+## 18/12/2026 — Phase 2 : EXP-003 (récursivité)
+
+**Fait**
+- [EXP-003](../experiments/EXP-003_v0_recursivite/) — v0, récursivité : 20 min 29 s, environ 156 000 tokens de sortie, mêmes conditions que les essais précédents, aucune interruption.
+- Notes : G 3/3/3/3, C 3/3/3/3, S 12/12, P 14/15, U 9/15, T 12/12, aucune erreur bloquante. Notes M proposées par Claude, retenues par l'étudiant.
+- Baseline v0 terminée sur les trois notions du jeu de conception.
+
+**Appris**
+- Contenu le plus riche des trois (preuves, équations de récurrence, retour sur trace) et toujours exact : sans skill, le contenu et le code ne sont pas le point faible.
+- Défauts présents dans les trois essais : débordement horizontal à 375 px et contrastes sous le seuil AA. Ce sont les cibles prioritaires du skill.
+- La dépendance au JavaScript varie d'un essai à l'autre (forte dans EXP-002, faible ici) : le skill devra l'imposer explicitement.
+- Langage variable sans consigne : Python (EXP-001, EXP-003), C (EXP-002).
+- L'IA n'exécute pas son code avec les permissions de l'ADR-007 ; ses résultats calculés à la main étaient justes dans les trois essais.
+
+**Reste à faire**
+- Synthèse de la baseline v0 et conception du skill v1, sur décision de l'étudiant.

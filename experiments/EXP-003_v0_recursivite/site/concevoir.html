@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. Concevoir et prouver — La récursivité</title>
+<link rel="stylesheet" href="css/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-toggle" class="btn-icone" aria-label="Ouvrir le menu">☰</button>
+  <a href="index.html" class="logo"><span class="logo-icone">↻</span> La récursivité</a>
+  <span class="espace"></span>
+  <button id="theme-toggle" class="btn-icone" title="Thème clair / sombre" aria-label="Changer de thème">◐</button>
+</header>
+<nav id="sidebar" aria-label="Sommaire du cours"></nav>
+
+<main class="contenu">
+  <p class="fil">Chapitre 3</p>
+  <h1>Concevoir une fonction récursive… et prouver qu'elle est juste</h1>
+  <p class="chapo">Le chapitre précédent montrait comment la machine <em>exécute</em> une fonction récursive.
+    Pour en <em>écrire</em> une, il faut au contraire résister à la tentation de suivre tous les appels :
+    on raisonne comme pour une preuve par récurrence.</p>
+
+  <h2>La méthode en quatre questions</h2>
+  <ol class="liste-etapes">
+    <li><strong>Sur quoi porte la récursion ?</strong><br>
+      Identifier une <em>taille</em> de la donnée, un entier positif qui diminuera à chaque appel : la valeur de
+      <code>n</code>, la longueur d'une liste ou d'une portion de liste, la hauteur d'un arbre…</li>
+    <li><strong>Quels sont les cas de base ?</strong><br>
+      Les plus petites instances, que l'on sait résoudre directement : liste vide, <code>n = 0</code>, arbre vide…
+      Vérifier qu'ils couvrent <em>toutes</em> les situations où l'appel récursif ne serait pas possible.</li>
+    <li><strong>Comment réduire le problème ?</strong><br>
+      Exprimer la solution pour une donnée de taille <span class="math">n</span> à partir de solutions pour des
+      données <em>strictement plus petites</em> du même problème.</li>
+    <li><strong>L'acte de foi.</strong><br>
+      Écrire le cas récursif en <strong>supposant que l'appel récursif renvoie le bon résultat</strong>, sans chercher à
+      savoir comment. Il ne reste qu'à combiner ce résultat pour obtenir la réponse au problème complet.</li>
+  </ol>
+
+  <div class="encadre attention">
+    <span class="titre-encadre">Ne déroulez pas tout dans votre tête !</span>
+    <p>L'erreur la plus fréquente des débutants est d'essayer de simuler mentalement tous les appels imbriqués.
+      C'est inutile et vite impossible (pensez à un appel qui en déclenche des millions). L'« acte de foi » n'est pas
+      un pari : c'est exactement l'<strong>hypothèse de récurrence</strong> d'une preuve par récurrence, et nous verrons
+      plus bas qu'elle est mathématiquement justifiée.</p>
+  </div>
+
+  <h2>Exemple guidé 1 : le maximum d'une liste</h2>
+  <p>On veut le plus grand élément d'une liste non vide <code>L</code>. Appliquons la méthode.</p>
+  <ol>
+    <li><strong>Taille</strong> : on travaille sur la portion <code>L[i:]</code> (de l'indice <code>i</code> à la fin) ;
+      sa taille est <code>len(L) - i</code>. On utilise un indice plutôt que des tranches <code>L[i:]</code>,
+      qui coûteraient une copie à chaque appel.</li>
+    <li><strong>Cas de base</strong> : si la portion ne contient qu'un élément (<code>i == len(L) - 1</code>),
+      le maximum est cet élément.</li>
+    <li><strong>Réduction</strong> : le maximum de <code>L[i:]</code> est le plus grand des deux nombres
+      <code>L[i]</code> et « maximum de <code>L[i+1:]</code> ».</li>
+    <li><strong>Acte de foi</strong> : on suppose que <code>maximum(L, i + 1)</code> renvoie bien le maximum de
+      <code>L[i+1:]</code>.</li>
+  </ol>
+<pre><code class="lang-python">
+def maximum(L, i=0):
+    """Renvoie le plus grand élément de L[i:]. Précondition : 0 &lt;= i &lt; len(L)."""
+    if i == len(L) - 1:              # un seul élément : c'est le maximum
+        return L[i]
+    m = maximum(L, i + 1)            # acte de foi : m est le maximum de L[i+1:]
+    if L[i] > m:                     # on combine avec l'élément courant
+        return L[i]
+    return m
+
+print(maximum([3, 17, 5, 12]))       # 17
+</code></pre>
+
+  <h2>Exemple guidé 2 : la puissance</h2>
+  <h3>Version directe</h3>
+  <p>La définition <span class="math">x<sup>0</sup> = 1</span> et <span class="math">x<sup>n</sup> = x × x<sup>n−1</sup></span>
+    donne immédiatement :</p>
+<pre><code class="lang-python">
+def puissance(x, n):
+    """Renvoie x**n pour n entier naturel."""
+    if n == 0:
+        return 1
+    return x * puissance(x, n - 1)      # n appels, n multiplications
+</code></pre>
+
+  <h3>Version rapide</h3>
+  <p>On peut réduire beaucoup plus vite la taille du problème en la <strong>divisant par deux</strong> :</p>
+  <div class="math-bloc">
+    <span class="accolade"><span><i>x</i><sup><i>n</i></sup> =</span><span class="crochet">{</span>
+      <span class="cas">
+        <span>1</span><span>si <i>n</i> = 0</span>
+        <span>(<i>x</i><sup><i>n</i>/2</sup>)<sup>2</sup></span><span>si <i>n</i> est pair</span>
+        <span><i>x</i> × (<i>x</i><sup>(<i>n</i>−1)/2</sup>)<sup>2</sup></span><span>si <i>n</i> est impair</span>
+      </span></span>
+  </div>
+  <p>Dans les deux derniers cas, l'exposant de l'appel récursif est <code>n // 2</code> (division entière).</p>
+<pre><code class="lang-python">
+def puissance_rapide(x, n):
+    """Renvoie x**n pour n entier naturel, avec O(log n) multiplications."""
+    if n == 0:
+        return 1
+    p = puissance_rapide(x, n // 2)     # UN SEUL appel, dont on mémorise le résultat
+    if n % 2 == 0:
+        return p * p                    # x^n = (x^(n/2))²
+    return x * p * p                    # x^n = x · (x^((n-1)/2))²
+</code></pre>
+  <p>Pour <span class="math">n = 1000</span>, la version directe fait 1000 appels ; la version rapide n'en fait que 11
+    (exposants 1000, 500, 250, 125, 62, 31, 15, 7, 3, 1, 0).</p>
+  <div class="encadre attention">
+    <span class="titre-encadre">Piège classique</span>
+    <p>Écrire <code>return puissance_rapide(x, n // 2) * puissance_rapide(x, n // 2)</code> donne un résultat
+      juste… mais calcule <em>deux fois</em> la même chose à chaque niveau. Le nombre d'appels redevient proportionnel
+      à <span class="math">n</span> et tout le bénéfice est perdu (on le démontrera au chapitre 5).
+      Stockez le résultat de l'appel dans une variable.</p>
+  </div>
+
+  <h2>Exemple guidé 3 : le palindrome</h2>
+  <p>Un mot est un palindrome s'il se lit de la même façon dans les deux sens (« radar », « kayak »).
+    Réduction : un mot est un palindrome si sa première et sa dernière lettre sont égales <strong>et</strong> si le mot
+    obtenu en les retirant est un palindrome. Cas de base : un mot de 0 ou 1 lettre est un palindrome.</p>
+<pre><code class="lang-python">
+def est_palindrome(s, g=0, d=None):
+    """Teste si la portion s[g..d] (bornes incluses) est un palindrome."""
+    if d is None:                  # premier appel : on prend toute la chaîne
+        d = len(s) - 1
+    if g >= d:                     # 0 ou 1 caractère : palindrome
+        return True
+    if s[g] != s[d]:               # extrémités différentes : réponse immédiate
+        return False
+    return est_palindrome(s, g + 1, d - 1)   # on retire les deux extrémités
+
+print(est_palindrome("kayak"))     # True
+print(est_palindrome("kayaks"))    # False
+</code></pre>
+  <p>Remarquez qu'il y a ici <strong>deux</strong> façons de s'arrêter : le cas de base proprement dit
+    (<code>g &gt;= d</code>) et l'arrêt anticipé (<code>s[g] != s[d]</code>). La taille de la donnée est
+    <code>d - g + 1</code>, qui diminue de 2 à chaque appel.</p>
+
+  <h2>Prouver la terminaison</h2>
+  <div class="encadre definition">
+    <span class="titre-encadre">Variant (ou mesure)</span>
+    <p>Un <strong>variant</strong> d'une fonction récursive est une quantité, calculée à partir des paramètres, qui est un
+      <strong>entier naturel</strong> et qui <strong>diminue strictement</strong> à chaque appel récursif.</p>
+    <p>Comme il n'existe pas de suite infinie strictement décroissante d'entiers naturels, l'existence d'un variant
+      garantit que toute chaîne d'appels est finie : la fonction <strong>termine</strong>.</p>
+  </div>
+  <div class="tableau-conteneur">
+    <table>
+      <thead><tr><th>Fonction</th><th>Variant</th><th>Pourquoi il décroît strictement</th></tr></thead>
+      <tbody>
+        <tr><td><code>fact(n)</code></td><td><span class="math">n</span></td><td>appel sur <span class="math">n − 1 &lt; n</span>, et <span class="math">n ≥ 1</span> dans le cas récursif</td></tr>
+        <tr><td><code>maximum(L, i)</code></td><td><span class="math">len(L) − 1 − i</span></td><td><span class="math">i</span> augmente de 1</td></tr>
+        <tr><td><code>puissance_rapide(x, n)</code></td><td><span class="math">n</span></td><td>pour <span class="math">n ≥ 1</span>, <span class="math">⌊n/2⌋ &lt; n</span></td></tr>
+        <tr><td><code>est_palindrome(s, g, d)</code></td><td><span class="math">max(0, d − g + 1)</span></td><td>diminue de 2 tant que <span class="math">g &lt; d</span></td></tr>
+        <tr><td><code>pgcd(a, b)</code> d'Euclide</td><td><span class="math">b</span></td><td>appel sur <span class="math">(b, a mod b)</span> et <span class="math">0 ≤ a mod b &lt; b</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>La terminaison n'est pas toujours évidente</h3>
+  <p>Voici une fonction très courte dont personne ne sait aujourd'hui démontrer qu'elle termine pour tout entier
+    <span class="math">n ≥ 1</span> : c'est la célèbre <strong>conjecture de Syracuse</strong> (ou de Collatz).</p>
+<pre><code class="lang-python">
+def syracuse(n):
+    """Nombre d'étapes pour atteindre 1... si on l'atteint !"""
+    if n == 1:
+        return 0
+    if n % 2 == 0:
+        return 1 + syracuse(n // 2)
+    return 1 + syracuse(3 * n + 1)     # l'argument peut augmenter !
+
+print(syracuse(27))   # 111 : la suite monte jusqu'à 9232 avant de redescendre
+</code></pre>
+  <p>Aucun variant n'est connu : l'argument peut croître (<span class="math">3n + 1</span>). La conjecture a été vérifiée
+    par ordinateur pour des nombres gigantesques, mais elle n'est pas démontrée. Morale : une fonction récursive
+    dont on ne sait pas exhiber de variant doit vous rendre méfiant.</p>
+  <div class="encadre info">
+    <span class="titre-encadre">Pour aller plus loin</span>
+    <p>Certaines fonctions terminent sans que l'argument diminue simplement. La fonction d'Ackermann (chapitre 4) décroît
+      pour l'<strong>ordre lexicographique</strong> sur les couples <span class="math">(m, n)</span> ; la « fonction 91 »
+      de McCarthy (<code>f(n) = n - 10</code> si <span class="math">n &gt; 100</span>, <code>f(f(n + 11))</code> sinon)
+      termine toujours et vaut 91 pour tout <span class="math">n ≤ 101</span>, mais la preuve demande un variant astucieux.</p>
+  </div>
+
+  <h2>Prouver la correction</h2>
+  <p>Pour prouver qu'une fonction récursive calcule bien ce qu'elle prétend, on fait une <strong>preuve par récurrence</strong>
+    sur la taille de la donnée. La structure de la preuve calque celle du code :</p>
+  <ul>
+    <li>l'<strong>initialisation</strong> correspond aux cas de base ;</li>
+    <li>l'<strong>hérédité</strong> correspond aux cas récursifs ; l'<strong>hypothèse de récurrence</strong> est exactement
+      l'« acte de foi » de la méthode.</li>
+  </ul>
+  <p>Lorsque l'appel récursif ne porte pas sur <span class="math">n − 1</span> mais sur une taille plus petite quelconque
+    (<span class="math">⌊n/2⌋</span>, par exemple), on utilise une <strong>récurrence forte</strong> : on suppose la
+    propriété vraie pour <em>toutes</em> les tailles strictement inférieures à <span class="math">n</span>.</p>
+
+  <div class="encadre preuve">
+    <span class="titre-encadre">Proposition — correction de <code>puissance_rapide</code></span>
+    <p>Pour tout réel <span class="math">x</span> et tout entier <span class="math">n ≥ 0</span>,
+      <code>puissance_rapide(x, n)</code> termine et renvoie <span class="math">x<sup>n</sup></span>.</p>
+    <p><strong>Preuve.</strong> La terminaison découle du variant <span class="math">n</span>. Montrons par récurrence forte
+      sur <span class="math">n</span> la propriété <span class="math">P(n)</span> : « <code>puissance_rapide(x, n)</code>
+      renvoie <span class="math">x<sup>n</sup></span> ».</p>
+    <p><em>Initialisation.</em> Si <span class="math">n = 0</span>, la fonction renvoie 1, qui vaut bien <span class="math">x<sup>0</sup></span>.</p>
+    <p><em>Hérédité.</em> Soit <span class="math">n ≥ 1</span> ; supposons <span class="math">P(k)</span> vraie pour tout
+      <span class="math">k &lt; n</span>. Posons <span class="math">m = ⌊n/2⌋</span>. Comme <span class="math">m &lt; n</span>,
+      l'hypothèse de récurrence donne <span class="math">p = x<sup>m</sup></span>.</p>
+    <ul>
+      <li>Si <span class="math">n</span> est pair, <span class="math">n = 2m</span> et la fonction renvoie
+        <span class="math">p × p = x<sup>2m</sup> = x<sup>n</sup></span>.</li>
+      <li>Si <span class="math">n</span> est impair, <span class="math">n = 2m + 1</span> et la fonction renvoie
+        <span class="math">x × p × p = x<sup>2m+1</sup> = x<sup>n</sup></span>.</li>
+    </ul>
+    <p>Dans tous les cas <span class="math">P(n)</span> est vraie, ce qui achève la récurrence. <span class="qed">∎</span></p>
+  </div>
+
+  <h2>Erreurs fréquentes</h2>
+  <div class="tableau-conteneur">
+    <table>
+      <thead><tr><th>Erreur</th><th>Symptôme</th><th>Remède</th></tr></thead>
+      <tbody>
+        <tr><td>Pas de cas de base</td><td><code>RecursionError</code></td><td>Toujours commencer par écrire les cas de base.</td></tr>
+        <tr><td>Cas de base inatteignable (<code>fact(-1)</code>, pas de 2 sur un entier impair…)</td><td><code>RecursionError</code> pour certaines entrées seulement</td><td>Trouver un variant ; préciser la précondition ou élargir le cas de base.</td></tr>
+        <tr><td>Appel récursif sur la même donnée</td><td><code>RecursionError</code></td><td>Vérifier que chaque appel porte sur une donnée strictement plus petite.</td></tr>
+        <tr><td>Oublier le <code>return</code> devant l'appel récursif</td><td>La fonction renvoie <code>None</code> ; <code>TypeError</code> plus loin</td><td>Chaque branche doit renvoyer une valeur.</td></tr>
+        <tr><td>Ignorer le résultat de l'appel récursif</td><td>Résultat faux, souvent égal au cas de base</td><td>Se demander : « que fais-je de la valeur renvoyée ? »</td></tr>
+        <tr><td>Faire deux fois le même appel</td><td>Programme très lent</td><td>Stocker le résultat dans une variable (ou mémoïser, chapitre 5).</td></tr>
+        <tr><td>Copier des tranches <code>L[1:]</code> à chaque appel</td><td>Coût quadratique caché</td><td>Passer des indices en paramètres.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Exemple typique d'oubli du <code>return</code> :</p>
+<pre><code class="lang-python">
+def somme_liste(L, i=0):
+    if i == len(L):
+        return 0
+    L[i] + somme_liste(L, i + 1)     # BUG : le résultat est calculé... puis jeté
+
+print(somme_liste([5]))             # affiche None
+print(somme_liste([1, 2, 3]))       # TypeError: unsupported operand type(s) for +: 'int' and 'NoneType'
+</code></pre>
+  <p>Un appel qui atteint la fin de la fonction sans rencontrer de <code>return</code> renvoie <code>None</code>.
+    Avec <code>[5]</code>, le calcul <code>5 + 0</code> est fait puis jeté, et l'on obtient <code>None</code>.
+    Avec <code>[1, 2, 3]</code>, <code>somme_liste(L, 2)</code> renvoie <code>None</code>, puis l'appelant tente
+    <code>L[1] + None</code>, d'où l'erreur. Remède : un <code>return</code> sur la ligne de l'appel récursif.</p>
+
+  <div class="encadre retenir">
+    <span class="titre-encadre">À retenir</span>
+    <ul>
+      <li>Pour écrire une fonction récursive : taille, cas de base, réduction, acte de foi.</li>
+      <li>Terminaison : exhiber un <strong>variant</strong> entier naturel strictement décroissant.</li>
+      <li>Correction : <strong>récurrence</strong> (souvent forte) sur la taille ; l'hypothèse de récurrence est l'acte de foi.</li>
+    </ul>
+  </div>
+
+  <nav id="pagination"></nav>
+</main>
+<footer class="pied">Cours de L2 informatique — La récursivité. Exemples en Python 3, avec quelques comparaisons en C et en OCaml.</footer>
+<script src="js/main.js"></script>
+</body>
+</html>

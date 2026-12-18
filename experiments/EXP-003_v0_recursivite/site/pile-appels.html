@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2. La pile d'appels — La récursivité</title>
+<link rel="stylesheet" href="css/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-toggle" class="btn-icone" aria-label="Ouvrir le menu">☰</button>
+  <a href="index.html" class="logo"><span class="logo-icone">↻</span> La récursivité</a>
+  <span class="espace"></span>
+  <button id="theme-toggle" class="btn-icone" title="Thème clair / sombre" aria-label="Changer de thème">◐</button>
+</header>
+<nav id="sidebar" aria-label="Sommaire du cours"></nav>
+
+<main class="contenu">
+  <p class="fil">Chapitre 2</p>
+  <h1>Sous le capot : la pile d'appels</h1>
+  <p class="chapo">Comment une fonction peut-elle s'appeler elle-même sans « écraser » ses propres variables ?
+    La réponse tient en un mot : la <strong>pile d'appels</strong>. La comprendre, c'est comprendre l'ordre d'exécution,
+    le coût mémoire et les plantages des programmes récursifs.</p>
+
+  <h2>Ce qui se passe lors d'un appel de fonction</h2>
+  <p>Quand un programme appelle une fonction, l'environnement d'exécution (l'interpréteur Python, ou le code machine
+    produit par le compilateur C) réserve une zone mémoire propre à <strong>cet appel</strong>. On l'appelle
+    <strong>cadre d'appel</strong> (<em>stack frame</em>) ou <strong>enregistrement d'activation</strong>. Il contient :</p>
+  <ul>
+    <li>les <strong>paramètres</strong> de l'appel (ici, la valeur de <code>n</code>) ;</li>
+    <li>les <strong>variables locales</strong> ;</li>
+    <li>l'<strong>adresse de retour</strong> : l'endroit où reprendre l'exécution chez l'appelant une fois l'appel terminé ;</li>
+    <li>de quoi stocker les <strong>calculs intermédiaires</strong> et la valeur renvoyée.</li>
+  </ul>
+  <p>Ces cadres sont rangés dans une <strong>pile</strong> (structure « dernier entré, premier sorti », LIFO) :</p>
+  <ul>
+    <li>un <strong>appel</strong> <em>empile</em> un nouveau cadre au sommet ;</li>
+    <li>seul le cadre du <strong>sommet</strong> est actif : c'est celui de la fonction en cours d'exécution ;</li>
+    <li>un <strong>retour</strong> (<code>return</code>) <em>dépile</em> le cadre du sommet et transmet la valeur renvoyée
+      au cadre situé juste en dessous, qui reprend son exécution là où il s'était arrêté.</li>
+  </ul>
+
+  <div class="encadre retenir">
+    <span class="titre-encadre">L'idée clé</span>
+    <p>Il n'y a pas <em>une</em> variable <code>n</code>, mais <strong>autant de variables <code>n</code> que d'appels en
+      cours</strong>, chacune dans son propre cadre. Lorsque <code>fact(3)</code> appelle <code>fact(2)</code>, le
+      <code>n</code> qui vaut 3 n'est pas modifié : il attend, intact, dans le cadre de <code>fact(3)</code>.</p>
+  </div>
+  <p>Rien de tout cela n'est propre à la récursivité : c'est exactement le même mécanisme lorsque <code>main</code>
+    appelle <code>f</code> qui appelle <code>g</code>. Une fonction récursive est simplement une fonction dont plusieurs
+    appels sont en cours en même temps.</p>
+
+  <h2>Visualisation pas à pas</h2>
+  <p>Choisissez une valeur de <code>n</code>, puis avancez étape par étape. Avant chaque clic, essayez de prédire
+    ce qui va se passer.</p>
+
+  <div class="widget" id="widget-pile">
+    <p class="widget-titre">La pile d'appels de <code>fact(n)</code></p>
+    <div class="controles">
+      <label>n = <select id="pile-n">
+        <option>0</option><option>1</option><option>2</option><option selected>3</option>
+        <option>4</option><option>5</option><option>6</option></select></label>
+      <button class="btn" id="pile-debut" title="Recommencer">⏮ Début</button>
+      <button class="btn" id="pile-prec">◀ Précédent</button>
+      <button class="btn primaire" id="pile-suiv">Suivant ▶</button>
+      <button class="btn" id="pile-auto">⏵ Lecture auto</button>
+      <span class="stat" id="pile-compteur"></span>
+    </div>
+    <div class="pile-grille">
+      <div>
+        <div class="pile-etiquette">Code exécuté (la ligne surlignée est en cours)</div>
+        <div class="pile-code" id="pile-code"></div>
+      </div>
+      <div>
+        <div class="pile-etiquette">Pile d'appels (sommet en haut)</div>
+        <div class="pile-cadres" id="pile-cadres"></div>
+        <div class="pile-legende">▲ croissance de la pile — base : programme principal</div>
+      </div>
+    </div>
+    <div class="message-widget" id="pile-message"></div>
+  </div>
+
+  <h2>Descente et remontée</h2>
+  <p>On peut rendre la pile visible dans un programme en ajoutant un paramètre <code>profondeur</code> qui sert
+    uniquement à indenter l'affichage. C'est une technique de <strong>débogage</strong> très utile pour comprendre une
+    fonction récursive qui ne se comporte pas comme prévu.</p>
+<pre><code class="lang-python">
+def fact_trace(n, profondeur=0):
+    indent = "│ " * profondeur              # une barre par niveau d'appel
+    print(f"{indent}fact({n})")             # affiché à la DESCENTE
+    if n == 0:
+        res = 1
+    else:
+        res = n * fact_trace(n - 1, profondeur + 1)
+    print(f"{indent}→ {res}")               # affiché à la REMONTÉE
+    return res
+
+fact_trace(3)
+</code></pre>
+<pre class="sortie">fact(3)
+│ fact(2)
+│ │ fact(1)
+│ │ │ fact(0)
+│ │ │ → 1
+│ │ → 1
+│ → 2
+→ 6</pre>
+  <p>Chaque niveau d'indentation correspond à un cadre dans la pile. Les lignes <code>fact(…)</code> sont produites
+    pendant la <strong>descente</strong> (les appels s'empilent), les lignes <code>→ …</code> pendant la
+    <strong>remontée</strong> (les cadres se dépilent, du plus récent au plus ancien).</p>
+
+  <h3>Avant ou après l'appel : l'ordre compte</h3>
+  <p>Une conséquence directe : une instruction placée <strong>avant</strong> l'appel récursif est exécutée pendant la
+    descente, une instruction placée <strong>après</strong> est exécutée pendant la remontée, donc dans l'ordre inverse.</p>
+  <div class="deux-colonnes">
+    <div>
+<pre><code class="lang-python">
+def avant(n):
+    if n == 0:
+        return
+    print(n)        # avant l'appel
+    avant(n - 1)
+
+avant(3)
+</code></pre>
+<pre class="sortie">3
+2
+1</pre>
+    </div>
+    <div>
+<pre><code class="lang-python">
+def apres(n):
+    if n == 0:
+        return
+    apres(n - 1)
+    print(n)        # après l'appel
+
+apres(3)
+</code></pre>
+<pre class="sortie">1
+2
+3</pre>
+    </div>
+  </div>
+  <p>Dans <code>apres(3)</code>, le <code>print(3)</code> ne peut s'exécuter qu'une fois <code>apres(2)</code>
+    <em>entièrement</em> terminé, ce qui inclut l'affichage de 1 et de 2. Cette propriété est très pratique :
+    par exemple pour afficher une chaîne à l'envers, sans construire de nouvelle chaîne.</p>
+<pre><code class="lang-python">
+def afficher_envers(s, i=0):
+    """Affiche les caractères de s à partir de l'indice i, en ordre inverse."""
+    if i == len(s):                  # plus aucun caractère à traiter
+        return
+    afficher_envers(s, i + 1)        # d'abord la fin de la chaîne...
+    print(s[i], end="")              # ... puis le caractère courant
+
+afficher_envers("radar!")            # affiche : !radar
+</code></pre>
+
+  <div class="encadre astuce">
+    <span class="titre-encadre">Petit défi</span>
+    <p>Qu'affiche <code>c(3)</code> ? Répondez avant d'ouvrir la solution.</p>
+<pre><code class="lang-python">
+def c(n):
+    if n == 0:
+        print("*")
+        return
+    print(n)
+    c(n - 1)
+    print(n)
+</code></pre>
+    <details class="reponse"><summary>Solution</summary><div class="details-corps">
+      <p><code>3 2 1 * 1 2 3</code> (un par ligne) : les premiers <code>print(n)</code> sont exécutés à la descente,
+        l'étoile au cas de base, les seconds <code>print(n)</code> à la remontée.</p>
+    </div></details>
+  </div>
+
+  <h2>La pile a une taille limitée</h2>
+  <p>La pile d'appels occupe une zone mémoire de taille <strong>fixée</strong> et assez petite : typiquement 8 Mo par
+    défaut sous Linux (commande <code>ulimit -s</code>), 1 Mo sous Windows. Chaque appel en cours y occupe un cadre ;
+    une récursion trop profonde finit donc par la remplir : c'est le <strong>débordement de pile</strong>
+    (<em>stack overflow</em>).</p>
+
+  <div class="deux-colonnes">
+    <div>
+      <h4>En Python</h4>
+<pre><code class="lang-python">
+import sys
+print(sys.getrecursionlimit())   # 1000 par défaut
+
+def somme_rec(n):
+    if n == 0:
+        return 0
+    return somme_rec(n - 1) + n
+
+somme_rec(500)       # OK : 125250
+somme_rec(100_000)   # RecursionError
+</code></pre>
+      <p>Python protège le programme par un compteur de profondeur. On peut l'augmenter avec
+        <code>sys.setrecursionlimit</code>, mais au-delà de quelques dizaines de milliers, c'est l'interpréteur lui-même qui
+        risque de planter : ce n'est pas une solution.</p>
+    </div>
+    <div>
+      <h4>En C</h4>
+<pre><code class="lang-c">
+#include &lt;stdio.h&gt;
+
+long somme_rec(long n) {
+    if (n == 0)
+        return 0;
+    return somme_rec(n - 1) + n;
+}
+
+int main(void) {
+    printf("%ld\n", somme_rec(1000));      // OK
+    printf("%ld\n", somme_rec(100000000)); // plantage
+    return 0;
+}
+</code></pre>
+      <p>Pas de garde-fou : la pile déborde et le système tue le programme
+        (<code>Segmentation fault</code>). Le seuil dépend de la taille des cadres et des options de compilation
+        (avec <code>-O2</code>, le compilateur peut même transformer cette fonction en boucle).</p>
+    </div>
+  </div>
+
+  <div class="encadre retenir">
+    <span class="titre-encadre">Coût mémoire d'une fonction récursive</span>
+    <p>La mémoire utilisée par la pile est proportionnelle à la <strong>profondeur maximale de récursion</strong>
+      (le nombre maximal d'appels simultanément en cours), et non au nombre total d'appels.
+      <code>fact(n)</code> et <code>somme_rec(n)</code> utilisent donc un espace en <span class="math">Θ(n)</span>,
+      là où leurs versions itératives se contentent de <span class="math">Θ(1)</span>.</p>
+    <p>Une récursion de profondeur <span class="math">n</span> est donc à éviter quand <span class="math">n</span> peut être
+      grand (parcourir une liste d'un million d'éléments élément par élément, par exemple). En revanche, une récursion de
+      profondeur <span class="math">log<sub>2</sub> n</span> (dichotomie, tri fusion) ne pose aucun problème :
+      <span class="math">log<sub>2</sub>(10<sup>9</sup>) ≈ 30</span>.</p>
+  </div>
+
+  <h2>Récapitulatif</h2>
+  <ul>
+    <li>Chaque appel possède son propre cadre (paramètres, variables locales, adresse de retour).</li>
+    <li>Les cadres sont gérés en pile : le dernier appel commencé est le premier terminé.</li>
+    <li>Ce qui précède l'appel récursif s'exécute à la descente, ce qui le suit à la remontée (en ordre inverse).</li>
+    <li>La profondeur de récursion est limitée ; l'espace mémoire consommé est proportionnel à cette profondeur.</li>
+  </ul>
+
+  <nav id="pagination"></nav>
+</main>
+<footer class="pied">Cours de L2 informatique — La récursivité. Exemples en Python 3, avec quelques comparaisons en C et en OCaml.</footer>
+<script src="js/main.js"></script>
+<script src="js/pile.js"></script>
+</body>
+</html>

@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercices corrigés — La récursivité</title>
+<link rel="stylesheet" href="css/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-toggle" class="btn-icone" aria-label="Ouvrir le menu">☰</button>
+  <a href="index.html" class="logo"><span class="logo-icone">↻</span> La récursivité</a>
+  <span class="espace"></span>
+  <button id="theme-toggle" class="btn-icone" title="Thème clair / sombre" aria-label="Changer de thème">◐</button>
+</header>
+<nav id="sidebar" aria-label="Sommaire du cours"></nav>
+
+<main class="contenu">
+  <p class="fil">S'entraîner</p>
+  <h1>Exercices corrigés</h1>
+  <p class="chapo">Seize exercices de difficulté progressive. Pour chacun : cherchez d'abord seuls (au brouillon, puis sur
+    machine), ouvrez l'indice si vous êtes bloqués, et seulement ensuite la correction.</p>
+
+  <div class="encadre info">
+    <span class="titre-encadre">Méthode conseillée</span>
+    <p>Pour chaque fonction récursive demandée, écrivez explicitement : la <strong>taille</strong> qui diminue, le ou les
+      <strong>cas de base</strong>, la <strong>réduction</strong>, puis le code. Testez sur les cas limites
+      (liste vide, <code>n = 0</code>, un seul élément…).</p>
+  </div>
+
+  <div class="filtres" id="filtres">
+    <button class="btn actif" data-niveau="tous">Tous</button>
+    <button class="btn" data-niveau="1">★ Facile</button>
+    <button class="btn" data-niveau="2">★★ Intermédiaire</button>
+    <button class="btn" data-niveau="3">★★★ Avancé</button>
+    <button class="btn" id="tout-deplier">Afficher toutes les corrections</button>
+  </div>
+
+  <!-- ======================================================= -->
+  <h2>Niveau 1 : s'échauffer</h2>
+
+  <article class="exercice" data-niveau="1" id="ex1">
+    <h3>Exercice 1 — Somme des chiffres <span class="niveau niveau-1">★ Facile</span><span class="theme-exo">chap. 1 et 3</span></h3>
+    <p>Écrire une fonction récursive <code>somme_chiffres(n)</code> qui renvoie la somme des chiffres de l'écriture
+      décimale de l'entier naturel <code>n</code>. Par exemple <code>somme_chiffres(2024)</code> vaut 8.</p>
+    <p>Donner un variant, puis le nombre d'appels en fonction de <code>n</code>.</p>
+    <details class="indice"><summary>Indice</summary><div class="details-corps">
+      <p><code>n % 10</code> est le dernier chiffre de <code>n</code> ; <code>n // 10</code> est le nombre obtenu en le
+        supprimant. Quels nombres ont une somme des chiffres évidente ?</p>
+    </div></details>
+    <details class="correction"><summary>Correction</summary><div class="details-corps">
+<pre><code class="lang-python">
+def somme_chiffres(n):
+    """Somme des chiffres de l'entier naturel n."""
+    if n &lt; 10:                                 # un seul chiffre
+        return n
+    return n % 10 + somme_chiffres(n // 10)    # dernier chiffre + somme des autres
+
+assert somme_chiffres(2024) == 8
+assert somme_chiffres(0) == 0
+</code></pre>
+      <p><strong>Variant :</strong> <code>n</code> lui-même. Dans le cas récursif, <span class="math">n ≥ 10</span> donc
+        <span class="math">⌊n/10⌋ &lt; n</span>.</p>
+      <p><strong>Nombre d'appels :</strong> autant que de chiffres, soit <span class="math">⌊log<sub>10</sub> n⌋ + 1</span>
+        pour <span class="math">n ≥ 1</span>. La complexité est donc <span class="math">Θ(log n)</span> — ou, ce qui revient
+        au même, linéaire en la <em>taille</em> de l'écriture de <code>n</code>.</p>
+      <p><em>Remarque :</em> le cas de base <code>n == 0</code> (avec renvoi de 0) fonctionnerait aussi, au prix d'un appel
+        supplémentaire.</p>
+    </div></details>
+  </article>
+
+  <article class="exercice" data-niveau="1" id="ex2">
+    <h3>Exercice 2 — Compter les occurrences <span class="niveau niveau-1">★ Facile</span><span class="theme-exo">chap. 3</span></h3>
+    <p>Écrire une fonction récursive <code>compter(x, L)</code> qui renvoie le nombre d'occurrences de <code>x</code> dans
+      la liste <code>L</code>, <strong>sans utiliser de tranche</strong> (<code>L[1:]</code>) ni de boucle.</p>
+    <details class="indice"><summary>Indice</summary><div class="details-corps">
+      <p>Ajoutez un paramètre <code>i</code> (avec valeur par défaut 0) : la fonction compte les occurrences dans la
+        portion <code>L[i:]</code>. Quand cette portion est-elle vide ?</p>
+    </div></details>
+    <details class="correction"><summary>Correction</summary><div class="details-corps">
+<pre><code class="lang-python">
+def compter(x, L, i=0):
+    """Nombre d'occurrences de x dans L[i:]."""
+    if i == len(L):                    # portion vide : aucune occurrence
+        return 0
+    reste = compter(x, L, i + 1)       # acte de foi : occurrences dans L[i+1:]
+    if L[i] == x:
+        return 1 + reste
+    return reste
+
+assert compter(3, [3, 1, 3, 3, 2]) == 3
+assert compter(7, []) == 0
+</code></pre>
+      <p>Variant : <code>len(L) - i</code>. Il y a <span class="math">n + 1</span> appels pour une liste de longueur
+        <span class="math">n</span> : temps <span class="math">Θ(n)</span>, pile de profondeur <span class="math">n + 1</span>.</p>
+      <p>La version avec tranches (<code>compter(x, L[1:])</code>) serait correcte mais en <span class="math">Θ(n²)</span>,
+        à cause des copies (voir chapitre 5).</p>
+    </div></details>
+  </article>
+
+  <article class="exercice" data-niveau="1" id="ex3">
+    <h3>Exercice 3 — Prédire un affichage <span class="niveau niveau-1">★ Facile</span><span class="theme-exo">chap. 2</span></h3>
+<pre><code class="lang-python">
+def mystere(n):
+    if n > 0:
+        mystere(n - 1)
+        print(n, end=" ")
+        mystere(n - 1)
+</code></pre>
+    <ol>
+      <li>Qu'affichent <code>mystere(1)</code>, <code>mystere(2)</code> et <code>mystere(3)</code> ?</li>
+      <li>Combien de nombres <code>mystere(n)</code> affiche-t-il ?</li>
+      <li>Où avez-vous déjà vu la suite affichée par <code>mystere(3)</code> ?</li>
+    </ol>
+    <details class="indice"><summary>Indice</summary><div class="details-corps">
+      <p>Notez <span class="math">M(n)</span> la suite affichée. Alors <span class="math">M(n)</span> = <span class="math">M(n−1)</span>,
+        puis <span class="math">n</span>, puis <span class="math">M(n−1)</span>.</p>
+    </div></details>
+    <details class="correction"><summary>Correction</summary><div class="details-corps">
+      <ol>
+        <li><code>mystere(1)</code> : <code>1</code> — <code>mystere(2)</code> : <code>1 2 1</code> —
+          <code>mystere(3)</code> : <code>1 2 1 3 1 2 1</code>.</li>
+        <li>Soit <span class="math">A(n)</span> ce nombre : <span class="math">A(0) = 0</span> et
+          <span class="math">A(n) = 2A(n−1) + 1</span>, d'où <span class="math">A(n) = 2<sup>n</sup> − 1</span>.</li>
+        <li>C'est la suite des <strong>numéros des disques déplacés</strong> dans les tours de Hanoï à 3 disques : la
+          structure récursive est exactement la même (<span class="math">n − 1</span> disques, le grand,
+          <span class="math">n − 1</span> disques). C'est aussi la « règle graduée » : la position du bit qui change
+          quand on compte en binaire de 1 à 7.</li>
+      </ol>
+    </div></details>
+  </article>
+
+  <article class="exercice" data-niveau="1" id="ex4">
+    <h3>Exercice 4 — Inverser une chaîne <span class="niveau niveau-1">★ Facile</span><span class="theme-exo">chap. 3 et 5</span></h3>
+    <p>Écrire une fonction récursive <code>inverser(s)</code> qui renvoie la chaîne <code>s</code> écrite à l'envers
+      (<code>inverser("recursif")</code> vaut <code>"fisrucer"</code>). Quelle est sa complexité ?</p>
+    <details class="indice"><summary>Indice</summary><div class="details-corps">
+      <p>L'inverse de <code>s</code>, c'est l'inverse de <code>s[1:]</code> suivi du premier caractère.</p>
+    </div></details>
+    <details class="correction"><summary>Correction</summary><div class="details-corps">
+<pre><code class="lang-python">
+def inverser(s):
+    if s == "":                         # la chaîne vide est sa propre inverse
+        return ""
+    return inverser(s[1:]) + s[0]       # inverse de la fin, puis le premier caractère
+
+assert inverser("recursif") == "fisrucer"
+assert inverser("") == ""
+</code></pre>
+      <p><strong>Complexité :</strong> chaque appel crée la tranche <code>s[1:]</code> (copie de taille
+        <span class="math">n − 1</span>) et une concaténation (taille <span class="math">n</span>) : on obtient
+        <span class="math">T(n) = T(n−1) + Θ(n)</span>, soit <span class="math">Θ(n²)</span>. Pour de longues chaînes,
+        <code>s[::-1]</code> ou <code>"".join(reversed(s))</code> font le travail en <span class="math">Θ(n)</span>.
+        L'intérêt de l'exercice est la forme du raisonnement, pas l'efficacité.</p>
+    </div></details>
+  </article>
+
+  <article class="exercice" data-niveau="1" id="ex5">
+    <h3>Exercice 5 — Écriture binaire <span class="niveau niveau-1">★ Facile</span><span class="theme-exo">chap. 2 et 3</span></h3>
+    <ol>
+      <li>Écrire une fonction récursive <code>binaire(n)</code> qui renvoie l'écriture en base 2 de l'entier naturel
+        <code>n</code>, sous forme de chaîne (<code>binaire(13)</code> vaut <code>"1101"</code>).</li>
+      <li>La généraliser en <code>en_base(n, b)</code> pour toute base <span class="math">2 ≤ b ≤ 16</span>.</li>
+    </ol>
+    <details class="indice"><summary>Indice</summary><div class="details-corps">
+      <p>Le dernier chiffre binaire de <code>n</code> est <code>n % 2</code> ; les autres chiffres forment l'écriture de
+        <code>n // 2</code>. Le dernier chiffre doit être placé… à la fin : après l'appel récursif.</p>
+    </div></details>
+    <details class="correction"><summary>Correction</summary><div class="details-corps">
+<pre><code class="lang-python">
+def binaire(n):
+    if n &lt; 2:                                  # "0" ou "1" : un seul chiffre
+        return str(n)
+    return binaire(n // 2) + str(n % 2)        # les autres chiffres, PUIS le dernier
+
+CHIFFRES = "0123456789ABCDEF"
+
+def en_base(n, b):
+    """Écriture de l'entier naturel n en base b (2 &lt;= b &lt;= 16)."""
+    if n &lt; b:
+        return CHIFFRES[n]
+    return en_base(n // b, b) + CHIFFRES[n % b]
+
+assert binaire(13) == "1101"
+assert binaire(0) == "0"
+assert en_base(255, 16) == "FF"
+</code></pre>
+      <p>Version itérative, on obtiendrait les chiffres <em>de droite à gauche</em> et il faudrait les retourner ; la
+        récursion les produit naturellement dans le bon ordre, car le chiffre courant est ajouté
+        <strong>à la remontée</strong>. Nombre d'appels : nombre de chiffres, soit <span class="math">Θ(log n)</span>.</p>
+    </div></details>
+  </article>
+
+  <!-- ======================================================= -->
+  <h2>Niveau 2 : consolider</h2>
+
+  <article class="exercice" data-niveau="2" id="ex6">
+    <h3>Exercice 6 — Algorithme d'Euclide <span class="niveau niveau-2">★★ Intermédiaire</span><span class="theme-exo">chap. 3 et 4</span></h3>
+    <p>On rappelle que pour <span class="math">b &gt; 0</span>, <span class="math">pgcd(a, b) = pgcd(b, a mod b)</span>, et
+      que <span class="math">pgcd(a, 0) = a</span>.</p>
+    <ol>
+      <li>Écrire <code>pgcd(a, b)</code> récursivement pour des entiers naturels.</li>
+      <li>Prouver sa terminaison.</li>
+      <li>Détailler les appels effectués par <code>pgcd(21, 13)</code>. Que remarquez-vous ?</li>
+      <li>La fonction est-elle récursive terminale ? En déduire une version itérative.</li>
+    </ol>
+    <details class="indice"><summary>Indice</summary><div class="details-corps">
+      <p>Pour la terminaison, regardez le second argument. Pour la question 3, les nombres obtenus vous rappelleront une
+        suite célèbre.</p>
+    </div></details>
+    <details class="correction"><summary>Correction</summary><div class="details-corps">
+<pre><code class="lang-python">
+def pgcd(a, b):
+    if b == 0:
+        return a
+    return pgcd(b, a % b)       # appel terminal
+
+def pgcd_iter(a, b):
+    while b != 0:
+        a, b = b, a % b         # affectation simultanée indispensable
+    return a
+</code></pre>
+      <ol>
+        <li>Voir ci-dessus.</li>
+        <li><strong>Variant :</strong> <code>b</code>. C'est un entier naturel et, dans le cas récursif, le nouvel argument
+          <span class="math">a mod b</span> vérifie <span class="math">0 ≤ a mod b &lt; b</span>.</li>
+        <li><code>pgcd(21, 13)</code> → <code>pgcd(13, 8)</code> → <code>pgcd(8, 5)</code> → <code>pgcd(5, 3)</code>
+          → <code>pgcd(3, 2)</code> → <code>pgcd(2, 1)</code> → <code>pgcd(1, 0)</code> → renvoie 1. Ce sont des
+          <strong>nombres de Fibonacci consécutifs</strong> : c'est le pire cas de l'algorithme (théorème de Lamé). Le
+          nombre d'appels reste néanmoins en <span class="math">O(log min(a, b))</span>.</li>
+        <li>Oui : le résultat de l'appel récursif est renvoyé tel quel. Le cas de base devient la condition d'arrêt de la
+          boucle, l'appel devient la mise à jour <code>a, b = b, a % b</code>.</li>
+      </ol>
+    </div></details>
+  </article>
+
+  <article class="exercice" data-niveau="2" id="ex7">
+    <h3>Exercice 7 — Maximum par diviser pour régner <span class="niveau niveau-2">★★ Intermédiaire</span><span class="theme-exo">chap. 5 et 6</span></h3>
+    <ol>
+      <li>Écrire <code>max_dpr(L, g, d)</code> qui renvoie le maximum de la portion <strong>non vide</strong>
+        <code>L[g:d]</code> en la coupant en deux moitiés.</li>
+      <li>Établir l'équation de récurrence du nombre d'appels et la résoudre.</li>
+      <li>Comparer avec la fonction <code>maximum</code> du chapitre 3 : même complexité en temps ? Et en espace ?
+        Laquelle peut traiter une liste d'un million d'éléments en Python ?</li>
+    </ol>
+    <details class="indice"><summary>Indice</summary><div class="details-corps">
+      <p>Le cas de base est une portion d'un seul élément (<code>d - g == 1</code>). Pour l'espace, pensez à la
+        <em>profondeur</em> de la récursion.</p>
+    </div></details>
+    <details class="correction"><summary>Correction</summary><div class="details-corps">
+<pre><code class="lang-python">
+def max_dpr(L, g=0, d=None):
+    """Maximum de la portion non vide L[g:d]."""
+    if d is None:
+        d = len(L)
+    if d - g == 1:                     # un seul élément
+        return L[g]
+    m = (g + d) // 2                   # g &lt; m &lt; d : les deux moitiés sont non vides
+    return max(max_dpr(L, g, m), max_dpr(L, m, d))
+
+import random
+L = [random.randint(0, 10**9) for _ in range(1_000_000)]
+assert max_dpr(L) == max(L)            # aucun souci de profondeur
+</code></pre>
+      <ol>
+        <li>Voir ci-dessus. Comme <span class="math">d − g ≥ 2</span> dans le cas récursif, on a bien
+          <span class="math">g &lt; m &lt; d</span>.</li>
+        <li><span class="math">A(1) = 1</span> et <span class="math">A(n) = 1 + A(⌊n/2⌋) + A(⌈n/2⌉)</span>.
+          L'arbre des appels est un arbre binaire à <span class="math">n</span> feuilles (une par élément), donc à
+          <span class="math">n − 1</span> nœuds internes : <span class="math">A(n) = 2n − 1</span>, soit <span class="math">Θ(n)</span>
+          (c'est le cas <span class="math">T(n) = 2T(n/2) + O(1)</span> du chapitre 5).</li>
+        <li>Même temps <span class="math">Θ(n)</span>. Mais la profondeur de <code>maximum</code> est
+          <span class="math">n</span>, celle de <code>max_dpr</code> est <span class="math">⌈log<sub>2</sub> n⌉ + 1</span>
+          (21 pour un million). <code>maximum</code> provoque une <code>RecursionError</code> au-delà d'environ 1000
+          éléments ; <code>max_dpr</code> n'a aucun problème.</li>
+      </ol>
+    </div></details>
+  </article>
+
+  <article class="exercice" data-niveau="2" id="ex8">
+    <h3>Exercice 8 — Accumulateurs et récursivité terminale <span class="niveau niveau-2">★★ Intermédiaire</span><span class="theme-exo">chap. 4 et 6</span></h3>
+    <ol>
+      <li>Écrire une version récursive <strong>terminale</strong> <code>somme_acc(L, i, acc)</code> de la somme des
+        éléments d'une liste, puis la transformer mécaniquement en boucle.</li>
+      <li>Avec la classe <code>Cellule</code> du chapitre 6, écrire une fonction récursive terminale
+        <code>renverser(liste)</code> qui renvoie une <em>nouvelle</em> liste chaînée contenant les éléments dans l'ordre
+        inverse, en temps linéaire.</li>
+    </ol>
+    <details class="indice"><summary>Indice</summary><div class="details-corps">
+      <p>Pour la question 2, l'accumulateur est lui-même une liste chaînée : la liste des éléments déjà rencontrés, en ordre
+        inverse. Ajouter un élément <strong>en tête</strong> d'une liste chaînée coûte <span class="math">O(1)</span>.</p>
+    </div></details>
+    <details class="correction"><summary>Correction</summary><div class="details-corps">
+<pre><code class="lang-python">
+def somme_acc(L, i=0, acc=0):
+    """Invariant : acc = L[0] + ... + L[i-1]."""
+    if i == len(L):
+        return acc
+    return somme_acc(L, i + 1, acc + L[i])     # appel terminal
+
+def somme_boucle(L):
+    i, acc = 0, 0
+    while i != len(L):                         # négation du cas de base
+        i, acc = i + 1, acc + L[i]             # mise à jour simultanée des paramètres
+    return acc
+
+
+class Cellule:
+    def __init__(self, valeur, suivante=None):
+        self.valeur = valeur
+        self.suivante = suivante
+
+def renverser(liste, acc=None):
+    """Invariant : acc contient, à l'envers, les éléments déjà parcourus."""
+    if liste is None:
+        return acc
+    return renverser(liste.suivante, Cellule(liste.valeur, acc))   # ajout en tête : O(1)
+</code></pre>
+      <p>Trace de <code>renverser</code> sur <code>1 → 2 → 3</code> :</p>
+      <div class="trace">
+        <div>renverser(1→2→3, vide)</div>
+        <div>= renverser(2→3, 1)</div>
+        <div>= renverser(3, 2→1)</div>
+        <div>= renverser(vide, 3→2→1)</div>
+        <div>= 3→2→1</div>
+      </div>
+      <p>Une version non terminale « naturelle » (<code>renverser(queue)</code> puis <code>ajouter_fin</code> de la tête)
+        coûterait <span class="math">Θ(n²)</span>, car chaque ajout en fin parcourt toute la liste. L'accumulateur
+        rend ici la fonction à la fois terminale <strong>et</strong> plus efficace.</p>
+    </div></details>
+  </article>
+
+  <article class="exercice" data-niveau="2" id="ex9">
+    <h3>Exercice 9 — Listes imbriquées <span class="niveau niveau-2">★★ Intermédiaire</span><span class="theme-exo">chap. 4</span></h3>
+    <p>Une <em>liste imbriquée</em> contient des nombres et/ou des listes imbriquées, par exemple
+      <code>[1, [2, [3, [4]], 5], [], 6]</code>.</p>
+    <ol>
+      <li>Écrire <code>aplatir(L)</code> qui renvoie la liste de tous les nombres, dans l'ordre :
+        <code>[1, 2, 3, 4, 5, 6]</code>.</li>
+      <li>Écrire <code>profondeur(L)</code> qui renvoie le niveau d'imbrication maximal : 1 pour <code>[1, 2]</code> ou
+        <code>[]</code>, 2 pour <code>[1, [2]]</code>, 4 pour l'exemple ci-dessus.</li>
+    </ol>
+    <details class="indice"><summary>Indice</summary><div class="details-corps">
+      <p>On peut mélanger boucle et récursion : on parcourt les éléments avec une boucle, et on fait un appel récursif
+        sur ceux qui sont des listes (<code>isinstance(x, list)</code>). Le cas de base est implicite : une liste sans
+        sous-liste ne déclenche aucun appel.</p>
+    </div></details>
+    <details class="correction"><summary>Correction</summary><div class="details-corps">
+<pre><code class="lang-python">
+def aplatir(L):
+    res = []
+    for x in L:
+        if isinstance(x, list):
+            res.extend(aplatir(x))     # acte de foi : aplatir(x) est la liste des nombres de x
+        else:
+            res.append(x)
+    return res
+
+def profondeur(L):
+    p = 0                              # profondeur maximale des sous-listes
+    for x in L:
+        if isinstance(x, list):
+            p = max(p, profondeur(x))
+    return 1 + p
+
+L = [1, [2, [3, [4]], 5], [], 6]
+assert aplatir(L) == [1, 2, 3, 4, 5, 6]
+assert profondeur(L) == 4
+assert profondeur([]) == 1
+</code></pre>
+      <p>Il n'y a pas de <code>if</code> de cas de base : la récursion s'arrête d'elle-même sur les listes qui ne
+        contiennent pas de sous-liste. Le variant est la profondeur d'imbrication, qui diminue de 1 à chaque appel.</p>
+    </div></details>
+  </article>
+
+  <article class="exercice" data-niveau="2" id="ex10">
+    <h3>Exercice 10 — Coefficients binomiaux <span class="niveau niveau-2">★★ Intermédiaire</span><span class="theme-exo">chap. 5</span></h3>
+    <p>La formule de Pascal donne, pour <span class="math">0 &lt; k &lt; n</span> :
+      <span class="math">C(n, k) = C(n−1, k−1) + C(n−1, k)</span>, avec <span class="math">C(n, 0) = C(n, n) = 1</span>.</p>
+    <ol>
+      <li>Écrire <code>binom(n, k)</code> récursivement.</li>
+      <li>Montrer que le calcul de <code>binom(n, k)</code> effectue <span class="math">2·C(n, k) − 1</span> appels.
+        Combien pour <code>binom(30, 15)</code> = 155 117 520 ?</li>
+      <li>Proposer une version mémoïsée et donner sa complexité.</li>
+    </ol>
+    <details class="indice"><summary>Indice</summary><div class="details-corps">
+      <p>Chaque feuille de l'arbre des appels renvoie 1, et la valeur d'un nœud est la somme de celles de ses enfants.
+        Combien y a-t-il de feuilles ? Dans un arbre où chaque nœud interne a exactement deux enfants, combien de nœuds
+        internes pour <span class="math">f</span> feuilles ?</p>
+    </div></details>
+    <details class="correction"><summary>Correction</summary><div class="details-corps">
+<pre><code class="lang-python">
+def binom(n, k):
+    """C(n, k) pour 0 &lt;= k &lt;= n."""
+    if k == 0 or k == n:
+        return 1
+    return binom(n - 1, k - 1) + binom(n - 1, k)
+
+from functools import cache
+
+@cache
+def binom_memo(n, k):
+    if k == 0 or k == n:
+        return 1
+    return binom_memo(n - 1, k - 1) + binom_memo(n - 1, k)
+
+print(binom_memo(30, 15))     # 155117520, instantané
+print(binom_memo(200, 100))   # un entier de 59 chiffres, instantané
+</code></pre>
+      <ol>
+        <li>Voir ci-dessus. Variant : <span class="math">n</span>. La précondition <span class="math">0 ≤ k ≤ n</span> est
+          préservée : si <span class="math">0 &lt; k &lt; n</span>, alors <span class="math">0 ≤ k − 1 ≤ n − 1</span> et
+          <span class="math">0 ≤ k ≤ n − 1</span>.</li>
+        <li>Les feuilles renvoient 1 et chaque nœud interne renvoie la somme de ses deux enfants : la valeur de la racine,
+          <span class="math">C(n, k)</span>, est donc le nombre de feuilles. Un arbre binaire « strict » à
+          <span class="math">f</span> feuilles a <span class="math">f − 1</span> nœuds internes, d'où
+          <span class="math">2C(n, k) − 1</span> appels. Pour <code>binom(30, 15)</code> : 310 235 039 appels, soit
+          plusieurs minutes en Python.</li>
+        <li>Avec mémoïsation, chaque couple <span class="math">(n', k')</span> n'est calculé qu'une fois. Les couples
+          atteints vérifient <span class="math">n' ≤ n</span> et <span class="math">k' ≤ k</span> : il y en a
+          <span class="math">O(n·k)</span>, d'où un temps <span class="math">O(n·k)</span> (en comptant les additions comme
+          élémentaires). C'est le triangle de Pascal calculé « à la demande ».</li>
+      </ol>
+    </div></details>
+  </article>
+
+  <article class="exercice" data-niveau="2" id="ex11">
+    <h3>Exercice 11 — Fonctions sur les arbres binaires <span class="niveau niveau-2">★★ Intermédiaire</span><span class="theme-exo">chap. 6</span></h3>
+    <p>Avec la classe <code>Noeud</code> du chapitre 6 :</p>
+    <ol>
+      <li>Écrire <code>nb_feuilles(a)</code> (une feuille est un nœud sans enfant).</li>
+      <li>Écrire <code>miroir(a)</code> qui renvoie un <em>nouvel</em> arbre, symétrique de <code>a</code>.</li>
+      <li>Un étudiant propose le test suivant pour vérifier qu'un arbre est un ABR. Trouver un contre-exemple, puis écrire une
+        version correcte.</li>
+    </ol>
+<pre><code class="lang-python">
+def est_abr_faux(a):
+    if a is None:
+        return True
+    if a.gauche is not None and a.gauche.valeur >= a.valeur:
+        return False
+    if a.droit is not None and a.droit.valeur &lt;= a.valeur:
+        return False
+    return est_abr_faux(a.gauche) and est_abr_faux(a.droit)
+</code></pre>
+    <details class="indice"><summary>Indice</summary><div class="details-corps">
+      <p>Question 3 : la propriété d'ABR porte sur <em>tous</em> les nœuds des sous-arbres, pas seulement sur les enfants
+        directs. Passez en paramètres l'intervalle <code>]mini, maxi[</code> dans lequel doivent se trouver les valeurs.</p>
+    </div></details>
+    <details class="correction"><summary>Correction</summary><div class="details-corps">
+<pre><code class="lang-python">
+def nb_feuilles(a):
+    if a is None:
+        return 0
+    if a.gauche is None and a.droit is None:     # une feuille
+        return 1
+    return nb_feuilles(a.gauche) + nb_feuilles(a.droit)
+
+def miroir(a):
+    if a is None:
+        return None
+    return Noeud(a.valeur, miroir(a.droit), miroir(a.gauche))   # on échange les sous-arbres
+
+def est_abr(a, mini=None, maxi=None):
+    """Vrai si a est un ABR dont toutes les valeurs sont dans ]mini, maxi[ (None : pas de borne)."""
+    if a is None:
+        return True
+    if mini is not None and a.valeur &lt;= mini:
+        return False
+    if maxi is not None and a.valeur >= maxi:
+        return False
+    return (est_abr(a.gauche, mini, a.valeur)     # à gauche : valeurs &lt; a.valeur
+            and est_abr(a.droit, a.valeur, maxi))  # à droite : valeurs > a.valeur
+</code></pre>
+      <p><strong>Contre-exemple</strong> pour <code>est_abr_faux</code> :</p>
+<pre class="sortie">    5
+   / \
+  3   8
+   \
+    7</pre>
+      <p>Chaque nœud est correctement placé par rapport à ses enfants directs, donc <code>est_abr_faux</code> renvoie
+        <code>True</code>. Pourtant 7 est dans le sous-arbre gauche de 5 alors que <span class="math">7 &gt; 5</span> :
+        une recherche de 7 partirait à droite et échouerait. <code>est_abr</code> détecte l'erreur : 7 doit être dans
+        <span class="math">]3, 5[</span>.</p>
+      <p>Les trois fonctions visitent chaque nœud une fois : <span class="math">Θ(n)</span>.</p>
+    </div></details>
+  </article>
+
+  <article class="exercice" data-niveau="2" id="ex12">
+    <h3>Exercice 12 — Le tri rapide <span class="niveau niveau-2">★★ Intermédiaire</span><span class="theme-exo">chap. 5 et 6</span></h3>
+    <p>Le <em>tri rapide</em> choisit un élément, le <strong>pivot</strong>, partitionne les autres éléments en « plus petits »
+      et « plus grands ou égaux », trie récursivement les deux parties et les concatène.</p>
+    <ol>
+      <li>Écrire <code>tri_rapide(L)</code> (on pourra utiliser des listes en compréhension) en prenant le premier élément
+        comme pivot.</li>
+      <li>Quelle est la complexité si le pivot coupe toujours la liste en deux moitiés ? Et si la liste est déjà triée ?</li>
+      <li>Que se passe-t-il en Python avec <code>tri_rapide(list(range(5000)))</code> ? Comment y remédier ?</li>
+    </ol>
+    <details class="indice"><summary>Indice</summary><div class="details-corps">
+      <p>Si la liste est triée et que le pivot est le premier élément, la partie « plus petits » est toujours vide…</p>
+    </div></details>
+    <details class="correction"><summary>Correction</summary><div class="details-corps">
+<pre><code class="lang-python">
+import random
+
+def tri_rapide(L):
+    if len(L) &lt;= 1:
+        return L
+    pivot = L[0]
+    petits = [x for x in L[1:] if x &lt; pivot]
+    grands = [x for x in L[1:] if x >= pivot]
+    return tri_rapide(petits) + [pivot] + tri_rapide(grands)
+
+def tri_rapide_alea(L):
+    if len(L) &lt;= 1:
+        return L
+    pivot = random.choice(L)                    # pivot aléatoire
+    petits = [x for x in L if x &lt; pivot]
+    egaux = [x for x in L if x == pivot]        # évite aussi le pire cas avec beaucoup de doublons
+    grands = [x for x in L if x > pivot]
+    return tri_rapide_alea(petits) + egaux + tri_rapide_alea(grands)
+</code></pre>
+      <ol>
+        <li>Voir ci-dessus. Variant : la longueur ; chaque partie a au plus <span class="math">n − 1</span> éléments, car le
+          pivot est retiré.</li>
+        <li>Cas équilibré : <span class="math">T(n) = 2T(n/2) + Θ(n) = Θ(n log n)</span>, comme le tri fusion.
+          Liste déjà triée : <code>petits</code> est toujours vide et <code>grands</code> a <span class="math">n − 1</span>
+          éléments : <span class="math">T(n) = T(n−1) + Θ(n) = Θ(n²)</span>.</li>
+        <li>La profondeur de récursion atteint 5000 : <code>RecursionError</code>. Avec un pivot <strong>aléatoire</strong>,
+          la complexité <em>en moyenne</em> est <span class="math">Θ(n log n)</span> quelle que soit l'entrée, et la
+          profondeur est en <span class="math">O(log n)</span> avec une très forte probabilité.</li>
+      </ol>
+    </div></details>
+  </article>
+
+  <!-- ======================================================= -->
+  <h2>Niveau 3 : approfondir</h2>
+
+  <article class="exercice" data-niveau="3" id="ex13">
+    <h3>Exercice 13 — Analyser des complexités <span class="niveau niveau-3">★★★ Avancé</span><span class="theme-exo">chap. 5</span></h3>
+    <p>Pour chaque fonction, écrire l'équation de récurrence du temps de calcul et la résoudre (<span class="math">n</span>
+      désigne l'argument entier ou la longueur de la liste).</p>
+<pre><code class="lang-python">
+def f(n):
+    if n &lt;= 1:
+        return 1
+    return f(n - 1) + f(n - 1)
+
+def g(n):
+    if n &lt;= 1:
+        return 0
+    s = 0
+    for i in range(n):
+        s += i
+    return s + g(n // 2)
+
+def h(L):
+    if len(L) &lt;= 1:
+        return sum(L)
+    m = len(L) // 2
+    return h(L[:m]) + h(L[m:])
+
+def k(n):
+    if n &lt;= 1:
+        return 1
+    return k(n // 2) + k(n // 2) + k(n // 2) + k(n // 2)
+</code></pre>
+    <details class="indice"><summary>Indice</summary><div class="details-corps">
+      <p>Pour <code>h</code>, n'oubliez pas le coût des tranches. Pour <code>g</code> et <code>k</code>, le théorème maître
+        s'applique ; pour <code>f</code>, déroulez.</p>
+    </div></details>
+    <details class="correction"><summary>Correction</summary><div class="details-corps">
+      <ul>
+        <li><strong><code>f</code></strong> : <span class="math">T(n) = 2T(n−1) + O(1)</span>, d'où
+          <span class="math">Θ(2<sup>n</sup>)</span> (arbre binaire complet de hauteur <span class="math">n</span>).
+          Elle calcule <span class="math">2<sup>n−1</sup></span> ; il suffisait d'écrire <code>2 * f(n - 1)</code> pour
+          un temps <span class="math">Θ(n)</span> : <strong>ne jamais faire deux fois le même appel</strong>.</li>
+        <li><strong><code>g</code></strong> : <span class="math">T(n) = T(n/2) + Θ(n)</span>. Théorème maître avec
+          <span class="math">a = 1, b = 2, d = 1</span> : <span class="math">d &gt; log<sub>2</sub> 1 = 0</span>, donc
+          <span class="math">Θ(n)</span>. Directement : <span class="math">n + n/2 + n/4 + … ≤ 2n</span>.</li>
+        <li><strong><code>h</code></strong> : les deux tranches coûtent <span class="math">Θ(n)</span> à créer :
+          <span class="math">T(n) = 2T(n/2) + Θ(n)</span>, soit <span class="math">Θ(n log n)</span>. Avec des indices,
+          on aurait <span class="math">T(n) = 2T(n/2) + O(1) = Θ(n)</span>.</li>
+        <li><strong><code>k</code></strong> : <span class="math">T(n) = 4T(n/2) + O(1)</span>. <span class="math">a = 4, b = 2, d = 0</span> :
+          <span class="math">d &lt; log<sub>2</sub> 4 = 2</span>, donc <span class="math">Θ(n<sup>2</sup>)</span>.
+          En stockant <code>k(n // 2)</code> dans une variable : <span class="math">T(n) = T(n/2) + O(1) = Θ(log n)</span>.</li>
+      </ul>
+    </div></details>
+  </article>
+
+  <article class="exercice" data-niveau="3" id="ex14">
+    <h3>Exercice 14 — Sous-ensembles de somme donnée <span class="niveau niveau-3">★★★ Avancé</span><span class="theme-exo">chap. 7</span></h3>
+    <p>Étant donnés une liste <code>E</code> d'entiers <strong>strictement positifs</strong> et un entier <code>S</code>,
+      écrire <code>somme_cible(E, S)</code> qui renvoie la liste de tous les sous-ensembles de <code>E</code> (sous forme de
+      listes, dans l'ordre de <code>E</code>) dont la somme vaut <code>S</code>.</p>
+    <p>Exemple : <code>somme_cible([3, 34, 4, 12, 5, 2], 9)</code> renvoie <code>[[3, 4, 2], [4, 5]]</code>.</p>
+    <p>Proposer au moins deux <strong>élagages</strong> exploitant la positivité des éléments.</p>
+    <details class="indice"><summary>Indice</summary><div class="details-corps">
+      <p>Reprenez l'énumération des sous-ensembles du chapitre 7 en transportant <code>reste</code>, la somme qu'il reste à
+        atteindre. Si <code>reste</code> vaut 0, peut-on encore ajouter des éléments ? Si <code>E[i] &gt; reste</code>,
+        a-t-on intérêt à prendre <code>E[i]</code> ?</p>
+    </div></details>
+    <details class="correction"><summary>Correction</summary><div class="details-corps">
+<pre><code class="lang-python">
+def somme_cible(E, S):
+    solutions = []
+    choisis = []
+
+    def explorer(i, reste):
+        if reste == 0:                         # élagage 1 : objectif atteint, ajouter un
+            solutions.append(choisis.copy())   # élément positif le dépasserait
+            return
+        if i == len(E):                        # plus d'élément : échec
+            return
+        if E[i] &lt;= reste:                      # élagage 2 : inutile de prendre E[i] s'il dépasse
+            choisis.append(E[i])
+            explorer(i + 1, reste - E[i])
+            choisis.pop()                      # retour en arrière
+        explorer(i + 1, reste)                 # sans E[i]
+
+    explorer(0, S)
+    return solutions
+
+assert somme_cible([3, 34, 4, 12, 5, 2], 9) == [[3, 4, 2], [4, 5]]
+</code></pre>
+      <p>Sans élagage, on explore les <span class="math">2<sup>n</sup></span> sous-ensembles. Les élagages ne changent pas
+        la complexité dans le pire cas (qui reste exponentielle : le problème est NP-complet), mais réduisent
+        considérablement l'exploration en pratique.</p>
+      <p><strong>Élagage supplémentaire :</strong> si l'on trie <code>E</code> par ordre croissant au départ, dès que
+        <code>E[i] &gt; reste</code>, tous les éléments suivants dépassent aussi : on peut abandonner la branche entière.
+        On peut aussi précalculer les sommes des suffixes : si la somme de tous les éléments restants est inférieure à
+        <code>reste</code>, inutile de continuer.</p>
+    </div></details>
+  </article>
+
+  <article class="exercice" data-niveau="3" id="ex15">
+    <h3>Exercice 15 — Remplissage et îles <span class="niveau niveau-3">★★★ Avancé</span><span class="theme-exo">chap. 2, 4 et 7</span></h3>
+    <p>Une carte est une liste de listes de caractères : <code>'#'</code> pour la terre, <code>'.'</code> pour l'eau.
+      Deux cases de terre voisines horizontalement ou verticalement appartiennent à la même île.</p>
+<pre><code class="lang-python">
+carte = [list("##..#"),
+         list("#...#"),
+         list("..#.."),
+         list("....#")]
+</code></pre>
+    <ol>
+      <li>Écrire <code>remplir(carte, l, c, ancien, nouveau)</code> qui remplace par <code>nouveau</code> la case
+        <code>(l, c)</code> si elle contient <code>ancien</code>, puis, récursivement, toutes les cases qui lui sont reliées
+        (algorithme du « pot de peinture »).</li>
+      <li>Que se passe-t-il si <code>ancien == nouveau</code> ?</li>
+      <li>En déduire <code>nb_iles(carte)</code>. Sur l'exemple, le résultat est 4.</li>
+      <li>Quel problème pose une carte de 1000 × 1000 entièrement en terre ? Comment le résoudre ?</li>
+    </ol>
+    <details class="indice"><summary>Indice</summary><div class="details-corps">
+      <p>Deux cas de base : la case est hors de la carte, ou elle ne contient pas <code>ancien</code>. Ensuite, quatre appels
+        récursifs. Pour compter les îles, parcourez toutes les cases : chaque fois que vous trouvez de la terre, c'est une
+        nouvelle île… que vous « noyez » aussitôt pour ne plus la recompter.</p>
+    </div></details>
+    <details class="correction"><summary>Correction</summary><div class="details-corps">
+<pre><code class="lang-python">
+def remplir(carte, l, c, ancien, nouveau):
+    if l &lt; 0 or l >= len(carte) or c &lt; 0 or c >= len(carte[0]):
+        return                                  # hors de la carte
+    if carte[l][c] != ancien:
+        return                                  # case d'une autre nature (ou déjà traitée)
+    carte[l][c] = nouveau                       # marquer AVANT les appels récursifs
+    remplir(carte, l + 1, c, ancien, nouveau)
+    remplir(carte, l - 1, c, ancien, nouveau)
+    remplir(carte, l, c + 1, ancien, nouveau)
+    remplir(carte, l, c - 1, ancien, nouveau)
+
+def nb_iles(carte):
+    carte = [ligne.copy() for ligne in carte]   # on travaille sur une copie
+    compteur = 0
+    for l in range(len(carte)):
+        for c in range(len(carte[0])):
+            if carte[l][c] == "#":
+                compteur += 1                   # une nouvelle île...
+                remplir(carte, l, c, "#", ".")  # ... que l'on efface entièrement
+    return compteur
+
+assert nb_iles(carte) == 4
+</code></pre>
+      <ol>
+        <li>Voir ci-dessus. <strong>Variant :</strong> le nombre de cases contenant <code>ancien</code>. Il diminue de 1
+          à chaque appel qui ne s'arrête pas sur un cas de base, car la case est repeinte avant les appels récursifs.</li>
+        <li>Si <code>ancien == nouveau</code>, repeindre une case ne change rien, le variant ne diminue pas : deux cases
+          voisines s'appellent mutuellement à l'infini → <code>RecursionError</code>. Il faut ajouter
+          <code>if ancien == nouveau: return</code> au début (ou le mettre en précondition).</li>
+        <li>Voir <code>nb_iles</code>. Chaque case est repeinte au plus une fois : <span class="math">Θ(L × C)</span>.</li>
+        <li>La profondeur de récursion peut atteindre le nombre de cases de l'île (un million) :
+          <code>RecursionError</code>. Solution : gérer une <strong>pile explicite</strong> (chapitre 4) de cases à
+          traiter, ou parcourir en largeur avec une file.</li>
+      </ol>
+<pre><code class="lang-python">
+def remplir_pile(carte, l, c, ancien, nouveau):
+    if ancien == nouveau:
+        return
+    pile = [(l, c)]
+    while pile:
+        l, c = pile.pop()
+        if 0 &lt;= l &lt; len(carte) and 0 &lt;= c &lt; len(carte[0]) and carte[l][c] == ancien:
+            carte[l][c] = nouveau
+            pile.extend([(l + 1, c), (l - 1, c), (l, c + 1), (l, c - 1)])
+</code></pre>
+    </div></details>
+  </article>
+
+  <article class="exercice" data-niveau="3" id="ex16">
+    <h3>Exercice 16 — Rendu de monnaie : compter les façons <span class="niveau niveau-3">★★★ Avancé</span><span class="theme-exo">chap. 5 et 7</span></h3>
+    <p>De combien de façons peut-on payer un montant (en centimes) avec des pièces de valeurs données, en quantité
+      illimitée, sans tenir compte de l'ordre ? Par exemple, 10 centimes avec des pièces de 1, 2 et 5 : 10 façons.</p>
+    <ol>
+      <li>Écrire <code>nb_facons(montant, pieces, i)</code> : nombre de façons de payer <code>montant</code> en n'utilisant
+        que les pièces <code>pieces[i:]</code>.</li>
+      <li>Calculer le nombre de façons de payer 2 € avec les pièces en euros
+        (<code>[1, 2, 5, 10, 20, 50, 100, 200]</code>). Que constatez-vous ? Accélérer la fonction.</li>
+    </ol>
+    <details class="indice"><summary>Indice</summary><div class="details-corps">
+      <p>On regarde la pièce <code>pieces[i]</code> : soit on en utilise <strong>au moins une</strong> (le montant diminue,
+        mais on peut encore utiliser la même pièce : on reste sur <code>i</code>), soit on n'en utilise <strong>aucune</strong>
+        (on passe à <code>i + 1</code>). Ces deux cas sont disjoints et couvrent toutes les possibilités.</p>
+    </div></details>
+    <details class="correction"><summary>Correction</summary><div class="details-corps">
+<pre><code class="lang-python">
+from functools import cache
+
+def nb_facons(montant, pieces, i=0):
+    if montant == 0:                         # on a payé exactement : 1 façon
+        return 1
+    if montant &lt; 0 or i == len(pieces):      # dépassement, ou plus de pièce : 0 façon
+        return 0
+    return (nb_facons(montant - pieces[i], pieces, i)    # au moins une pièce pieces[i]
+            + nb_facons(montant, pieces, i + 1))         # aucune pièce pieces[i]
+
+assert nb_facons(10, [1, 2, 5]) == 10
+
+def nb_facons_memo(montant, pieces):
+    pieces = tuple(pieces)                   # copie immuable, partagée par tous les appels de f
+
+    @cache                                   # mémoïsation sur (m, i)
+    def f(m, i):
+        if m == 0:
+            return 1
+        if m &lt; 0 or i == len(pieces):
+            return 0
+        return f(m - pieces[i], i) + f(m, i + 1)
+
+    return f(montant, 0)
+
+print(nb_facons_memo(200, [1, 2, 5, 10, 20, 50, 100, 200]))   # 73682
+</code></pre>
+      <ol>
+        <li><strong>Variant :</strong> <code>montant + (len(pieces) - i)</code>. Dans le premier appel, le montant
+          diminue strictement (les pièces sont positives) ; dans le second, <code>i</code> augmente.</li>
+        <li>Il y a <strong>73 682</strong> façons. La version naïve met un temps notable, car les mêmes couples
+          <code>(montant, i)</code> sont recalculés de nombreuses fois (comme Fibonacci). Avec mémoïsation, il n'y a que
+          <span class="math">(montant + 1) × (nb_pièces + 1)</span> couples possibles au plus : environ 1800 calculs,
+          instantané. Le décorateur <code>@cache</code> exige des arguments hachables, d'où la fonction interne
+          <code>f(m, i)</code> qui ne reçoit que des entiers.</li>
+      </ol>
+    </div></details>
+  </article>
+
+  <div class="encadre astuce">
+    <span class="titre-encadre">Pour continuer à vous entraîner</span>
+    <ul>
+      <li>Écrire les parcours préfixe et infixe d'un arbre binaire <em>sans récursion</em>, avec une pile explicite.</li>
+      <li>Résoudre un sudoku par retour sur trace.</li>
+      <li>Dessiner le triangle de Sierpiński ou le flocon de Koch avec <code>turtle</code>.</li>
+      <li>Générer toutes les expressions bien parenthésées à <span class="math">n</span> paires de parenthèses
+        (il y en a <span class="math">C<sub>n</sub></span>, le <span class="math">n</span>-ième nombre de Catalan).</li>
+    </ul>
+  </div>
+
+  <nav id="pagination"></nav>
+</main>
+<footer class="pied">Cours de L2 informatique — La récursivité. Exemples en Python 3, avec quelques comparaisons en C et en OCaml.</footer>
+<script src="js/main.js"></script>
+</body>
+</html>
