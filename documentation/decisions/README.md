@@ -14,6 +14,7 @@ Règles : une ADR acceptée n'est pas réécrite ; si la décision change, une n
 | [006](ADR-006-corrections-audit-phase1.md) | Corrections issues de l'audit de fin de phase 1 | acceptée |
 | [007](ADR-007-effort-et-permissions-des-essais.md) | Niveau d'effort et permissions des essais | acceptée |
 | [008](ADR-008-langage-c-exclusif.md) | Contenus pédagogiques exclusivement en C | acceptée |
+| [009](ADR-009-cadrage-skill-v1.md) | Cadrage du skill v1 : notion ambiguë, exécution du code, notions réservées | acceptée |
 
 ## Modèle
 

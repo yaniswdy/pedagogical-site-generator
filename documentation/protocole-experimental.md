@@ -90,7 +90,7 @@ Même procédure avec ou sans skill, pour que les niveaux C1 et C2 soient compar
 | Comparaison sur notions inédites | v0 (sans skill) | **arbres binaires de recherche** et **interfaces** (choisies avant tout essai) | apport du skill sur des notions qui n'ont pas servi à sa conception |
 | Portabilité | version finale | une notion de test | autonomie hors du dépôt (§7) |
 
-**Comparaison sur notions inédites — limites** : deux notions seulement (une structure de données et une notion de modularité, toutes deux en C), un seul essai par notion et par version. Elle donne une **indication** de l'apport du skill hors des notions de conception, pas une preuve générale ; les écarts faibles ne seront pas interprétés. Les deux autres notions de test (files, tables de hachage) ne sont évaluées qu'avec la version finale.
+**Comparaison sur notions inédites — limites** : deux notions seulement (une structure de données et une notion de modularité, toutes deux en C), un seul essai par notion et par version. Elle donne une **indication** de l'apport du skill hors des notions de conception, pas une preuve générale ; les écarts faibles ne seront pas interprétés. Les deux autres notions de test (files, tables de hachage) ne sont évaluées qu'avec la version finale. Les résultats v0 des deux notions comparées ont été consultés avant la conception du skill : la comparaison n'est pas à l'aveugle (note ajoutée le 18/12/2026, [ADR-009](decisions/ADR-009-cadrage-skill-v1.md)).
 
 **Variabilité** : la génération n'est pas déterministe. Lorsque le temps le permet, un essai est répété (même version, même notion) pour estimer l'écart entre deux générations. Sinon, cette limite est explicitement déclarée.
 

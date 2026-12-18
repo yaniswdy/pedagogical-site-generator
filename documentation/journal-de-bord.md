@@ -154,3 +154,16 @@ Une entrée par séance : ce qui a été fait, appris, décidé, et ce qui reste
 
 **Reste à faire**
 - Synthèse de la baseline v0 (cinq essais), puis conception du skill v1, sur décision de l'étudiant.
+
+## 18/12/2026 — Synthèse de la baseline v0
+
+**Fait**
+- [synthese-baseline-v0.md](synthese-baseline-v0.md) : résultats des cinq essais, forces, défauts récurrents, huit exigences et objectifs proposés pour le skill v1. Validée par l'étudiant.
+
+**Appris**
+- Le contenu est déjà bon sans skill ; l'apport attendu porte sur le C (G5 : 5/15), l'ergonomie (U : 47/75) et la vérification du rendu.
+- [ADR-009](decisions/ADR-009-cadrage-skill-v1.md) : règle pour les notions ambiguës, script Python respectant les permissions existantes. Les résultats v0 des deux notions réservées ont déjà été consultés : la comparaison finale ne sera pas à l'aveugle.
+- EXP-004 et EXP-005 ne servent pas à fixer les exigences du skill : leurs notions doivent rester inédites pour la comparaison finale.
+
+**Reste à faire**
+- L'étudiant définit ses attentes fonctionnelles, pédagogiques et visuelles ; la conception du skill v1 ne commence qu'ensuite.

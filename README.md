@@ -31,6 +31,7 @@ avec une attention particulière à la qualité pédagogique, à l'exactitude sc
 - [Grille d'évaluation](documentation/grille-evaluation.md)
 - [Environnement de travail](documentation/environnement.md)
 - [Journal de bord](documentation/journal-de-bord.md)
+- [Synthèse de la baseline v0](documentation/synthese-baseline-v0.md)
 - [Demandes adressées à l'IA pendant la conception](documentation/prompts-conception.md)
 - [Décisions (ADR)](documentation/decisions/README.md)
 - [Expérimentations](experiments/README.md)
