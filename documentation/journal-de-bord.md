@@ -183,3 +183,25 @@ Une entrée par séance : ce qui a été fait, appris, décidé, et ce qui reste
 - Sur décision de l'étudiant : design system, puis prototypes des choix X1 à X8.
 - Fixer le noyau obligatoire du plan (K3) et les critères de l'évaluation complémentaire, avant le premier essai V1.
 - Pour le rapport : recopier les demandes de la phase 2 dans [prompts-conception.md](prompts-conception.md), à partir des échanges conservés.
+
+## 19/12/2026 — Phase 3 : design validé, plan d'intégration, archivage
+
+**Fait**
+- Direction artistique conçue avec Claude Design et validée par l'étudiant : L'Archipel des Piliers.
+- [conception-artistique/](conception-artistique/README.md) : export original avec son empreinte, trois directions explorées, améliorations successives (étape 1 du plan).
+
+**Décidé par l'étudiant**
+- Sept étapes : archivage, socle graphique autonome, carte modulaire, navigation et progression, simulateur, laboratoires et défis, mini-site de démonstration. Validation et commit après chacune.
+- Carte : 3 à 10 niveaux en V1, sans sacrifier la progression pédagogique à cette limite ; défilement entre 760 et 1440 px ; palette unique ; bouton de révision libre dans la légende.
+- Six polices livrées avec le site.
+- **Pas d'interpréteur C généraliste** : trop complexe, coûteux, erreurs difficiles à détecter. Un moteur générique et modulaire, limité aux instructions utiles à chaque activité ; le skill définit les opérations et les règles propres à la notion. Toute instruction non prise en charge est signalée, jamais simulée en silence. Faisabilité testée sur les piles, les listes chaînées et la récursivité ; le vrai code C reste vérifié à part avec GCC.
+- La sauvegarde de la progression sera vérifiée entre les pages d'un site ouvert depuis les fichiers locaux, avec un fonctionnement dégradé propre si le stockage est indisponible.
+
+**Appris** (prototype testé dans Edge, hors ligne)
+- Par double-clic, la carte ne s'affiche pas avec ses PNG en fichiers séparés ; elle s'affiche quand ils sont intégrés en JavaScript.
+- À 1024 px de large, l'aperçu sort de l'écran.
+- Le nombre de niveaux vient de la mise en page et non des données.
+
+**Reste à faire**
+- L'étudiant copie les demandes adressées à Claude Design.
+- Étape 2 (socle graphique autonome), après validation.

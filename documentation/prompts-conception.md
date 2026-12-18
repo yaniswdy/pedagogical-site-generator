@@ -356,7 +356,7 @@ Indique-moi simplement les modifications effectuées, les éventuels points bloq
 
 Réalisation : voir [ADR-006](decisions/ADR-006-corrections-audit-phase1.md) — protocole et grille en v1.1 ; mises à jour de `environnement.md`, de l'ADR-005, du modèle d'évaluation et du journal ; création de ce document.
 
-## Séance 2 — Phase 3 (18/12/2026)
+## Séance 2 — Phase 3 (18–19/12/2026)
 
 ### D11 — Exigences du skill V1
 
@@ -443,8 +443,98 @@ Ne fais aucun commit ni push avant ma validation.
 
 Réalisation : [specifications-v1.md](specifications-v1.md) et [ADR-010](decisions/ADR-010-carte-interactivite-claude-design.md) ; aucun code, aucune expérimentation.
 
+### D12 — Validation des spécifications V1
+
+```text
+Je valide les spécifications V1, l'ADR-010 et les six propositions K1 à K6, avec les précisions suivantes :
+
+* K1 : le développement sera progressif, avec des tests techniques intermédiaires ciblés. Cependant, toutes les fonctionnalités obligatoires de la V1 devront être intégrées avant les expérimentations comparatives officielles. Nous ne souhaitons pas multiplier inutilement les générations de sites et les coûts en tokens.
+* K2 : privilégier des composants génériques, composables et réutilisables. Le skill devra adapter les visualisations et les interactions à chaque notion, sans embarquer de cours ou de simulateurs complets prédéfinis pour les notions évaluées.
+* K3 à K6 : propositions validées sans modification.
+
+Concernant les demandes de la phase 2 manquantes dans prompts-conception.md, conserve cette tâche dans les éléments à compléter pour le rapport. Ne les reconstitue pas de mémoire et n'entreprends pas cette recherche maintenant.
+Finalise les documents concernés, passe l'ADR-010 au statut accepté et mets à jour le journal de bord.
+Ne commence aucune implémentation ni conception graphique. Aucun sous-agent, aucun audit supplémentaire.
+Présente-moi simplement les modifications finales et les fichiers à inclure dans le commit. Ne fais ni commit ni push.
+```
+
+Réalisation : spécifications et ADR-010 finalisées (K1 à K6 tranchées) ; aucune implémentation.
+
+### D13 — Plan d'intégration du design system
+
+```text
+@"zip\Pedagogical Site Generator — Design System.zip"
+
+La phase de conception artistique avec Claude Design est terminée. Je valide définitivement la direction artistique de l'Archipel des Piliers ainsi que les interfaces pédagogiques.
+Je te fournis l'archive `Pedagogical Site Generator — Design System.zip`, contenant les prototypes, le code JavaScript, les styles CSS, les design tokens, les ressources graphiques originales et leur documentation.
+Objectif
+Transformer ce Design System en une base technique autonome, modulaire et réutilisable par notre futur skill V1, conformément aux spécifications déjà validées.
+Travail demandé
+
+1. Examine le contenu de l'archive et identifie les composants directement réutilisables.
+2. Propose leur intégration dans l'architecture existante du projet.
+3. Identifie les dépendances à l'environnement Claude Design et propose leur suppression.
+4. Prévois l'utilisation locale des polices et des ressources graphiques afin de garantir le fonctionnement hors ligne.
+5. Analyse la modularité de la carte, notamment son adaptation à différents nombres de chapitres.
+6. Analyse la généralisation des laboratoires, des éditeurs et des simulateurs à différentes notions informatiques, sans dépendre de composants exclusivement consacrés aux piles.
+7. Prévois la navigation réelle entre la carte et les chapitres, le déverrouillage des niveaux et la sauvegarde locale de la progression.
+8. Définis les tests techniques nécessaires avant l'intégration au skill.
+9. Prévois la conservation de l'export original et la documentation de notre démarche de conception artistique pour le rapport.
+
+Contraintes
+
+* Préserver fidèlement le design validé.
+* Réutiliser le code et les ressources existants plutôt que les régénérer.
+* Respecter les spécifications V1 et les décisions architecturales déjà validées.
+* Conserver des sites statiques, autonomes et compatibles avec GitHub Pages.
+* Garantir que les contenus pédagogiques essentiels restent accessibles sans JavaScript.
+* Ne jamais présenter la simulation de code comme une véritable compilation du C.
+* Ne pas modifier les résultats des expérimentations V0.
+
+Organisation du travail
+Propose une implémentation progressive avec des étapes courtes, des tests ciblés et des commits intermédiaires.
+Minimise la consommation de tokens. Évite les lectures redondantes, les réécritures inutiles et les audits généraux. N'utilise aucun sous-agent pour cette phase de planification.
+Pour le moment, analyse uniquement l'archive et propose ton plan d'intégration.
+Ne modifie aucun fichier, ne commence pas l'implémentation du skill et n'effectue aucun commit ni push.
+Attends ma validation.
+```
+
+Réalisation : analyse de l'export et plan en sept étapes, présenté dans la conversation ; aucun fichier modifié. Le chemin personnel de l'archive a été raccourci dans la demande ci-dessus.
+
+### D14 — Validation du plan, révision du simulateur, archivage
+
+```text
+Je valide globalement ton plan d'intégration ainsi que les cinq choix proposés.
+Je souhaite néanmoins revoir l'étape 5 concernant l'interpréteur C.
+La création d'un interpréteur avancé prenant en charge les pointeurs, malloc, les structures, les fonctions, les boucles et la récursivité risque d'introduire une complexité excessive, une consommation importante de tokens et des erreurs scientifiques difficiles à détecter.
+Je souhaite conserver toutes les fonctionnalités pédagogiques validées :
+
+* Manipulation directe des structures.
+* Modification des instructions C dans l'éditeur.
+* Simulation des opérations.
+* Synchronisation entre le code et les illustrations.
+* Exécution pas à pas.
+* Visualisation des états, variables et pointeurs lorsque cela est pertinent.
+* Exercices avec validation interactive.
+
+Privilégie cependant un moteur générique, modulaire et limité aux instructions nécessaires à chaque activité pédagogique.
+Les opérations et règles de simulation propres à chaque notion devront pouvoir être définies par le skill, sans imposer la création d'un interpréteur C généraliste.
+Toute instruction non prise en charge devra être explicitement signalée. Ne simule pas silencieusement une instruction dont le comportement n'est pas maîtrisé.
+Nous testerons progressivement la faisabilité de cette approche sur les piles, les listes chaînées et la récursivité. Les exemples de véritable code C continueront à être vérifiés séparément avec GCC.
+Concernant la carte, je valide la plage de 3 à 10 niveaux pour la V1. Il ne faudra toutefois pas sacrifier la progression pédagogique uniquement pour respecter cette limite.
+Vérifie également que la sauvegarde de la progression fonctionne réellement entre les différentes pages, notamment lorsque le site est ouvert directement depuis les fichiers locaux. Prévois un fonctionnement dégradé propre si le stockage est indisponible.
+Pour le reste, je valide ton plan.
+Tu peux commencer uniquement l'étape 1 : archiver l'export original et documenter la démarche artistique.
+Conserve les prompts, les trois directions explorées, notre choix final et les améliorations successives pour le rapport.
+Minimise la consommation de tokens. Aucun sous-agent, aucun audit supplémentaire et aucune implémentation anticipée des étapes suivantes.
+Présente-moi un bilan synthétique et le message de commit recommandé. Je gérerai les commits et les pushs avec GitHub Desktop.
+```
+
+Réalisation : étape 1 seulement : [conception-artistique/](conception-artistique/README.md). Plan retenu et révision du simulateur consignés dans le [journal de bord](journal-de-bord.md).
+
 ## Éléments manquants
 
+- Les demandes adressées à Claude Design sont à copier dans [conception-artistique/README.md](conception-artistique/README.md), depuis la conversation d'origine.
 - Les demandes de la phase 2 (lancement et validation des essais v0, correction « C exclusif », synthèse) ne sont pas encore recopiées ici. **À compléter pour le rapport**, à partir des échanges conservés et non de mémoire.
 - Le texte exact des deux demandes adressées par Claude à des sous-agents de lecture de documentation (D1, D7) n'a pas été recopié dans le dépôt.
 - Les réponses complètes de Claude ne sont pas recopiées ; seules leurs réalisations sont résumées.

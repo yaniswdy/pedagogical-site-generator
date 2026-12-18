@@ -33,6 +33,7 @@ avec une attention particulière à la qualité pédagogique, à l'exactitude sc
 - [Journal de bord](documentation/journal-de-bord.md)
 - [Synthèse de la baseline v0](documentation/synthese-baseline-v0.md)
 - [Spécifications du skill V1](documentation/specifications-v1.md)
+- [Conception artistique](documentation/conception-artistique/README.md)
 - [Demandes adressées à l'IA pendant la conception](documentation/prompts-conception.md)
 - [Décisions (ADR)](documentation/decisions/README.md)
 - [Expérimentations](experiments/README.md)
