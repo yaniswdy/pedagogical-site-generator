@@ -1,0 +1,6 @@
+int n = compter(dessin, new Critere() {
+    @Override
+    public boolean accepte(Forme f) {
+        return f.aire() > 5;
+    }
+});

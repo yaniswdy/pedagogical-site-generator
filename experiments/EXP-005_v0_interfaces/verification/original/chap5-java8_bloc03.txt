@@ -1,0 +1,4 @@
+Forme c = new Cercle(1);
+Forme r = new Rectangle(2, 3);
+System.out.println(c.description());     // Cercle d'aire 3,14   (format français)
+System.out.println(r.plusGrandeQue(c));  // true

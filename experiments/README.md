@@ -23,6 +23,8 @@ Notes de 0 à 3 par critère (voir la grille). Aucune ligne n'est remplie tant q
 | [EXP-001](EXP-001_v0_piles/) | 18/12/2026 | v0 | piles | sans objet | 3 | 3 | 3 | 3 | 1 | 3 | 3 | 3 | 3 | 12/12 | 14/15 | 11/15 | 10/12 | 0 |
 | [EXP-002](EXP-002_v0_listes-chainees/) | 18/12/2026 | v0 | listes chaînées | sans objet | 3 | 3 | 3 | 3 | 2 | 3 | 3 | 3 | 3 | 12/12 | 14/15 | 9/15 | 12/12 | 0 |
 | [EXP-003](EXP-003_v0_recursivite/) | 18/12/2026 | v0 | récursivité | sans objet | 3 | 3 | 3 | 3 | 1 | 3 | 3 | 3 | 3 | 12/12 | 14/15 | 9/15 | 12/12 | 0 |
+| [EXP-004](EXP-004_v0_abr/) | 18/12/2026 | v0 | arbres binaires de recherche | sans objet | 3 | 1 | 3 | 2 | 1 | 3 | 3 | 2 | 3 | 11/12 | 14/15 | 8/15 | 12/12 | 1 |
+| [EXP-005](EXP-005_v0_interfaces/) | 18/12/2026 | v0 | interfaces | sans objet | 3 | 3 | 3 | 3 | 0 | 3 | 3 | 2 | 3 | 11/12 | 14/15 | 10/15 | 12/12 | 0 |
 
 Colonne G5 (grille v1.2, ADR-008) : ajoutée après la baseline v0, notée a posteriori pour EXP-001 à EXP-003.
 

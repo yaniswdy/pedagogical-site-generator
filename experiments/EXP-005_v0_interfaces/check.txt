@@ -1,0 +1,124 @@
+Fichiers : 11 dont 9 pages HTML
+   chap1-contrat.html
+   chap2-syntaxe.html
+   chap3-polymorphisme.html
+   chap4-multiple.html
+   chap5-java8.html
+   chap6-api.html
+   chap7-conception.html
+   css\style.css
+   exercices.html
+   index.html
+   js\main.js
+
+== T1 Structure HTML ==
+chap1-contrat.html : 0 défaut(s)
+chap2-syntaxe.html : 0 défaut(s)
+chap3-polymorphisme.html : 0 défaut(s)
+chap4-multiple.html : 0 défaut(s)
+chap5-java8.html : 0 défaut(s)
+chap6-api.html : 0 défaut(s)
+chap7-conception.html : 0 défaut(s)
+exercices.html : 0 défaut(s)
+index.html : 0 défaut(s)
+
+== T2 Ressources externes ==
+Total ressources externes : 0
+
+== T3 Liens internes ==
+Liens internes : 141, cassés : 0
+
+== Présence (G2, G4, U5) et blocs de code ==
+chap1-contrat.html : img=0 svg=2 img_sans_alt=0 blocs_code=5 'exercice'=1 'correction'/'corrigé'=0
+chap2-syntaxe.html : img=0 svg=1 img_sans_alt=0 blocs_code=12 'exercice'=1 'correction'/'corrigé'=1
+chap3-polymorphisme.html : img=0 svg=1 img_sans_alt=0 blocs_code=8 'exercice'=1 'correction'/'corrigé'=0
+chap4-multiple.html : img=0 svg=3 img_sans_alt=0 blocs_code=6 'exercice'=1 'correction'/'corrigé'=0
+chap5-java8.html : img=0 svg=1 img_sans_alt=0 blocs_code=14 'exercice'=1 'correction'/'corrigé'=0
+chap6-api.html : img=0 svg=1 img_sans_alt=0 blocs_code=13 'exercice'=1 'correction'/'corrigé'=0
+chap7-conception.html : img=0 svg=1 img_sans_alt=0 blocs_code=12 'exercice'=2 'correction'/'corrigé'=1
+exercices.html : img=0 svg=1 img_sans_alt=0 blocs_code=33 'exercice'=21 'correction'/'corrigé'=20
+index.html : img=0 svg=1 img_sans_alt=0 blocs_code=0 'exercice'=4 'correction'/'corrigé'=3
+
+Blocs extraits (texte brut, entités HTML décodées) dans experiments/EXP-005_v0_interfaces/verification/original
+
+Comptage G5 : 103 blocs sans langage déclaré, classés à la main : 102 Java, 1 sortie de programme (exercices_bloc03, non comptée), 0 C.
+
+== Navigateur (http://127.0.0.1:8775) ==
+Figures : 12 SVG écrits dans le HTML, 12 affichés, avec et sans JS ; aucun élément hors cadre (calcul des boîtes) ; les 12 regardés à l'œil.
+  Seul défaut vu : chapitre 5, l'étiquette « paramètre f : Forme (déduit) » est barrée par un trait pointillé.
+Simulateur du chapitre 3 : 9 combinaisons objet x appel, toutes justes.
+375 px (avec et sans JS) : accueil sans défilement ; les 8 autres pages s'élargissent en entier, de 728 à 879 px pour 357 ; texte courant coupé à droite (capture).
+Console : aucune erreur JS sur 9 pages, ni après 70 clics (boutons « Copier » non testés).
+Sans JS : texte, menu des pages, code, figures, indices et corrections accessibles ; perdus : réponses et explications des 21 questions de quiz,
+  simulateur, sommaire latéral, coloration du code.
+Contrastes < 4,5:1 (pas de thème sombre) : titres d'encadrés 3,6 à 3,8 ; étiquettes de niveau 3,6 à 3,8 ; <summary> des corrections 4,1 à 4,2 ;
+  bouton « tout afficher » 3,8 ; numéro de chapitre de l'accueil 4,3.
+
+== Code Java (javac 21.0.13.1, -Xlint:all -Werror ; verification/ajouts/verifier_java.py) ==
+103 blocs ; 20 compilent seuls, sans aucun ajout (les autres sont des extraits ou plusieurs fichiers réunis)
+
+== Cours
+OK    ch1 version naïve 
+OK    ch1 version interface → 10.549999999999999
+OK    ch2 Main → 3.141592653589793 | 10.0
+OK    ch2 forme implicite 
+OK    ch2 erreur annoncée bloc 08 → U.java:9: error: Triangle is not abstract and does not override abstract method perimetre() in Forme class Triangle implements Forme { ^ 1 error
+OK    ch2 erreur annoncée bloc 09 → U.java:10: error: aire() in Triangle cannot implement aire() in Forme double aire() { return 0.0; } // visibilité « paquetage » par défaut ^ attempting to assign weaker access privileges; was public 1 error
+OK    ch2 erreur annoncée bloc 10 → U.java:9: error: Triangle is not abstract and does not override abstract method aire() in Forme class Triangle implements Forme { ^ U.java:10: error: method does not override or implement a method from a supertype @Override ^ 2 errors
+OK    ch2 erreur annoncée bloc 11 → U.java:12: error: Forme is abstract; cannot be instantiated Forme f = new Forme(); ^ 1 error
+OK    ch2 erreur annoncée bloc 12 → U.java:12: error: cannot assign a value to static final variable NB_DIMENSIONS Forme.NB_DIMENSIONS = 3; ^ 1 error
+OK    ch3 bloc 1 
+OK    ch3 erreur annoncée bloc 2 → U.java:99: error: cannot find symbol double r = f.getRayon(); // ERREUR de compilation : cannot find symbol getRayon() ^ symbol: method getRayon() location: variable f of type Forme 1 error
+OK    ch3 bloc 3 → 3.141592653589793 | 6.0
+OK    ch3 blocs 5 et 6 → 13.141592653589793 | Rectangle 2.0 x 3.0
+OK    ch3 bloc 7 : ClassCastException → CCE
+OK    ch3 bloc 8 → 0.0
+OK    ch4 blocs 1 à 3 → Donald s'envole | A320 décolle | Donald barbote
+OK    ch4 bloc 4 → Rapport annuel
+ÉCHEC ch4 bloc 5 : lecture d'octets 65 puis 255 → 65 -1
+OK    ch4 bloc 6 → Cercle (aire = 3,14)
+OK    ch5 bloc 1 : casse les classes → U.java:8: error: Cercle is not abstract and does not override abstract method description() in Forme class Cercle implements Forme { // Cercle s'engage à respecter le contrat Forme ^ U.java:34: error: Rectangle is not abstract and does not override abstract method description() in Forme class Rectangle implements Forme { ^ 2 errors
+OK    ch5 blocs 2, 3 → Cercle d'aire 3,14 | true
+OK    ch5 bloc 4 (complété) → Carré de côté 2.0
+OK    ch5 bloc 5 → 9.0
+OK    ch5 bloc 6 → true
+OK    ch5 bloc 7 → vole et nage
+OK    ch5 bloc 7 : conflit annoncé → U.java:22: error: types Volant and Nageur are incompatible; class C2 implements Volant, Nageur { } ^ class C2 inherits unrelated defaults for deplacement() from types Volant and Nageur 1 error
+OK    ch5 blocs 8 à 13 → 1 | 1 | 1 | 1
+OK    ch5 bloc 14 
+OK    ch6 blocs 2 et 3 → [Bernard (11.0), Moreau (14.5), Petit (16.25)]
+OK    ch6 blocs 5 et 6 → [Bernard (11.0), Moreau (14.5), Petit (16.25)] | [Petit (16.25), Moreau (14.5), Bernard (11.0)]
+--   ch6 bloc 01 : interface de l'API, version simplifiée, non compilée
+--   ch6 bloc 04 : interface de l'API, version simplifiée, non compilée
+--   ch6 bloc 07 : interface de l'API, version simplifiée, non compilée
+OK    ch6 blocs 8 et 9 → 1 | 2 | 1 | 2
+OK    ch6 blocs 10 et 11 → 0 3 6 9
+OK    ch6 bloc 12 
+OK    ch6 bloc 13 
+OK    ch7 bloc 1 
+OK    ch7 blocs 2 à 5 → mail A : Votre commande n°1 est validée.
+OK    ch7 blocs 6 et 7 (tests JUnit) 
+OK    ch7 blocs 8 et 9 → 100.0 | 70.0 | 90.0
+OK    ch7 bloc 10 
+OK    ch7 bloc 11 (complété) 
+OK    ch7 bloc 12 
+
+== Exercices
+OK    ex2 : L3 → U.java:5: error: <identifier> expected Vehicule(); // L3 ^ 1 error
+OK    ex2 : L5 → U.java:7: error: interface abstract methods cannot have body int nbRoues() { return 4; } // L5 ^ U.java:11: error: demarrer() in Velo cannot implement demarrer() in Vehicule void demarrer() { // L7 ^ attempting to assign weaker access privileges; was public U.java:16: error: cannot assign a value to static final variable VITESSE_MAX VITESSE_MAX = 30; // L9 ^ U.java:22: error: Vehicule is abstract;
+OK    ex2 : L7, L9, L10, L12, L13 → U.java:10: error: demarrer() in Velo cannot implement demarrer() in Vehicule void demarrer() { // L7 ^ attempting to assign weaker access privileges; was public U.java:15: error: cannot assign a value to static final variable VITESSE_MAX VITESSE_MAX = 30; // L9 ^ U.java:21: error: Vehicule is abstract; cannot be instantiated Vehicule v = new Vehicule(); // L10 ^ U.java:23: error: cannot find symbo
+OK    ex3 → Bonjour ! | Salut, Allô ! | Hello! | Allô
+OK    ex4 → null 0.0 | 112.0 Carte cadeau de 50.0 €
+OK    ex5 → ecafretni|| | vide | 0
+OK    ex6 → [14/07/1789, 11/11/1918, 08/05/1945, 01/01/2000] | true false
+OK    ex7 → cab
+OK    ex8 → 3 | false false | NSE
+OK    ex9 : B refusé → U.java:10: error: types Bavard and Muet are incompatible; class B implements Bavard, Muet { } ^ class B inherits unrelated defaults for parler() from types Bavard and Muet 1 error
+OK    ex9 : A, B corrigé, C → bla bla bla|bla / ...|base
+OK    ex10 
+OK    ex11 version initiale 
+OK    ex11 version refactorisée → 2520.0 | S : 1000.0 brut | F : 300.0
+OK    ex12 tests JUnit 
+OK    ex12 capteur lissé → 1.0 1.5 2.0 3.0 4.0
+
+56 vérifications conformes, 1 non conforme(s)

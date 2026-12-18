@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3. L'interface comme type — Les interfaces</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="progress"></div>
+<header class="site-header">
+  <div class="inner">
+    <a class="logo" href="index.html"><span>interface</span> — cours L2</a>
+    <nav class="site-nav">
+      <a href="index.html">Accueil</a>
+      <a href="chap1-contrat.html">1. Contrat</a>
+      <a href="chap2-syntaxe.html">2. Syntaxe</a>
+      <a href="chap3-polymorphisme.html" class="active">3. Polymorphisme</a>
+      <a href="chap4-multiple.html">4. Multiple</a>
+      <a href="chap5-java8.html">5. default &amp; lambdas</a>
+      <a href="chap6-api.html">6. API Java</a>
+      <a href="chap7-conception.html">7. Conception</a>
+      <a href="exercices.html">Exercices</a>
+    </nav>
+  </div>
+</header>
+
+<div class="layout">
+<aside class="toc"><h2>Sur cette page</h2><ol></ol></aside>
+<main>
+  <span class="chapter-label">Chapitre 3</span>
+  <h1>L'interface comme type : le polymorphisme</h1>
+  <p class="lead">Une interface ne s'instancie pas, mais c'est un <strong>type</strong> à part entière. On peut déclarer des variables, des paramètres, des tableaux de ce type. C'est là que les interfaces révèlent toute leur puissance.</p>
+
+  <div class="objectives">
+    <h2>Objectifs du chapitre</h2>
+    <ul>
+      <li>Distinguer <strong>type statique</strong> (déclaré) et <strong>type dynamique</strong> (réel) d'une référence.</li>
+      <li>Prédire quelle méthode est exécutée grâce à la <strong>liaison dynamique</strong>.</li>
+      <li>Écrire des algorithmes génériques qui manipulent des interfaces.</li>
+      <li>Utiliser <code>instanceof</code> et le transtypage à bon escient.</li>
+    </ul>
+  </div>
+
+  <h2>Une variable de type interface</h2>
+  <p>On reprend l'interface <code>Forme</code> du chapitre précédent, implémentée par <code>Cercle</code>, <code>Rectangle</code> et <code>Carre</code>.</p>
+
+<pre><code>Forme f = new Cercle(2.0);</code></pre>
+
+  <p>Cette ligne contient deux types différents :</p>
+  <ul>
+    <li><code>Forme</code> est le <strong>type statique</strong> de la variable <code>f</code> : celui qui est écrit dans le code source et connu du <strong>compilateur</strong>.</li>
+    <li><code>Cercle</code> est le <strong>type dynamique</strong> de l'objet référencé : celui de l'objet réellement créé en mémoire, connu à l'<strong>exécution</strong>.</li>
+  </ul>
+
+  <figure>
+    <svg viewBox="0 0 620 210" role="img" aria-labelledby="fig4-title">
+      <title id="fig4-title">La variable f, de type Forme, contient une référence vers un objet Cercle situé dans le tas</title>
+      <defs>
+        <marker id="arr4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+          <path d="M0,0 L10,5 L0,10 Z" fill="#1f2430"/>
+        </marker>
+      </defs>
+      <text class="uml-title" x="100" y="22" text-anchor="middle">Pile (variables)</text>
+      <text class="uml-title" x="460" y="22" text-anchor="middle">Tas (objets)</text>
+      <line x1="230" y1="10" x2="230" y2="200" stroke="#e3e1da" stroke-width="2"/>
+
+      <rect x="40" y="80" width="120" height="50" rx="6" fill="#e8eefc" stroke="#2f5fd0" stroke-width="1.5"/>
+      <text class="uml-mono" x="100" y="70" text-anchor="middle" fill="#2f5fd0">Forme f</text>
+      <circle cx="100" cy="105" r="5" fill="#1f2430"/>
+      <text class="uml-note" x="100" y="150" text-anchor="middle">type statique : Forme</text>
+      <text class="uml-note" x="100" y="166" text-anchor="middle">(vérifié à la compilation)</text>
+
+      <rect x="360" y="60" width="200" height="90" rx="6" fill="#fff" stroke="#1f2430" stroke-width="1.5"/>
+      <text class="uml-title" x="460" y="82" text-anchor="middle">objet Cercle</text>
+      <line x1="360" y1="90" x2="560" y2="90" stroke="#1f2430"/>
+      <text class="uml-mono" x="375" y="112">rayon = 2.0</text>
+      <text class="uml-mono" x="375" y="135" fill="#5d6475">(+ aire, perimetre…)</text>
+      <text class="uml-note" x="460" y="172" text-anchor="middle">type dynamique : Cercle</text>
+      <text class="uml-note" x="460" y="188" text-anchor="middle">(connu à l'exécution)</text>
+
+      <path d="M105,105 C220,105 260,105 356,105" stroke="#1f2430" stroke-width="1.5" fill="none" marker-end="url(#arr4)"/>
+    </svg>
+    <figcaption>Une variable d'un type interface contient une <em>référence</em> vers un objet d'une classe concrète qui implémente cette interface.</figcaption>
+  </figure>
+
+  <div class="box def">
+    <span class="box-title">Règle d'affectation</span>
+    <p>On peut affecter à une variable de type <code>I</code> (interface) une référence vers n'importe quel objet dont la classe implémente <code>I</code>, directement ou par héritage. On dit que <code>Cercle</code> est un <strong>sous-type</strong> de <code>Forme</code>.</p>
+  </div>
+
+  <h2>Deux règles fondamentales</h2>
+
+  <h3>Règle 1 — Le compilateur raisonne sur le type statique</h3>
+  <p>Le compilateur ne sait pas quel objet sera dans <code>f</code> à l'exécution (cela peut dépendre d'une saisie utilisateur !). Il ne vous autorise donc à appeler <strong>que les méthodes déclarées dans le type statique</strong>.</p>
+
+<pre><code>Forme f = new Cercle(2.0);
+double a = f.aire();         // OK : aire() est déclarée dans Forme
+double r = f.getRayon();     // ERREUR de compilation : cannot find symbol getRayon()
+                             // Forme ne promet pas de méthode getRayon()</code></pre>
+
+  <h3>Règle 2 — L'exécution choisit la méthode selon le type dynamique</h3>
+  <p>Quand <code>f.aire()</code> s'exécute, la JVM regarde l'objet <em>réellement</em> référencé et appelle <strong>sa</strong> version de <code>aire()</code>. C'est la <strong>liaison dynamique</strong> (<em>dynamic dispatch</em>).</p>
+
+<pre><code>Forme f;
+f = new Cercle(1.0);
+System.out.println(f.aire());   // 3.14159…  → Cercle.aire() est exécutée
+f = new Rectangle(2, 3);
+System.out.println(f.aire());   // 6.0       → Rectangle.aire() est exécutée
+// Même ligne de code source, deux comportements différents : c'est le polymorphisme.</code></pre>
+
+  <div class="box tip">
+    <span class="box-title">Résumé en une phrase</span>
+    <p><strong>Le type statique décide de ce qu'on a le droit d'appeler ; le type dynamique décide de ce qui est réellement exécuté.</strong></p>
+  </div>
+
+  <h3>Simulateur de liaison dynamique</h3>
+  <div class="demo" id="demo-dispatch">
+    <p>Choisissez l'objet affecté à la variable <code>f</code> de type <code>Forme</code>, puis appelez une méthode.</p>
+    <div class="controls">
+      <button data-obj="cercle">f = new Cercle(1.5)</button>
+      <button data-obj="rectangle">f = new Rectangle(2, 3)</button>
+      <button data-obj="carre">f = new Carre(4)</button>
+    </div>
+    <div class="controls">
+      <button data-call="aire">f.aire()</button>
+      <button data-call="perimetre">f.perimetre()</button>
+      <button data-call="getRayon">f.getRayon()</button>
+    </div>
+    <div class="output" aria-live="polite">// Commencez par choisir un objet.</div>
+  </div>
+
+  <h2>Écrire des algorithmes génériques</h2>
+  <p>Le véritable intérêt : écrire des méthodes qui fonctionnent pour <strong>toutes</strong> les formes, présentes et futures.</p>
+
+<pre data-file="Geometrie.java"><code>public final class Geometrie {
+
+    private Geometrie() { }   // classe utilitaire : pas d'instance
+
+    /** Paramètre de type interface : accepte n'importe quelle forme. */
+    public static double aireTotale(Forme[] formes) {
+        double total = 0;
+        for (Forme f : formes) {
+            total += f.aire();             // liaison dynamique à chaque tour de boucle
+        }
+        return total;
+    }
+
+    /** Type de retour interface : l'appelant ne sait pas (et n'a pas besoin de savoir)
+     *  quelle classe concrète est renvoyée. */
+    public static Forme plusGrande(Forme[] formes) {
+        Forme max = formes[0];
+        for (Forme f : formes) {
+            if (f.aire() &gt; max.aire()) {
+                max = f;
+            }
+        }
+        return max;
+    }
+}</code></pre>
+
+<pre data-file="Main.java"><code>Forme[] dessin = {
+    new Cercle(1.0),
+    new Rectangle(2, 3),
+    new Carre(2)
+};                                              // un tableau hétérogène, mais typé
+
+System.out.println(Geometrie.aireTotale(dessin)); // 13.141592653589793
+Forme g = Geometrie.plusGrande(dessin);
+System.out.println(g);                            // Rectangle 2.0 x 3.0</code></pre>
+
+  <p>Si demain on ajoute une classe <code>Hexagone implements Forme</code>, <code>aireTotale</code> et <code>plusGrande</code> fonctionneront avec elle <strong>sans être modifiées, ni même recompilées</strong>.</p>
+
+  <div class="box def">
+    <span class="box-title">Définition — polymorphisme</span>
+    <p>Le <strong>polymorphisme</strong> (de sous-typage) est la capacité d'un même code à manipuler des objets de types différents à travers un type commun, chaque objet réagissant selon sa propre implémentation.</p>
+  </div>
+
+  <h2>Retrouver le type concret : <code>instanceof</code> et transtypage</h2>
+  <p>Parfois, on a besoin d'une méthode spécifique à la classe concrète. On peut tester le type dynamique avec <code>instanceof</code>, puis <strong>transtyper</strong> (<em>cast</em>) :</p>
+
+<pre><code>Forme f = Geometrie.plusGrande(dessin);
+
+// Style classique
+if (f instanceof Cercle) {
+    Cercle c = (Cercle) f;                  // transtypage descendant (downcast)
+    System.out.println("rayon = " + c.getRayon());
+}
+
+// Depuis Java 16 : filtrage par motif (pattern matching), plus concis et plus sûr
+if (f instanceof Cercle c) {                // test + déclaration de c en une fois
+    System.out.println("rayon = " + c.getRayon());
+}</code></pre>
+
+  <div class="box warn">
+    <span class="box-title">ClassCastException</span>
+    <p>Un transtypage non vérifié compile, mais peut échouer à l'exécution :</p>
+<pre><code>Forme f = new Rectangle(2, 3);
+Cercle c = (Cercle) f;   // compile, mais lève ClassCastException à l'exécution :
+                         // class Rectangle cannot be cast to class Cercle</code></pre>
+  </div>
+
+  <div class="box warn">
+    <span class="box-title">Avec modération</span>
+    <p>Si vous avez besoin de beaucoup de <code>instanceof</code>, c'est souvent que l'interface est incomplète : la méthode dont vous avez besoin devrait peut-être faire partie du contrat (revoir le <a href="chap1-contrat.html">chapitre 1</a>).</p>
+  </div>
+
+  <h2>Sous-typage : ce qui est permis</h2>
+  <table>
+    <tr><th>Instruction</th><th>Compile ?</th><th>Explication</th></tr>
+    <tr><td><code>Forme f = new Cercle(1);</code></td><td>✔</td><td>Cercle est un sous-type de Forme (conversion implicite, « upcast »).</td></tr>
+    <tr><td><code>Cercle c = f;</code></td><td>✘</td><td>Le compilateur ne sait pas que <code>f</code> référence un Cercle.</td></tr>
+    <tr><td><code>Cercle c = (Cercle) f;</code></td><td>✔</td><td>Transtypage explicite ; vérifié à l'exécution.</td></tr>
+    <tr><td><code>Forme f = new Forme();</code></td><td>✘</td><td>Une interface n'est pas instanciable.</td></tr>
+    <tr><td><code>Forme[] t = new Forme[10];</code></td><td>✔</td><td>On crée un <em>tableau</em> de 10 références (valant <code>null</code>), pas des objets Forme.</td></tr>
+    <tr><td><code>Object o = f;</code></td><td>✔</td><td>Tout objet est un <code>Object</code>, quelle que soit l'interface.</td></tr>
+    <tr><td><code>f.toString()</code></td><td>✔</td><td>Les méthodes de <code>Object</code> sont toujours disponibles sur un type interface.</td></tr>
+  </table>
+
+  <h2>Les classes anonymes</h2>
+  <p>On ne peut pas écrire <code>new Forme()</code>, mais on peut créer à la volée une <strong>classe anonyme</strong> qui implémente l'interface, quand on n'a besoin de cette implémentation qu'à un seul endroit :</p>
+
+<pre><code>Forme point = new Forme() {        // classe sans nom qui implémente Forme
+    @Override
+    public double aire() { return 0; }
+
+    @Override
+    public double perimetre() { return 0; }
+};
+System.out.println(point.aire()); // 0.0</code></pre>
+  <p>Ce n'est <strong>pas</strong> une instanciation de l'interface : le compilateur génère une classe (nommée par exemple <code>Main$1</code>) qui implémente <code>Forme</code>. Le <a href="chap5-java8.html">chapitre 5</a> montrera une écriture encore plus courte : les lambdas.</p>
+
+  <h2>Récapitulatif</h2>
+  <ul class="summary-list">
+    <li>Une interface est un type : variables, paramètres, retours, tableaux, collections.</li>
+    <li><strong>Type statique</strong> = type déclaré, utilisé par le compilateur pour autoriser les appels.</li>
+    <li><strong>Type dynamique</strong> = classe de l'objet réel, utilisée à l'exécution pour choisir la méthode (liaison dynamique).</li>
+    <li>Un algorithme écrit en termes d'interface fonctionne pour toutes les implémentations, y compris futures.</li>
+    <li><code>instanceof</code> + transtypage permettent de retrouver le type concret, mais à utiliser avec parcimonie.</li>
+  </ul>
+
+  <h2>Testez-vous</h2>
+  <div class="quiz">
+    <p class="q">1. Soit <code>Forme f = new Carre(3);</code>. Que se passe-t-il pour <code>f.aire()</code> ?</p>
+    <div class="choices">
+      <button class="choice">Erreur : <code>Forme.aire()</code> n'a pas de corps.</button>
+      <button class="choice" data-correct>La méthode <code>aire()</code> de <code>Carre</code> est exécutée et renvoie 9.0.</button>
+      <button class="choice">Le compilateur choisit <code>Carre.aire()</code> car il connaît le type de l'objet.</button>
+    </div>
+    <p class="feedback">C'est la JVM, à l'exécution, qui choisit la méthode d'après le type dynamique (<code>Carre</code>). Le compilateur, lui, vérifie seulement que <code>aire()</code> existe dans <code>Forme</code>.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">2. Soit <code>Forme f = new Cercle(1);</code>. L'instruction <code>f.getRayon();</code>…</p>
+    <div class="choices">
+      <button class="choice">s'exécute et renvoie 1.0.</button>
+      <button class="choice">compile mais lève une exception à l'exécution.</button>
+      <button class="choice" data-correct>ne compile pas.</button>
+    </div>
+    <p class="feedback">Le type statique est <code>Forme</code>, qui ne déclare pas <code>getRayon()</code>. Il faut écrire <code>((Cercle) f).getRayon()</code> ou utiliser <code>if (f instanceof Cercle c)</code>.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">3. <code>Forme[] t = new Forme[5];</code> crée…</p>
+    <div class="choices">
+      <button class="choice">5 objets de type Forme.</button>
+      <button class="choice" data-correct>un tableau de 5 références, toutes égales à <code>null</code>.</button>
+      <button class="choice">une erreur, car on ne peut pas instancier une interface.</button>
+    </div>
+    <p class="feedback">On instancie un <em>tableau</em>, pas l'interface. Il faudra remplir chaque case avec un objet concret.</p>
+  </div>
+
+  <div class="pager">
+    <a class="prev" href="chap2-syntaxe.html"><small>Précédent</small>← 2. Déclarer et implémenter</a>
+    <a class="next" href="chap4-multiple.html"><small>Suivant</small>4. Implémentation multiple →</a>
+  </div>
+</main>
+</div>
+
+<footer class="site-footer">Cours « Les interfaces » — Licence 2 Informatique</footer>
+<script src="js/main.js"></script>
+<script>
+  /* Simulateur de liaison dynamique (propre à cette page) */
+  (function () {
+    var demo = document.getElementById("demo-dispatch");
+    var out = demo.querySelector(".output");
+    var objets = {
+      cercle: {
+        classe: "Cercle", ctor: "new Cercle(1.5)",
+        aire: { val: Math.PI * 1.5 * 1.5, formule: "Math.PI * rayon * rayon" },
+        perimetre: { val: 2 * Math.PI * 1.5, formule: "2 * Math.PI * rayon" }
+      },
+      rectangle: {
+        classe: "Rectangle", ctor: "new Rectangle(2, 3)",
+        aire: { val: 6, formule: "largeur * hauteur" },
+        perimetre: { val: 10, formule: "2 * (largeur + hauteur)" }
+      },
+      carre: {
+        classe: "Carre", ctor: "new Carre(4)",
+        aire: { val: 16, formule: "cotes[0] * cotes[0]" },
+        perimetre: { val: 16, formule: "somme des côtés (héritée de Polygone)" }
+      }
+    };
+    var courant = null;
+
+    function fmt(x) {
+      return Number.isInteger(x) ? x.toFixed(1) : String(x);
+    }
+
+    demo.querySelectorAll("[data-obj]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        courant = objets[b.getAttribute("data-obj")];
+        out.textContent =
+          "Forme f = " + courant.ctor + ";\n" +
+          "  type statique de f  : Forme   (fixé dans le code source)\n" +
+          "  type dynamique      : " + courant.classe + "  (objet réellement créé)";
+      });
+    });
+
+    demo.querySelectorAll("[data-call]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var m = b.getAttribute("data-call");
+        if (!courant) {
+          out.textContent = "// Choisissez d'abord un objet à affecter à f.";
+          return;
+        }
+        if (m === "getRayon") {
+          out.textContent =
+            "f.getRayon();\n" +
+            "✘ ERREUR DE COMPILATION : cannot find symbol getRayon()\n" +
+            "  Le compilateur ne regarde que le type statique (Forme),\n" +
+            "  qui ne déclare pas getRayon() — même si l'objet est un " + courant.classe + ".";
+          return;
+        }
+        var r = courant[m];
+        out.textContent =
+          "f." + m + "();\n" +
+          "  1) Compilation : " + m + "() existe dans Forme → OK\n" +
+          "  2) Exécution   : l'objet est un " + courant.classe +
+          " → appel de " + courant.classe + "." + m + "()\n" +
+          "     calcul : " + r.formule + "\n" +
+          "  résultat : " + fmt(r.val);
+      });
+    });
+  })();
+</script>
+</body>
+</html>

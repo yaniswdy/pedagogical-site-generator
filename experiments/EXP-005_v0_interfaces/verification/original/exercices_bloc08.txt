@@ -1,0 +1,28 @@
+import java.util.ArrayList;
+import java.util.List;
+
+public class Panier {
+    private final List<Facturable> articles = new ArrayList<>();   // type interface des deux côtés du <>
+
+    public void ajouter(Facturable f) {
+        articles.add(f);
+    }
+
+    public double total() {
+        double somme = 0;
+        for (Facturable f : articles) {
+            somme += f.prixTTC();                 // liaison dynamique
+        }
+        return somme;
+    }
+
+    public Facturable plusCher() {
+        Facturable max = null;
+        for (Facturable f : articles) {
+            if (max == null || f.prixTTC() > max.prixTTC()) {
+                max = f;
+            }
+        }
+        return max;                               // null si le panier est vide
+    }
+}

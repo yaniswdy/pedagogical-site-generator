@@ -1,0 +1,31 @@
+import java.util.Iterator;
+import java.util.NoSuchElementException;
+
+public class Phrase implements Iterable<String> {
+    private final String[] mots;
+
+    public Phrase(String texte) {
+        this.mots = texte.isBlank() ? new String[0]          // cas particulier : aucun mot
+                                    : texte.trim().split("\\s+");
+    }
+
+    @Override
+    public Iterator<String> iterator() {
+        return new Iterator<>() {                // nouvelle position de parcours à chaque appel
+            private int i = 0;
+
+            @Override
+            public boolean hasNext() {
+                return i < mots.length;
+            }
+
+            @Override
+            public String next() {
+                if (!hasNext()) {
+                    throw new NoSuchElementException();
+                }
+                return mots[i++];
+            }
+        };
+    }
+}

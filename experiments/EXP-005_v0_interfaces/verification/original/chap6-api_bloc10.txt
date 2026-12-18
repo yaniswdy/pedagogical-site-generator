@@ -1,0 +1,35 @@
+import java.util.Iterator;
+import java.util.NoSuchElementException;
+
+/** Les entiers de debut (inclus) à fin (exclu), avec un pas. */
+public class Intervalle implements Iterable<Integer> {
+    private final int debut, fin, pas;
+
+    public Intervalle(int debut, int fin, int pas) {
+        this.debut = debut;
+        this.fin = fin;
+        this.pas = pas;
+    }
+
+    @Override
+    public Iterator<Integer> iterator() {
+        return new Iterator<Integer>() {         // classe anonyme : un nouvel état de parcours
+            private int courant = debut;          // chaque itérateur a sa propre position
+
+            @Override
+            public boolean hasNext() {
+                return courant < fin;
+            }
+
+            @Override
+            public Integer next() {
+                if (!hasNext()) {
+                    throw new NoSuchElementException();   // exigé par le contrat d'Iterator
+                }
+                int valeur = courant;
+                courant += pas;
+                return valeur;
+            }
+        };
+    }
+}

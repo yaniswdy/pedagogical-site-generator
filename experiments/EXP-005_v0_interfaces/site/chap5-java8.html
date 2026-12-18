@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5. Méthodes default, static et lambdas — Les interfaces</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="progress"></div>
+<header class="site-header">
+  <div class="inner">
+    <a class="logo" href="index.html"><span>interface</span> — cours L2</a>
+    <nav class="site-nav">
+      <a href="index.html">Accueil</a>
+      <a href="chap1-contrat.html">1. Contrat</a>
+      <a href="chap2-syntaxe.html">2. Syntaxe</a>
+      <a href="chap3-polymorphisme.html">3. Polymorphisme</a>
+      <a href="chap4-multiple.html">4. Multiple</a>
+      <a href="chap5-java8.html" class="active">5. default &amp; lambdas</a>
+      <a href="chap6-api.html">6. API Java</a>
+      <a href="chap7-conception.html">7. Conception</a>
+      <a href="exercices.html">Exercices</a>
+    </nav>
+  </div>
+</header>
+
+<div class="layout">
+<aside class="toc"><h2>Sur cette page</h2><ol></ol></aside>
+<main>
+  <span class="chapter-label">Chapitre 5</span>
+  <h1>Méthodes <code>default</code>, <code>static</code> et interfaces fonctionnelles</h1>
+  <p class="lead">Depuis Java 8, une interface peut contenir du code. Cette évolution répond à un problème concret — faire évoluer une interface sans casser ses implémentations — et a ouvert la voie aux expressions lambda.</p>
+
+  <div class="objectives">
+    <h2>Objectifs du chapitre</h2>
+    <ul>
+      <li>Comprendre le problème de l'évolution d'une interface publiée.</li>
+      <li>Écrire et redéfinir des méthodes <code>default</code> ; écrire des méthodes <code>static</code> et <code>private</code>.</li>
+      <li>Résoudre un conflit entre deux méthodes <code>default</code>.</li>
+      <li>Définir une interface fonctionnelle et l'implémenter par une lambda ou une référence de méthode.</li>
+    </ul>
+  </div>
+
+  <h2>Le problème : faire évoluer un contrat</h2>
+  <p>Supposons que l'interface <code>Forme</code> soit utilisée par des centaines de classes, écrites par d'autres équipes. On souhaite ajouter une méthode <code>description()</code>.</p>
+<pre class="bad"><code>public interface Forme {
+    double aire();
+    double perimetre();
+    String description();     // nouvelle méthode abstraite
+}</code></pre>
+  <p>Conséquence : <strong>toutes</strong> les classes qui implémentent <code>Forme</code> cessent de compiler, car elles n'implémentent pas <code>description()</code>. Pour une bibliothèque largement diffusée (comme <code>java.util.List</code>), c'est inacceptable.</p>
+  <p>C'est exactement le problème qu'ont rencontré les concepteurs de Java 8 lorsqu'ils ont voulu ajouter <code>forEach</code>, <code>sort</code> ou <code>stream</code> aux collections.</p>
+
+  <h2>Les méthodes <code>default</code></h2>
+  <p>Une méthode <code>default</code> est une méthode d'interface <strong>avec un corps</strong>. Elle fournit une implémentation par défaut, dont héritent les classes qui ne la redéfinissent pas.</p>
+
+<pre class="good" data-file="Forme.java"><code>public interface Forme {
+    double aire();
+    double perimetre();
+
+    /** Implémentation par défaut : les classes existantes compilent toujours. */
+    default String description() {
+        // le corps peut appeler les méthodes abstraites : à l'exécution,
+        // ce sont celles de l'objet réel qui seront utilisées (liaison dynamique)
+        return String.format("%s d'aire %.2f", getClass().getSimpleName(), aire());
+    }
+
+    default boolean plusGrandeQue(Forme autre) {
+        return this.aire() &gt; autre.aire();
+    }
+}</code></pre>
+
+<pre data-file="Utilisation"><code>Forme c = new Cercle(1);
+Forme r = new Rectangle(2, 3);
+System.out.println(c.description());     // Cercle d'aire 3,14   (format français)
+System.out.println(r.plusGrandeQue(c));  // true</code></pre>
+
+  <p>Une classe peut évidemment <strong>redéfinir</strong> une méthode <code>default</code> si la version par défaut ne lui convient pas :</p>
+<pre><code>public class Carre extends Polygone {
+    ...
+    @Override
+    public String description() {
+        return "Carré de côté " + cotes[0];
+    }
+}</code></pre>
+
+  <div class="box warn">
+    <span class="box-title">Ce qu'une méthode <code>default</code> ne peut pas faire</span>
+    <ul>
+      <li>Accéder à un attribut d'instance : l'interface n'en a pas. Elle ne peut s'appuyer que sur les autres méthodes du contrat.</li>
+      <li>Redéfinir une méthode de <code>Object</code> (<code>equals</code>, <code>hashCode</code>, <code>toString</code>) : c'est interdit, car la version de la classe gagnerait toujours.</li>
+    </ul>
+  </div>
+
+  <div class="box tip">
+    <span class="box-title">Bonne pratique</span>
+    <p>Les méthodes <code>default</code> sont avant tout un outil d'<strong>évolution</strong> et de <strong>commodité</strong>. Ne les utilisez pas pour transformer une interface en classe abstraite déguisée : si vous avez besoin d'état, utilisez une classe.</p>
+  </div>
+
+  <h2>Les méthodes <code>static</code></h2>
+  <p>Une interface peut contenir des méthodes <code>static</code>, typiquement des <strong>méthodes de fabrique</strong> ou des utilitaires liés au type. Elles s'appellent <strong>uniquement via le nom de l'interface</strong>.</p>
+
+<pre><code>public interface Forme {
+    double aire();
+    double perimetre();
+
+    static Forme carre(double cote) {             // fabrique
+        return new Rectangle(cote, cote);
+    }
+
+    static double aireTotale(Forme... formes) {   // utilitaire
+        double s = 0;
+        for (Forme f : formes) s += f.aire();
+        return s;
+    }
+}
+
+Forme f = Forme.carre(3);                    // OK
+double t = Forme.aireTotale(f, new Cercle(1));
+// f.carre(3);                               // ERREUR : non hérité par les instances
+// Rectangle.carre(3);                       // ERREUR : non hérité par les classes</code></pre>
+  <p>Exemples dans l'API : <code>List.of(1, 2, 3)</code>, <code>Comparator.comparing(...)</code>, <code>Map.entry(k, v)</code>.</p>
+
+  <h2>Les méthodes <code>private</code> (Java 9)</h2>
+  <p>Pour éviter de dupliquer du code entre plusieurs méthodes <code>default</code> ou <code>static</code>, on peut écrire des méthodes auxiliaires <code>private</code> : elles ne font pas partie du contrat public.</p>
+<pre><code>public interface Journal {
+    void ecrire(String message);
+
+    default void info(String msg)   { ecrire(formater("INFO", msg)); }
+    default void erreur(String msg) { ecrire(formater("ERREUR", msg)); }
+
+    private String formater(String niveau, String msg) {   // invisible de l'extérieur
+        return "[" + niveau + "] " + java.time.LocalTime.now() + " " + msg;
+    }
+}</code></pre>
+
+  <h3>Bilan : contenu possible d'une interface</h3>
+  <table>
+    <tr><th>Membre</th><th>Depuis</th><th>Corps ?</th><th>Visibilité</th><th>Hérité par les classes ?</th></tr>
+    <tr><td>méthode abstraite</td><td>Java 1</td><td>non</td><td><code>public</code></td><td>oui (à implémenter)</td></tr>
+    <tr><td>constante</td><td>Java 1</td><td>—</td><td><code>public static final</code></td><td>oui</td></tr>
+    <tr><td>méthode <code>default</code></td><td>Java 8</td><td>oui</td><td><code>public</code></td><td>oui (redéfinissable)</td></tr>
+    <tr><td>méthode <code>static</code></td><td>Java 8</td><td>oui</td><td><code>public</code> ou <code>private</code></td><td>non</td></tr>
+    <tr><td>méthode <code>private</code></td><td>Java 9</td><td>oui</td><td><code>private</code></td><td>non</td></tr>
+  </table>
+
+  <h2 id="conflits-entre-methodes-default">Conflits entre méthodes <code>default</code></h2>
+  <p>Avec les méthodes <code>default</code>, une classe peut hériter de <em>deux corps</em> pour une même méthode. Java applique trois règles, dans l'ordre :</p>
+  <ol>
+    <li><strong>La classe gagne.</strong> Une méthode définie dans la classe ou une classe ancêtre l'emporte toujours sur une méthode <code>default</code>.</li>
+    <li><strong>L'interface la plus spécifique gagne.</strong> Si <code>B extends A</code> et que les deux définissent <code>m()</code>, c'est la version de <code>B</code> qui est retenue.</li>
+    <li><strong>Sinon, la classe doit trancher</strong> en redéfinissant la méthode — sous peine d'erreur de compilation. Elle peut appeler la version d'une interface précise avec la syntaxe <code>Interface.super.methode()</code>.</li>
+  </ol>
+
+<pre><code>interface Volant {
+    default String deplacement() { return "vole"; }
+}
+interface Nageur {
+    default String deplacement() { return "nage"; }
+}
+
+// class Canard implements Volant, Nageur { }
+// ERREUR : types Volant and Nageur are incompatible;
+//          class Canard inherits unrelated defaults for deplacement()
+
+class Canard implements Volant, Nageur {
+    @Override
+    public String deplacement() {                       // règle 3 : on tranche explicitement
+        return Volant.super.deplacement() + " et "      // appel de la version de Volant
+             + Nageur.super.deplacement();               // appel de la version de Nageur
+    }
+}
+// new Canard().deplacement()  →  "vole et nage"</code></pre>
+
+  <div class="box def">
+    <span class="box-title">Pourquoi aucun problème d'état ?</span>
+    <p>Même avec les méthodes <code>default</code>, une interface n'a toujours <strong>pas d'attribut d'instance</strong>. Le problème du diamant se limite donc au choix d'une méthode, et Java oblige le programmeur à le résoudre explicitement.</p>
+  </div>
+
+  <h2>Interfaces fonctionnelles</h2>
+  <div class="box def">
+    <span class="box-title">Définition — interface fonctionnelle</span>
+    <p>Une <strong>interface fonctionnelle</strong> est une interface qui possède <strong>exactement une méthode abstraite</strong> (les méthodes <code>default</code> et <code>static</code> ne comptent pas). Elle représente une <em>fonction</em> : un comportement que l'on peut passer en paramètre.</p>
+  </div>
+
+<pre data-file="Critere.java"><code>@FunctionalInterface              // facultatif, mais le compilateur vérifie la règle
+public interface Critere {
+    boolean accepte(Forme f);     // une seule méthode abstraite
+}</code></pre>
+
+<pre data-file="Geometrie.java"><code>/** Renvoie le nombre de formes qui satisfont le critère.
+ *  Le comportement de filtrage est passé en paramètre ! */
+public static int compter(Forme[] formes, Critere c) {
+    int n = 0;
+    for (Forme f : formes) {
+        if (c.accepte(f)) n++;
+    }
+    return n;
+}</code></pre>
+
+  <h3>Des classes anonymes aux lambdas</h3>
+  <p>Comptons les formes d'aire supérieure à 5. Voici trois écritures <strong>équivalentes</strong>, de la plus verbeuse à la plus concise :</p>
+
+<pre data-file="1. Classe nommée"><code>class GrandeAire implements Critere {
+    @Override
+    public boolean accepte(Forme f) {
+        return f.aire() &gt; 5;
+    }
+}
+int n = compter(dessin, new GrandeAire());</code></pre>
+
+<pre data-file="2. Classe anonyme"><code>int n = compter(dessin, new Critere() {
+    @Override
+    public boolean accepte(Forme f) {
+        return f.aire() &gt; 5;
+    }
+});</code></pre>
+
+<pre class="good" data-file="3. Expression lambda"><code>int n = compter(dessin, f -&gt; f.aire() &gt; 5);
+//                      ↑ paramètre   ↑ corps (valeur renvoyée)</code></pre>
+
+  <p>Comme <code>Critere</code> n'a qu'une méthode abstraite, le compilateur sait que la lambda <code>f -&gt; f.aire() &gt; 5</code> en est l'implémentation : il en déduit le type de <code>f</code> (<code>Forme</code>) et le type de retour (<code>boolean</code>).</p>
+
+  <figure>
+    <svg viewBox="0 0 620 150" role="img" aria-labelledby="fig8-title">
+      <title id="fig8-title">Correspondance entre la méthode abstraite accepte(Forme f) de Critere et la lambda f -> f.aire() > 5</title>
+      <rect class="uml-iface" x="20" y="20" width="270" height="55" rx="6"/>
+      <text class="uml-mono" x="35" y="43">boolean accepte(Forme f)</text>
+      <text class="uml-note" x="35" y="63">méthode abstraite de Critere</text>
+      <rect x="330" y="20" width="270" height="55" rx="6" fill="#e3f4ec" stroke="#1d8a5b" stroke-width="1.5"/>
+      <text class="uml-mono" x="345" y="43">f -&gt; f.aire() &gt; 5</text>
+      <text class="uml-note" x="345" y="63">lambda</text>
+      <path d="M140,78 C140,120 380,120 360,80" stroke="#7a46c2" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/>
+      <text class="uml-note" x="250" y="128" text-anchor="middle" fill="#7a46c2">paramètre f : Forme (déduit)</text>
+      <path d="M60,78 C60,145 520,145 480,80" stroke="#7a46c2" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/>
+      <text class="uml-note" x="300" y="146" text-anchor="middle" fill="#7a46c2">retour : boolean (déduit)</text>
+    </svg>
+    <figcaption>Une lambda est une implémentation compacte de l'unique méthode abstraite d'une interface fonctionnelle.</figcaption>
+  </figure>
+
+  <h3>Syntaxe des lambdas</h3>
+  <table>
+    <tr><th>Forme</th><th>Exemple</th></tr>
+    <tr><td>Un paramètre, une expression</td><td><code>f -&gt; f.aire() &gt; 5</code></td></tr>
+    <tr><td>Paramètres multiples</td><td><code>(a, b) -&gt; a + b</code></td></tr>
+    <tr><td>Aucun paramètre</td><td><code>() -&gt; System.out.println("Bonjour")</code></td></tr>
+    <tr><td>Types explicites</td><td><code>(Forme f) -&gt; f.aire() &gt; 5</code></td></tr>
+    <tr><td>Corps en bloc</td><td><code>f -&gt; { double a = f.aire(); return a &gt; 5 &amp;&amp; a &lt; 10; }</code></td></tr>
+    <tr><td>Référence de méthode</td><td><code>Forme::aire</code> équivaut à <code>f -&gt; f.aire()</code></td></tr>
+  </table>
+
+  <div class="box warn">
+    <span class="box-title">Variables capturées</span>
+    <p>Une lambda peut utiliser une variable locale de la méthode englobante, à condition que cette variable soit <strong>effectivement finale</strong> (jamais modifiée après son initialisation).</p>
+<pre><code>double seuil = 5;
+int n = compter(dessin, f -&gt; f.aire() &gt; seuil);   // OK
+// seuil = 6;   // rendrait la ligne précédente illégale</code></pre>
+  </div>
+
+  <h3>Les interfaces fonctionnelles standard</h3>
+  <p>Inutile de créer <code>Critere</code> : le paquetage <code>java.util.function</code> fournit des interfaces génériques pour les cas courants.</p>
+  <table>
+    <tr><th>Interface</th><th>Méthode abstraite</th><th>Rôle</th><th>Exemple</th></tr>
+    <tr><td><code>Predicate&lt;T&gt;</code></td><td><code>boolean test(T t)</code></td><td>condition</td><td><code>f -&gt; f.aire() &gt; 5</code></td></tr>
+    <tr><td><code>Function&lt;T, R&gt;</code></td><td><code>R apply(T t)</code></td><td>transformation</td><td><code>Forme::aire</code></td></tr>
+    <tr><td><code>Consumer&lt;T&gt;</code></td><td><code>void accept(T t)</code></td><td>action</td><td><code>System.out::println</code></td></tr>
+    <tr><td><code>Supplier&lt;T&gt;</code></td><td><code>T get()</code></td><td>fabrication</td><td><code>() -&gt; new Cercle(1)</code></td></tr>
+    <tr><td><code>BiFunction&lt;T, U, R&gt;</code></td><td><code>R apply(T t, U u)</code></td><td>fonction à 2 arguments</td><td><code>(a, b) -&gt; a * b</code></td></tr>
+    <tr><td><code>UnaryOperator&lt;T&gt;</code></td><td><code>T apply(T t)</code></td><td>transformation interne</td><td><code>s -&gt; s.toUpperCase()</code></td></tr>
+    <tr><td><code>Runnable</code> (java.lang)</td><td><code>void run()</code></td><td>tâche</td><td><code>() -&gt; calculer()</code></td></tr>
+  </table>
+
+<pre data-file="Avec les interfaces standard"><code>import java.util.function.Predicate;
+import java.util.function.Consumer;
+
+public static void pourChaque(Forme[] formes, Predicate&lt;Forme&gt; filtre, Consumer&lt;Forme&gt; action) {
+    for (Forme f : formes) {
+        if (filtre.test(f)) {
+            action.accept(f);
+        }
+    }
+}
+
+// Afficher la description des formes de périmètre inférieur à 10 :
+pourChaque(dessin, f -&gt; f.perimetre() &lt; 10, f -&gt; System.out.println(f.description()));
+
+// Les interfaces fonctionnelles standard ont aussi des méthodes default utiles :
+Predicate&lt;Forme&gt; petite = f -&gt; f.aire() &lt; 5;
+Predicate&lt;Forme&gt; ronde  = f -&gt; f instanceof Cercle;
+pourChaque(dessin, petite.and(ronde.negate()), System.out::println);</code></pre>
+
+  <h2>Récapitulatif</h2>
+  <ul class="summary-list">
+    <li><code>default</code> : méthode avec corps, héritée et redéfinissable ; sert surtout à faire évoluer une interface.</li>
+    <li><code>static</code> : utilitaire ou fabrique, appelée via <code>NomInterface.methode()</code>.</li>
+    <li><code>private</code> : factorisation interne des méthodes <code>default</code>/<code>static</code>.</li>
+    <li>Conflits : la classe gagne, puis l'interface la plus spécifique, sinon redéfinition obligatoire avec <code>I.super.m()</code>.</li>
+    <li>Interface fonctionnelle = une seule méthode abstraite ; on l'implémente par une lambda ou une référence de méthode.</li>
+  </ul>
+
+  <h2>Testez-vous</h2>
+  <div class="quiz">
+    <p class="q">1. Quel est l'intérêt principal des méthodes <code>default</code> ?</p>
+    <div class="choices">
+      <button class="choice">Permettre aux interfaces d'avoir des attributs.</button>
+      <button class="choice" data-correct>Ajouter des méthodes à une interface sans casser les classes qui l'implémentent déjà.</button>
+      <button class="choice">Remplacer les classes abstraites.</button>
+    </div>
+    <p class="feedback">Les classes existantes héritent de l'implémentation par défaut et continuent donc de compiler.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">2. L'interface suivante est-elle fonctionnelle ? <code>interface I { void a(); default void b() {} static void c() {} }</code></p>
+    <div class="choices">
+      <button class="choice" data-correct>Oui : elle a exactement une méthode abstraite.</button>
+      <button class="choice">Non : elle a trois méthodes.</button>
+      <button class="choice">Non : il manque l'annotation <code>@FunctionalInterface</code>.</button>
+    </div>
+    <p class="feedback">Seules les méthodes abstraites comptent. L'annotation est facultative : elle demande simplement au compilateur de vérifier la règle.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">3. Une classe <code>C extends A implements I</code>, où <code>A</code> définit <code>m()</code> et <code>I</code> a une méthode <code>default m()</code>. Quelle version est utilisée ?</p>
+    <div class="choices">
+      <button class="choice">Celle de <code>I</code>, car elle est plus récente.</button>
+      <button class="choice">Aucune : erreur de compilation.</button>
+      <button class="choice" data-correct>Celle de <code>A</code> : la classe gagne toujours.</button>
+    </div>
+    <p class="feedback">Règle n°1 : une méthode héritée d'une classe l'emporte sur une méthode <code>default</code>.</p>
+  </div>
+
+  <div class="pager">
+    <a class="prev" href="chap4-multiple.html"><small>Précédent</small>← 4. Implémentation multiple</a>
+    <a class="next" href="chap6-api.html"><small>Suivant</small>6. Les interfaces de l'API Java →</a>
+  </div>
+</main>
+</div>
+
+<footer class="site-footer">Cours « Les interfaces » — Licence 2 Informatique</footer>
+<script src="js/main.js"></script>
+</body>
+</html>

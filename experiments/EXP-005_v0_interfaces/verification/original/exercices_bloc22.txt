@@ -1,0 +1,7 @@
+Fonction carre = x -> x * x;
+System.out.println(Fonction.integrale(carre, 0, 1, 1000));          // ≈ 0.33333325
+System.out.println(Fonction.integrale(Math::sin, 0, Math.PI, 1000)); // ≈ 2.0000008
+
+// Composition : x ↦ sin(x)² + 1
+Fonction h = carre.composer(Math::sin).plus(Fonction.constante(1));
+System.out.println(h.evaluer(Math.PI / 2));                         // 2.0

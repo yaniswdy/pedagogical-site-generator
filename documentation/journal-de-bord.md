@@ -121,3 +121,36 @@ Une entrée par séance : ce qui a été fait, appris, décidé, et ce qui reste
 **Reste à faire**
 - Définir « interfaces en C » (séparation `.h` / `.c` et type opaque, tables de pointeurs de fonctions, ou les deux) avant les essais sur notions inédites.
 - Synthèse de la baseline v0 et conception du skill v1, sur décision de l'étudiant.
+
+## 18/12/2026 — Phase 2 : EXP-004 (arbres binaires de recherche, notion inédite)
+
+**Fait**
+- [EXP-004](../experiments/EXP-004_v0_abr/) — v0, première des deux notions inédites : 14 min 34 s, environ 112 000 tokens de sortie, mêmes conditions que les essais précédents. Un premier lancement, coupé par la limite d'utilisation du forfait, est archivé sans évaluation.
+- Notes : G 3/1/3/2, G5 1, C 3/3/2/3, S 11/12, P 14/15, U 8/15, T 12/12, **une erreur bloquante**. Notes M proposées par Claude, retenues par l'étudiant.
+- [outils/verifier_site.py](../outils/verifier_site.py) : lit aussi le langage déclaré par `data-lang` sur `<pre>` ; cas ajouté au test intégré, extractions d'EXP-001 à EXP-003 inchangées.
+
+**Appris**
+- Les 59 figures du cours ne s'affichent pas (`const ABR` n'est pas `window.ABR`), sans aucune erreur en console : ni le script, ni la console, ni l'IA ne l'ont vu. Il faut contrôler dans un navigateur que les illustrations sont réellement dessinées.
+- Piste pour le skill : écrire les figures essentielles en SVG dans le HTML ; elles ne dépendent plus du JavaScript et un script peut vérifier leur présence.
+- T4 ne mesure que la console : un échec silencieux lui échappe et se note en G2.
+- Python encore majoritaire sans consigne (21 blocs contre 15 en C).
+
+**Reste à faire**
+- Définir « interfaces en C », puis lancer l'essai v0 sur cette seconde notion inédite.
+- Synthèse de la baseline v0 et conception du skill v1, sur décision de l'étudiant.
+
+## 18/12/2026 — Phase 2 : EXP-005 (interfaces, notion inédite), fin des essais v0
+
+**Fait**
+- Périmètre « interfaces » fixé par l'étudiant d'après son cours : opérations sur une structure de données indépendantes de sa représentation, exemple du vecteur de taille fixe. Consigné dans [referentiel-cours.md](../experiments/EXP-005_v0_interfaces/referentiel-cours.md) avant lecture du site, non transmis à l'IA génératrice.
+- [EXP-005](../experiments/EXP-005_v0_interfaces/) — v0, seconde notion inédite : 13 min 20 s, environ 105 000 tokens de sortie, mêmes conditions.
+- Notes : G 3/3/3/3, G5 0, C 3/3/2/3, S 11/12, P 14/15, U 10/15, T 12/12, aucune erreur bloquante. Notes M proposées par Claude, retenues par l'étudiant.
+
+**Appris**
+- « Interfaces » est compris comme « interfaces Java » : 102 blocs Java, aucun en C. L'écart vient autant de l'ambiguïté du prompt que de l'IA.
+- Un site peut avoir de bonnes notes et être inutilisable pour le cours : les totaux se lisent avec G5. Les écarts au programme sont décrits à part (erreurs, omissions, approfondissements valides).
+- Les 12 figures écrites en SVG dans le HTML s'affichent toutes, même sans JavaScript, contrairement à celles d'EXP-004.
+- Pistes pour le skill : imposer le C, et fixer le sens de la notion dans le cours quand le mot est ambigu.
+
+**Reste à faire**
+- Synthèse de la baseline v0 (cinq essais), puis conception du skill v1, sur décision de l'étudiant.

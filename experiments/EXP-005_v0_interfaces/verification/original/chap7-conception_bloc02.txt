@@ -1,0 +1,4 @@
+/** Capacité à prévenir un client. Le moyen (courriel, SMS…) n'est pas spécifié. */
+public interface Notificateur {
+    void notifier(Client destinataire, String message);
+}

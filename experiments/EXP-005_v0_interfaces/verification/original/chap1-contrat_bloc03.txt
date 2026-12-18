@@ -1,0 +1,4 @@
+/** Contrat : tout ce qui peut être mis dans le panier. */
+public interface Facturable {
+    double prixTTC();      // pas de corps : on dit QUOI, pas COMMENT
+}

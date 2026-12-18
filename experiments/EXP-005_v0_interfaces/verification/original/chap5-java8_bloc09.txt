@@ -1,0 +1,9 @@
+/** Renvoie le nombre de formes qui satisfont le critère.
+ *  Le comportement de filtrage est passé en paramètre ! */
+public static int compter(Forme[] formes, Critere c) {
+    int n = 0;
+    for (Forme f : formes) {
+        if (c.accepte(f)) n++;
+    }
+    return n;
+}

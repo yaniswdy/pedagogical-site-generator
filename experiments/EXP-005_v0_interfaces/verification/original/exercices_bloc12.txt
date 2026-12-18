@@ -1,0 +1,12 @@
+public static String inverser(String s, Pile<Character> p) {
+    for (char c : s.toCharArray()) {
+        p.empiler(c);                          // autoboxing char → Character
+    }
+    StringBuilder sb = new StringBuilder();
+    while (!p.estVide()) {
+        sb.append(p.depiler());
+    }
+    return sb.toString();
+}
+
+// inverser("interface", new PileTableau<>())  →  "ecafretni"

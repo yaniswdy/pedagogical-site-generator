@@ -1,0 +1,25 @@
+public final class Geometrie {
+
+    private Geometrie() { }   // classe utilitaire : pas d'instance
+
+    /** Paramètre de type interface : accepte n'importe quelle forme. */
+    public static double aireTotale(Forme[] formes) {
+        double total = 0;
+        for (Forme f : formes) {
+            total += f.aire();             // liaison dynamique à chaque tour de boucle
+        }
+        return total;
+    }
+
+    /** Type de retour interface : l'appelant ne sait pas (et n'a pas besoin de savoir)
+     *  quelle classe concrète est renvoyée. */
+    public static Forme plusGrande(Forme[] formes) {
+        Forme max = formes[0];
+        for (Forme f : formes) {
+            if (f.aire() > max.aire()) {
+                max = f;
+            }
+        }
+        return max;
+    }
+}

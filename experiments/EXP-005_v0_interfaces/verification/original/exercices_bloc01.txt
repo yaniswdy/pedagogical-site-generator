@@ -1,0 +1,25 @@
+interface Vehicule {                       // L1
+    int VITESSE_MAX = 130;                 // L2
+    Vehicule();                            // L3
+    void demarrer();                       // L4
+    int nbRoues() { return 4; }            // L5
+}
+
+class Velo implements Vehicule {           // L6
+    void demarrer() {                      // L7
+        System.out.println("Je pédale");
+    }
+    public int nbRoues() { return 2; }     // L8
+    public void limiter() {
+        VITESSE_MAX = 30;                  // L9
+    }
+}
+
+class Main {
+    public static void main(String[] args) {
+        Vehicule v = new Vehicule();       // L10
+        Vehicule w = new Velo();           // L11
+        w.limiter();                       // L12
+        Velo x = w;                        // L13
+    }
+}

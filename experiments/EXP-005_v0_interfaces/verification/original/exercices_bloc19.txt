@@ -1,0 +1,10 @@
+interface Bavard     { default String parler() { return "bla"; } }
+interface Muet       { default String parler() { return "..."; } }
+interface TresBavard extends Bavard {
+    @Override default String parler() { return "bla bla bla"; }
+}
+class Base { public String parler() { return "base"; } }
+
+class A implements Bavard, TresBavard { }
+class B implements Bavard, Muet { }
+class C extends Base implements Muet { }

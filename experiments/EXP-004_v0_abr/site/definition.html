@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2. Définition et propriétés — Arbres binaires de recherche</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="currentColor" stroke-width="2" fill="none"><line x1="16" y1="8" x2="8" y2="20"/><line x1="16" y1="8" x2="24" y2="20"/><line x1="24" y1="20" x2="20" y2="28"/></g><circle cx="16" cy="7" r="4.5" fill="#1f6feb"/><circle cx="8" cy="21" r="4" fill="#0f8a6c"/><circle cx="24" cy="21" r="4" fill="#0f8a6c"/><circle cx="20" cy="28" r="3" fill="#f59f00"/></svg>
+      Arbres binaires de recherche
+    </a>
+    <nav class="site-nav" aria-label="Chapitres">
+      <a href="introduction.html">1. Introduction</a>
+      <a href="definition.html">2. Définition</a>
+      <a href="recherche.html">3. Recherche</a>
+      <a href="insertion.html">4. Insertion</a>
+      <a href="suppression.html">5. Suppression</a>
+      <a href="complexite.html">6. Complexité</a>
+      <a href="exercices.html">Exercices</a>
+      <a href="visualiseur.html">Visualiseur</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <span class="chapter-tag">Chapitre 2</span>
+  <h1>Définition et propriétés</h1>
+  <p class="subtitle">Une seule règle, mais qui doit être respectée <em>partout</em> dans l'arbre.</p>
+
+  <nav class="toc" aria-label="Sommaire du chapitre">
+    <strong>Dans ce chapitre</strong>
+    <ol>
+      <li><a href="#def">Définition</a></li>
+      <li><a href="#exemples">Exemples et contre-exemples</a></li>
+      <li><a href="#parcours">Les parcours en profondeur</a></li>
+      <li><a href="#infixe">Propriété fondamentale : le parcours infixe est trié</a></li>
+      <li><a href="#formes">Un même ensemble, plusieurs ABR</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="def">1. Définition</h2>
+  <div class="callout def">
+    <span class="callout-title">Définition (arbre binaire de recherche)</span>
+    <p>Un <strong>arbre binaire de recherche</strong> (ABR) est un arbre binaire dont les nœuds portent des clés
+      prises dans un ensemble totalement ordonné, et tel que, <strong>pour tout nœud</strong> de clé <span class="math">x</span> :</p>
+    <ul>
+      <li>toutes les clés du <strong>sous-arbre gauche</strong> sont <strong>strictement inférieures</strong> à <span class="math">x</span> ;</li>
+      <li>toutes les clés du <strong>sous-arbre droit</strong> sont <strong>strictement supérieures</strong> à <span class="math">x</span>.</li>
+    </ul>
+  </div>
+
+  <div class="figure-row">
+    <figure class="figure">
+      <div class="tree" data-tree="x(^G,^D)" data-dx="70" data-label="Un nœud x, son sous-arbre gauche G et son sous-arbre droit D"></div>
+      <figcaption>Toutes les clés de <span class="math">G</span> sont <span class="math">&lt; x</span>,<br>toutes celles de <span class="math">D</span> sont <span class="math">&gt; x</span>.</figcaption>
+    </figure>
+  </div>
+
+  <p>On peut aussi donner une définition <strong>récursive</strong>, plus commode pour écrire des preuves et des programmes :</p>
+  <div class="callout def">
+    <span class="callout-title">Définition récursive équivalente</span>
+    <ul>
+      <li>L'arbre vide est un ABR.</li>
+      <li>Un nœud de clé <span class="math">x</span>, de sous-arbres <span class="math">G</span> et <span class="math">D</span>, est un ABR si et seulement si
+        <span class="math">G</span> et <span class="math">D</span> sont des ABR, <strong>et</strong>
+        <span class="math">max(G) &lt; x &lt; min(D)</span> (conditions ignorées si <span class="math">G</span> ou <span class="math">D</span> est vide).</li>
+    </ul>
+  </div>
+
+  <div class="callout warn">
+    <span class="callout-title">Et les clés en double ?</span>
+    <p>Dans ce cours, les clés sont <strong>distinctes</strong> : un ABR représente un <em>ensemble</em>. Si l'on veut des doublons,
+      il faut choisir une convention (par exemple « les clés égales vont à droite », c'est-à-dire <span class="math">&lt;</span> à gauche
+      et <span class="math">≥</span> à droite), ou bien stocker un compteur d'occurrences dans chaque nœud — cette seconde solution est
+      généralement préférable.</p>
+  </div>
+
+  <h2 id="exemples">2. Exemples et contre-exemples</h2>
+  <p>Avant de lire les explications, essayez de déterminer lesquels de ces arbres sont des ABR.</p>
+
+  <div class="figure-row">
+    <figure class="figure good">
+      <div class="tree" data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-dx="40"></div>
+      <figcaption>Arbre A — <span class="verdict ok">ABR ✓</span></figcaption>
+    </figure>
+    <figure class="figure bad">
+      <div class="tree" data-tree="8(3(1,9),10(,14))" data-bad="9" data-hl="8" data-dx="40"></div>
+      <figcaption>Arbre B — <span class="verdict ko">pas un ABR ✗</span></figcaption>
+    </figure>
+    <figure class="figure bad">
+      <div class="tree" data-tree="5(3(2,4),7(8,9))" data-bad="8" data-hl="7" data-dx="40"></div>
+      <figcaption>Arbre C — <span class="verdict ko">pas un ABR ✗</span></figcaption>
+    </figure>
+  </div>
+
+  <ul>
+    <li><strong>Arbre A</strong> : on vérifie la propriété en chaque nœud. Par exemple, le sous-arbre gauche de 8 contient
+      {1, 3, 4, 6, 7}, toutes inférieures à 8 ; le sous-arbre droit de 3 contient {4, 6, 7}, toutes supérieures à 3 ; etc.</li>
+    <li><strong>Arbre C</strong> : la clé 8 est le fils <em>gauche</em> de 7 alors que 8 &gt; 7. La propriété est violée <em>localement</em>.</li>
+    <li><strong>Arbre B</strong> : c'est le piège classique. <em>Localement</em>, tout semble correct : 1 &lt; 3 &lt; 9 et 3 &lt; 8 &lt; 10.
+      Mais 9 se trouve dans le sous-arbre <strong>gauche</strong> de 8, alors que 9 &gt; 8. La propriété est violée <em>globalement</em>.</li>
+  </ul>
+  <div class="callout warn">
+    <span class="callout-title">Piège fréquent</span>
+    <p>Vérifier que chaque nœud est plus grand que son fils gauche et plus petit que son fils droit <strong>ne suffit pas</strong>.
+      La condition porte sur <em>tous les descendants</em>, pas seulement sur les fils. L'arbre B le montre.
+      L'exercice 6 vous demande d'écrire une fonction de vérification correcte.</p>
+  </div>
+
+  <div class="qcm">
+    <p class="q">Dans un ABR, où se trouve nécessairement la plus petite clé ?</p>
+    <div class="choices">
+      <button>Dans une feuille, toujours.</button>
+      <button data-ok>Dans le nœud atteint en partant de la racine et en descendant à gauche tant que c'est possible.</button>
+      <button>À la racine du sous-arbre gauche de la racine.</button>
+    </div>
+    <p class="fb">Toute clé plus petite que celle d'un nœud est dans son sous-arbre gauche. Le minimum est donc le nœud « le plus à gauche », qui n'a pas de fils gauche — mais il peut avoir un fils droit, donc ce n'est pas forcément une feuille (exemple : l'arbre 1(,2) a pour minimum 1, qui n'est pas une feuille).</p>
+  </div>
+
+  <h2 id="parcours">3. Les parcours en profondeur</h2>
+  <p>Parcourir un arbre, c'est visiter tous ses nœuds. Les trois parcours en profondeur traitent récursivement les deux
+    sous-arbres, et ne diffèrent que par le <strong>moment où l'on traite la racine</strong> :</p>
+  <ul>
+    <li><strong>préfixe</strong> : racine, puis sous-arbre gauche, puis sous-arbre droit ;</li>
+    <li><strong>infixe</strong> (ou symétrique) : sous-arbre gauche, puis racine, puis sous-arbre droit ;</li>
+    <li><strong>postfixe</strong> (ou suffixe) : sous-arbre gauche, puis sous-arbre droit, puis racine.</li>
+  </ul>
+  <p>Les pastilles numérotées indiquent l'ordre de visite des nœuds :</p>
+  <div class="figure-row">
+    <figure class="figure">
+      <div class="tree" data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-order="8,3,1,6,4,7,10,14,13" data-dx="40"></div>
+      <figcaption><strong>Préfixe</strong> : 8 3 1 6 4 7 10 14 13</figcaption>
+    </figure>
+    <figure class="figure">
+      <div class="tree" data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-order="1,3,4,6,7,8,10,13,14" data-dx="40"></div>
+      <figcaption><strong>Infixe</strong> : 1 3 4 6 7 8 10 13 14</figcaption>
+    </figure>
+    <figure class="figure">
+      <div class="tree" data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-order="1,4,7,6,3,13,14,10,8" data-dx="40"></div>
+      <figcaption><strong>Postfixe</strong> : 1 4 7 6 3 13 14 10 8</figcaption>
+    </figure>
+  </div>
+
+  <div class="code-tabs">
+<pre data-lang="python"><code>
+def infixe(a):
+    """Affiche les clés de a selon le parcours infixe."""
+    if a is not None:
+        infixe(a.gauche)          # 1. tout le sous-arbre gauche
+        print(a.cle, end=" ")     # 2. la racine
+        infixe(a.droit)           # 3. tout le sous-arbre droit
+
+def vers_liste(a, acc=None):
+    """Renvoie la liste des clés dans l'ordre infixe (en temps linéaire)."""
+    if acc is None:
+        acc = []
+    if a is not None:
+        vers_liste(a.gauche, acc)
+        acc.append(a.cle)
+        vers_liste(a.droit, acc)
+    return acc
+</code></pre>
+<pre data-lang="c"><code>
+#include &lt;stdio.h&gt;
+
+/* Affiche les clés de a selon le parcours infixe. */
+void infixe(Arbre a) {
+    if (a == NULL) return;
+    infixe(a-&gt;gauche);         /* 1. tout le sous-arbre gauche */
+    printf("%d ", a-&gt;cle);     /* 2. la racine                 */
+    infixe(a-&gt;droit);          /* 3. tout le sous-arbre droit  */
+}
+
+/* Pour le préfixe (resp. postfixe), on déplace le printf
+   avant (resp. après) les deux appels récursifs. */
+</code></pre>
+  </div>
+  <p>Chaque nœud est visité une fois et le travail par nœud est constant : un parcours coûte <span class="math">Θ(n)</span>.</p>
+
+  <h2 id="infixe">4. Propriété fondamentale : le parcours infixe est trié</h2>
+  <p>Sur l'exemple, le parcours infixe donne <code>1 3 4 6 7 8 10 13 14</code> : les clés dans l'ordre croissant.
+    Ce n'est pas un hasard.</p>
+  <div class="callout thm">
+    <span class="callout-title">Théorème</span>
+    <p>Un arbre binaire est un ABR <strong>si et seulement si</strong> la suite des clés obtenue par parcours infixe est
+      <strong>strictement croissante</strong>.</p>
+  </div>
+  <p><em>Preuve du sens direct</em> (par récurrence forte sur la taille <span class="math">n</span> de l'arbre).</p>
+  <ul>
+    <li>Si <span class="math">n = 0</span>, la suite est vide, donc croissante.</li>
+    <li>Sinon, l'arbre est un nœud <span class="math">(G, x, D)</span>, et son parcours infixe est
+      <span class="math">inf(G) · x · inf(D)</span>. Comme <span class="math">G</span> et <span class="math">D</span> sont des ABR
+      de taille <span class="math">&lt; n</span>, par hypothèse de récurrence <span class="math">inf(G)</span> et <span class="math">inf(D)</span>
+      sont strictement croissantes. De plus, tous les éléments de <span class="math">inf(G)</span> sont <span class="math">&lt; x</span>
+      et tous ceux de <span class="math">inf(D)</span> sont <span class="math">&gt; x</span>. La concaténation est donc strictement croissante. ∎</li>
+  </ul>
+  <p><em>Réciproque.</em> Si le parcours infixe est croissant, prenons un nœud <span class="math">x</span> : dans la suite infixe, toutes les
+    clés de son sous-arbre gauche apparaissent juste <em>avant</em> <span class="math">x</span>, et celles de son sous-arbre droit juste <em>après</em>.
+    La croissance de la suite donne donc exactement la propriété d'ABR en <span class="math">x</span>. ∎</p>
+
+  <div class="callout tip">
+    <span class="callout-title">À retenir</span>
+    <ul>
+      <li>Un ABR, c'est une <strong>suite triée</strong> rangée dans un arbre : l'ordre gauche → droite des nœuds est l'ordre croissant des clés.
+        (C'est d'ailleurs ainsi que sont dessinées les figures de ce site : l'abscisse d'un nœud est son rang dans l'ordre croissant.)</li>
+      <li>On obtient les clés triées en <span class="math">Θ(n)</span>, gratuitement.</li>
+      <li>Le théorème donne un algorithme simple pour tester si un arbre est un ABR.</li>
+    </ul>
+  </div>
+
+  <h2 id="formes">5. Un même ensemble, plusieurs ABR</h2>
+  <p>La propriété d'ABR ne détermine pas la forme de l'arbre. Par exemple, l'ensemble {1, 2, 3} peut être représenté par
+    <strong>cinq</strong> ABR différents :</p>
+  <div class="figure-row">
+    <div class="tree" data-tree="1(,2(,3))" data-dx="36" data-dy="50"></div>
+    <div class="tree" data-tree="1(,3(2,))" data-dx="36" data-dy="50"></div>
+    <div class="tree" data-tree="2(1,3)" data-dx="36" data-dy="50"></div>
+    <div class="tree" data-tree="3(1(,2),)" data-dx="36" data-dy="50"></div>
+    <div class="tree" data-tree="3(2(1,),)" data-dx="36" data-dy="50"></div>
+  </div>
+  <p>Tous ont le même parcours infixe <code>1 2 3</code>, mais leurs hauteurs diffèrent (2, 2, 1, 2, 2).
+    Plus généralement, le nombre d'ABR à <span class="math">n</span> clés est le nombre de Catalan
+    <span class="math">C<sub>n</sub> = (2n)! / ((n+1)! · n!)</span> : 1, 1, 2, 5, 14, 42, 132…</p>
+  <p>Comme les opérations coûtent un temps proportionnel à la hauteur (chapitres suivants), certaines formes sont bien
+    meilleures que d'autres. On y reviendra au <a href="complexite.html">chapitre 6</a>.</p>
+
+  <h2>Testez-vous</h2>
+  <div class="qcm">
+    <p class="q">Le parcours infixe d'un arbre binaire donne 2 5 7 6 9. Cet arbre est-il un ABR ?</p>
+    <div class="choices">
+      <button>Oui</button>
+      <button data-ok>Non</button>
+      <button>On ne peut pas savoir sans le dessin.</button>
+    </div>
+    <p class="fb">D'après le théorème, un arbre est un ABR si et seulement si son parcours infixe est strictement croissant. Ici 7 &gt; 6 : ce n'est pas un ABR, quelle que soit sa forme.</p>
+  </div>
+  <div class="qcm">
+    <p class="q">Dans l'arbre A ci-dessus, quelles clés peut-on ajouter comme fils gauche de 10 sans casser la propriété d'ABR ?</p>
+    <div class="choices">
+      <button>Toute clé inférieure à 10.</button>
+      <button data-ok>Seulement 9 (parmi les entiers non présents).</button>
+      <button>Toute clé comprise entre 3 et 10.</button>
+    </div>
+    <p class="fb">Ce nœud serait dans le sous-arbre droit de 8 (donc &gt; 8) et dans le sous-arbre gauche de 10 (donc &lt; 10). Parmi les entiers, seul 9 convient. Les ancêtres imposent un <em>intervalle</em> de valeurs autorisées.</p>
+  </div>
+
+  <nav class="pager" aria-label="Pagination">
+    <a class="prev" href="introduction.html"><small>← Précédent</small>1. Introduction et rappels</a>
+    <a class="next" href="recherche.html"><small>Suivant →</small>3. Recherche</a>
+  </nav>
+</main>
+
+<footer class="site-footer">Cours d'algorithmique — L2 informatique · Arbres binaires de recherche</footer>
+<script src="js/arbre.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

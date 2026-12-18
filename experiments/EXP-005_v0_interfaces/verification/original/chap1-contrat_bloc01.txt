@@ -1,0 +1,41 @@
+public class Livre {
+    private String titre;
+    private double prixHT;
+
+    public Livre(String titre, double prixHT) {
+        this.titre = titre;
+        this.prixHT = prixHT;
+    }
+
+    public double prixLivre() {          // TVA réduite à 5,5 %
+        return prixHT * 1.055;
+    }
+}
+
+public class Place {
+    private String artiste;
+    private double tarif;
+
+    public Place(String artiste, double tarif) {
+        this.artiste = artiste;
+        this.tarif = tarif;
+    }
+
+    public double tarifAvecFrais() {     // 2 € de frais de réservation
+        return tarif + 2.0;
+    }
+}
+
+public class Abonnement {
+    private double prixMensuel;
+    private int nbMois;
+
+    public Abonnement(double prixMensuel, int nbMois) {
+        this.prixMensuel = prixMensuel;
+        this.nbMois = nbMois;
+    }
+
+    public double cout() {
+        return prixMensuel * nbMois;
+    }
+}

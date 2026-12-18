@@ -1,0 +1,22 @@
+public class Paie {
+    public double masseSalariale(Object[] personnel) {
+        double total = 0;
+        for (Object o : personnel) {
+            if (o instanceof Salarie s) {
+                total += s.getSalaireBrut() * 1.42;                     // charges patronales
+            } else if (o instanceof Vacataire v) {
+                total += v.getHeures() * v.getTauxHoraire();
+            } else if (o instanceof Stagiaire st) {
+                total += st.getGratification();
+            }
+        }
+        return total;
+    }
+
+    public String fichePaie(Object o) {
+        if (o instanceof Salarie s)   return s.getNom() + " : " + s.getSalaireBrut();
+        if (o instanceof Vacataire v) return v.getNom() + " : " + v.getHeures() * v.getTauxHoraire();
+        if (o instanceof Stagiaire st) return st.getNom() + " : " + st.getGratification();
+        return "inconnu";
+    }
+}

@@ -1,0 +1,5 @@
+Iterator<Integer> it = collection.iterator();
+while (it.hasNext()) {
+    Integer x = it.next();
+    System.out.println(x);
+}

@@ -1,0 +1,6 @@
+public class CarteCadeau implements Facturable {
+    private final double montant;
+    public CarteCadeau(double montant) { this.montant = montant; }
+    @Override public double prixTTC() { return montant; }
+    @Override public String libelle() { return "Carte cadeau de " + montant + " €"; }
+}

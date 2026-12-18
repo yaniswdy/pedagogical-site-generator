@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6. Les interfaces de l'API Java — Les interfaces</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="progress"></div>
+<header class="site-header">
+  <div class="inner">
+    <a class="logo" href="index.html"><span>interface</span> — cours L2</a>
+    <nav class="site-nav">
+      <a href="index.html">Accueil</a>
+      <a href="chap1-contrat.html">1. Contrat</a>
+      <a href="chap2-syntaxe.html">2. Syntaxe</a>
+      <a href="chap3-polymorphisme.html">3. Polymorphisme</a>
+      <a href="chap4-multiple.html">4. Multiple</a>
+      <a href="chap5-java8.html">5. default &amp; lambdas</a>
+      <a href="chap6-api.html" class="active">6. API Java</a>
+      <a href="chap7-conception.html">7. Conception</a>
+      <a href="exercices.html">Exercices</a>
+    </nav>
+  </div>
+</header>
+
+<div class="layout">
+<aside class="toc"><h2>Sur cette page</h2><ol></ol></aside>
+<main>
+  <span class="chapter-label">Chapitre 6</span>
+  <h1>Les interfaces de la bibliothèque standard</h1>
+  <p class="lead">La bibliothèque Java est construite autour d'interfaces. En implémentant quelques-unes d'entre elles, vos propres classes deviennent compatibles avec des algorithmes déjà écrits : tri, parcours avec <code>for</code>-each, collections…</p>
+
+  <div class="objectives">
+    <h2>Objectifs du chapitre</h2>
+    <ul>
+      <li>Rendre une classe triable en implémentant <code>Comparable</code>.</li>
+      <li>Définir plusieurs ordres de tri avec <code>Comparator</code>.</li>
+      <li>Rendre une classe parcourable par <code>for</code>-each avec <code>Iterable</code> et <code>Iterator</code>.</li>
+      <li>Comprendre la hiérarchie des collections et déclarer les variables avec le type interface.</li>
+    </ul>
+  </div>
+
+  <h2>Comparable : l'ordre naturel</h2>
+  <p>Comment <code>Arrays.sort</code> peut-il trier un tableau de <code>String</code>, d'<code>Integer</code>… ou de vos propres objets ? Il exige que les éléments implémentent l'interface <code>java.lang.Comparable</code> :</p>
+
+<pre data-file="java.lang.Comparable (simplifié)"><code>public interface Comparable&lt;T&gt; {
+    /**
+     * Compare cet objet avec o.
+     * @return un entier négatif si this &lt; o,
+     *         zéro si this et o sont équivalents,
+     *         un entier positif si this &gt; o.
+     */
+    int compareTo(T o);
+}</code></pre>
+
+  <p>L'algorithme de tri n'a besoin de savoir qu'une chose : comparer deux éléments. Il ne connaît pas vos classes ; il connaît le contrat <code>Comparable</code>.</p>
+
+<pre data-file="Etudiant.java"><code>public class Etudiant implements Comparable&lt;Etudiant&gt; {   // comparable à d'autres Etudiant
+    private final String nom;
+    private final double moyenne;
+
+    public Etudiant(String nom, double moyenne) {
+        this.nom = nom;
+        this.moyenne = moyenne;
+    }
+
+    public String getNom()      { return nom; }
+    public double getMoyenne()  { return moyenne; }
+
+    /** Ordre naturel : alphabétique sur le nom. */
+    @Override
+    public int compareTo(Etudiant autre) {
+        return this.nom.compareTo(autre.nom);   // String implémente déjà Comparable
+    }
+
+    @Override
+    public String toString() { return nom + " (" + moyenne + ")"; }
+}</code></pre>
+
+<pre data-file="Utilisation"><code>Etudiant[] promo = {
+    new Etudiant("Moreau", 14.5),
+    new Etudiant("Bernard", 11.0),
+    new Etudiant("Petit", 16.25)
+};
+Arrays.sort(promo);                         // utilise compareTo
+System.out.println(Arrays.toString(promo));
+// [Bernard (11.0), Moreau (14.5), Petit (16.25)]</code></pre>
+
+  <div class="box warn">
+    <span class="box-title">Piège : la soustraction</span>
+    <p>On voit parfois <code>return this.age - autre.age;</code>. Cela fonctionne… sauf en cas de dépassement de capacité des <code>int</code>, et c'est faux pour des <code>double</code> (0,5 serait tronqué en 0). Utilisez <code>Integer.compare(a, b)</code> et <code>Double.compare(a, b)</code>.</p>
+  </div>
+
+  <div class="box def">
+    <span class="box-title">Le contrat de <code>compareTo</code></span>
+    <p>La Javadoc impose des propriétés mathématiques : antisymétrie (<code>signe(a.compareTo(b)) == -signe(b.compareTo(a))</code>), transitivité, et il est fortement recommandé d'être cohérent avec <code>equals</code> (<code>a.compareTo(b) == 0</code> ⇔ <code>a.equals(b)</code>). Un contrat, ce n'est pas que des signatures : c'est aussi une <strong>sémantique</strong>.</p>
+  </div>
+
+  <h2>Comparator : plusieurs ordres possibles</h2>
+  <p>Une classe n'a qu'un ordre naturel. Pour trier les étudiants par moyenne, on utilise un objet séparé implémentant <code>java.util.Comparator</code>, une <strong>interface fonctionnelle</strong> :</p>
+
+<pre data-file="java.util.Comparator (simplifié)"><code>@FunctionalInterface
+public interface Comparator&lt;T&gt; {
+    int compare(T a, T b);
+    // + de nombreuses méthodes default et static (reversed, thenComparing, comparing…)
+}</code></pre>
+
+<pre data-file="Trois façons d'écrire le même comparateur"><code>// 1. Classe dédiée
+class ParMoyenne implements Comparator&lt;Etudiant&gt; {
+    @Override
+    public int compare(Etudiant a, Etudiant b) {
+        return Double.compare(a.getMoyenne(), b.getMoyenne());
+    }
+}
+Arrays.sort(promo, new ParMoyenne());
+
+// 2. Lambda
+Arrays.sort(promo, (a, b) -&gt; Double.compare(a.getMoyenne(), b.getMoyenne()));
+
+// 3. Méthode de fabrique static de Comparator + référence de méthode
+Arrays.sort(promo, Comparator.comparingDouble(Etudiant::getMoyenne));</code></pre>
+
+  <p>Les méthodes <code>default</code> de <code>Comparator</code> permettent de composer des ordres :</p>
+<pre><code>// Par moyenne décroissante, puis par nom en cas d'égalité
+Comparator&lt;Etudiant&gt; classement =
+    Comparator.comparingDouble(Etudiant::getMoyenne)
+              .reversed()                                 // méthode default
+              .thenComparing(Etudiant::getNom);           // méthode default
+
+List&lt;Etudiant&gt; liste = new ArrayList&lt;&gt;(List.of(promo));
+liste.sort(classement);                                   // List.sort : méthode default (Java 8)</code></pre>
+
+  <table>
+    <tr><th></th><th><code>Comparable&lt;T&gt;</code></th><th><code>Comparator&lt;T&gt;</code></th></tr>
+    <tr><td>Paquetage</td><td><code>java.lang</code></td><td><code>java.util</code></td></tr>
+    <tr><td>Méthode</td><td><code>int compareTo(T o)</code></td><td><code>int compare(T a, T b)</code></td></tr>
+    <tr><td>Implémentée par</td><td>la classe elle-même</td><td>un objet séparé (souvent une lambda)</td></tr>
+    <tr><td>Nombre d'ordres</td><td>un seul (l'ordre naturel)</td><td>autant que voulu</td></tr>
+    <tr><td>Utilisation</td><td><code>Arrays.sort(t)</code></td><td><code>Arrays.sort(t, comp)</code></td></tr>
+  </table>
+
+  <h2>Iterable et Iterator : le parcours</h2>
+  <p>La boucle <code>for (T x : expr)</code> fonctionne sur les tableaux… et sur <strong>tout objet qui implémente <code>Iterable&lt;T&gt;</code></strong>. Deux interfaces collaborent :</p>
+
+<pre data-file="java.lang.Iterable et java.util.Iterator (simplifiés)"><code>public interface Iterable&lt;T&gt; {
+    Iterator&lt;T&gt; iterator();            // fournit un nouvel itérateur à chaque appel
+}
+
+public interface Iterator&lt;T&gt; {
+    boolean hasNext();                 // reste-t-il un élément ?
+    T next();                          // renvoie l'élément suivant et avance
+}</code></pre>
+
+  <p>Le compilateur traduit la boucle <code>for</code>-each en appels à ces méthodes :</p>
+  <div class="two-col">
+<pre data-file="Vous écrivez"><code>for (Integer x : collection) {
+    System.out.println(x);
+}</code></pre>
+<pre data-file="Le compilateur génère"><code>Iterator&lt;Integer&gt; it = collection.iterator();
+while (it.hasNext()) {
+    Integer x = it.next();
+    System.out.println(x);
+}</code></pre>
+  </div>
+
+  <h3>Exemple : un intervalle d'entiers parcourable</h3>
+<pre data-file="Intervalle.java"><code>import java.util.Iterator;
+import java.util.NoSuchElementException;
+
+/** Les entiers de debut (inclus) à fin (exclu), avec un pas. */
+public class Intervalle implements Iterable&lt;Integer&gt; {
+    private final int debut, fin, pas;
+
+    public Intervalle(int debut, int fin, int pas) {
+        this.debut = debut;
+        this.fin = fin;
+        this.pas = pas;
+    }
+
+    @Override
+    public Iterator&lt;Integer&gt; iterator() {
+        return new Iterator&lt;Integer&gt;() {         // classe anonyme : un nouvel état de parcours
+            private int courant = debut;          // chaque itérateur a sa propre position
+
+            @Override
+            public boolean hasNext() {
+                return courant &lt; fin;
+            }
+
+            @Override
+            public Integer next() {
+                if (!hasNext()) {
+                    throw new NoSuchElementException();   // exigé par le contrat d'Iterator
+                }
+                int valeur = courant;
+                courant += pas;
+                return valeur;
+            }
+        };
+    }
+}</code></pre>
+
+<pre data-file="Utilisation"><code>for (int i : new Intervalle(0, 10, 3)) {
+    System.out.print(i + " ");            // 0 3 6 9
+}</code></pre>
+
+  <div class="box tip">
+    <span class="box-title">Pourquoi deux interfaces ?</span>
+    <p>Séparer la <em>collection</em> (<code>Iterable</code>) de l'<em>état du parcours</em> (<code>Iterator</code>) permet d'avoir plusieurs parcours simultanés sur la même collection, par exemple deux boucles imbriquées.</p>
+  </div>
+
+  <h2>La hiérarchie des collections</h2>
+  <p>Le <em>Java Collections Framework</em> est l'exemple type d'une conception par interfaces. Les interfaces définissent les <strong>types abstraits de données</strong> ; les classes fournissent des <strong>implémentations</strong> aux performances différentes.</p>
+
+  <figure>
+    <svg viewBox="0 0 680 330" role="img" aria-labelledby="fig9-title">
+      <title id="fig9-title">Hiérarchie simplifiée des collections Java : Iterable, Collection, List, Set, Queue, SortedSet, Deque, et leurs implémentations ; Map séparée</title>
+      <defs>
+        <marker id="tri9b" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto">
+          <path d="M1,1 L11,6 L1,11 Z" fill="#fff" stroke="#2f5fd0" stroke-width="1.5"/>
+        </marker>
+      </defs>
+      <style>
+        .i9 { fill: #e8eefc; stroke: #2f5fd0; stroke-width: 1.5; }
+        .c9 { fill: #fff; stroke: #1f2430; stroke-width: 1.5; }
+        .e9 { stroke: #2f5fd0; stroke-width: 1.5; fill: none; }
+        .r9 { stroke: #2f5fd0; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+      </style>
+      <!-- interfaces -->
+      <rect class="i9" x="200" y="10" width="120" height="34" rx="4"/><text class="uml-title" x="260" y="32" text-anchor="middle">Iterable</text>
+      <rect class="i9" x="200" y="80" width="120" height="34" rx="4"/><text class="uml-title" x="260" y="102" text-anchor="middle">Collection</text>
+      <rect class="i9" x="40" y="155" width="110" height="34" rx="4"/><text class="uml-title" x="95" y="177" text-anchor="middle">List</text>
+      <rect class="i9" x="205" y="155" width="110" height="34" rx="4"/><text class="uml-title" x="260" y="177" text-anchor="middle">Set</text>
+      <rect class="i9" x="370" y="155" width="110" height="34" rx="4"/><text class="uml-title" x="425" y="177" text-anchor="middle">Queue</text>
+      <rect class="i9" x="270" y="215" width="110" height="34" rx="4"/><text class="uml-title" x="325" y="237" text-anchor="middle">SortedSet</text>
+      <rect class="i9" x="420" y="215" width="100" height="34" rx="4"/><text class="uml-title" x="470" y="237" text-anchor="middle">Deque</text>
+      <rect class="i9" x="560" y="80" width="100" height="34" rx="4"/><text class="uml-title" x="610" y="102" text-anchor="middle">Map</text>
+      <!-- héritage d'interfaces -->
+      <line class="e9" x1="260" y1="80" x2="260" y2="46" marker-end="url(#tri9b)"/>
+      <line class="e9" x1="95" y1="155" x2="235" y2="116" marker-end="url(#tri9b)"/>
+      <line class="e9" x1="260" y1="155" x2="260" y2="116" marker-end="url(#tri9b)"/>
+      <line class="e9" x1="425" y1="155" x2="285" y2="116" marker-end="url(#tri9b)"/>
+      <line class="e9" x1="300" y1="215" x2="270" y2="191" marker-end="url(#tri9b)"/>
+      <line class="e9" x1="460" y1="215" x2="440" y2="191" marker-end="url(#tri9b)"/>
+      <!-- classes -->
+      <rect class="c9" x="10" y="280" width="90" height="32" rx="4"/><text class="uml-text" x="55" y="301" text-anchor="middle">ArrayList</text>
+      <rect class="c9" x="110" y="280" width="95" height="32" rx="4"/><text class="uml-text" x="157" y="301" text-anchor="middle">LinkedList</text>
+      <rect class="c9" x="190" y="215" width="70" height="32" rx="4"/><text class="uml-text" x="225" y="236" text-anchor="middle">HashSet</text>
+      <rect class="c9" x="280" y="280" width="80" height="32" rx="4"/><text class="uml-text" x="320" y="301" text-anchor="middle">TreeSet</text>
+      <rect class="c9" x="440" y="280" width="100" height="32" rx="4"/><text class="uml-text" x="490" y="301" text-anchor="middle">ArrayDeque</text>
+      <rect class="c9" x="570" y="155" width="80" height="32" rx="4"/><text class="uml-text" x="610" y="176" text-anchor="middle">HashMap</text>
+      <rect class="c9" x="570" y="215" width="80" height="32" rx="4"/><text class="uml-text" x="610" y="236" text-anchor="middle">TreeMap</text>
+      <!-- réalisations -->
+      <line class="r9" x1="55" y1="280" x2="85" y2="191" marker-end="url(#tri9b)"/>
+      <line class="r9" x1="140" y1="280" x2="110" y2="191" marker-end="url(#tri9b)"/>
+      <path class="r9" d="M157,312 L157,322 L550,322 L550,232 L522,232" marker-end="url(#tri9b)"/>
+      <line class="r9" x1="225" y1="215" x2="245" y2="191" marker-end="url(#tri9b)"/>
+      <line class="r9" x1="320" y1="280" x2="322" y2="251" marker-end="url(#tri9b)"/>
+      <line class="r9" x1="490" y1="280" x2="475" y2="251" marker-end="url(#tri9b)"/>
+      <line class="r9" x1="610" y1="155" x2="610" y2="116" marker-end="url(#tri9b)"/>
+      <path class="r9" d="M650,231 L668,231 L668,97 L662,97" marker-end="url(#tri9b)"/>
+      <text class="uml-note" x="610" y="70" text-anchor="middle">(hiérarchie séparée)</text>
+    </svg>
+    <figcaption>Hiérarchie simplifiée. En bleu : les interfaces (traits pleins = héritage entre interfaces) ; en blanc : les classes (pointillés = implémentation). <code>LinkedList</code> implémente à la fois <code>List</code> et <code>Deque</code>.</figcaption>
+  </figure>
+
+  <h3>Déclarer avec l'interface, instancier avec la classe</h3>
+<pre class="bad"><code>ArrayList&lt;String&gt; noms = new ArrayList&lt;&gt;();         // le code dépend de l'implémentation
+
+public ArrayList&lt;String&gt; trier(ArrayList&lt;String&gt; l) { ... }   // n'accepte que des ArrayList</code></pre>
+<pre class="good"><code>List&lt;String&gt; noms = new ArrayList&lt;&gt;();              // seul endroit où ArrayList apparaît
+
+public List&lt;String&gt; trier(List&lt;String&gt; l) { ... }   // accepte ArrayList, LinkedList, List.of(...)…</code></pre>
+  <p>Si l'on constate plus tard qu'une <code>LinkedList</code> serait plus efficace, une seule ligne change. C'est l'application du principe « <strong>programmer vers une interface, pas vers une implémentation</strong> », développé au <a href="chap7-conception.html">chapitre 7</a>.</p>
+
+  <div class="box tip">
+    <span class="box-title">Choisir le type le plus général utile</span>
+    <p>Pour un paramètre qu'on ne fait que parcourir, <code>Iterable&lt;T&gt;</code> ou <code>Collection&lt;T&gt;</code> suffit. Si l'on a besoin d'accès par indice, <code>List&lt;T&gt;</code>. Plus le type est général, plus la méthode est réutilisable.</p>
+  </div>
+
+  <h2>D'autres interfaces à connaître</h2>
+  <table>
+    <tr><th>Interface</th><th>Méthode(s)</th><th>Rôle</th></tr>
+    <tr><td><code>CharSequence</code></td><td><code>length()</code>, <code>charAt(int)</code>…</td><td>implémentée par <code>String</code>, <code>StringBuilder</code></td></tr>
+    <tr><td><code>AutoCloseable</code></td><td><code>close()</code></td><td>permet l'usage dans <code>try (…) { }</code> (fermeture automatique)</td></tr>
+    <tr><td><code>Runnable</code></td><td><code>run()</code></td><td>tâche exécutable par un <code>Thread</code></td></tr>
+    <tr><td><code>Serializable</code></td><td>— (marqueur)</td><td>objet convertible en flux d'octets</td></tr>
+    <tr><td><code>Map&lt;K, V&gt;</code></td><td><code>get</code>, <code>put</code>, <code>containsKey</code>…</td><td>table d'association (dictionnaire)</td></tr>
+  </table>
+
+  <h2>Récapitulatif</h2>
+  <ul class="summary-list">
+    <li><code>Comparable&lt;T&gt;</code> : ordre naturel, implémenté par la classe ; utilisé par <code>Arrays.sort</code>, <code>Collections.sort</code>, <code>TreeSet</code>…</li>
+    <li><code>Comparator&lt;T&gt;</code> : ordre externe, souvent une lambda ; composable avec <code>reversed()</code>, <code>thenComparing()</code>.</li>
+    <li><code>Iterable&lt;T&gt;</code> + <code>Iterator&lt;T&gt;</code> : rendent un objet parcourable par <code>for</code>-each.</li>
+    <li>Les collections sont un ensemble d'interfaces (<code>List</code>, <code>Set</code>, <code>Map</code>…) et d'implémentations ; déclarez vos variables avec le type interface.</li>
+  </ul>
+
+  <h2>Testez-vous</h2>
+  <div class="quiz">
+    <p class="q">1. <code>a.compareTo(b)</code> renvoie <code>-3</code>. Cela signifie que…</p>
+    <div class="choices">
+      <button class="choice">a est 3 fois plus petit que b.</button>
+      <button class="choice" data-correct>a se place avant b dans l'ordre naturel.</button>
+      <button class="choice">la comparaison a échoué.</button>
+    </div>
+    <p class="feedback">Seul le <em>signe</em> du résultat compte : négatif, nul ou positif.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">2. Pour qu'une classe <code>Playlist</code> soit utilisable dans <code>for (Chanson c : playlist)</code>, elle doit…</p>
+    <div class="choices">
+      <button class="choice">implémenter <code>Iterator&lt;Chanson&gt;</code>.</button>
+      <button class="choice" data-correct>implémenter <code>Iterable&lt;Chanson&gt;</code>.</button>
+      <button class="choice">hériter de <code>ArrayList&lt;Chanson&gt;</code>.</button>
+    </div>
+    <p class="feedback">C'est <code>Iterable</code> qui est requis par <code>for</code>-each ; sa méthode <code>iterator()</code> fournit un <code>Iterator</code>.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">3. Quelle déclaration est préférable pour un attribut ?</p>
+    <div class="choices">
+      <button class="choice"><code>private ArrayList&lt;Etudiant&gt; inscrits = new ArrayList&lt;&gt;();</code></button>
+      <button class="choice" data-correct><code>private List&lt;Etudiant&gt; inscrits = new ArrayList&lt;&gt;();</code></button>
+      <button class="choice"><code>private Object inscrits = new ArrayList&lt;Etudiant&gt;();</code></button>
+    </div>
+    <p class="feedback">Le type interface <code>List</code> rend le reste du code indépendant du choix d'implémentation, tout en gardant les méthodes utiles (contrairement à <code>Object</code>).</p>
+  </div>
+
+  <div class="pager">
+    <a class="prev" href="chap5-java8.html"><small>Précédent</small>← 5. Méthodes default et lambdas</a>
+    <a class="next" href="chap7-conception.html"><small>Suivant</small>7. Concevoir avec des interfaces →</a>
+  </div>
+</main>
+</div>
+
+<footer class="site-footer">Cours « Les interfaces » — Licence 2 Informatique</footer>
+<script src="js/main.js"></script>
+</body>
+</html>

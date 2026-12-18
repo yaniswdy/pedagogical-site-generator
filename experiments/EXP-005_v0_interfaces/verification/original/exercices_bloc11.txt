@@ -1,0 +1,34 @@
+import java.util.Arrays;
+import java.util.NoSuchElementException;
+
+public class PileTableau<T> implements Pile<T> {
+    private Object[] elements = new Object[8];
+    private int nb = 0;                        // nombre d'éléments = indice de la 1re case libre
+
+    @Override
+    public void empiler(T x) {
+        if (nb == elements.length) {
+            elements = Arrays.copyOf(elements, 2 * nb);   // doublement : coût amorti O(1)
+        }
+        elements[nb++] = x;
+    }
+
+    @Override
+    public T depiler() {
+        T x = sommet();                        // lève l'exception si vide
+        elements[--nb] = null;                 // évite de retenir l'objet en mémoire
+        return x;
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")             // sûr : on n'a stocké que des T
+    public T sommet() {
+        if (estVide()) {
+            throw new NoSuchElementException("pile vide");
+        }
+        return (T) elements[nb - 1];
+    }
+
+    @Override public boolean estVide() { return nb == 0; }
+    @Override public int taille()      { return nb; }
+}

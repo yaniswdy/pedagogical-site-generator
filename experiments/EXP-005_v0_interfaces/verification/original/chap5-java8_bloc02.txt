@@ -1,0 +1,15 @@
+public interface Forme {
+    double aire();
+    double perimetre();
+
+    /** Implémentation par défaut : les classes existantes compilent toujours. */
+    default String description() {
+        // le corps peut appeler les méthodes abstraites : à l'exécution,
+        // ce sont celles de l'objet réel qui seront utilisées (liaison dynamique)
+        return String.format("%s d'aire %.2f", getClass().getSimpleName(), aire());
+    }
+
+    default boolean plusGrandeQue(Forme autre) {
+        return this.aire() > autre.aire();
+    }
+}

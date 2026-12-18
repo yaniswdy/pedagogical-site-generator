@@ -1,0 +1,9 @@
+public interface Imprimante { void imprimer(Document d); }
+public interface Numeriseur { void numeriser(Document d); }
+public interface Fax        { void faxer(Document d, String numero); }
+
+public class ImprimanteBasique implements Imprimante { … }
+public class Multifonction implements Imprimante, Numeriseur, Fax { … }
+
+// Un client qui veut seulement imprimer demande seulement une Imprimante :
+public void imprimerRapport(Imprimante imp) { … }

@@ -1,0 +1,14 @@
+// 1. Classe dédiée
+class ParMoyenne implements Comparator<Etudiant> {
+    @Override
+    public int compare(Etudiant a, Etudiant b) {
+        return Double.compare(a.getMoyenne(), b.getMoyenne());
+    }
+}
+Arrays.sort(promo, new ParMoyenne());
+
+// 2. Lambda
+Arrays.sort(promo, (a, b) -> Double.compare(a.getMoyenne(), b.getMoyenne()));
+
+// 3. Méthode de fabrique static de Comparator + référence de méthode
+Arrays.sort(promo, Comparator.comparingDouble(Etudiant::getMoyenne));

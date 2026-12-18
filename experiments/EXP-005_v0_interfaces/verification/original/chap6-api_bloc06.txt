@@ -1,0 +1,8 @@
+// Par moyenne décroissante, puis par nom en cas d'égalité
+Comparator<Etudiant> classement =
+    Comparator.comparingDouble(Etudiant::getMoyenne)
+              .reversed()                                 // méthode default
+              .thenComparing(Etudiant::getNom);           // méthode default
+
+List<Etudiant> liste = new ArrayList<>(List.of(promo));
+liste.sort(classement);                                   // List.sort : méthode default (Java 8)

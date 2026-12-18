@@ -1,0 +1,5 @@
+ClientEmail smtp = new ClientEmail("smtp.boutique.fr", 587);
+ServiceCommande service = new ServiceCommande(new NotificateurEmail(smtp));
+
+// Passer au SMS : une ligne à changer, ServiceCommande n'est pas touché
+// ServiceCommande service = new ServiceCommande(new NotificateurSms(passerelle));

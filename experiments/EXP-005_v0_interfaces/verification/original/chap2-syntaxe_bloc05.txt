@@ -1,0 +1,25 @@
+public class Rectangle implements Forme {
+
+    private final double largeur;
+    private final double hauteur;
+
+    public Rectangle(double largeur, double hauteur) {
+        this.largeur = largeur;
+        this.hauteur = hauteur;
+    }
+
+    @Override
+    public double aire() {
+        return largeur * hauteur;
+    }
+
+    @Override
+    public double perimetre() {
+        return 2 * (largeur + hauteur);
+    }
+
+    @Override
+    public String toString() {             // redéfinition de Object.toString(), sans rapport avec Forme
+        return "Rectangle " + largeur + " x " + hauteur;
+    }
+}

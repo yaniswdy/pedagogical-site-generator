@@ -1,0 +1,37 @@
+import java.util.Objects;
+
+public final class Date implements Comparable<Date> {
+    private final int jour, mois, annee;
+
+    public Date(int jour, int mois, int annee) {
+        this.jour = jour;
+        this.mois = mois;
+        this.annee = annee;
+    }
+
+    @Override
+    public int compareTo(Date autre) {
+        int c = Integer.compare(this.annee, autre.annee);   // critère principal
+        if (c != 0) return c;
+        c = Integer.compare(this.mois, autre.mois);         // départage
+        if (c != 0) return c;
+        return Integer.compare(this.jour, autre.jour);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Date d)) return false;
+        return jour == d.jour && mois == d.mois && annee == d.annee;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(jour, mois, annee);   // mêmes champs que equals
+    }
+
+    @Override
+    public String toString() {
+        return String.format("%02d/%02d/%04d", jour, mois, annee);
+    }
+}

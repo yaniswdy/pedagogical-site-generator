@@ -1,0 +1,16 @@
+public class Panier {
+    private Facturable[] articles = new Facturable[100]; // seuls les Facturable sont acceptés
+    private int nb = 0;
+
+    public void ajouter(Facturable f) {
+        articles[nb++] = f;
+    }
+
+    public double total() {
+        double somme = 0;
+        for (int i = 0; i < nb; i++) {
+            somme += articles[i].prixTTC();   // aucun test de type !
+        }
+        return somme;
+    }
+}

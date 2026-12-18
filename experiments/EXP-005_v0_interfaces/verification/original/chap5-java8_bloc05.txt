@@ -1,0 +1,19 @@
+public interface Forme {
+    double aire();
+    double perimetre();
+
+    static Forme carre(double cote) {             // fabrique
+        return new Rectangle(cote, cote);
+    }
+
+    static double aireTotale(Forme... formes) {   // utilitaire
+        double s = 0;
+        for (Forme f : formes) s += f.aire();
+        return s;
+    }
+}
+
+Forme f = Forme.carre(3);                    // OK
+double t = Forme.aireTotale(f, new Cercle(1));
+// f.carre(3);                               // ERREUR : non hérité par les instances
+// Rectangle.carre(3);                       // ERREUR : non hérité par les classes

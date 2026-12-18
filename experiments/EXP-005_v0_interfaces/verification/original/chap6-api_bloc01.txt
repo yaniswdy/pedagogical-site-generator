@@ -1,0 +1,9 @@
+public interface Comparable<T> {
+    /**
+     * Compare cet objet avec o.
+     * @return un entier négatif si this < o,
+     *         zéro si this et o sont équivalents,
+     *         un entier positif si this > o.
+     */
+    int compareTo(T o);
+}

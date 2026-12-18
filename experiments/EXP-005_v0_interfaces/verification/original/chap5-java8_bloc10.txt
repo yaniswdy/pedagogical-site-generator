@@ -1,0 +1,7 @@
+class GrandeAire implements Critere {
+    @Override
+    public boolean accepte(Forme f) {
+        return f.aire() > 5;
+    }
+}
+int n = compter(dessin, new GrandeAire());

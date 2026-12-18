@@ -1,0 +1,26 @@
+public interface Forme {                         // le type : ce que voient les clients
+    double aire();
+    double perimetre();
+    String nom();
+}
+
+public abstract class FormeAbstraite implements Forme {   // le squelette : code commun
+    private final String nom;
+
+    protected FormeAbstraite(String nom) { this.nom = nom; }
+
+    @Override
+    public String nom() { return nom; }
+
+    @Override
+    public String toString() {                   // utilise les méthodes abstraites !
+        return String.format("%s (aire = %.2f)", nom, aire());
+    }
+}
+
+public class Cercle extends FormeAbstraite {      // profite du squelette
+    private final double r;
+    public Cercle(double r) { super("Cercle"); this.r = r; }
+    @Override public double aire()      { return Math.PI * r * r; }
+    @Override public double perimetre() { return 2 * Math.PI * r; }
+}

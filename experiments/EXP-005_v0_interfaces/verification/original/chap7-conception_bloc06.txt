@@ -1,0 +1,8 @@
+public class FauxNotificateur implements Notificateur {
+    public final List<String> messagesEnvoyes = new ArrayList<>();
+
+    @Override
+    public void notifier(Client destinataire, String message) {
+        messagesEnvoyes.add(message);         // rien n'est réellement envoyé
+    }
+}

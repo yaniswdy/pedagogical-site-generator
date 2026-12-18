@@ -1,0 +1,34 @@
+@FunctionalInterface
+public interface Fonction {
+
+    double evaluer(double x);                          // l'unique méthode abstraite
+
+    /** f.composer(g) = f ∘ g */
+    default Fonction composer(Fonction g) {
+        return x -> this.evaluer(g.evaluer(x));        // this = la fonction f
+    }
+
+    /** f.plus(g) = f + g */
+    default Fonction plus(Fonction g) {
+        return x -> this.evaluer(x) + g.evaluer(x);
+    }
+
+    static Fonction constante(double c) {
+        return x -> c;
+    }
+
+    static Fonction identite() {
+        return x -> x;
+    }
+
+    /** Méthode du point milieu : somme des f(milieu) × largeur. */
+    static double integrale(Fonction f, double a, double b, int n) {
+        double h = (b - a) / n;
+        double somme = 0;
+        for (int i = 0; i < n; i++) {
+            double milieu = a + (i + 0.5) * h;
+            somme += f.evaluer(milieu);
+        }
+        return somme * h;
+    }
+}

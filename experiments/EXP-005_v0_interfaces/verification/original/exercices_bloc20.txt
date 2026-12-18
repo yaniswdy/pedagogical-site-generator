@@ -1,0 +1,6 @@
+class B implements Bavard, Muet {
+    @Override
+    public String parler() {
+        return Bavard.super.parler() + " / " + Muet.super.parler();   // "bla / ..."
+    }
+}

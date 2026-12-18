@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1. Introduction et rappels — Arbres binaires de recherche</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="currentColor" stroke-width="2" fill="none"><line x1="16" y1="8" x2="8" y2="20"/><line x1="16" y1="8" x2="24" y2="20"/><line x1="24" y1="20" x2="20" y2="28"/></g><circle cx="16" cy="7" r="4.5" fill="#1f6feb"/><circle cx="8" cy="21" r="4" fill="#0f8a6c"/><circle cx="24" cy="21" r="4" fill="#0f8a6c"/><circle cx="20" cy="28" r="3" fill="#f59f00"/></svg>
+      Arbres binaires de recherche
+    </a>
+    <nav class="site-nav" aria-label="Chapitres">
+      <a href="introduction.html">1. Introduction</a>
+      <a href="definition.html">2. Définition</a>
+      <a href="recherche.html">3. Recherche</a>
+      <a href="insertion.html">4. Insertion</a>
+      <a href="suppression.html">5. Suppression</a>
+      <a href="complexite.html">6. Complexité</a>
+      <a href="exercices.html">Exercices</a>
+      <a href="visualiseur.html">Visualiseur</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <span class="chapter-tag">Chapitre 1</span>
+  <h1>Introduction et rappels</h1>
+  <p class="subtitle">Pourquoi a-t-on besoin d'une nouvelle structure de données ? Et quel vocabulaire faut-il maîtriser ?</p>
+
+  <nav class="toc" aria-label="Sommaire du chapitre">
+    <strong>Dans ce chapitre</strong>
+    <ol>
+      <li><a href="#dictionnaire">Le problème du dictionnaire</a></li>
+      <li><a href="#naif">Les solutions « naïves » et leurs limites</a></li>
+      <li><a href="#idee">L'idée : figer la dichotomie dans un arbre</a></li>
+      <li><a href="#rappels">Rappels sur les arbres binaires</a></li>
+      <li><a href="#memoire">Représentation en mémoire</a></li>
+      <li><a href="#echauffement">Échauffement : taille et hauteur</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="dictionnaire">1. Le problème du dictionnaire</h2>
+  <p>De très nombreux programmes doivent gérer un <strong>ensemble dynamique</strong> de clés : un ensemble
+    qui évolue au cours du temps et que l'on interroge souvent. On veut pouvoir :</p>
+  <ul>
+    <li><strong>rechercher</strong> si une clé <span class="math">x</span> est présente (et récupérer l'information associée) ;</li>
+    <li><strong>insérer</strong> une nouvelle clé ;</li>
+    <li><strong>supprimer</strong> une clé ;</li>
+    <li>et souvent aussi : obtenir le <strong>minimum</strong>, le <strong>maximum</strong>, le <strong>successeur</strong> d'une clé,
+      ou <strong>énumérer les clés dans l'ordre croissant</strong>.</li>
+  </ul>
+  <div class="callout ex">
+    <span class="callout-title">Exemples concrets</span>
+    <ul>
+      <li>Un annuaire (clé = nom, valeur = numéro de téléphone).</li>
+      <li>La table des symboles d'un compilateur (clé = identifiant, valeur = type, adresse…).</li>
+      <li>Les index d'une base de données : « tous les clients dont l'âge est entre 25 et 30 ans ».</li>
+      <li>Les ensembles et dictionnaires <em>ordonnés</em> des bibliothèques standard :
+        <code>std::map</code> et <code>std::set</code> en C++, <code>TreeMap</code> en Java…
+        qui sont tous implémentés par des arbres binaires de recherche équilibrés.</li>
+    </ul>
+  </div>
+
+  <h2 id="naif">2. Les solutions « naïves » et leurs limites</h2>
+  <p>Avec les structures déjà connues, on obtient les coûts suivants (pour <span class="math">n</span> clés) :</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Structure</th><th>Recherche</th><th>Insertion</th><th>Suppression</th></tr></thead>
+    <tbody>
+      <tr><td>Tableau non trié</td><td><span class="math">O(n)</span></td><td><span class="math">O(1)</span> (en fin)</td><td><span class="math">O(n)</span></td></tr>
+      <tr><td>Tableau trié</td><td><span class="math">O(log n)</span> (dichotomie)</td><td><span class="math">O(n)</span> (décalages)</td><td><span class="math">O(n)</span> (décalages)</td></tr>
+      <tr><td>Liste chaînée triée</td><td><span class="math">O(n)</span></td><td><span class="math">O(n)</span></td><td><span class="math">O(n)</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Le tableau trié est excellent pour chercher, mais <em>rigide</em> : insérer au milieu oblige à décaler
+    toutes les cases suivantes. La liste chaînée est <em>souple</em> (on insère en modifiant deux pointeurs),
+    mais on ne peut pas y faire de dichotomie car on n'accède pas directement à « l'élément du milieu ».</p>
+  <div class="callout tip">
+    <span class="callout-title">Question naturelle</span>
+    <p>Peut-on avoir à la fois la <strong>rapidité de la dichotomie</strong> et la <strong>souplesse d'une structure chaînée</strong> ?
+      C'est exactement ce que proposent les arbres binaires de recherche.</p>
+  </div>
+
+  <h2 id="idee">3. L'idée : figer la dichotomie dans un arbre</h2>
+  <p>Considérons le tableau trié <code>[3, 8, 12, 17, 25, 31, 40]</code> et la recherche dichotomique.
+    On compare d'abord avec l'élément du milieu, <code>17</code>. Si la clé cherchée est plus petite, on continue
+    dans la moitié gauche <code>[3, 8, 12]</code> dont le milieu est <code>8</code> ; sinon dans la moitié droite,
+    de milieu <code>31</code>, etc.</p>
+  <p>Toutes les exécutions possibles de la dichotomie se résument par l'arbre de décision suivant :</p>
+  <figure class="figure">
+    <div class="tree" data-tree="17(8(3,12),31(25,40))"></div>
+    <figcaption>Arbre de décision de la dichotomie sur <code>[3, 8, 12, 17, 25, 31, 40]</code>.</figcaption>
+  </figure>
+  <p>Observons cet arbre : pour chaque nœud, toutes les clés situées <strong>à sa gauche</strong> sont plus petites,
+    et toutes celles situées <strong>à sa droite</strong> sont plus grandes. Chercher une clé revient à descendre depuis la
+    racine, en allant à gauche ou à droite selon le résultat de la comparaison.</p>
+  <p>Si on stocke cet arbre sous forme <em>chaînée</em> (chaque nœud pointe vers ses deux fils),
+    on pourra y ajouter ou y retirer des nœuds sans rien décaler. C'est un <strong>arbre binaire de recherche</strong> (ABR).</p>
+
+  <h2 id="rappels">4. Rappels sur les arbres binaires</h2>
+  <div class="callout def">
+    <span class="callout-title">Définition (arbre binaire)</span>
+    <p>Un <strong>arbre binaire</strong> est défini récursivement :</p>
+    <ul>
+      <li>soit c'est l'<strong>arbre vide</strong> ;</li>
+      <li>soit c'est un <strong>nœud</strong> contenant une clé <span class="math">x</span> et deux arbres binaires
+        <span class="math">G</span> et <span class="math">D</span>, appelés <strong>sous-arbre gauche</strong> et <strong>sous-arbre droit</strong>.</li>
+    </ul>
+  </div>
+  <p>Cette définition récursive est fondamentale : <strong>presque tous les algorithmes sur les arbres sont récursifs</strong>
+    et suivent sa structure (un cas pour l'arbre vide, un cas pour le nœud).</p>
+
+  <figure class="figure">
+    <div class="tree" data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-hl="8" data-succ="6" data-found="1,4,7,13"></div>
+    <figcaption>Un arbre binaire de taille 9 et de hauteur 3.</figcaption>
+    <div class="legend">
+      <span class="l-hl">racine</span>
+      <span class="l-succ">un nœud interne de profondeur 2</span>
+      <span class="l-found">feuilles</span>
+    </div>
+  </figure>
+
+  <h3>Vocabulaire</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Terme</th><th>Signification</th><th>Sur l'exemple</th></tr></thead>
+    <tbody>
+      <tr><td>Racine</td><td>Le nœud au sommet, sans père.</td><td>8</td></tr>
+      <tr><td>Fils gauche / droit</td><td>Racines des sous-arbres gauche / droit d'un nœud.</td><td>Les fils de 3 sont 1 et 6</td></tr>
+      <tr><td>Père</td><td>Le nœud dont on est un fils.</td><td>Le père de 13 est 14</td></tr>
+      <tr><td>Feuille</td><td>Nœud dont les deux sous-arbres sont vides.</td><td>1, 4, 7, 13</td></tr>
+      <tr><td>Nœud interne</td><td>Nœud qui n'est pas une feuille.</td><td>8, 3, 6, 10, 14</td></tr>
+      <tr><td>Ancêtre / descendant</td><td>Nœud sur le chemin vers la racine / dans le sous-arbre.</td><td>3 est un ancêtre de 7</td></tr>
+      <tr><td>Profondeur d'un nœud</td><td>Nombre d'arêtes entre la racine et ce nœud.</td><td>prof(8) = 0, prof(6) = 2</td></tr>
+      <tr><td>Hauteur d'un arbre</td><td>Profondeur maximale d'un nœud (−1 pour l'arbre vide).</td><td>3</td></tr>
+      <tr><td>Taille</td><td>Nombre de nœuds.</td><td>9</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout thm">
+    <span class="callout-title">Propriété (nombre maximal de nœuds)</span>
+    <p>Un arbre binaire de hauteur <span class="math">h</span> possède au plus <span class="math">2<sup>h+1</sup> − 1</span> nœuds.</p>
+    <p><em>Preuve.</em> À la profondeur <span class="math">p</span>, il y a au plus <span class="math">2<sup>p</sup></span> nœuds
+      (chaque nœud a au plus 2 fils). Donc <span class="math">n ≤ 1 + 2 + 4 + … + 2<sup>h</sup> = 2<sup>h+1</sup> − 1</span>. ∎</p>
+    <p>Conséquence, que l'on réutilisera au chapitre 6 : un arbre binaire à <span class="math">n</span> nœuds a une hauteur
+      <span class="math">h ≥ ⌊log<sub>2</sub> n⌋</span>.</p>
+  </div>
+
+  <h2 id="memoire">5. Représentation en mémoire</h2>
+  <p>Chaque nœud est un petit objet (ou une structure) contenant la clé et deux références (pointeurs) vers ses fils.
+    L'arbre vide est représenté par <code>None</code> en Python et par <code>NULL</code> en C.</p>
+
+  <div class="code-tabs">
+<pre data-lang="python"><code>
+class Noeud:
+    """Un nœud d'arbre binaire : une clé et deux sous-arbres."""
+    def __init__(self, cle, gauche=None, droit=None):
+        self.cle = cle          # la clé stockée dans le nœud
+        self.gauche = gauche    # sous-arbre gauche (Noeud ou None)
+        self.droit = droit      # sous-arbre droit  (Noeud ou None)
+
+# Un arbre est soit None (arbre vide), soit un Noeud.
+# Construction de l'arbre de la figure ci-dessus :
+a = Noeud(8,
+          Noeud(3, Noeud(1), Noeud(6, Noeud(4), Noeud(7))),
+          Noeud(10, None, Noeud(14, Noeud(13))))
+</code></pre>
+<pre data-lang="c"><code>
+#include &lt;stdlib.h&gt;
+
+typedef struct noeud {
+    int cle;                 /* la clé stockée dans le nœud      */
+    struct noeud *gauche;    /* sous-arbre gauche (NULL si vide) */
+    struct noeud *droit;     /* sous-arbre droit  (NULL si vide) */
+} Noeud;
+
+typedef Noeud *Arbre;        /* un arbre = un pointeur vers sa racine */
+
+/* Alloue un nouveau nœud et l'initialise. */
+Arbre nouveau_noeud(int cle, Arbre g, Arbre d) {
+    Arbre n = malloc(sizeof(Noeud));
+    if (n == NULL) exit(EXIT_FAILURE);   /* plus de mémoire */
+    n-&gt;cle = cle;
+    n-&gt;gauche = g;
+    n-&gt;droit = d;
+    return n;
+}
+
+/* Construction de l'arbre de la figure ci-dessus. */
+Arbre exemple(void) {
+    return nouveau_noeud(8,
+        nouveau_noeud(3, nouveau_noeud(1, NULL, NULL),
+                         nouveau_noeud(6, nouveau_noeud(4, NULL, NULL),
+                                          nouveau_noeud(7, NULL, NULL))),
+        nouveau_noeud(10, NULL,
+                          nouveau_noeud(14, nouveau_noeud(13, NULL, NULL), NULL)));
+}
+</code></pre>
+  </div>
+  <div class="callout warn">
+    <span class="callout-title">Attention en C</span>
+    <p>Tout nœud alloué avec <code>malloc</code> doit être libéré avec <code>free</code>. Pour libérer un arbre entier,
+      il faut d'abord libérer les deux sous-arbres, <em>puis</em> la racine (parcours postfixe) : si l'on commençait par
+      la racine, on perdrait l'accès aux fils.</p>
+  </div>
+<pre data-lang="c"><code>
+void liberer(Arbre a) {
+    if (a == NULL) return;
+    liberer(a-&gt;gauche);   /* d'abord les sous-arbres... */
+    liberer(a-&gt;droit);
+    free(a);              /* ...puis le nœud lui-même   */
+}
+</code></pre>
+
+  <h2 id="echauffement">6. Échauffement : taille et hauteur</h2>
+  <p>Ces deux fonctions illustrent le schéma récursif standard : on traite l'arbre vide, puis on combine les résultats
+    obtenus sur les deux sous-arbres.</p>
+  <div class="code-tabs">
+<pre data-lang="python"><code>
+def taille(a):
+    """Nombre de nœuds de l'arbre a."""
+    if a is None:
+        return 0
+    return 1 + taille(a.gauche) + taille(a.droit)
+
+def hauteur(a):
+    """Hauteur de a (nombre d'arêtes) ; -1 pour l'arbre vide."""
+    if a is None:
+        return -1
+    return 1 + max(hauteur(a.gauche), hauteur(a.droit))
+</code></pre>
+<pre data-lang="c"><code>
+int taille(Arbre a) {
+    if (a == NULL) return 0;
+    return 1 + taille(a-&gt;gauche) + taille(a-&gt;droit);
+}
+
+int max(int x, int y) { return x &gt; y ? x : y; }
+
+/* Hauteur en nombre d'arêtes ; -1 pour l'arbre vide. */
+int hauteur(Arbre a) {
+    if (a == NULL) return -1;
+    return 1 + max(hauteur(a-&gt;gauche), hauteur(a-&gt;droit));
+}
+</code></pre>
+  </div>
+  <p>Ces deux fonctions visitent chaque nœud une fois : leur complexité est <span class="math">Θ(n)</span>.</p>
+
+  <h2>Testez-vous</h2>
+  <div class="qcm">
+    <p class="q">Quelle est la hauteur de l'arbre réduit à un seul nœud (avec nos conventions) ?</p>
+    <div class="choices">
+      <button data-ok>0</button>
+      <button>1</button>
+      <button>−1</button>
+    </div>
+    <p class="fb">La hauteur compte les arêtes du plus long chemin racine → feuille. Avec un seul nœud, ce chemin n'a aucune arête. C'est l'arbre <em>vide</em> qui a la hauteur −1.</p>
+  </div>
+  <div class="qcm">
+    <p class="q">Combien de nœuds au maximum peut contenir un arbre binaire de hauteur 4 ?</p>
+    <div class="choices">
+      <button>16</button>
+      <button>15</button>
+      <button data-ok>31</button>
+      <button>32</button>
+    </div>
+    <p class="fb">Au plus 2<sup>h+1</sup> − 1 = 2<sup>5</sup> − 1 = 31 nœuds : 1 + 2 + 4 + 8 + 16.</p>
+  </div>
+  <div class="qcm">
+    <p class="q">Pourquoi ne peut-on pas faire de recherche dichotomique efficace dans une liste chaînée triée ?</p>
+    <div class="choices">
+      <button>Parce que les éléments ne sont pas triés.</button>
+      <button data-ok>Parce qu'atteindre l'élément du milieu demande de parcourir la moitié de la liste.</button>
+      <button>Parce que la comparaison de deux clés coûte O(n).</button>
+    </div>
+    <p class="fb">L'accès au k-ième élément d'une liste coûte Θ(k). Chaque étape de dichotomie coûterait donc déjà Θ(n) — on perd tout l'intérêt de la méthode.</p>
+  </div>
+
+  <nav class="pager" aria-label="Pagination">
+    <a class="prev" href="index.html"><small>← Précédent</small>Accueil</a>
+    <a class="next" href="definition.html"><small>Suivant →</small>2. Définition et propriétés</a>
+  </nav>
+</main>
+
+<footer class="site-footer">Cours d'algorithmique — L2 informatique · Arbres binaires de recherche</footer>
+<script src="js/arbre.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

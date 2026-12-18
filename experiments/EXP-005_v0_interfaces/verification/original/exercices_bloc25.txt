@@ -1,0 +1,25 @@
+public class Salarie implements Remunere {
+    private static final double TAUX_CHARGES = 1.42;
+    private final String nom;
+    private final double salaireBrut;
+    // constructeur…
+    @Override public String getNom()       { return nom; }
+    @Override public double coutMensuel()  { return salaireBrut * TAUX_CHARGES; }
+    @Override public String fichePaie()    { return nom + " : " + salaireBrut + " brut"; } // affiche le brut
+}
+
+public class Vacataire implements Remunere {
+    private final String nom;
+    private final double heures, tauxHoraire;
+    // constructeur…
+    @Override public String getNom()      { return nom; }
+    @Override public double coutMensuel() { return heures * tauxHoraire; }
+}
+
+public class Stagiaire implements Remunere {
+    private final String nom;
+    private final double gratification;
+    // constructeur…
+    @Override public String getNom()      { return nom; }
+    @Override public double coutMensuel() { return gratification; }
+}

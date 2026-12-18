@@ -1,0 +1,19 @@
+interface Volant {
+    default String deplacement() { return "vole"; }
+}
+interface Nageur {
+    default String deplacement() { return "nage"; }
+}
+
+// class Canard implements Volant, Nageur { }
+// ERREUR : types Volant and Nageur are incompatible;
+//          class Canard inherits unrelated defaults for deplacement()
+
+class Canard implements Volant, Nageur {
+    @Override
+    public String deplacement() {                       // règle 3 : on tranche explicitement
+        return Volant.super.deplacement() + " et "      // appel de la version de Volant
+             + Nageur.super.deplacement();               // appel de la version de Nageur
+    }
+}
+// new Canard().deplacement()  →  "vole et nage"

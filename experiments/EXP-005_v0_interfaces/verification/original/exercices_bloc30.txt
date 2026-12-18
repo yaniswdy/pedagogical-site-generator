@@ -1,0 +1,16 @@
+import java.util.Random;
+
+public class CapteurAleatoire implements Capteur {
+    private final double min, max;
+    private final Random alea = new Random();
+
+    public CapteurAleatoire(double min, double max) {
+        this.min = min;
+        this.max = max;
+    }
+
+    @Override
+    public double mesurer() {
+        return min + (max - min) * alea.nextDouble();
+    }
+}

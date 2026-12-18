@@ -1,0 +1,6 @@
+public interface Forme {
+    double aire();
+    double perimetre();
+
+    int NB_DIMENSIONS = 2;
+}

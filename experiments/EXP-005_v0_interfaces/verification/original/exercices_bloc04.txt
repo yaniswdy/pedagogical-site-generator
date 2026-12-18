@@ -1,0 +1,6 @@
+public interface Facturable {
+    /** @return le prix toutes taxes comprises, en euros (≥ 0) */
+    double prixTTC();
+    /** @return un texte court décrivant l'article */
+    String libelle();
+}

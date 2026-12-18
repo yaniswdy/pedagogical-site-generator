@@ -1,0 +1,15 @@
+import java.util.List;
+
+public class Paie {
+    public double masseSalariale(List<? extends Remunere> personnel) {
+        double total = 0;
+        for (Remunere r : personnel) {
+            total += r.coutMensuel();
+        }
+        return total;
+    }
+
+    public String fichePaie(Remunere r) {
+        return r.fichePaie();
+    }
+}

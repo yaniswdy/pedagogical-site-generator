@@ -1,0 +1,6 @@
+public class Produit {
+    private final String nom;
+    private final String categorie;
+    private final double prix;
+    // constructeur et accesseurs getNom(), getCategorie(), getPrix()
+}

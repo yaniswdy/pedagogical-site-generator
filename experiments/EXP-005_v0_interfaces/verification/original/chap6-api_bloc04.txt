@@ -1,0 +1,5 @@
+@FunctionalInterface
+public interface Comparator<T> {
+    int compare(T a, T b);
+    // + de nombreuses méthodes default et static (reversed, thenComparing, comparing…)
+}

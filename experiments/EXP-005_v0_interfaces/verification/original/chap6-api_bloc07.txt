@@ -1,0 +1,8 @@
+public interface Iterable<T> {
+    Iterator<T> iterator();            // fournit un nouvel itérateur à chaque appel
+}
+
+public interface Iterator<T> {
+    boolean hasNext();                 // reste-t-il un élément ?
+    T next();                          // renvoie l'élément suivant et avance
+}

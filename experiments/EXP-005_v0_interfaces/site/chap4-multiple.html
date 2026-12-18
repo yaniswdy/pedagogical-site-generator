@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4. Implémentation multiple — Les interfaces</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="progress"></div>
+<header class="site-header">
+  <div class="inner">
+    <a class="logo" href="index.html"><span>interface</span> — cours L2</a>
+    <nav class="site-nav">
+      <a href="index.html">Accueil</a>
+      <a href="chap1-contrat.html">1. Contrat</a>
+      <a href="chap2-syntaxe.html">2. Syntaxe</a>
+      <a href="chap3-polymorphisme.html">3. Polymorphisme</a>
+      <a href="chap4-multiple.html" class="active">4. Multiple</a>
+      <a href="chap5-java8.html">5. default &amp; lambdas</a>
+      <a href="chap6-api.html">6. API Java</a>
+      <a href="chap7-conception.html">7. Conception</a>
+      <a href="exercices.html">Exercices</a>
+    </nav>
+  </div>
+</header>
+
+<div class="layout">
+<aside class="toc"><h2>Sur cette page</h2><ol></ol></aside>
+<main>
+  <span class="chapter-label">Chapitre 4</span>
+  <h1>Implémentation multiple et héritage d'interfaces</h1>
+  <p class="lead">Une classe Java n'a qu'une seule classe mère, mais elle peut implémenter <strong>autant d'interfaces qu'elle le souhaite</strong>. Ce chapitre explique pourquoi c'est possible, comment les interfaces peuvent elles-mêmes hériter les unes des autres, et comment choisir entre interface et classe abstraite.</p>
+
+  <div class="objectives">
+    <h2>Objectifs du chapitre</h2>
+    <ul>
+      <li>Implémenter plusieurs interfaces dans une même classe.</li>
+      <li>Construire une hiérarchie d'interfaces avec <code>extends</code>.</li>
+      <li>Expliquer le « problème du diamant » et pourquoi les interfaces y échappent.</li>
+      <li>Choisir de manière argumentée entre interface et classe abstraite.</li>
+    </ul>
+  </div>
+
+  <h2>Implémenter plusieurs interfaces</h2>
+  <p>Un objet peut avoir plusieurs capacités indépendantes. Un canard sait voler <em>et</em> nager ; un avion sait seulement voler ; un poisson sait seulement nager.</p>
+
+<pre data-file="Volant.java, Nageur.java"><code>public interface Volant {
+    void voler();
+    int altitudeMax();          // en mètres
+}
+
+public interface Nageur {
+    void nager();
+}</code></pre>
+
+<pre data-file="Animal.java, Canard.java"><code>public abstract class Animal {
+    protected final String nom;
+    protected Animal(String nom) { this.nom = nom; }
+    public abstract String cri();
+}
+
+/** Un canard EST un animal (héritage) et SAIT voler et nager (interfaces). */
+public class Canard extends Animal implements Volant, Nageur {
+//                  ↑ une seule classe     ↑ plusieurs interfaces, séparées par des virgules
+
+    public Canard(String nom) { super(nom); }
+
+    @Override public String cri()        { return "Coin coin"; }    // de Animal
+    @Override public void voler()        { System.out.println(nom + " s'envole"); }   // de Volant
+    @Override public int altitudeMax()   { return 1000; }           // de Volant
+    @Override public void nager()        { System.out.println(nom + " barbote"); }    // de Nageur
+}</code></pre>
+
+  <div class="box warn">
+    <span class="box-title">Ordre imposé</span>
+    <p>La clause <code>extends</code> vient <strong>toujours avant</strong> <code>implements</code> : <code>class Canard extends Animal implements Volant, Nageur</code>.</p>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 640 260" role="img" aria-labelledby="fig5-title">
+      <title id="fig5-title">Canard hérite d'Animal et implémente Volant et Nageur ; Avion implémente Volant ; Poisson hérite d'Animal et implémente Nageur</title>
+      <defs>
+        <marker id="tri5b" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto">
+          <path d="M1,1 L11,6 L1,11 Z" fill="#fff" stroke="#2f5fd0" stroke-width="1.5"/>
+        </marker>
+        <marker id="tri5k" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto">
+          <path d="M1,1 L11,6 L1,11 Z" fill="#fff" stroke="#1f2430" stroke-width="1.5"/>
+        </marker>
+      </defs>
+      <!-- Haut -->
+      <rect class="uml-abstract" x="20" y="20" width="150" height="50" rx="4"/>
+      <text class="uml-stereo" x="95" y="38" text-anchor="middle" fill="#c0651a">«abstract»</text>
+      <text class="uml-title" x="95" y="58" text-anchor="middle" font-style="italic">Animal</text>
+
+      <rect class="uml-iface" x="245" y="20" width="150" height="50" rx="4"/>
+      <text class="uml-stereo" x="320" y="38" text-anchor="middle">«interface»</text>
+      <text class="uml-title" x="320" y="58" text-anchor="middle">Volant</text>
+
+      <rect class="uml-iface" x="470" y="20" width="150" height="50" rx="4"/>
+      <text class="uml-stereo" x="545" y="38" text-anchor="middle">«interface»</text>
+      <text class="uml-title" x="545" y="58" text-anchor="middle">Nageur</text>
+      <!-- Bas -->
+      <rect class="uml-box" x="130" y="190" width="130" height="44" rx="4"/>
+      <text class="uml-title" x="195" y="217" text-anchor="middle">Canard</text>
+      <rect class="uml-box" x="330" y="190" width="130" height="44" rx="4"/>
+      <text class="uml-title" x="395" y="217" text-anchor="middle">Avion</text>
+      <rect class="uml-box" x="500" y="190" width="130" height="44" rx="4"/>
+      <text class="uml-title" x="565" y="217" text-anchor="middle">Poisson</text>
+      <!-- Canard -->
+      <line class="uml-line" x1="160" y1="190" x2="95" y2="72" marker-end="url(#tri5k)"/>
+      <line class="uml-dashed" x1="205" y1="190" x2="305" y2="72" marker-end="url(#tri5b)"/>
+      <line class="uml-dashed" x1="240" y1="190" x2="520" y2="72" marker-end="url(#tri5b)"/>
+      <!-- Avion -->
+      <line class="uml-dashed" x1="380" y1="190" x2="330" y2="72" marker-end="url(#tri5b)"/>
+      <!-- Poisson -->
+      <line class="uml-dashed" x1="580" y1="190" x2="560" y2="72" marker-end="url(#tri5b)"/>
+      <path class="uml-line" d="M630,212 L636,212 L636,6 L10,6 L10,45 L18,45" marker-end="url(#tri5k)"/>
+    </svg>
+    <figcaption>Canard combine un héritage (trait plein) et deux réalisations (pointillés). Avion, qui n'est pas un animal, partage avec Canard la capacité <code>Volant</code>.</figcaption>
+  </figure>
+
+  <p>Un objet <code>Canard</code> possède maintenant <strong>quatre types</strong> : <code>Canard</code>, <code>Animal</code>, <code>Volant</code>, <code>Nageur</code> (et <code>Object</code>). Il peut être passé à toute méthode qui attend l'un d'eux :</p>
+
+<pre><code>public static void meeting(Volant[] escadrille) {
+    for (Volant v : escadrille) {
+        v.voler();
+    }
+}
+
+Canard donald = new Canard("Donald");
+Volant[] ciel = { donald, new Avion("A320") };   // un canard et un avion, côte à côte
+meeting(ciel);
+
+Nageur n = donald;    // le même objet vu à travers une autre interface
+n.nager();            // Donald barbote
+// n.voler();         // ERREUR : le type statique Nageur ne connaît pas voler()</code></pre>
+
+  <div class="box analogy">
+    <span class="box-title">Analogie : les casquettes</span>
+    <p>Une même personne peut être à la fois <em>étudiante</em>, <em>salariée</em> et <em>électrice</em>. Chaque institution ne s'intéresse qu'à une « casquette » : l'université ne lui demande pas son bulletin de salaire. De même, une méthode qui reçoit un <code>Nageur</code> ne voit que la facette « nageur » de l'objet.</p>
+  </div>
+
+  <h3>Même méthode dans deux interfaces</h3>
+  <p>Si deux interfaces déclarent une méthode abstraite avec la <strong>même signature</strong> et le même type de retour, une seule implémentation satisfait les deux contrats :</p>
+<pre><code>interface Imprimable { String description(); }
+interface Exportable { String description(); }
+
+class Rapport implements Imprimable, Exportable {
+    @Override
+    public String description() { return "Rapport annuel"; }   // vaut pour les deux
+}</code></pre>
+  <p>En revanche, si les signatures sont identiques mais les types de retour incompatibles (<code>String description()</code> et <code>int description()</code>), aucune classe ne peut implémenter les deux : <strong>erreur de compilation</strong>.</p>
+
+  <h2>L'héritage entre interfaces</h2>
+  <p>Une interface peut <strong>étendre</strong> une ou plusieurs autres interfaces avec <code>extends</code>. Elle hérite de toutes leurs méthodes et peut en ajouter.</p>
+
+<pre data-file="Flux d'entrée/sortie"><code>public interface Lisible {
+    int lire();                    // renvoie l'octet lu, ou -1 en fin de flux
+}
+
+public interface Ecrivable {
+    void ecrire(int octet);
+}
+
+/** Un fichier est à la fois lisible et écrivable, et sait en plus se positionner. */
+public interface Fichier extends Lisible, Ecrivable {   // héritage MULTIPLE d'interfaces : autorisé
+    void positionner(long index);
+}
+
+public class FichierMemoire implements Fichier {
+    // doit implémenter lire(), ecrire(int) ET positionner(long)
+    private byte[] donnees = new byte[1024];
+    private int pos = 0;
+
+    @Override public int lire()              { return pos &lt; donnees.length ? donnees[pos++] : -1; }
+    @Override public void ecrire(int octet)  { donnees[pos++] = (byte) octet; }
+    @Override public void positionner(long i){ pos = (int) i; }
+}</code></pre>
+
+  <table>
+    <tr><th>Relation</th><th>Mot-clé</th><th>Nombre autorisé</th></tr>
+    <tr><td>classe → classe</td><td><code>extends</code></td><td>une seule</td></tr>
+    <tr><td>classe → interface</td><td><code>implements</code></td><td>autant que voulu</td></tr>
+    <tr><td>interface → interface</td><td><code>extends</code></td><td>autant que voulu</td></tr>
+    <tr><td>interface → classe</td><td>—</td><td>impossible</td></tr>
+  </table>
+
+  <p>Vous connaissez déjà une hiérarchie d'interfaces célèbre : celle des collections Java, où <code>List</code> étend <code>Collection</code> qui étend <code>Iterable</code> (voir le <a href="chap6-api.html">chapitre 6</a>).</p>
+
+  <h2>Le problème du diamant</h2>
+  <p>Pourquoi Java interdit-il l'héritage multiple de classes, mais autorise-t-il l'implémentation multiple d'interfaces ?</p>
+
+  <figure>
+    <svg viewBox="0 0 520 250" role="img" aria-labelledby="fig6-title">
+      <title id="fig6-title">Problème du diamant : D hérite de B et C, qui redéfinissent tous deux la méthode m de A</title>
+      <defs>
+        <marker id="tri6" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto">
+          <path d="M1,1 L11,6 L1,11 Z" fill="#fff" stroke="#1f2430" stroke-width="1.5"/>
+        </marker>
+      </defs>
+      <rect class="uml-box" x="200" y="10" width="120" height="50" rx="4"/>
+      <text class="uml-title" x="260" y="30" text-anchor="middle">A</text>
+      <text class="uml-mono" x="260" y="50" text-anchor="middle">x ; m()</text>
+      <rect class="uml-box" x="60" y="100" width="140" height="50" rx="4"/>
+      <text class="uml-title" x="130" y="120" text-anchor="middle">B</text>
+      <text class="uml-mono" x="130" y="140" text-anchor="middle">m() { version B }</text>
+      <rect class="uml-box" x="320" y="100" width="140" height="50" rx="4"/>
+      <text class="uml-title" x="390" y="120" text-anchor="middle">C</text>
+      <text class="uml-mono" x="390" y="140" text-anchor="middle">m() { version C }</text>
+      <rect class="uml-box" x="200" y="190" width="120" height="50" rx="4" stroke="#b3363b"/>
+      <text class="uml-title" x="260" y="210" text-anchor="middle">D</text>
+      <text class="uml-mono" x="260" y="230" text-anchor="middle" fill="#b3363b">m() ? x ×2 ?</text>
+      <line class="uml-line" x1="150" y1="100" x2="230" y2="62" marker-end="url(#tri6)"/>
+      <line class="uml-line" x1="370" y1="100" x2="290" y2="62" marker-end="url(#tri6)"/>
+      <line class="uml-line" x1="230" y1="190" x2="150" y2="152" marker-end="url(#tri6)"/>
+      <line class="uml-line" x1="290" y1="190" x2="370" y2="152" marker-end="url(#tri6)"/>
+    </svg>
+    <figcaption>Si D pouvait hériter de deux classes B et C, quelle version de <code>m()</code> exécuter ? Et D aurait-il un ou deux exemplaires de l'attribut <code>x</code> de A ?</figcaption>
+  </figure>
+
+  <p>Avec des classes, l'héritage multiple crée deux ambiguïtés :</p>
+  <ol>
+    <li><strong>Ambiguïté de comportement</strong> : deux implémentations concurrentes d'une même méthode.</li>
+    <li><strong>Ambiguïté d'état</strong> : l'attribut hérité deux fois par deux chemins.</li>
+  </ol>
+  <p>Les interfaces « classiques » n'ont <strong>ni état, ni implémentation</strong> : si deux interfaces déclarent la même méthode abstraite, il n'y a rien à départager, la classe fournit l'unique implémentation. C'est pourquoi Java (comme C#) a fait le choix : <em>héritage simple d'implémentation, héritage multiple de type</em>.</p>
+  <p class="box warn" style="display:block"><span class="box-title">Et depuis Java 8 ?</span>Les méthodes <code>default</code> réintroduisent une forme d'ambiguïté de comportement (jamais d'état). Java impose alors une règle de résolution explicite, détaillée au <a href="chap5-java8.html#conflits-entre-methodes-default">chapitre 5</a>.</p>
+
+  <h2>Interface ou classe abstraite ?</h2>
+  <p>Les deux permettent de déclarer des méthodes abstraites et ne sont pas instanciables. Mais elles ne servent pas au même usage.</p>
+
+  <table>
+    <tr><th></th><th>Interface</th><th>Classe abstraite</th></tr>
+    <tr><td>Exprime</td><td>une <strong>capacité</strong>, un rôle (« sait faire »)</td><td>une <strong>nature</strong> commune (« est un »)</td></tr>
+    <tr><td>Attributs d'instance</td><td>non (constantes uniquement)</td><td>oui</td></tr>
+    <tr><td>Constructeurs</td><td>non</td><td>oui (appelés via <code>super(...)</code>)</td></tr>
+    <tr><td>Méthodes concrètes</td><td>seulement <code>default</code>, <code>static</code>, <code>private</code></td><td>oui, sans restriction</td></tr>
+    <tr><td>Visibilité des méthodes</td><td><code>public</code> (ou <code>private</code> pour les auxiliaires)</td><td>toutes (<code>protected</code>, etc.)</td></tr>
+    <tr><td>Une classe peut en avoir</td><td>plusieurs</td><td>une seule</td></tr>
+    <tr><td>Lien entre les implémentations</td><td>aucun requis</td><td>forte parenté</td></tr>
+  </table>
+
+  <h3>Guide de décision</h3>
+  <ul>
+    <li>Des classes <strong>sans lien de parenté</strong> doivent partager un comportement → <strong>interface</strong>.</li>
+    <li>Vous voulez <strong>factoriser de l'état et du code</strong> entre des classes très proches → <strong>classe abstraite</strong>.</li>
+    <li>Vous définissez un <strong>type que d'autres développeurs implémenteront</strong> (API, bibliothèque) → <strong>interface</strong>, qui laisse à chacun le libre choix de sa classe mère.</li>
+    <li>En cas de doute, <strong>commencez par une interface</strong>.</li>
+  </ul>
+
+  <h3>Le meilleur des deux mondes : interface + classe squelette</h3>
+  <p>Un motif très courant (utilisé par la bibliothèque Java avec <code>List</code> / <code>AbstractList</code>) : on définit le <strong>type</strong> par une interface, et on propose une <strong>classe abstraite squelette</strong> qui implémente les parties communes. Les implémenteurs choisissent d'hériter du squelette ou non.</p>
+
+<pre><code>public interface Forme {                         // le type : ce que voient les clients
+    double aire();
+    double perimetre();
+    String nom();
+}
+
+public abstract class FormeAbstraite implements Forme {   // le squelette : code commun
+    private final String nom;
+
+    protected FormeAbstraite(String nom) { this.nom = nom; }
+
+    @Override
+    public String nom() { return nom; }
+
+    @Override
+    public String toString() {                   // utilise les méthodes abstraites !
+        return String.format("%s (aire = %.2f)", nom, aire());
+    }
+}
+
+public class Cercle extends FormeAbstraite {      // profite du squelette
+    private final double r;
+    public Cercle(double r) { super("Cercle"); this.r = r; }
+    @Override public double aire()      { return Math.PI * r * r; }
+    @Override public double perimetre() { return 2 * Math.PI * r; }
+}</code></pre>
+
+  <figure>
+    <svg viewBox="0 0 520 270" role="img" aria-labelledby="fig7-title">
+      <title id="fig7-title">Interface Forme, classe abstraite FormeAbstraite qui l'implémente, et classes Cercle et Rectangle qui héritent du squelette ; une classe Image implémente Forme directement</title>
+      <defs>
+        <marker id="tri7b" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto">
+          <path d="M1,1 L11,6 L1,11 Z" fill="#fff" stroke="#2f5fd0" stroke-width="1.5"/>
+        </marker>
+        <marker id="tri7k" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto">
+          <path d="M1,1 L11,6 L1,11 Z" fill="#fff" stroke="#1f2430" stroke-width="1.5"/>
+        </marker>
+      </defs>
+      <rect class="uml-iface" x="180" y="10" width="160" height="50" rx="4"/>
+      <text class="uml-stereo" x="260" y="28" text-anchor="middle">«interface»</text>
+      <text class="uml-title" x="260" y="48" text-anchor="middle">Forme</text>
+      <rect class="uml-abstract" x="40" y="110" width="180" height="50" rx="4"/>
+      <text class="uml-stereo" x="130" y="128" text-anchor="middle" fill="#c0651a">«abstract»</text>
+      <text class="uml-title" x="130" y="148" text-anchor="middle" font-style="italic">FormeAbstraite</text>
+      <rect class="uml-box" x="330" y="110" width="160" height="50" rx="4"/>
+      <text class="uml-title" x="410" y="133" text-anchor="middle">Image</text>
+      <text class="uml-note" x="410" y="150" text-anchor="middle">(hérite déjà d'autre chose)</text>
+      <rect class="uml-box" x="10" y="210" width="110" height="40" rx="4"/>
+      <text class="uml-title" x="65" y="235" text-anchor="middle">Cercle</text>
+      <rect class="uml-box" x="140" y="210" width="110" height="40" rx="4"/>
+      <text class="uml-title" x="195" y="235" text-anchor="middle">Rectangle</text>
+      <line class="uml-dashed" x1="130" y1="110" x2="230" y2="62" marker-end="url(#tri7b)"/>
+      <line class="uml-dashed" x1="410" y1="110" x2="290" y2="62" marker-end="url(#tri7b)"/>
+      <line class="uml-line" x1="65" y1="210" x2="110" y2="162" marker-end="url(#tri7k)"/>
+      <line class="uml-line" x1="195" y1="210" x2="150" y2="162" marker-end="url(#tri7k)"/>
+    </svg>
+    <figcaption>Les clients ne manipulent que <code>Forme</code>. <code>FormeAbstraite</code> est une simple commodité pour les implémenteurs, que <code>Image</code> peut ignorer.</figcaption>
+  </figure>
+
+  <h2>Interfaces marqueurs</h2>
+  <p>Certaines interfaces ne déclarent <strong>aucune méthode</strong>. Elles servent d'étiquette : implémenter l'interface signale une propriété de la classe. Exemples : <code>java.io.Serializable</code> (les objets peuvent être sérialisés) ou <code>java.lang.Cloneable</code>. Aujourd'hui, on préfère souvent les <strong>annotations</strong> pour ce rôle, mais vous rencontrerez ces interfaces dans du code existant.</p>
+
+  <h2>Récapitulatif</h2>
+  <ul class="summary-list">
+    <li><code>class C extends A implements I, J, K</code> : une classe mère, plusieurs interfaces.</li>
+    <li><code>interface K extends I, J</code> : une interface peut étendre plusieurs interfaces.</li>
+    <li>Un objet a autant de types que d'interfaces implémentées (directement ou héritées).</li>
+    <li>Pas de problème du diamant pour des méthodes abstraites : il n'y a ni état ni implémentation à départager.</li>
+    <li>Interface = capacité, type ; classe abstraite = factorisation d'état et de code. Combinez-les avec le motif « interface + squelette ».</li>
+  </ul>
+
+  <h2>Testez-vous</h2>
+  <div class="quiz">
+    <p class="q">1. Laquelle de ces déclarations est correcte ?</p>
+    <div class="choices">
+      <button class="choice"><code>class C implements I extends A</code></button>
+      <button class="choice" data-correct><code>class C extends A implements I, J</code></button>
+      <button class="choice"><code>interface K implements I, J</code></button>
+    </div>
+    <p class="feedback"><code>extends</code> précède <code>implements</code> ; une interface <em>étend</em> d'autres interfaces, elle ne les implémente pas.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">2. Vous devez modéliser <code>Employe</code>, <code>Cadre</code> et <code>Stagiaire</code>, qui partagent nom, prénom, matricule et le calcul de l'ancienneté. Que choisir pour le type commun ?</p>
+    <div class="choices">
+      <button class="choice">Une interface <code>Personnel</code> avec des constantes <code>nom</code>, <code>prenom</code>…</button>
+      <button class="choice" data-correct>Une classe (éventuellement abstraite) <code>Employe</code> dont héritent les autres.</button>
+      <button class="choice">Trois interfaces indépendantes.</button>
+    </div>
+    <p class="feedback">Il y a de l'état commun et une vraie relation « est un » : c'est le rôle de l'héritage de classe. Une interface ne peut pas porter d'attributs d'instance.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">3. Pourquoi l'implémentation de deux interfaces déclarant la même méthode abstraite <code>void m()</code> ne pose-t-elle pas de problème ?</p>
+    <div class="choices">
+      <button class="choice">Parce que Java choisit la première interface citée.</button>
+      <button class="choice" data-correct>Parce qu'aucune des deux ne fournit d'implémentation : la classe en fournit une seule, qui satisfait les deux contrats.</button>
+      <button class="choice">C'est une erreur de compilation.</button>
+    </div>
+    <p class="feedback">Deux promesses identiques se tiennent avec une seule action.</p>
+  </div>
+
+  <div class="pager">
+    <a class="prev" href="chap3-polymorphisme.html"><small>Précédent</small>← 3. L'interface comme type</a>
+    <a class="next" href="chap5-java8.html"><small>Suivant</small>5. Méthodes default et lambdas →</a>
+  </div>
+</main>
+</div>
+
+<footer class="site-footer">Cours « Les interfaces » — Licence 2 Informatique</footer>
+<script src="js/main.js"></script>
+</body>
+</html>

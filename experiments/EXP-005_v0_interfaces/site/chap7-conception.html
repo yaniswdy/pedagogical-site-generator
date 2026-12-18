@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>7. Concevoir avec des interfaces — Les interfaces</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="progress"></div>
+<header class="site-header">
+  <div class="inner">
+    <a class="logo" href="index.html"><span>interface</span> — cours L2</a>
+    <nav class="site-nav">
+      <a href="index.html">Accueil</a>
+      <a href="chap1-contrat.html">1. Contrat</a>
+      <a href="chap2-syntaxe.html">2. Syntaxe</a>
+      <a href="chap3-polymorphisme.html">3. Polymorphisme</a>
+      <a href="chap4-multiple.html">4. Multiple</a>
+      <a href="chap5-java8.html">5. default &amp; lambdas</a>
+      <a href="chap6-api.html">6. API Java</a>
+      <a href="chap7-conception.html" class="active">7. Conception</a>
+      <a href="exercices.html">Exercices</a>
+    </nav>
+  </div>
+</header>
+
+<div class="layout">
+<aside class="toc"><h2>Sur cette page</h2><ol></ol></aside>
+<main>
+  <span class="chapter-label">Chapitre 7</span>
+  <h1>Concevoir avec des interfaces</h1>
+  <p class="lead">Connaître la syntaxe ne suffit pas : il faut savoir <em>où</em> placer les interfaces dans un programme. Ce chapitre présente les principes de conception qui en font un outil d'architecture, à travers un exemple fil rouge.</p>
+
+  <div class="objectives">
+    <h2>Objectifs du chapitre</h2>
+    <ul>
+      <li>Appliquer le principe « programmer vers une interface ».</li>
+      <li>Découpler deux modules grâce à l'injection de dépendances.</li>
+      <li>Reconnaître et mettre en œuvre le patron de conception <strong>Stratégie</strong>.</li>
+      <li>Connaître les principes de ségrégation des interfaces et de substitution de Liskov.</li>
+      <li>Tester une classe isolément grâce à une fausse implémentation.</li>
+    </ul>
+  </div>
+
+  <h2>Le point de départ : un code couplé</h2>
+  <p>Une application de vente en ligne doit envoyer un message au client quand sa commande est validée. Première version :</p>
+
+<pre class="bad" data-file="ServiceCommande.java — version couplée"><code>public class ServiceCommande {
+
+    private final ClientEmail email = new ClientEmail("smtp.boutique.fr", 587);
+    //                                ↑ le service CRÉE lui-même sa dépendance concrète
+
+    public void valider(Commande c) {
+        // … vérifications, enregistrement en base …
+        email.envoyerMail(c.getClient().getEmail(),
+                          "Commande confirmée",
+                          "Votre commande n°" + c.getNumero() + " est validée.");
+    }
+}</code></pre>
+
+  <p>Problèmes :</p>
+  <ul>
+    <li>Pour envoyer un <strong>SMS</strong> à la place (ou en plus), il faut modifier <code>ServiceCommande</code>.</li>
+    <li>Impossible de <strong>tester</strong> <code>valider</code> sans serveur SMTP : chaque test enverrait un vrai courriel !</li>
+    <li>La logique métier (valider une commande) dépend d'un détail technique (le protocole SMTP).</li>
+  </ul>
+
+  <h2>Programmer vers une interface</h2>
+  <div class="box def">
+    <span class="box-title">Principe</span>
+    <p><strong>« Programmez vers une interface, pas vers une implémentation. »</strong><br>
+    Le code client doit dépendre de ce dont il a besoin (une capacité), pas de la façon dont cette capacité est réalisée.</p>
+  </div>
+  <p>Ce dont <code>ServiceCommande</code> a besoin, c'est de <em>notifier</em> un client. Exprimons ce besoin :</p>
+
+<pre class="good" data-file="Notificateur.java"><code>/** Capacité à prévenir un client. Le moyen (courriel, SMS…) n'est pas spécifié. */
+public interface Notificateur {
+    void notifier(Client destinataire, String message);
+}</code></pre>
+
+<pre class="good" data-file="NotificateurEmail.java, NotificateurSms.java"><code>public class NotificateurEmail implements Notificateur {
+    private final ClientEmail email;
+
+    public NotificateurEmail(ClientEmail email) { this.email = email; }
+
+    @Override
+    public void notifier(Client destinataire, String message) {
+        email.envoyerMail(destinataire.getEmail(), "Information", message);
+    }
+}
+
+public class NotificateurSms implements Notificateur {
+    private final PasserelleSms passerelle;
+
+    public NotificateurSms(PasserelleSms passerelle) { this.passerelle = passerelle; }
+
+    @Override
+    public void notifier(Client destinataire, String message) {
+        passerelle.envoyer(destinataire.getTelephone(), message);
+    }
+}</code></pre>
+
+  <h2>L'injection de dépendances</h2>
+  <p>Le service ne doit plus <em>créer</em> son notificateur (sinon il redeviendrait dépendant d'une classe concrète). On le lui <strong>fournit de l'extérieur</strong>, typiquement par le constructeur :</p>
+
+<pre class="good" data-file="ServiceCommande.java — version découplée"><code>public class ServiceCommande {
+
+    private final Notificateur notificateur;      // type interface
+
+    /** La dépendance est « injectée » : le service ne sait pas laquelle il reçoit. */
+    public ServiceCommande(Notificateur notificateur) {
+        this.notificateur = notificateur;
+    }
+
+    public void valider(Commande c) {
+        // … vérifications, enregistrement en base …
+        notificateur.notifier(c.getClient(),
+                              "Votre commande n°" + c.getNumero() + " est validée.");
+    }
+}</code></pre>
+
+<pre data-file="Main.java — l'assemblage se fait en un seul endroit"><code>ClientEmail smtp = new ClientEmail("smtp.boutique.fr", 587);
+ServiceCommande service = new ServiceCommande(new NotificateurEmail(smtp));
+
+// Passer au SMS : une ligne à changer, ServiceCommande n'est pas touché
+// ServiceCommande service = new ServiceCommande(new NotificateurSms(passerelle));</code></pre>
+
+  <figure>
+    <svg viewBox="0 0 680 250" role="img" aria-labelledby="fig10-title">
+      <title id="fig10-title">Avant : ServiceCommande dépend directement de ClientEmail. Après : ServiceCommande et les notificateurs concrets dépendent tous de l'interface Notificateur</title>
+      <defs>
+        <marker id="arr10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+          <path d="M0,0 L10,5 L0,10" fill="none" stroke="#1f2430" stroke-width="1.5"/>
+        </marker>
+        <marker id="tri10" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto">
+          <path d="M1,1 L11,6 L1,11 Z" fill="#fff" stroke="#2f5fd0" stroke-width="1.5"/>
+        </marker>
+      </defs>
+      <text class="uml-title" x="110" y="20" text-anchor="middle" fill="#b3363b">AVANT</text>
+      <rect class="uml-box" x="30" y="40" width="160" height="40" rx="4"/>
+      <text class="uml-title" x="110" y="65" text-anchor="middle">ServiceCommande</text>
+      <rect class="uml-box" x="30" y="170" width="160" height="40" rx="4"/>
+      <text class="uml-title" x="110" y="195" text-anchor="middle">ClientEmail</text>
+      <line class="uml-line" x1="110" y1="80" x2="110" y2="168" marker-end="url(#arr10)"/>
+      <text class="uml-note" x="118" y="128">dépend de</text>
+      <text class="uml-note" x="110" y="232" text-anchor="middle">métier → détail technique</text>
+
+      <line x1="245" y1="15" x2="245" y2="240" stroke="#e3e1da" stroke-width="2"/>
+
+      <text class="uml-title" x="460" y="20" text-anchor="middle" fill="#1d8a5b">APRÈS</text>
+      <rect class="uml-box" x="270" y="40" width="160" height="40" rx="4"/>
+      <text class="uml-title" x="350" y="65" text-anchor="middle">ServiceCommande</text>
+      <rect class="uml-iface" x="480" y="35" width="180" height="50" rx="4"/>
+      <text class="uml-stereo" x="570" y="53" text-anchor="middle">«interface»</text>
+      <text class="uml-title" x="570" y="73" text-anchor="middle">Notificateur</text>
+      <line class="uml-line" x1="430" y1="60" x2="478" y2="60" marker-end="url(#arr10)"/>
+      <rect class="uml-box" x="400" y="170" width="130" height="40" rx="4"/>
+      <text class="uml-title" x="465" y="195" text-anchor="middle">NotifEmail</text>
+      <rect class="uml-box" x="545" y="170" width="130" height="40" rx="4"/>
+      <text class="uml-title" x="610" y="195" text-anchor="middle">NotifSms</text>
+      <line class="uml-dashed" x1="465" y1="170" x2="545" y2="88" marker-end="url(#tri10)"/>
+      <line class="uml-dashed" x1="610" y1="170" x2="590" y2="88" marker-end="url(#tri10)"/>
+      <text class="uml-note" x="460" y="232" text-anchor="middle">les deux côtés dépendent de l'abstraction</text>
+    </svg>
+    <figcaption>Le <strong>principe d'inversion des dépendances</strong> : les modules de haut niveau (logique métier) ne dépendent pas des modules de bas niveau (technique) ; les deux dépendent d'une abstraction.</figcaption>
+  </figure>
+
+  <h2>Bénéfice immédiat : tester facilement</h2>
+  <p>Pour tester <code>ServiceCommande</code>, on lui injecte une <strong>fausse implémentation</strong> (un « double de test ») qui se contente d'enregistrer les messages :</p>
+
+<pre data-file="FauxNotificateur.java (dans les tests)"><code>public class FauxNotificateur implements Notificateur {
+    public final List&lt;String&gt; messagesEnvoyes = new ArrayList&lt;&gt;();
+
+    @Override
+    public void notifier(Client destinataire, String message) {
+        messagesEnvoyes.add(message);         // rien n'est réellement envoyé
+    }
+}</code></pre>
+
+<pre data-file="ServiceCommandeTest.java (JUnit 5)"><code>@Test
+void validerEnvoieUneNotification() {
+    FauxNotificateur faux = new FauxNotificateur();
+    ServiceCommande service = new ServiceCommande(faux);
+
+    service.valider(new Commande(42, new Client("Alice")));
+
+    assertEquals(1, faux.messagesEnvoyes.size());
+    assertTrue(faux.messagesEnvoyes.get(0).contains("42"));
+}</code></pre>
+  <p>Le test est rapide, ne dépend d'aucun réseau, et vérifie précisément le comportement du service. Comme <code>Notificateur</code> est une interface fonctionnelle, on aurait même pu injecter une lambda : <code>new ServiceCommande((dest, msg) -&gt; System.out.println(msg))</code>.</p>
+
+  <h2>Le patron Stratégie</h2>
+  <p>Le patron de conception <strong>Stratégie</strong> (<em>Strategy</em>) consiste à encapsuler une famille d'algorithmes interchangeables derrière une interface, pour que le client puisse en changer, éventuellement à l'exécution.</p>
+
+<pre data-file="Tarification"><code>/** Stratégie de calcul du prix final. */
+@FunctionalInterface
+public interface PolitiqueTarifaire {
+    double prixFinal(double prixDeBase);
+}
+
+public class PrixNormal implements PolitiqueTarifaire {
+    @Override
+    public double prixFinal(double p) { return p; }
+}
+
+public class Soldes implements PolitiqueTarifaire {
+    private final double taux;                         // ex. 0.30 pour -30 %
+    public Soldes(double taux) { this.taux = taux; }
+    @Override
+    public double prixFinal(double p) { return p * (1 - taux); }
+}
+
+public class Caisse {
+    private PolitiqueTarifaire politique = new PrixNormal();
+
+    public void setPolitique(PolitiqueTarifaire p) {   // changement de stratégie à l'exécution
+        this.politique = p;
+    }
+
+    public double encaisser(double prixDeBase) {
+        return politique.prixFinal(prixDeBase);        // délégation à la stratégie
+    }
+}</code></pre>
+
+<pre data-file="Utilisation"><code>Caisse caisse = new Caisse();
+System.out.println(caisse.encaisser(100));            // 100.0
+
+caisse.setPolitique(new Soldes(0.30));
+System.out.println(caisse.encaisser(100));            // 70.0
+
+caisse.setPolitique(p -&gt; p &gt; 50 ? p - 10 : p);        // stratégie ad hoc, par une lambda
+System.out.println(caisse.encaisser(100));            // 90.0</code></pre>
+
+  <div class="box analogy">
+    <span class="box-title">Vous l'avez déjà utilisé</span>
+    <p><code>Arrays.sort(tableau, comparateur)</code> est une application du patron Stratégie : l'algorithme de tri est fixe, la stratégie de comparaison (<code>Comparator</code>) est interchangeable.</p>
+  </div>
+
+  <h2>Ségrégation des interfaces</h2>
+  <div class="box def">
+    <span class="box-title">Principe de ségrégation des interfaces (ISP)</span>
+    <p>Un client ne doit pas être forcé de dépendre de méthodes qu'il n'utilise pas. <strong>Préférez plusieurs petites interfaces ciblées à une grosse interface « fourre-tout ».</strong></p>
+  </div>
+
+<pre class="bad" data-file="Une interface trop large"><code>public interface Peripherique {
+    void imprimer(Document d);
+    void numeriser(Document d);
+    void faxer(Document d, String numero);
+}
+
+public class ImprimanteBasique implements Peripherique {
+    @Override public void imprimer(Document d) { /* … */ }
+    @Override public void numeriser(Document d) {
+        throw new UnsupportedOperationException();     // promesse non tenue !
+    }
+    @Override public void faxer(Document d, String n) {
+        throw new UnsupportedOperationException();     // promesse non tenue !
+    }
+}</code></pre>
+
+<pre class="good" data-file="Des interfaces ciblées"><code>public interface Imprimante { void imprimer(Document d); }
+public interface Numeriseur { void numeriser(Document d); }
+public interface Fax        { void faxer(Document d, String numero); }
+
+public class ImprimanteBasique implements Imprimante { … }
+public class Multifonction implements Imprimante, Numeriseur, Fax { … }
+
+// Un client qui veut seulement imprimer demande seulement une Imprimante :
+public void imprimerRapport(Imprimante imp) { … }</code></pre>
+
+  <h2>Respecter le contrat : la substitution de Liskov</h2>
+  <div class="box def">
+    <span class="box-title">Principe de substitution de Liskov (LSP)</span>
+    <p>Partout où le code attend un objet de type <code>I</code>, on doit pouvoir utiliser n'importe quelle implémentation de <code>I</code> <strong>sans que le programme devienne incorrect</strong>.</p>
+  </div>
+  <p>Le compilateur vérifie les <em>signatures</em>, pas le <em>sens</em>. Il accepte cette implémentation :</p>
+<pre class="bad"><code>public class FormeBizarre implements Forme {
+    @Override public double aire()      { return -1; }                 // la doc exige ≥ 0 !
+    @Override public double perimetre() { System.exit(0); return 0; }  // effet de bord absurde
+}</code></pre>
+  <p>Elle compile, mais trahit le contrat documenté de <code>Forme</code> : tout algorithme écrit pour <code>Forme</code> (par exemple <code>aireTotale</code>) devient faux. <strong>Une implémentation doit respecter la signature <em>et</em> la documentation de l'interface.</strong> Les exemples de <code>UnsupportedOperationException</code> ci-dessus sont aussi des entorses à ce principe.</p>
+
+  <h2>Récapitulatif : bonnes pratiques</h2>
+  <ol class="summary-list">
+    <li>Déclarez les variables, paramètres et types de retour avec le <strong>type le plus abstrait utile</strong> (souvent une interface).</li>
+    <li>Nommez une interface d'après la <strong>capacité</strong> qu'attend le client (<code>Notificateur</code>), pas d'après une technologie (<code>EnvoyeurSmtp</code>).</li>
+    <li><strong>Injectez</strong> les dépendances (par le constructeur) au lieu de les créer avec <code>new</code> dans la classe qui les utilise.</li>
+    <li>Gardez les interfaces <strong>petites et cohérentes</strong> (ISP).</li>
+    <li><strong>Documentez le contrat</strong> (Javadoc) et respectez-le dans chaque implémentation (LSP).</li>
+    <li>N'introduisez pas d'interface « par principe » pour une classe qui n'aura jamais qu'une implémentation et n'a pas besoin d'être remplacée en test : une interface doit répondre à un besoin.</li>
+  </ol>
+
+  <h2>Testez-vous</h2>
+  <div class="quiz">
+    <p class="q">1. Dans la version découplée, pourquoi <code>ServiceCommande</code> reçoit-il son <code>Notificateur</code> par le constructeur plutôt que de faire <code>new NotificateurEmail(...)</code> ?</p>
+    <div class="choices">
+      <button class="choice">Parce qu'on ne peut pas utiliser <code>new</code> dans un attribut <code>final</code>.</button>
+      <button class="choice" data-correct>Pour ne dépendre d'aucune classe concrète et pouvoir changer d'implémentation (ou en injecter une fausse pour les tests).</button>
+      <button class="choice">Pour améliorer les performances.</button>
+    </div>
+    <p class="feedback">Écrire <code>new NotificateurEmail</code> dans le service le recouplerait à une implémentation précise.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">2. Une classe implémente une interface mais lève <code>UnsupportedOperationException</code> dans la moitié des méthodes. Quel principe est probablement violé ?</p>
+    <div class="choices">
+      <button class="choice" data-correct>La ségrégation des interfaces (l'interface est trop large).</button>
+      <button class="choice">L'encapsulation.</button>
+      <button class="choice">Aucun, c'est une pratique recommandée.</button>
+    </div>
+    <p class="feedback">L'interface regroupe des capacités indépendantes ; il faudrait la découper (et, en conséquence, la substitution de Liskov est aussi mise à mal).</p>
+  </div>
+  <div class="quiz">
+    <p class="q">3. Dans le patron Stratégie, la classe <code>Caisse</code>…</p>
+    <div class="choices">
+      <button class="choice">hérite de chaque stratégie.</button>
+      <button class="choice" data-correct>possède une référence vers une <code>PolitiqueTarifaire</code> et lui délègue le calcul.</button>
+      <button class="choice">contient un <code>switch</code> sur le type de politique.</button>
+    </div>
+    <p class="feedback">C'est de la composition : la caisse <em>a une</em> stratégie, qu'elle peut remplacer à tout moment.</p>
+  </div>
+
+  <div class="pager">
+    <a class="prev" href="chap6-api.html"><small>Précédent</small>← 6. Les interfaces de l'API Java</a>
+    <a class="next" href="exercices.html"><small>Suivant</small>Exercices corrigés →</a>
+  </div>
+</main>
+</div>
+
+<footer class="site-footer">Cours « Les interfaces » — Licence 2 Informatique</footer>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+Date[] t = {
+    new Date(14, 7, 1789),
+    new Date(1, 1, 2000),
+    new Date(8, 5, 1945),
+    new Date(11, 11, 1918)
+};
+Arrays.sort(t);
+System.out.println(Arrays.toString(t));
+// [14/07/1789, 11/11/1918, 08/05/1945, 01/01/2000]

@@ -1,0 +1,4 @@
+public class Triangle implements Forme {
+    double aire() { return 0.0; }        // visibilité « paquetage » par défaut
+    ...
+}

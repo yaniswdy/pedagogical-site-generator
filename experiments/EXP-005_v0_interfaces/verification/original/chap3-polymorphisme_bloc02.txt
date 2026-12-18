@@ -1,0 +1,4 @@
+Forme f = new Cercle(2.0);
+double a = f.aire();         // OK : aire() est déclarée dans Forme
+double r = f.getRayon();     // ERREUR de compilation : cannot find symbol getRayon()
+                             // Forme ne promet pas de méthode getRayon()

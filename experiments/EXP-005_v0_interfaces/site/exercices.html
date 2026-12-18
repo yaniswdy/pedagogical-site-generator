@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exercices corrigés — Les interfaces</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="progress"></div>
+<header class="site-header">
+  <div class="inner">
+    <a class="logo" href="index.html"><span>interface</span> — cours L2</a>
+    <nav class="site-nav">
+      <a href="index.html">Accueil</a>
+      <a href="chap1-contrat.html">1. Contrat</a>
+      <a href="chap2-syntaxe.html">2. Syntaxe</a>
+      <a href="chap3-polymorphisme.html">3. Polymorphisme</a>
+      <a href="chap4-multiple.html">4. Multiple</a>
+      <a href="chap5-java8.html">5. default &amp; lambdas</a>
+      <a href="chap6-api.html">6. API Java</a>
+      <a href="chap7-conception.html">7. Conception</a>
+      <a href="exercices.html" class="active">Exercices</a>
+    </nav>
+  </div>
+</header>
+
+<div class="layout">
+<aside class="toc"><h2>Sur cette page</h2><ol></ol></aside>
+<main>
+  <span class="chapter-label">Pratique</span>
+  <h1>Exercices corrigés</h1>
+  <p class="lead">Douze exercices de difficulté croissante. Cherchez vraiment avant d'ouvrir le corrigé : c'est en butant sur une difficulté qu'on la comprend. Des indices sont disponibles pour certains exercices.</p>
+
+  <table>
+    <tr><th>Niveau</th><th>Exercices</th><th>Chapitres concernés</th></tr>
+    <tr><td><span class="level l1">★ Compréhension</span></td><td>1 à 3</td><td>1 à 5</td></tr>
+    <tr><td><span class="level l2">★★ Application</span></td><td>4 à 9</td><td>2 à 6</td></tr>
+    <tr><td><span class="level l3">★★★ Conception</span></td><td>10 à 12</td><td>5 à 7</td></tr>
+  </table>
+  <p><button id="toggle-solutions" class="choice" style="font:inherit;padding:.4rem .9rem;border-radius:7px;border:1px solid var(--green);background:var(--green-soft);color:var(--green);cursor:pointer">Afficher tous les corrigés</button></p>
+
+  <!-- ===================================================== -->
+  <h2>Niveau 1 — Compréhension</h2>
+
+  <div class="exercise" id="ex1">
+    <h3>Exercice 1 — Vrai ou faux ? <span class="level l1">★</span></h3>
+    <p>Pour chaque affirmation, dites si elle est vraie ou fausse et justifiez en une phrase.</p>
+    <ol type="a">
+      <li>Une interface peut contenir des attributs d'instance.</li>
+      <li>Une classe peut implémenter plusieurs interfaces.</li>
+      <li>Une interface peut hériter d'une classe.</li>
+      <li>On peut déclarer une variable dont le type est une interface.</li>
+      <li>Les méthodes abstraites d'une interface sont implicitement <code>public</code>.</li>
+      <li>Une classe abstraite qui implémente une interface doit implémenter toutes ses méthodes.</li>
+      <li>Une interface fonctionnelle ne peut pas contenir de méthode <code>default</code>.</li>
+      <li><code>Comparable&lt;String&gt; c = new Comparable&lt;String&gt;();</code> est une instruction valide.</li>
+    </ol>
+    <details class="solution">
+      <summary>Corrigé</summary>
+      <div class="sol-body">
+        <ol type="a">
+          <li><strong>Faux.</strong> Une interface n'a pas d'état ; toute variable qui y est déclarée est implicitement <code>public static final</code> (une constante).</li>
+          <li><strong>Vrai.</strong> <code>class C implements I, J, K</code> est autorisé ; seul l'héritage de <em>classe</em> est limité à une seule classe mère.</li>
+          <li><strong>Faux.</strong> Une interface ne peut étendre que d'autres interfaces.</li>
+          <li><strong>Vrai.</strong> C'est même l'usage principal : la variable peut référencer tout objet d'une classe qui implémente l'interface.</li>
+          <li><strong>Vrai.</strong> Elles sont implicitement <code>public abstract</code> ; c'est pourquoi leurs implémentations doivent être <code>public</code>.</li>
+          <li><strong>Faux.</strong> Une classe abstraite peut laisser certaines méthodes non implémentées ; ses sous-classes concrètes devront le faire.</li>
+          <li><strong>Faux.</strong> Elle doit avoir exactement <em>une méthode abstraite</em>, mais peut avoir autant de méthodes <code>default</code> et <code>static</code> que voulu (<code>Comparator</code> en a beaucoup).</li>
+          <li><strong>Faux.</strong> On ne peut pas instancier une interface. Il faudrait une classe anonyme (<code>new Comparable&lt;String&gt;() { public int compareTo(String o) { … } }</code>) ou une classe qui l'implémente.</li>
+        </ol>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise" id="ex2">
+    <h3>Exercice 2 — Chasse aux erreurs <span class="level l1">★</span></h3>
+    <p>Le code suivant contient <strong>sept</strong> erreurs de compilation. Trouvez-les, expliquez-les et proposez une correction.</p>
+<pre><code>interface Vehicule {                       // L1
+    int VITESSE_MAX = 130;                 // L2
+    Vehicule();                            // L3
+    void demarrer();                       // L4
+    int nbRoues() { return 4; }            // L5
+}
+
+class Velo implements Vehicule {           // L6
+    void demarrer() {                      // L7
+        System.out.println("Je pédale");
+    }
+    public int nbRoues() { return 2; }     // L8
+    public void limiter() {
+        VITESSE_MAX = 30;                  // L9
+    }
+}
+
+class Main {
+    public static void main(String[] args) {
+        Vehicule v = new Vehicule();       // L10
+        Vehicule w = new Velo();           // L11
+        w.limiter();                       // L12
+        Velo x = w;                        // L13
+    }
+}</code></pre>
+    <details class="hint"><summary>Indice</summary><p>Une erreur concerne la déclaration de l'interface (deux lignes), une la visibilité, une la modification d'une constante, et trois le typage dans <code>main</code>.</p></details>
+    <details class="solution">
+      <summary>Corrigé</summary>
+      <div class="sol-body">
+        <table>
+          <tr><th>Ligne</th><th>Erreur</th><th>Correction</th></tr>
+          <tr><td>L3</td><td>Une interface ne peut pas avoir de constructeur.</td><td>Supprimer la ligne.</td></tr>
+          <tr><td>L5</td><td>Une méthode d'interface avec un corps doit être <code>default</code> (ou <code>static</code>/<code>private</code>).</td><td><code>default int nbRoues() { return 4; }</code> — ou supprimer le corps.</td></tr>
+          <tr><td>L7</td><td><code>demarrer()</code> est implicitement <code>public</code> dans l'interface ; on ne peut pas réduire la visibilité.</td><td><code>public void demarrer()</code> (avec <code>@Override</code>).</td></tr>
+          <tr><td>L9</td><td><code>VITESSE_MAX</code> est implicitement <code>final</code> : on ne peut pas l'affecter.</td><td>Utiliser un attribut d'instance propre à <code>Velo</code> : <code>private int vitesseMax = 30;</code></td></tr>
+          <tr><td>L10</td><td>On ne peut pas instancier une interface.</td><td><code>Vehicule v = new Velo();</code></td></tr>
+          <tr><td>L12</td><td>Le type statique de <code>w</code> est <code>Vehicule</code>, qui ne déclare pas <code>limiter()</code>.</td><td><code>((Velo) w).limiter();</code> ou déclarer <code>Velo w = new Velo();</code></td></tr>
+          <tr><td>L13</td><td>Affectation d'un <code>Vehicule</code> à un <code>Velo</code> : il faut un transtypage explicite.</td><td><code>Velo x = (Velo) w;</code> ou mieux <code>if (w instanceof Velo x) { … }</code></td></tr>
+        </table>
+        <p>Les lignes L1, L2, L4, L6, L8 et L11 sont correctes. Notez que L8 (<code>nbRoues</code> dans <code>Velo</code>) devient une redéfinition de la méthode <code>default</code> une fois L5 corrigée.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise" id="ex3">
+    <h3>Exercice 3 — Prédire l'affichage <span class="level l1">★</span></h3>
+    <p>Qu'affiche ce programme ? Justifiez chaque ligne en indiquant quelle méthode est réellement exécutée.</p>
+<pre><code>interface Salutation {
+    String saluer();
+    default String formule() {
+        return saluer() + " !";
+    }
+}
+
+class Francais implements Salutation {
+    public String saluer() { return "Bonjour"; }
+}
+
+class Quebecois extends Francais {
+    @Override public String saluer()  { return "Allô"; }
+    @Override public String formule() { return "Salut, " + super.formule(); }
+}
+
+class Anglais implements Salutation {
+    public String saluer()  { return "Hello"; }
+    public String formule() { return saluer() + "!"; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Salutation[] t = { new Francais(), new Quebecois(), new Anglais() };
+        for (Salutation s : t) {
+            System.out.println(s.formule());
+        }
+        Francais f = new Quebecois();
+        System.out.println(f.saluer());
+    }
+}</code></pre>
+    <details class="solution">
+      <summary>Corrigé</summary>
+      <div class="sol-body">
+<pre><code class="no-hl">Bonjour !
+Salut, Allô !
+Hello!
+Allô</code></pre>
+        <ol>
+          <li><code>Francais</code> ne redéfinit pas <code>formule()</code> : c'est la méthode <code>default</code> de <code>Salutation</code> qui s'exécute. Elle appelle <code>saluer()</code>, qui par liaison dynamique est celle de <code>Francais</code> → <code>"Bonjour !"</code>.</li>
+          <li><code>Quebecois.formule()</code> s'exécute. Elle appelle <code>super.formule()</code>, c'est-à-dire la version héritée par <code>Francais</code> (la méthode <code>default</code>). <strong>Piège :</strong> dans cette méthode, <code>saluer()</code> est appelée sur <code>this</code>, qui est toujours un <code>Quebecois</code> : c'est donc <code>Quebecois.saluer()</code> qui s'exécute → <code>"Allô !"</code>. D'où <code>"Salut, Allô !"</code>.</li>
+          <li><code>Anglais</code> redéfinit <code>formule()</code> (sans espace) → <code>"Hello!"</code>.</li>
+          <li>Le type statique de <code>f</code> est <code>Francais</code>, mais le type dynamique est <code>Quebecois</code> : <code>Quebecois.saluer()</code> → <code>"Allô"</code>.</li>
+        </ol>
+        <div class="box tip"><span class="box-title">À retenir</span><code>super.m()</code> choisit la version de <code>m</code> à exécuter, mais <strong>ne change pas l'objet</strong> <code>this</code> : les appels faits à l'intérieur restent soumis à la liaison dynamique.</div>
+      </div>
+    </details>
+  </div>
+
+  <!-- ===================================================== -->
+  <h2>Niveau 2 — Application</h2>
+
+  <div class="exercise" id="ex4">
+    <h3>Exercice 4 — Le panier d'achat <span class="level l2">★★</span></h3>
+    <p>On reprend l'exemple du <a href="chap1-contrat.html">chapitre 1</a>.</p>
+    <ol>
+      <li>Écrivez l'interface <code>Facturable</code>, qui déclare <code>double prixTTC()</code> et <code>String libelle()</code>.</li>
+      <li>Écrivez les classes <code>Livre</code> (titre, prix HT, TVA 5,5 %), <code>Place</code> (artiste, tarif, + 2 € de frais) et <code>Abonnement</code> (prix mensuel, nombre de mois) qui l'implémentent.</li>
+      <li>Écrivez une classe <code>Panier</code> qui stocke ses articles dans une <code>List&lt;Facturable&gt;</code>, avec les méthodes <code>ajouter</code>, <code>total()</code> et <code>plusCher()</code> (renvoie l'article le plus cher, ou <code>null</code> si le panier est vide).</li>
+      <li>La boutique vend désormais des <strong>cartes cadeaux</strong> (montant libre, pas de taxe). Que faut-il modifier dans <code>Panier</code> ?</li>
+    </ol>
+    <details class="solution">
+      <summary>Corrigé</summary>
+      <div class="sol-body">
+<pre data-file="Facturable.java"><code>public interface Facturable {
+    /** @return le prix toutes taxes comprises, en euros (≥ 0) */
+    double prixTTC();
+    /** @return un texte court décrivant l'article */
+    String libelle();
+}</code></pre>
+<pre data-file="Livre.java"><code>public class Livre implements Facturable {
+    private static final double TVA = 0.055;
+    private final String titre;
+    private final double prixHT;
+
+    public Livre(String titre, double prixHT) {
+        this.titre = titre;
+        this.prixHT = prixHT;
+    }
+
+    @Override public double prixTTC() { return prixHT * (1 + TVA); }
+    @Override public String libelle() { return "Livre « " + titre + " »"; }
+}</code></pre>
+<pre data-file="Place.java"><code>public class Place implements Facturable {
+    private static final double FRAIS = 2.0;
+    private final String artiste;
+    private final double tarif;
+
+    public Place(String artiste, double tarif) {
+        this.artiste = artiste;
+        this.tarif = tarif;
+    }
+
+    @Override public double prixTTC() { return tarif + FRAIS; }
+    @Override public String libelle() { return "Concert de " + artiste; }
+}</code></pre>
+<pre data-file="Abonnement.java"><code>public class Abonnement implements Facturable {
+    private final double prixMensuel;
+    private final int nbMois;
+
+    public Abonnement(double prixMensuel, int nbMois) {
+        this.prixMensuel = prixMensuel;
+        this.nbMois = nbMois;
+    }
+
+    @Override public double prixTTC() { return prixMensuel * nbMois; }
+    @Override public String libelle() { return "Abonnement " + nbMois + " mois"; }
+}</code></pre>
+<pre data-file="Panier.java"><code>import java.util.ArrayList;
+import java.util.List;
+
+public class Panier {
+    private final List&lt;Facturable&gt; articles = new ArrayList&lt;&gt;();   // type interface des deux côtés du &lt;&gt;
+
+    public void ajouter(Facturable f) {
+        articles.add(f);
+    }
+
+    public double total() {
+        double somme = 0;
+        for (Facturable f : articles) {
+            somme += f.prixTTC();                 // liaison dynamique
+        }
+        return somme;
+    }
+
+    public Facturable plusCher() {
+        Facturable max = null;
+        for (Facturable f : articles) {
+            if (max == null || f.prixTTC() &gt; max.prixTTC()) {
+                max = f;
+            }
+        }
+        return max;                               // null si le panier est vide
+    }
+}</code></pre>
+        <p><strong>Question 4 :</strong> <em>rien</em> ! Il suffit d'écrire une nouvelle classe :</p>
+<pre data-file="CarteCadeau.java"><code>public class CarteCadeau implements Facturable {
+    private final double montant;
+    public CarteCadeau(double montant) { this.montant = montant; }
+    @Override public double prixTTC() { return montant; }
+    @Override public String libelle() { return "Carte cadeau de " + montant + " €"; }
+}</code></pre>
+        <p><code>Panier</code> n'est ni modifié ni recompilé. C'est tout l'intérêt de dépendre d'une interface : le code est <strong>ouvert à l'extension, fermé à la modification</strong> (principe ouvert/fermé).</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise" id="ex5">
+    <h3>Exercice 5 — Une pile abstraite <span class="level l2">★★</span></h3>
+    <p>Une <strong>pile</strong> est une structure « dernier entré, premier sorti ».</p>
+    <ol>
+      <li>Écrivez une interface générique <code>Pile&lt;T&gt;</code> avec les opérations <code>empiler(T x)</code>, <code>T depiler()</code>, <code>T sommet()</code>, <code>boolean estVide()</code> et <code>int taille()</code>. Documentez le comportement de <code>depiler</code> et <code>sommet</code> sur une pile vide.</li>
+      <li>Implémentez-la avec un tableau redimensionnable : <code>PileTableau&lt;T&gt;</code>.</li>
+      <li>Écrivez une méthode statique <code>String inverser(String s, Pile&lt;Character&gt; p)</code> qui inverse une chaîne à l'aide de la pile reçue.</li>
+      <li>Pourquoi est-il judicieux que <code>inverser</code> reçoive une <code>Pile</code> plutôt qu'une <code>PileTableau</code> ?</li>
+    </ol>
+    <details class="hint"><summary>Indice</summary><p>On ne peut pas écrire <code>new T[10]</code> en Java. Utilisez un <code>Object[]</code> et transtypez en <code>T</code> au moment de renvoyer un élément. Pour agrandir, <code>java.util.Arrays.copyOf</code> est pratique.</p></details>
+    <details class="solution">
+      <summary>Corrigé</summary>
+      <div class="sol-body">
+<pre data-file="Pile.java"><code>/** Pile « dernier entré, premier sorti ». */
+public interface Pile&lt;T&gt; {
+    /** Ajoute x au sommet de la pile. */
+    void empiler(T x);
+
+    /** Retire et renvoie l'élément au sommet.
+     *  @throws java.util.NoSuchElementException si la pile est vide */
+    T depiler();
+
+    /** Renvoie l'élément au sommet sans le retirer.
+     *  @throws java.util.NoSuchElementException si la pile est vide */
+    T sommet();
+
+    boolean estVide();
+
+    int taille();
+}</code></pre>
+<pre data-file="PileTableau.java"><code>import java.util.Arrays;
+import java.util.NoSuchElementException;
+
+public class PileTableau&lt;T&gt; implements Pile&lt;T&gt; {
+    private Object[] elements = new Object[8];
+    private int nb = 0;                        // nombre d'éléments = indice de la 1re case libre
+
+    @Override
+    public void empiler(T x) {
+        if (nb == elements.length) {
+            elements = Arrays.copyOf(elements, 2 * nb);   // doublement : coût amorti O(1)
+        }
+        elements[nb++] = x;
+    }
+
+    @Override
+    public T depiler() {
+        T x = sommet();                        // lève l'exception si vide
+        elements[--nb] = null;                 // évite de retenir l'objet en mémoire
+        return x;
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")             // sûr : on n'a stocké que des T
+    public T sommet() {
+        if (estVide()) {
+            throw new NoSuchElementException("pile vide");
+        }
+        return (T) elements[nb - 1];
+    }
+
+    @Override public boolean estVide() { return nb == 0; }
+    @Override public int taille()      { return nb; }
+}</code></pre>
+<pre data-file="Outils.java"><code>public static String inverser(String s, Pile&lt;Character&gt; p) {
+    for (char c : s.toCharArray()) {
+        p.empiler(c);                          // autoboxing char → Character
+    }
+    StringBuilder sb = new StringBuilder();
+    while (!p.estVide()) {
+        sb.append(p.depiler());
+    }
+    return sb.toString();
+}
+
+// inverser("interface", new PileTableau&lt;&gt;())  →  "ecafretni"</code></pre>
+        <p><strong>Question 4 :</strong> <code>inverser</code> n'utilise que les opérations du type abstrait « pile ». En recevant une <code>Pile</code>, elle fonctionne avec <em>n'importe quelle</em> implémentation (tableau, liste chaînée, pile instrumentée pour les tests…). On pourra changer d'implémentation sans toucher à l'algorithme. C'est la séparation entre <strong>type abstrait de données</strong> (l'interface) et <strong>structure de données</strong> (la classe).</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise" id="ex6">
+    <h3>Exercice 6 — Des dates comparables <span class="level l2">★★</span></h3>
+    <p>Écrivez une classe <code>Date</code> (jour, mois, année, tous entiers) qui implémente <code>Comparable&lt;Date&gt;</code> selon l'ordre chronologique. Redéfinissez également <code>equals</code> et <code>hashCode</code> de façon cohérente avec <code>compareTo</code>, ainsi que <code>toString</code> (format <code>jj/mm/aaaa</code>). Triez ensuite un tableau de dates avec <code>Arrays.sort</code>.</p>
+    <details class="hint"><summary>Indice</summary><p>Comparez d'abord les années ; si elles sont égales, les mois ; puis les jours. <code>Integer.compare(a, b)</code> renvoie directement un résultat conforme au contrat. <code>String.format("%02d", n)</code> écrit un entier sur deux chiffres.</p></details>
+    <details class="solution">
+      <summary>Corrigé</summary>
+      <div class="sol-body">
+<pre data-file="Date.java"><code>import java.util.Objects;
+
+public final class Date implements Comparable&lt;Date&gt; {
+    private final int jour, mois, annee;
+
+    public Date(int jour, int mois, int annee) {
+        this.jour = jour;
+        this.mois = mois;
+        this.annee = annee;
+    }
+
+    @Override
+    public int compareTo(Date autre) {
+        int c = Integer.compare(this.annee, autre.annee);   // critère principal
+        if (c != 0) return c;
+        c = Integer.compare(this.mois, autre.mois);         // départage
+        if (c != 0) return c;
+        return Integer.compare(this.jour, autre.jour);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Date d)) return false;
+        return jour == d.jour &amp;&amp; mois == d.mois &amp;&amp; annee == d.annee;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(jour, mois, annee);   // mêmes champs que equals
+    }
+
+    @Override
+    public String toString() {
+        return String.format("%02d/%02d/%04d", jour, mois, annee);
+    }
+}</code></pre>
+<pre data-file="Test"><code>Date[] t = {
+    new Date(14, 7, 1789),
+    new Date(1, 1, 2000),
+    new Date(8, 5, 1945),
+    new Date(11, 11, 1918)
+};
+Arrays.sort(t);
+System.out.println(Arrays.toString(t));
+// [14/07/1789, 11/11/1918, 08/05/1945, 01/01/2000]</code></pre>
+        <p><strong>Cohérence avec <code>equals</code> :</strong> <code>compareTo</code> renvoie 0 exactement quand les trois champs sont égaux, ce qui est la définition de <code>equals</code>. C'est important : un <code>TreeSet</code> utilise <code>compareTo</code>, un <code>HashSet</code> utilise <code>equals</code>/<code>hashCode</code> ; s'ils divergeaient, les deux ensembles se comporteraient différemment.</p>
+        <p><em>Remarque :</em> en pratique, on utiliserait <code>java.time.LocalDate</code>, qui implémente déjà <code>Comparable</code>.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise" id="ex7">
+    <h3>Exercice 7 — Plusieurs ordres de tri <span class="level l2">★★</span></h3>
+    <p>On dispose de la classe suivante :</p>
+<pre><code>public class Produit {
+    private final String nom;
+    private final String categorie;
+    private final double prix;
+    // constructeur et accesseurs getNom(), getCategorie(), getPrix()
+}</code></pre>
+    <p>Avec une <code>List&lt;Produit&gt; catalogue</code>, écrivez le tri :</p>
+    <ol>
+      <li>par prix croissant, avec une <strong>classe</strong> implémentant <code>Comparator&lt;Produit&gt;</code> ;</li>
+      <li>par nom, avec une <strong>lambda</strong> ;</li>
+      <li>par catégorie, puis par prix décroissant au sein d'une catégorie, avec les méthodes de fabrique de <code>Comparator</code>.</li>
+    </ol>
+    <details class="solution">
+      <summary>Corrigé</summary>
+      <div class="sol-body">
+<pre><code>// 1. Classe dédiée
+public class ParPrix implements Comparator&lt;Produit&gt; {
+    @Override
+    public int compare(Produit a, Produit b) {
+        return Double.compare(a.getPrix(), b.getPrix());
+    }
+}
+catalogue.sort(new ParPrix());
+
+// 2. Lambda : Comparator est une interface fonctionnelle (une seule méthode abstraite : compare)
+catalogue.sort((a, b) -&gt; a.getNom().compareTo(b.getNom()));
+// équivalent : catalogue.sort(Comparator.comparing(Produit::getNom));
+
+// 3. Composition
+catalogue.sort(
+    Comparator.comparing(Produit::getCategorie)                       // critère principal
+              .thenComparing(Comparator.comparingDouble(Produit::getPrix)
+                                       .reversed())                   // départage, décroissant
+);</code></pre>
+        <div class="box warn">
+          <span class="box-title">Piège classique</span>
+          <p><code>Comparator.comparing(Produit::getCategorie).thenComparingDouble(Produit::getPrix).reversed()</code> inverserait <em>tout</em> l'ordre (catégories comprises), car <code>reversed()</code> s'applique au comparateur entier construit jusque-là. Il faut inverser uniquement le comparateur secondaire, comme dans le corrigé.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise" id="ex8">
+    <h3>Exercice 8 — Une phrase parcourable <span class="level l2">★★</span></h3>
+    <p>Écrivez une classe <code>Phrase</code> construite à partir d'un texte, qui implémente <code>Iterable&lt;String&gt;</code> et permet de parcourir ses <strong>mots</strong> (séparés par un ou plusieurs espaces) avec une boucle <code>for</code>-each. Une phrase vide ou ne contenant que des espaces n'a aucun mot. L'itérateur doit respecter le contrat de <code>Iterator</code> (exception <code>NoSuchElementException</code> si on appelle <code>next()</code> sans élément restant).</p>
+    <p>Utilisez-la pour compter les mots de plus de 4 lettres de <code>"Les interfaces   rendent le code flexible"</code>.</p>
+    <details class="hint"><summary>Indice</summary><p><code>texte.trim().split("\\s+")</code> découpe selon les blancs. Attention : <code>"".split(...)</code> renvoie un tableau contenant une chaîne vide, pas un tableau vide.</p></details>
+    <details class="solution">
+      <summary>Corrigé</summary>
+      <div class="sol-body">
+<pre data-file="Phrase.java"><code>import java.util.Iterator;
+import java.util.NoSuchElementException;
+
+public class Phrase implements Iterable&lt;String&gt; {
+    private final String[] mots;
+
+    public Phrase(String texte) {
+        this.mots = texte.isBlank() ? new String[0]          // cas particulier : aucun mot
+                                    : texte.trim().split("\\s+");
+    }
+
+    @Override
+    public Iterator&lt;String&gt; iterator() {
+        return new Iterator&lt;&gt;() {                // nouvelle position de parcours à chaque appel
+            private int i = 0;
+
+            @Override
+            public boolean hasNext() {
+                return i &lt; mots.length;
+            }
+
+            @Override
+            public String next() {
+                if (!hasNext()) {
+                    throw new NoSuchElementException();
+                }
+                return mots[i++];
+            }
+        };
+    }
+}</code></pre>
+<pre data-file="Utilisation"><code>Phrase p = new Phrase("Les interfaces   rendent le code flexible");
+int n = 0;
+for (String mot : p) {                    // possible car Phrase implémente Iterable
+    if (mot.length() &gt; 4) n++;
+}
+System.out.println(n);                    // 3  (interfaces, rendent, flexible)</code></pre>
+        <p><em>Variante :</em> on aurait pu écrire simplement <code>return java.util.Arrays.asList(mots).iterator();</code>, en réutilisant l'itérateur d'une liste. Mais écrire l'itérateur soi-même est l'objet de l'exercice !</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise" id="ex9">
+    <h3>Exercice 9 — Conflits de méthodes <code>default</code> <span class="level l2">★★</span></h3>
+    <p>Pour chacune des classes <code>A</code>, <code>B</code> et <code>C</code>, dites si elle compile et, si oui, ce que renvoie <code>new X().parler()</code>. Corrigez les classes qui ne compilent pas pour qu'elles renvoient <code>"bla / ..."</code>.</p>
+<pre><code>interface Bavard     { default String parler() { return "bla"; } }
+interface Muet       { default String parler() { return "..."; } }
+interface TresBavard extends Bavard {
+    @Override default String parler() { return "bla bla bla"; }
+}
+class Base { public String parler() { return "base"; } }
+
+class A implements Bavard, TresBavard { }
+class B implements Bavard, Muet { }
+class C extends Base implements Muet { }</code></pre>
+    <details class="solution">
+      <summary>Corrigé</summary>
+      <div class="sol-body">
+        <ul>
+          <li><strong>A</strong> compile. <code>TresBavard</code> étend <code>Bavard</code> : c'est l'interface <em>la plus spécifique</em> qui gagne (règle 2). Résultat : <code>"bla bla bla"</code>.</li>
+          <li><strong>B</strong> ne compile pas : <code>Bavard</code> et <code>Muet</code> n'ont aucun lien et fournissent chacune un corps (règle 3). La classe doit trancher :
+<pre><code>class B implements Bavard, Muet {
+    @Override
+    public String parler() {
+        return Bavard.super.parler() + " / " + Muet.super.parler();   // "bla / ..."
+    }
+}</code></pre></li>
+          <li><strong>C</strong> compile. La méthode héritée de la classe <code>Base</code> l'emporte sur la méthode <code>default</code> (règle 1 : « la classe gagne »). Résultat : <code>"base"</code>. Notez que <code>Base.parler()</code> est <code>public</code>, ce qui est nécessaire pour satisfaire l'interface.</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+
+  <!-- ===================================================== -->
+  <h2>Niveau 3 — Conception</h2>
+
+  <div class="exercise" id="ex10">
+    <h3>Exercice 10 — Fonctions mathématiques <span class="level l3">★★★</span></h3>
+    <p>On veut manipuler des fonctions réelles <em>f</em> : ℝ → ℝ comme des objets.</p>
+    <ol>
+      <li>Écrivez une interface fonctionnelle <code>Fonction</code> dont la méthode abstraite est <code>double evaluer(double x)</code>.</li>
+      <li>Ajoutez une méthode <code>default Fonction composer(Fonction g)</code> qui renvoie <em>f</em> ∘ <em>g</em> (c'est-à-dire <em>x</em> ↦ <em>f</em>(<em>g</em>(<em>x</em>))), et une méthode <code>default Fonction plus(Fonction g)</code> qui renvoie <em>f</em> + <em>g</em>.</li>
+      <li>Ajoutez des méthodes <code>static</code> <code>constante(double c)</code> et <code>identite()</code>.</li>
+      <li>Écrivez une méthode <code>static double integrale(Fonction f, double a, double b, int n)</code> qui approche ∫<sub>a</sub><sup>b</sup> <em>f</em> par la méthode du point milieu avec <em>n</em> rectangles.</li>
+      <li>Calculez ∫<sub>0</sub><sup>1</sup> <em>x</em>² d<em>x</em> et ∫<sub>0</sub><sup>π</sup> sin(<em>x</em>) d<em>x</em> en passant des lambdas ou des références de méthodes.</li>
+    </ol>
+    <details class="hint"><summary>Indice</summary><p>Une méthode <code>default</code> peut renvoyer une lambda. À l'intérieur d'une lambda, <code>this</code> désigne l'objet sur lequel la méthode <code>default</code> a été appelée.</p></details>
+    <details class="solution">
+      <summary>Corrigé</summary>
+      <div class="sol-body">
+<pre data-file="Fonction.java"><code>@FunctionalInterface
+public interface Fonction {
+
+    double evaluer(double x);                          // l'unique méthode abstraite
+
+    /** f.composer(g) = f ∘ g */
+    default Fonction composer(Fonction g) {
+        return x -&gt; this.evaluer(g.evaluer(x));        // this = la fonction f
+    }
+
+    /** f.plus(g) = f + g */
+    default Fonction plus(Fonction g) {
+        return x -&gt; this.evaluer(x) + g.evaluer(x);
+    }
+
+    static Fonction constante(double c) {
+        return x -&gt; c;
+    }
+
+    static Fonction identite() {
+        return x -&gt; x;
+    }
+
+    /** Méthode du point milieu : somme des f(milieu) × largeur. */
+    static double integrale(Fonction f, double a, double b, int n) {
+        double h = (b - a) / n;
+        double somme = 0;
+        for (int i = 0; i &lt; n; i++) {
+            double milieu = a + (i + 0.5) * h;
+            somme += f.evaluer(milieu);
+        }
+        return somme * h;
+    }
+}</code></pre>
+<pre data-file="Main.java"><code>Fonction carre = x -&gt; x * x;
+System.out.println(Fonction.integrale(carre, 0, 1, 1000));          // ≈ 0.33333325
+System.out.println(Fonction.integrale(Math::sin, 0, Math.PI, 1000)); // ≈ 2.0000008
+
+// Composition : x ↦ sin(x)² + 1
+Fonction h = carre.composer(Math::sin).plus(Fonction.constante(1));
+System.out.println(h.evaluer(Math.PI / 2));                         // 2.0</code></pre>
+        <p><strong>Points clés :</strong></p>
+        <ul>
+          <li><code>Math::sin</code> est accepté comme <code>Fonction</code> car sa signature (<code>double → double</code>) correspond à celle de <code>evaluer</code>.</li>
+          <li>Les méthodes <code>default</code> permettent d'enrichir le type sans imposer de travail aux implémentations : n'importe quelle lambda bénéficie de <code>composer</code> et <code>plus</code>.</li>
+          <li>C'est le même principe que <code>java.util.function.Function</code> et ses méthodes <code>compose</code> / <code>andThen</code>.</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise" id="ex11">
+    <h3>Exercice 11 — Refactorisation <span class="level l3">★★★</span></h3>
+    <p>Le service des ressources humaines utilise le code ci-dessous. Identifiez ses défauts, puis refactorisez-le à l'aide d'une interface pour qu'ajouter un nouveau type de personnel (par exemple un <code>Freelance</code> payé au forfait) ne nécessite aucune modification de <code>Paie</code>.</p>
+<pre class="bad"><code>public class Paie {
+    public double masseSalariale(Object[] personnel) {
+        double total = 0;
+        for (Object o : personnel) {
+            if (o instanceof Salarie s) {
+                total += s.getSalaireBrut() * 1.42;                     // charges patronales
+            } else if (o instanceof Vacataire v) {
+                total += v.getHeures() * v.getTauxHoraire();
+            } else if (o instanceof Stagiaire st) {
+                total += st.getGratification();
+            }
+        }
+        return total;
+    }
+
+    public String fichePaie(Object o) {
+        if (o instanceof Salarie s)   return s.getNom() + " : " + s.getSalaireBrut();
+        if (o instanceof Vacataire v) return v.getNom() + " : " + v.getHeures() * v.getTauxHoraire();
+        if (o instanceof Stagiaire st) return st.getNom() + " : " + st.getGratification();
+        return "inconnu";
+    }
+}</code></pre>
+    <details class="solution">
+      <summary>Corrigé</summary>
+      <div class="sol-body">
+        <p><strong>Défauts :</strong></p>
+        <ul>
+          <li>la même cascade de <code>instanceof</code> est dupliquée dans deux méthodes (et sans doute ailleurs) ;</li>
+          <li>ajouter un type de personnel oblige à modifier chacune de ces méthodes, avec un risque d'oubli ;</li>
+          <li>le paramètre <code>Object[]</code> accepte n'importe quoi, sans erreur ;</li>
+          <li>la règle de calcul de chaque type (ex. charges × 1,42) est placée dans <code>Paie</code> au lieu d'être dans la classe concernée.</li>
+        </ul>
+        <p><strong>Refactorisation :</strong> on cherche le comportement commun — « coûter quelque chose chaque mois et avoir un nom » — et on en fait un contrat.</p>
+<pre class="good" data-file="Remunere.java"><code>public interface Remunere {
+    String getNom();
+    /** @return le coût mensuel pour l'entreprise, en euros */
+    double coutMensuel();
+
+    default String fichePaie() {                       // comportement commun par défaut
+        return getNom() + " : " + coutMensuel();
+    }
+}</code></pre>
+<pre class="good" data-file="Les implémentations"><code>public class Salarie implements Remunere {
+    private static final double TAUX_CHARGES = 1.42;
+    private final String nom;
+    private final double salaireBrut;
+    // constructeur…
+    @Override public String getNom()       { return nom; }
+    @Override public double coutMensuel()  { return salaireBrut * TAUX_CHARGES; }
+    @Override public String fichePaie()    { return nom + " : " + salaireBrut + " brut"; } // affiche le brut
+}
+
+public class Vacataire implements Remunere {
+    private final String nom;
+    private final double heures, tauxHoraire;
+    // constructeur…
+    @Override public String getNom()      { return nom; }
+    @Override public double coutMensuel() { return heures * tauxHoraire; }
+}
+
+public class Stagiaire implements Remunere {
+    private final String nom;
+    private final double gratification;
+    // constructeur…
+    @Override public String getNom()      { return nom; }
+    @Override public double coutMensuel() { return gratification; }
+}</code></pre>
+<pre class="good" data-file="Paie.java"><code>import java.util.List;
+
+public class Paie {
+    public double masseSalariale(List&lt;? extends Remunere&gt; personnel) {
+        double total = 0;
+        for (Remunere r : personnel) {
+            total += r.coutMensuel();
+        }
+        return total;
+    }
+
+    public String fichePaie(Remunere r) {
+        return r.fichePaie();
+    }
+}</code></pre>
+<pre data-file="Extension : aucune modification de Paie"><code>public class Freelance implements Remunere {
+    private final String nom;
+    private final double forfait;
+    public Freelance(String nom, double forfait) { this.nom = nom; this.forfait = forfait; }
+    @Override public String getNom()      { return nom; }
+    @Override public double coutMensuel() { return forfait; }
+}</code></pre>
+        <p><em>Remarque :</em> le type <code>List&lt;? extends Remunere&gt;</code> accepte aussi une <code>List&lt;Salarie&gt;</code>, ce que ne ferait pas <code>List&lt;Remunere&gt;</code> (les génériques Java ne sont pas covariants). Une version avec <code>List&lt;Remunere&gt;</code> est acceptable à ce niveau.</p>
+        <p>On remarque aussi que <code>fichePaie</code> du salarié conserve l'affichage d'origine (salaire brut) grâce à la redéfinition de la méthode <code>default</code>.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise" id="ex12">
+    <h3>Exercice 12 — Mini-projet : surveillance d'une serre <span class="level l3">★★★</span></h3>
+    <p>Une serre connectée doit déclencher une alerte lorsque la température dépasse un seuil.</p>
+    <ol>
+      <li>Écrivez deux interfaces : <code>Capteur</code> (méthode <code>double mesurer()</code>) et <code>Alerte</code> (méthode <code>void declencher(String message)</code>).</li>
+      <li>Écrivez une classe <code>Surveillance</code> qui reçoit dans son constructeur un <code>Capteur</code>, un seuil et une <code>Alerte</code>, et possède une méthode <code>verifier()</code> qui mesure et déclenche l'alerte si la mesure dépasse le seuil.</li>
+      <li>Écrivez un <code>CapteurAleatoire</code> qui simule des mesures uniformes entre un minimum et un maximum.</li>
+      <li>Écrivez un test de <code>Surveillance</code> <strong>sans aucune classe supplémentaire</strong>, en utilisant des lambdas pour le capteur et pour l'alerte.</li>
+      <li>Les capteurs réels sont bruités. Écrivez un <code>CapteurLisse</code> qui <em>implémente</em> <code>Capteur</code> et <em>enveloppe</em> un autre <code>Capteur</code> : il renvoie la moyenne des <em>n</em> dernières mesures de ce dernier. Faut-il modifier <code>Surveillance</code> ?</li>
+    </ol>
+    <details class="hint"><summary>Indice pour la question 5</summary><p>Conservez les <em>n</em> dernières valeurs dans un tableau utilisé de manière circulaire (indice modulo <em>n</em>), et le nombre de valeurs réellement présentes (inférieur à <em>n</em> au début).</p></details>
+    <details class="solution">
+      <summary>Corrigé</summary>
+      <div class="sol-body">
+<pre data-file="Capteur.java, Alerte.java"><code>@FunctionalInterface
+public interface Capteur {
+    double mesurer();
+}
+
+@FunctionalInterface
+public interface Alerte {
+    void declencher(String message);
+}</code></pre>
+<pre data-file="Surveillance.java"><code>public class Surveillance {
+    private final Capteur capteur;     // dépend d'abstractions uniquement
+    private final double seuil;
+    private final Alerte alerte;
+
+    public Surveillance(Capteur capteur, double seuil, Alerte alerte) {
+        this.capteur = capteur;
+        this.seuil = seuil;
+        this.alerte = alerte;
+    }
+
+    /** @return true si une alerte a été déclenchée */
+    public boolean verifier() {
+        double valeur = capteur.mesurer();
+        if (valeur &gt; seuil) {
+            alerte.declencher(String.format("Seuil dépassé : %.1f &gt; %.1f", valeur, seuil));
+            return true;
+        }
+        return false;
+    }
+}</code></pre>
+<pre data-file="CapteurAleatoire.java"><code>import java.util.Random;
+
+public class CapteurAleatoire implements Capteur {
+    private final double min, max;
+    private final Random alea = new Random();
+
+    public CapteurAleatoire(double min, double max) {
+        this.min = min;
+        this.max = max;
+    }
+
+    @Override
+    public double mesurer() {
+        return min + (max - min) * alea.nextDouble();
+    }
+}</code></pre>
+<pre data-file="SurveillanceTest.java (JUnit 5)"><code>@Test
+void alerteDeclencheeAuDessusDuSeuil() {
+    List&lt;String&gt; recues = new ArrayList&lt;&gt;();
+    Surveillance s = new Surveillance(() -&gt; 35.0,      // faux capteur : toujours 35 °C
+                                      30.0,
+                                      recues::add);     // fausse alerte : mémorise le message
+    assertTrue(s.verifier());
+    assertEquals(1, recues.size());
+}
+
+@Test
+void pasDAlerteSousLeSeuil() {
+    List&lt;String&gt; recues = new ArrayList&lt;&gt;();
+    Surveillance s = new Surveillance(() -&gt; 20.0, 30.0, recues::add);
+    assertFalse(s.verifier());
+    assertTrue(recues.isEmpty());
+}</code></pre>
+        <p>Grâce aux interfaces, le test est <strong>déterministe</strong> (pas de hasard, pas de matériel) et ne nécessite aucune classe de test dédiée.</p>
+<pre data-file="CapteurLisse.java"><code>/** Décorateur : un Capteur qui enveloppe un autre Capteur. */
+public class CapteurLisse implements Capteur {
+    private final Capteur source;
+    private final double[] fenetre;   // les n dernières mesures (tableau circulaire)
+    private int prochain = 0;         // indice où écrire la prochaine mesure
+    private int nb = 0;               // nombre de mesures réellement stockées (≤ n)
+
+    public CapteurLisse(Capteur source, int n) {
+        if (n &lt;= 0) throw new IllegalArgumentException("n doit être &gt; 0");
+        this.source = source;
+        this.fenetre = new double[n];
+    }
+
+    @Override
+    public double mesurer() {
+        fenetre[prochain] = source.mesurer();
+        prochain = (prochain + 1) % fenetre.length;
+        if (nb &lt; fenetre.length) nb++;
+
+        double somme = 0;
+        for (int i = 0; i &lt; nb; i++) {
+            somme += fenetre[i];       // les nb premières cases sont remplies tant que nb &lt; n
+        }
+        return somme / nb;
+    }
+}</code></pre>
+<pre data-file="Assemblage"><code>Capteur brut   = new CapteurAleatoire(15, 40);
+Capteur lisse  = new CapteurLisse(brut, 5);                 // on empile les comportements
+Surveillance s = new Surveillance(lisse, 30.0,
+                                  msg -&gt; System.err.println("[ALERTE] " + msg));
+for (int i = 0; i &lt; 10; i++) {
+    s.verifier();
+}</code></pre>
+        <p><strong>Faut-il modifier <code>Surveillance</code> ?</strong> Non. <code>CapteurLisse</code> <em>est un</em> <code>Capteur</code> : il peut remplacer n'importe quel capteur, y compris un autre <code>CapteurLisse</code>. Ce motif, où un objet implémente une interface en déléguant à un autre objet du même type tout en ajoutant un comportement, s'appelle le patron <strong>Décorateur</strong>. Il n'est possible que parce que <code>Surveillance</code> dépend de l'interface et non d'une classe concrète.</p>
+        <figure>
+          <svg viewBox="0 0 600 120" role="img" aria-labelledby="fig11-title">
+            <title id="fig11-title">Surveillance utilise un CapteurLisse, qui enveloppe un CapteurAleatoire ; tous deux sont des Capteur</title>
+            <defs>
+              <marker id="arr11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+                <path d="M0,0 L10,5 L0,10" fill="none" stroke="#1f2430" stroke-width="1.5"/>
+              </marker>
+            </defs>
+            <rect x="10" y="35" width="150" height="50" rx="6" fill="#f1eafb" stroke="#7a46c2" stroke-width="1.5"/>
+            <text class="uml-title" x="85" y="65" text-anchor="middle">Surveillance</text>
+            <rect x="225" y="35" width="150" height="50" rx="6" fill="#e8eefc" stroke="#2f5fd0" stroke-width="1.5"/>
+            <text class="uml-title" x="300" y="58" text-anchor="middle">CapteurLisse</text>
+            <text class="uml-note" x="300" y="75" text-anchor="middle">(un Capteur)</text>
+            <rect x="440" y="35" width="150" height="50" rx="6" fill="#e8eefc" stroke="#2f5fd0" stroke-width="1.5"/>
+            <text class="uml-title" x="515" y="58" text-anchor="middle">CapteurAleatoire</text>
+            <text class="uml-note" x="515" y="75" text-anchor="middle">(un Capteur)</text>
+            <line class="uml-line" x1="160" y1="60" x2="223" y2="60" marker-end="url(#arr11)"/>
+            <line class="uml-line" x1="375" y1="60" x2="438" y2="60" marker-end="url(#arr11)"/>
+            <text class="uml-note" x="192" y="50" text-anchor="middle">mesurer()</text>
+            <text class="uml-note" x="407" y="50" text-anchor="middle">mesurer()</text>
+            <text class="uml-note" x="300" y="110" text-anchor="middle">Surveillance ne sait pas qu'elle parle à un décorateur.</text>
+          </svg>
+          <figcaption>Chaîne d'appels : chaque maillon ne connaît que l'interface <code>Capteur</code>.</figcaption>
+        </figure>
+      </div>
+    </details>
+  </div>
+
+  <h2>Pour aller plus loin</h2>
+  <ul>
+    <li>Reprenez l'exercice 5 avec une implémentation chaînée <code>PileChainee&lt;T&gt;</code> et vérifiez que <code>inverser</code> fonctionne sans modification.</li>
+    <li>Rendez <code>PileTableau</code> <code>Iterable&lt;T&gt;</code> (du sommet vers la base).</li>
+    <li>Dans l'exercice 12, ajoutez une <code>Alerte</code> composite qui transmet le message à une liste d'alertes (courriel, SMS, journal) : c'est le patron <strong>Composite</strong>.</li>
+    <li>Découvrez les <strong>interfaces scellées</strong> (<code>sealed interface Forme permits Cercle, Rectangle</code>, Java 17) qui restreignent la liste des implémentations autorisées.</li>
+  </ul>
+
+  <div class="pager">
+    <a class="prev" href="chap7-conception.html"><small>Précédent</small>← 7. Concevoir avec des interfaces</a>
+    <a class="next" href="index.html"><small>Retour</small>Accueil →</a>
+  </div>
+</main>
+</div>
+
+<footer class="site-footer">Cours « Les interfaces » — Licence 2 Informatique</footer>
+<script src="js/main.js"></script>
+</body>
+</html>

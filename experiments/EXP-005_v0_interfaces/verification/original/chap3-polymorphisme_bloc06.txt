@@ -1,0 +1,12 @@
+Forme f = Geometrie.plusGrande(dessin);
+
+// Style classique
+if (f instanceof Cercle) {
+    Cercle c = (Cercle) f;                  // transtypage descendant (downcast)
+    System.out.println("rayon = " + c.getRayon());
+}
+
+// Depuis Java 16 : filtrage par motif (pattern matching), plus concis et plus sûr
+if (f instanceof Cercle c) {                // test + déclaration de c en une fois
+    System.out.println("rayon = " + c.getRayon());
+}

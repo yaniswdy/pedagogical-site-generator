@@ -1,0 +1,5 @@
+public class Triangle implements Forme {
+    @Override
+    public double aire(int precision) { ... }   // paramètre en trop : ce n'est pas la même méthode !
+    ...
+}

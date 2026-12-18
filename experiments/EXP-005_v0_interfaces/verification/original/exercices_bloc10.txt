@@ -1,0 +1,17 @@
+/** Pile « dernier entré, premier sorti ». */
+public interface Pile<T> {
+    /** Ajoute x au sommet de la pile. */
+    void empiler(T x);
+
+    /** Retire et renvoie l'élément au sommet.
+     *  @throws java.util.NoSuchElementException si la pile est vide */
+    T depiler();
+
+    /** Renvoie l'élément au sommet sans le retirer.
+     *  @throws java.util.NoSuchElementException si la pile est vide */
+    T sommet();
+
+    boolean estVide();
+
+    int taille();
+}

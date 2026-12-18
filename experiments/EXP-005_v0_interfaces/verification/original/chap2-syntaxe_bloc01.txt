@@ -1,0 +1,12 @@
+/**
+ * Une forme géométrique plane.
+ * Contrat : toute forme sait calculer son aire et son périmètre.
+ */
+public interface Forme {
+
+    /** @return l'aire de la forme, toujours positive ou nulle */
+    double aire();
+
+    /** @return le périmètre de la forme, toujours positif ou nul */
+    double perimetre();
+}

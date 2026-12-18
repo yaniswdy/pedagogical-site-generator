@@ -1,0 +1,6 @@
+Forme f;
+f = new Cercle(1.0);
+System.out.println(f.aire());   // 3.14159…  → Cercle.aire() est exécutée
+f = new Rectangle(2, 3);
+System.out.println(f.aire());   // 6.0       → Rectangle.aire() est exécutée
+// Même ligne de code source, deux comportements différents : c'est le polymorphisme.

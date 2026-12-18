@@ -1,0 +1,22 @@
+public interface Lisible {
+    int lire();                    // renvoie l'octet lu, ou -1 en fin de flux
+}
+
+public interface Ecrivable {
+    void ecrire(int octet);
+}
+
+/** Un fichier est à la fois lisible et écrivable, et sait en plus se positionner. */
+public interface Fichier extends Lisible, Ecrivable {   // héritage MULTIPLE d'interfaces : autorisé
+    void positionner(long index);
+}
+
+public class FichierMemoire implements Fichier {
+    // doit implémenter lire(), ecrire(int) ET positionner(long)
+    private byte[] donnees = new byte[1024];
+    private int pos = 0;
+
+    @Override public int lire()              { return pos < donnees.length ? donnees[pos++] : -1; }
+    @Override public void ecrire(int octet)  { donnees[pos++] = (byte) octet; }
+    @Override public void positionner(long i){ pos = (int) i; }
+}

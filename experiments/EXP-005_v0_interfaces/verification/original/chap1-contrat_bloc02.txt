@@ -1,0 +1,20 @@
+public class Panier {
+    private Object[] articles;   // aucun type plus précis n'est possible
+    private int nb;
+
+    public double total() {
+        double somme = 0;
+        for (int i = 0; i < nb; i++) {
+            Object a = articles[i];
+            if (a instanceof Livre) {
+                somme += ((Livre) a).prixLivre();          // transtypage obligatoire
+            } else if (a instanceof Place) {
+                somme += ((Place) a).tarifAvecFrais();
+            } else if (a instanceof Abonnement) {
+                somme += ((Abonnement) a).cout();
+            }
+            // et si quelqu'un a ajouté une String dans le panier ? Rien ne l'empêche…
+        }
+        return somme;
+    }
+}

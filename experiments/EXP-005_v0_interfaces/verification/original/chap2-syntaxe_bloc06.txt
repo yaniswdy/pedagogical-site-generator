@@ -1,0 +1,11 @@
+public class Main {
+    public static void main(String[] args) {
+        Forme f1 = new Cercle(1.0);        // une variable de type interface…
+        Forme f2 = new Rectangle(2, 3);    // …peut référencer tout objet qui l'implémente
+
+        System.out.println(f1.aire());      // 3.141592653589793
+        System.out.println(f2.perimetre()); // 10.0
+
+        // Forme f3 = new Forme();          // ERREUR : on n'instancie pas une interface
+    }
+}

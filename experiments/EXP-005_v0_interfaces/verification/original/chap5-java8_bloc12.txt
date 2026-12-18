@@ -1,0 +1,2 @@
+int n = compter(dessin, f -> f.aire() > 5);
+//                      ↑ paramètre   ↑ corps (valeur renvoyée)

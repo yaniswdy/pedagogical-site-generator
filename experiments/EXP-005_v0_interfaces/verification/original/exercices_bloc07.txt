@@ -1,0 +1,12 @@
+public class Abonnement implements Facturable {
+    private final double prixMensuel;
+    private final int nbMois;
+
+    public Abonnement(double prixMensuel, int nbMois) {
+        this.prixMensuel = prixMensuel;
+        this.nbMois = nbMois;
+    }
+
+    @Override public double prixTTC() { return prixMensuel * nbMois; }
+    @Override public String libelle() { return "Abonnement " + nbMois + " mois"; }
+}

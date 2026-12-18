@@ -1,0 +1,26 @@
+/** Décorateur : un Capteur qui enveloppe un autre Capteur. */
+public class CapteurLisse implements Capteur {
+    private final Capteur source;
+    private final double[] fenetre;   // les n dernières mesures (tableau circulaire)
+    private int prochain = 0;         // indice où écrire la prochaine mesure
+    private int nb = 0;               // nombre de mesures réellement stockées (≤ n)
+
+    public CapteurLisse(Capteur source, int n) {
+        if (n <= 0) throw new IllegalArgumentException("n doit être > 0");
+        this.source = source;
+        this.fenetre = new double[n];
+    }
+
+    @Override
+    public double mesurer() {
+        fenetre[prochain] = source.mesurer();
+        prochain = (prochain + 1) % fenetre.length;
+        if (nb < fenetre.length) nb++;
+
+        double somme = 0;
+        for (int i = 0; i < nb; i++) {
+            somme += fenetre[i];       // les nb premières cases sont remplies tant que nb < n
+        }
+        return somme / nb;
+    }
+}

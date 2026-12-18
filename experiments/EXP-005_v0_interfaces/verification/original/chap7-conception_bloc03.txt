@@ -1,0 +1,21 @@
+public class NotificateurEmail implements Notificateur {
+    private final ClientEmail email;
+
+    public NotificateurEmail(ClientEmail email) { this.email = email; }
+
+    @Override
+    public void notifier(Client destinataire, String message) {
+        email.envoyerMail(destinataire.getEmail(), "Information", message);
+    }
+}
+
+public class NotificateurSms implements Notificateur {
+    private final PasserelleSms passerelle;
+
+    public NotificateurSms(PasserelleSms passerelle) { this.passerelle = passerelle; }
+
+    @Override
+    public void notifier(Client destinataire, String message) {
+        passerelle.envoyer(destinataire.getTelephone(), message);
+    }
+}

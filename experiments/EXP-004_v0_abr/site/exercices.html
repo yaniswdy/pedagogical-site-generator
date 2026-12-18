@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exercices corrigés — Arbres binaires de recherche</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="currentColor" stroke-width="2" fill="none"><line x1="16" y1="8" x2="8" y2="20"/><line x1="16" y1="8" x2="24" y2="20"/><line x1="24" y1="20" x2="20" y2="28"/></g><circle cx="16" cy="7" r="4.5" fill="#1f6feb"/><circle cx="8" cy="21" r="4" fill="#0f8a6c"/><circle cx="24" cy="21" r="4" fill="#0f8a6c"/><circle cx="20" cy="28" r="3" fill="#f59f00"/></svg>
+      Arbres binaires de recherche
+    </a>
+    <nav class="site-nav" aria-label="Chapitres">
+      <a href="introduction.html">1. Introduction</a>
+      <a href="definition.html">2. Définition</a>
+      <a href="recherche.html">3. Recherche</a>
+      <a href="insertion.html">4. Insertion</a>
+      <a href="suppression.html">5. Suppression</a>
+      <a href="complexite.html">6. Complexité</a>
+      <a href="exercices.html">Exercices</a>
+      <a href="visualiseur.html">Visualiseur</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <span class="chapter-tag">Entraînement</span>
+  <h1>Exercices corrigés</h1>
+  <p class="subtitle">Dix exercices de difficulté croissante. Cherchez d'abord seul, sur papier, avant d'ouvrir l'indice puis la correction.</p>
+
+  <div class="callout tip">
+    <span class="callout-title">Mode d'emploi</span>
+    <ul>
+      <li><span class="level l1">★ Application</span> : appliquer directement le cours.</li>
+      <li><span class="level l2">★★ Approfondissement</span> : écrire un algorithme ou combiner plusieurs notions.</li>
+      <li><span class="level l3">★★★ Réflexion</span> : démontrer, analyser une complexité.</li>
+      <li>Le code est écrit en Python avec la classe <code>Noeud(cle, gauche=None, droit=None)</code> du
+        <a href="introduction.html#memoire">chapitre 1</a> ; la traduction en C est directe.</li>
+    </ul>
+  </div>
+
+  <div class="filters" role="group" aria-label="Filtrer par niveau">
+    <button type="button" data-level="all" aria-pressed="true">Tous</button>
+    <button type="button" data-level="1" aria-pressed="false">★ Application</button>
+    <button type="button" data-level="2" aria-pressed="false">★★ Approfondissement</button>
+    <button type="button" data-level="3" aria-pressed="false">★★★ Réflexion</button>
+  </div>
+
+  <!-- ===================== Exercice 1 ===================== -->
+  <section class="exercise" data-level="1" id="ex1">
+    <h3>Exercice 1 — ABR ou pas ? <span class="level l1">★</span> <span class="theme-tag">Chapitre 2</span></h3>
+    <p>Pour chacun des arbres suivants, dire s'il s'agit d'un ABR. Justifier chaque réponse négative en exhibant
+      un nœud où la propriété est violée.</p>
+    <div class="figure-row">
+      <figure class="figure"><div class="tree" data-tree="20(10(5,15),30(25,40))" data-dx="38"></div><figcaption>Arbre 1</figcaption></figure>
+      <figure class="figure"><div class="tree" data-tree="20(10(5,25),30(,40))" data-dx="38"></div><figcaption>Arbre 2</figcaption></figure>
+      <figure class="figure"><div class="tree" data-tree="20(10(5,15(12,18)),30(22,35(32,31)))" data-dx="36"></div><figcaption>Arbre 3</figcaption></figure>
+      <figure class="figure"><div class="tree" data-tree="1(,2(,3(,4(,5))))" data-dx="32" data-dy="40"></div><figcaption>Arbre 4</figcaption></figure>
+    </div>
+    <details class="hint"><summary>Indice</summary>
+      <p>Écrivez le parcours infixe de chaque arbre : il doit être strictement croissant. Méfiez-vous des arbres qui
+        semblent corrects « localement ».</p>
+    </details>
+    <details class="solution"><summary>Correction</summary>
+      <ul>
+        <li><strong>Arbre 1 : ABR.</strong> Parcours infixe : 5 10 15 20 25 30 40, strictement croissant.</li>
+        <li><strong>Arbre 2 : pas un ABR.</strong> Parcours infixe : 5 10 <strong>25 20</strong> 30 40. La clé 25 est dans le sous-arbre
+          <em>gauche</em> de 20 alors que 25 &gt; 20. Localement, 25 est bien le fils droit de 10 (25 &gt; 10) : c'est le piège.</li>
+        <li><strong>Arbre 3 : pas un ABR.</strong> Parcours infixe : 5 10 12 15 18 20 22 30 <strong>32 35 31</strong>. Le nœud 31 est le fils
+          droit de 35 alors que 31 &lt; 35.</li>
+        <li><strong>Arbre 4 : ABR.</strong> Parcours infixe : 1 2 3 4 5. C'est un ABR filiforme (très déséquilibré, mais valide).</li>
+      </ul>
+      <div class="figure-row">
+        <figure class="figure bad"><div class="tree" data-tree="20(10(5,25),30(,40))" data-dx="38" data-hl="20" data-bad="25"></div><figcaption>Arbre 2 : 25 &gt; 20</figcaption></figure>
+        <figure class="figure bad"><div class="tree" data-tree="20(10(5,15(12,18)),30(22,35(32,31)))" data-dx="36" data-hl="35" data-bad="31"></div><figcaption>Arbre 3 : 31 &lt; 35</figcaption></figure>
+      </div>
+    </details>
+  </section>
+
+  <!-- ===================== Exercice 2 ===================== -->
+  <section class="exercise" data-level="1" id="ex2">
+    <h3>Exercice 2 — Construction par insertions <span class="level l1">★</span> <span class="theme-tag">Chapitres 2, 4</span></h3>
+    <p>On insère successivement les clés suivantes dans un ABR initialement vide :</p>
+    <p style="text-align:center"><code>15, 6, 18, 3, 7, 17, 20, 2, 4, 13, 9</code></p>
+    <ol>
+      <li>Dessiner l'arbre obtenu.</li>
+      <li>Donner sa hauteur et le nombre de feuilles.</li>
+      <li>Donner ses parcours préfixe, infixe et postfixe.</li>
+      <li>Combien de comparaisons faut-il pour rechercher 9 ? pour constater que 10 est absente ?</li>
+    </ol>
+    <details class="hint"><summary>Indice</summary>
+      <p>15 est la racine. Pour chaque clé suivante, partez de la racine et descendez en comparant, jusqu'à un emplacement vide.</p>
+    </details>
+    <details class="solution"><summary>Correction</summary>
+      <p><strong>1.</strong> Détail de quelques insertions : 13 &lt; 15 → gauche (6) ; 13 &gt; 6 → droite (7) ; 13 &gt; 7 → droite : vide,
+        donc 13 devient le fils droit de 7. Puis 9 &lt; 15, 9 &gt; 6, 9 &gt; 7, 9 &lt; 13 : 9 devient le fils gauche de 13.</p>
+      <figure class="figure"><div class="tree" data-tree="15(6(3(2,4),7(,13(9,))),18(17,20))"></div></figure>
+      <p><strong>2.</strong> Hauteur 4 (chemin 15 → 6 → 7 → 13 → 9). Feuilles : 2, 4, 9, 17, 20, soit <strong>5 feuilles</strong>.</p>
+      <p><strong>3.</strong></p>
+      <ul>
+        <li>Préfixe : 15 6 3 2 4 7 13 9 18 17 20</li>
+        <li>Infixe : 2 3 4 6 7 9 13 15 17 18 20 (trié, comme prévu !)</li>
+        <li>Postfixe : 2 4 3 9 13 7 6 17 20 18 15</li>
+      </ul>
+      <p><strong>4.</strong> Recherche de 9 : comparaisons avec 15, 6, 7, 13, 9, soit <strong>5 comparaisons</strong>.
+        Recherche de 10 : 15, 6, 7, 13, 9 puis on descend à droite de 9, sous-arbre vide : <strong>5 comparaisons</strong> aussi.</p>
+      <figure class="figure"><div class="tree" data-tree="15(6(3(2,4),7(,13(9,))),18(17,20))" data-path="15,6,7,13,9" data-nil="true" data-dx="40"></div>
+        <figcaption>Recherche infructueuse de 10 : elle échoue sur le fils droit (vide) de 9.</figcaption></figure>
+    </details>
+  </section>
+
+  <!-- ===================== Exercice 3 ===================== -->
+  <section class="exercise" data-level="1" id="ex3">
+    <h3>Exercice 3 — Suppressions <span class="level l1">★</span> <span class="theme-tag">Chapitre 5</span></h3>
+    <p>On repart de l'arbre obtenu à l'exercice 2. Dessiner l'arbre obtenu après chacune des suppressions suivantes,
+      <strong>effectuées indépendamment</strong> à partir de l'arbre initial (en utilisant le successeur dans le cas de deux fils) :</p>
+    <ol type="a">
+      <li>supprimer 2 ;</li>
+      <li>supprimer 7 ;</li>
+      <li>supprimer 6 ;</li>
+      <li>supprimer 15.</li>
+    </ol>
+    <figure class="figure"><div class="tree" data-tree="15(6(3(2,4),7(,13(9,))),18(17,20))"></div></figure>
+    <details class="hint"><summary>Indice</summary>
+      <p>Identifiez d'abord le cas (feuille, un fils, deux fils). Pour deux fils : le successeur est le minimum du sous-arbre droit.</p>
+    </details>
+    <details class="solution"><summary>Correction</summary>
+      <p><strong>a.</strong> 2 est une feuille (cas 1) : on la retire.</p>
+      <figure class="figure"><div class="tree" data-tree="15(6(3(,4),7(,13(9,))),18(17,20))" data-dx="40"></div></figure>
+      <p><strong>b.</strong> 7 a un seul fils, 13 (cas 2) : le sous-arbre de racine 13 prend sa place comme fils droit de 6.</p>
+      <figure class="figure"><div class="tree" data-tree="15(6(3(2,4),13(9,)),18(17,20))" data-hl="13,9" data-dx="40"></div></figure>
+      <p><strong>c.</strong> 6 a deux fils (cas 3). Son successeur est le minimum du sous-arbre droit {7, 9, 13} : c'est 7
+        (qui n'a pas de fils gauche). On copie 7 à la place de 6, puis on supprime l'ancien nœud 7, qui a un seul fils (13) :
+        13 remonte.</p>
+      <figure class="figure"><div class="tree" data-tree="15(7(3(2,4),13(9,)),18(17,20))" data-succ="7" data-dx="40"></div></figure>
+      <p><strong>d.</strong> 15 a deux fils. Son successeur est le minimum de {17, 18, 20} : on descend à 18 puis à gauche, 17.
+        17 est une feuille : on copie 17 à la racine et on supprime la feuille 17.</p>
+      <figure class="figure"><div class="tree" data-tree="17(6(3(2,4),7(,13(9,))),18(,20))" data-succ="17" data-dx="40"></div></figure>
+      <p><em>Variante avec le prédécesseur pour d.</em> Le prédécesseur de 15 est le maximum du sous-arbre gauche : 13. On obtiendrait
+        <code>13(6(3(2,4),7(,9)),18(17,20))</code>.</p>
+    </details>
+  </section>
+
+  <!-- ===================== Exercice 4 ===================== -->
+  <section class="exercise" data-level="2" id="ex4">
+    <h3>Exercice 4 — Chemins de recherche possibles <span class="level l2">★★</span> <span class="theme-tag">Chapitre 3</span></h3>
+    <p>Un ABR contient des clés entières comprises entre 1 et 100. On y recherche la clé <strong>50</strong>. Parmi les suites suivantes,
+      lesquelles peuvent être la suite des clés examinées au cours de la recherche ?</p>
+    <ol type="a">
+      <li><code>10, 80, 30, 70, 40, 60, 50</code></li>
+      <li><code>90, 20, 85, 25, 86, 50</code></li>
+      <li><code>5, 95, 15, 75, 45, 55, 52, 48, 50</code></li>
+      <li><code>60, 30, 55, 35, 58, 50</code></li>
+    </ol>
+    <details class="hint"><summary>Indice</summary>
+      <p>Maintenez un intervalle <span class="math">]bas, haut[</span> des valeurs encore possibles. Chaque clé examinée doit tomber dans
+        l'intervalle courant ; elle le rétrécit ensuite selon que l'on part à gauche (50 &lt; clé) ou à droite (50 &gt; clé).</p>
+    </details>
+    <details class="solution"><summary>Correction</summary>
+      <p>Quand on examine une clé <span class="math">c</span> : si <span class="math">50 &lt; c</span>, on part à gauche et toutes les clés suivantes
+        doivent être <span class="math">&lt; c</span> ; si <span class="math">50 &gt; c</span>, on part à droite et elles doivent être <span class="math">&gt; c</span>.</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Suite</th><th>Évolution de l'intervalle autorisé</th><th>Verdict</th></tr></thead>
+        <tbody>
+          <tr><td>a</td><td>10 → ]10, 100] ; 80 → ]10, 80[ ; 30 → ]30, 80[ ; 70 → ]30, 70[ ; 40 → ]40, 70[ ; 60 → ]40, 60[ ; 50 ✓</td><td class="verdict ok">possible</td></tr>
+          <tr><td>b</td><td>90 → [1, 90[ ; 20 → ]20, 90[ ; 85 → ]20, 85[ ; 25 → ]25, 85[ ; <strong>86 ∉ ]25, 85[</strong></td><td class="verdict ko">impossible</td></tr>
+          <tr><td>c</td><td>5 → ]5, 100] ; 95 → ]5, 95[ ; 15 → ]15, 95[ ; 75 → ]15, 75[ ; 45 → ]45, 75[ ; 55 → ]45, 55[ ; 52 → ]45, 52[ ; 48 → ]48, 52[ ; 50 ✓</td><td class="verdict ok">possible</td></tr>
+          <tr><td>d</td><td>60 → [1, 60[ ; 30 → ]30, 60[ ; 55 → ]30, 55[ ; 35 → ]35, 55[ ; <strong>58 ∉ ]35, 55[</strong></td><td class="verdict ko">impossible</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>En b, après être parti à gauche de 85, on ne peut plus rencontrer 86 &gt; 85. En d, 58 ne peut pas se trouver dans le
+        sous-arbre gauche de 55.</p>
+      <p>Voici le chemin correspondant à la suite a ; on constate qu'il « zigzague » en se resserrant autour de 50 :</p>
+      <figure class="figure"><div class="tree" data-tree="10(,80(30(,70(40(,60(50,)),)),))" data-path="10,80,30,70,40,60" data-found="50" data-dx="40" data-dy="46"></div></figure>
+    </details>
+  </section>
+
+  <!-- ===================== Exercice 5 ===================== -->
+  <section class="exercise" data-level="2" id="ex5">
+    <h3>Exercice 5 — Reconstruire un ABR à partir d'un parcours <span class="level l2">★★</span> <span class="theme-tag">Chapitres 2, 4</span></h3>
+    <p>Le parcours <strong>préfixe</strong> d'un ABR est : <code>12, 5, 3, 1, 9, 7, 15, 13, 20, 18</code>.</p>
+    <ol>
+      <li>Reconstruire l'arbre. Donner son parcours postfixe.</li>
+      <li>Montrer qu'un ABR est entièrement déterminé par son parcours préfixe.</li>
+      <li>Est-il déterminé par son parcours infixe ?</li>
+    </ol>
+    <details class="hint"><summary>Indice</summary>
+      <p>Le premier élément du parcours préfixe est la racine. Parmi les suivants, lesquels sont dans le sous-arbre gauche ?</p>
+    </details>
+    <details class="solution"><summary>Correction</summary>
+      <p><strong>1.</strong> La racine est 12. Les clés suivantes inférieures à 12 (5, 3, 1, 9, 7) forment, dans le même ordre, le parcours
+        préfixe du sous-arbre gauche ; les clés supérieures (15, 13, 20, 18) celui du sous-arbre droit. On recommence récursivement :
+        le sous-arbre gauche a pour racine 5, avec {3, 1} à gauche et {9, 7} à droite, etc.</p>
+      <figure class="figure"><div class="tree" data-tree="12(5(3(1,),9(7,)),15(13,20(18,)))"></div></figure>
+      <p>Parcours postfixe : 1 3 7 9 5 13 18 20 15 12.</p>
+      <p><strong>2.</strong> Par récurrence forte sur <span class="math">n</span>. Si <span class="math">n = 0</span>, c'est l'arbre vide. Sinon, le parcours
+        préfixe s'écrit <span class="math">r · P<sub>G</sub> · P<sub>D</sub></span>, où <span class="math">r</span> est la racine. Puisque c'est un ABR,
+        <span class="math">P<sub>G</sub></span> est exactement la suite des éléments <span class="math">&lt; r</span> (qui forment un préfixe du reste) et
+        <span class="math">P<sub>D</sub></span> celle des éléments <span class="math">&gt; r</span>. On connaît donc <span class="math">r</span>, et les parcours préfixes
+        des deux sous-arbres, qui sont déterminés par hypothèse de récurrence. ∎</p>
+      <p>Autre argument : insérer les clés dans l'ordre préfixe reconstruit l'arbre, car chaque clé est insérée après tous ses ancêtres
+        (qui la précèdent dans l'ordre préfixe), et le chemin qu'elle suit est imposé par ces ancêtres.</p>
+      <p><strong>3.</strong> Non : le parcours infixe d'un ABR est toujours la liste triée de ses clés. Les cinq ABR de {1, 2, 3}
+        (voir <a href="definition.html#formes">chapitre 2</a>) ont tous le parcours infixe 1 2 3.</p>
+      <p>Code de reconstruction (en <span class="math">O(n · h)</span>, par insertions successives) :</p>
+<pre data-lang="python"><code>
+def depuis_prefixe(p):
+    """Reconstruit l'ABR dont p est le parcours préfixe."""
+    a = None
+    for x in p:
+        a = inserer(a, x)
+    return a
+</code></pre>
+    </details>
+  </section>
+
+  <!-- ===================== Exercice 6 ===================== -->
+  <section class="exercise" data-level="2" id="ex6">
+    <h3>Exercice 6 — Vérifier qu'un arbre est un ABR <span class="level l2">★★</span> <span class="theme-tag">Chapitre 2</span></h3>
+    <p>Un étudiant propose la fonction suivante pour tester si un arbre binaire est un ABR :</p>
+<pre data-lang="python"><code>
+def est_abr_faux(a):
+    if a is None:
+        return True
+    if a.gauche is not None and a.gauche.cle &gt;= a.cle:
+        return False
+    if a.droit is not None and a.droit.cle &lt;= a.cle:
+        return False
+    return est_abr_faux(a.gauche) and est_abr_faux(a.droit)
+</code></pre>
+    <ol>
+      <li>Donner un arbre pour lequel cette fonction renvoie un résultat faux.</li>
+      <li>Écrire une fonction correcte en <span class="math">O(n)</span>.</li>
+    </ol>
+    <details class="hint"><summary>Indice</summary>
+      <p>Pour la question 2, passez en paramètres un intervalle <span class="math">]mini, maxi[</span> dans lequel doivent se trouver toutes les clés
+        du sous-arbre. Autre idée : utiliser le théorème sur le parcours infixe.</p>
+    </details>
+    <details class="solution"><summary>Correction</summary>
+      <p><strong>1.</strong> La fonction ne compare un nœud qu'à ses fils. L'arbre B du chapitre 2 la met en défaut :
+        elle renvoie <code>True</code>, alors que 9 est dans le sous-arbre gauche de 8.</p>
+      <figure class="figure bad"><div class="tree" data-tree="8(3(1,9),10)" data-bad="9" data-hl="8" data-dx="40"></div></figure>
+      <p><strong>2. Solution par intervalles.</strong> Chaque ancêtre impose une borne : on descend en resserrant l'intervalle autorisé.</p>
+      <div class="code-tabs">
+<pre data-lang="python"><code>
+def est_abr(a, mini=float("-inf"), maxi=float("inf")):
+    """Vrai si a est un ABR dont toutes les clés sont dans ]mini, maxi[."""
+    if a is None:
+        return True
+    if not (mini &lt; a.cle &lt; maxi):
+        return False
+    # à gauche : clés entre mini et a.cle ; à droite : entre a.cle et maxi
+    return est_abr(a.gauche, mini, a.cle) and est_abr(a.droit, a.cle, maxi)
+</code></pre>
+<pre data-lang="c"><code>
+#include &lt;limits.h&gt;
+#include &lt;stdbool.h&gt;
+
+/* Vrai si toutes les clés de a sont dans [mini, maxi] et si a est un ABR.
+   On utilise des bornes larges (long) pour pouvoir représenter -inf et +inf. */
+bool est_abr_rec(Arbre a, long mini, long maxi) {
+    if (a == NULL) return true;
+    if (a-&gt;cle &lt; mini || a-&gt;cle &gt; maxi) return false;
+    return est_abr_rec(a-&gt;gauche, mini, (long)a-&gt;cle - 1)
+        &amp;&amp; est_abr_rec(a-&gt;droit, (long)a-&gt;cle + 1, maxi);
+}
+
+bool est_abr(Arbre a) {
+    return est_abr_rec(a, LONG_MIN, LONG_MAX);
+}
+</code></pre>
+      </div>
+      <p><strong>Solution par parcours infixe.</strong> On parcourt l'arbre dans l'ordre infixe en retenant la dernière clé vue,
+        qui doit être strictement inférieure à la clé courante.</p>
+<pre data-lang="python"><code>
+def est_abr_infixe(a):
+    precedente = [float("-inf")]          # liste pour pouvoir la modifier dans la fonction interne
+    def parcours(n):
+        if n is None:
+            return True
+        if not parcours(n.gauche):
+            return False
+        if n.cle &lt;= precedente[0]:        # la suite infixe n'est pas croissante
+            return False
+        precedente[0] = n.cle
+        return parcours(n.droit)
+    return parcours(a)
+</code></pre>
+      <p>Les deux solutions visitent chaque nœud au plus une fois : <span class="math">O(n)</span>.
+        (La version fausse était aussi en <span class="math">O(n)</span>… mais fausse !)</p>
+    </details>
+  </section>
+
+  <!-- ===================== Exercice 7 ===================== -->
+  <section class="exercise" data-level="2" id="ex7">
+    <h3>Exercice 7 — ABR équilibré à partir d'un tableau trié <span class="level l2">★★</span> <span class="theme-tag">Chapitres 4, 6</span></h3>
+    <p>On dispose d'un tableau trié <code>t</code> de <span class="math">n</span> clés distinctes.</p>
+    <ol>
+      <li>Écrire une fonction qui construit un ABR de hauteur minimale contenant ces clés, en temps <span class="math">O(n)</span>.</li>
+      <li>Dessiner l'arbre obtenu pour <code>t = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]</code>.</li>
+      <li>Quelle serait la complexité si l'on insérait simplement les éléments de <code>t</code> dans l'ordre ?</li>
+    </ol>
+    <details class="hint"><summary>Indice</summary>
+      <p>Pensez à la dichotomie (chapitre 1) : quel élément doit être à la racine ?</p>
+    </details>
+    <details class="solution"><summary>Correction</summary>
+      <p><strong>1.</strong> On place l'élément du milieu à la racine, puis on construit récursivement les sous-arbres avec les
+        moitiés gauche et droite. On travaille avec des indices pour éviter de recopier des sous-tableaux.</p>
+      <div class="code-tabs">
+<pre data-lang="python"><code>
+def construire(t, debut=0, fin=None):
+    """ABR de hauteur minimale contenant t[debut:fin] (t trié)."""
+    if fin is None:
+        fin = len(t)
+    if debut &gt;= fin:
+        return None                       # tranche vide
+    m = (debut + fin) // 2                # indice du milieu
+    return Noeud(t[m],
+                 construire(t, debut, m),     # moitié gauche : t[debut:m]
+                 construire(t, m + 1, fin))   # moitié droite : t[m+1:fin]
+</code></pre>
+<pre data-lang="c"><code>
+/* ABR de hauteur minimale contenant t[debut..fin-1] (t trié). */
+Arbre construire(const int t[], int debut, int fin) {
+    if (debut &gt;= fin) return NULL;
+    int m = debut + (fin - debut) / 2;    /* évite un dépassement de capacité */
+    return nouveau_noeud(t[m],
+                         construire(t, debut, m),
+                         construire(t, m + 1, fin));
+}
+/* Appel : Arbre a = construire(t, 0, n); */
+</code></pre>
+      </div>
+      <p>Chaque appel non trivial crée un nœud en temps constant : <span class="math">Θ(n)</span> au total. Les deux moitiés ont des tailles
+        qui diffèrent d'au plus 1, ce qui assure (par récurrence) une hauteur <span class="math">⌊log<sub>2</sub> n⌋</span>, minimale.</p>
+      <p><strong>2.</strong> Milieu de [0, 10[ : indice 5, clé 6. À gauche, [1..5] de milieu 3 ; à droite, [7..10] de milieu 9 (indice 8)…</p>
+      <figure class="figure"><div class="tree" data-tree="6(3(2(1,),5(4,)),9(8(7,),10))"></div>
+        <figcaption>Hauteur 3 = ⌊log<sub>2</sub> 10⌋.</figcaption></figure>
+      <p><strong>3.</strong> Les insertions dans l'ordre croissant donnent un arbre filiforme : la <span class="math">i</span>-ème insertion coûte
+        <span class="math">i − 1</span> comparaisons, soit <span class="math">Θ(n<sup>2</sup>)</span> au total — et un arbre de hauteur <span class="math">n − 1</span>.</p>
+    </details>
+  </section>
+
+  <!-- ===================== Exercice 8 ===================== -->
+  <section class="exercise" data-level="2" id="ex8">
+    <h3>Exercice 8 — Requêtes d'ordre <span class="level l2">★★</span> <span class="theme-tag">Chapitres 2, 3</span></h3>
+    <ol>
+      <li>Écrire une fonction <code>compter_intervalle(a, b_inf, b_sup)</code> qui renvoie le nombre de clés de l'ABR <code>a</code>
+        appartenant à <span class="math">[b_inf, b_sup]</span>, sans explorer inutilement les sous-arbres qui ne peuvent pas contenir de telles clés.</li>
+      <li>Écrire une fonction <code>kieme(a, k)</code> qui renvoie la <span class="math">k</span>-ième plus petite clé (<span class="math">k ≥ 1</span>).
+        Quelle est sa complexité ?</li>
+      <li>Comment obtenir <code>kieme</code> en <span class="math">O(h)</span> ?</li>
+    </ol>
+    <details class="hint"><summary>Indice</summary>
+      <p>1. Si la clé de la racine est <span class="math">&lt; b_inf</span>, à quoi bon visiter le sous-arbre gauche ?
+         2. Le parcours infixe énumère les clés dans l'ordre croissant.
+         3. Stockez dans chaque nœud la taille de son sous-arbre.</p>
+    </details>
+    <details class="solution"><summary>Correction</summary>
+      <p><strong>1.</strong> On élague : si <code>a.cle &lt; b_inf</code>, tout le sous-arbre gauche est aussi <span class="math">&lt; b_inf</span> ; symétriquement à droite.</p>
+<pre data-lang="python"><code>
+def compter_intervalle(a, b_inf, b_sup):
+    if a is None:
+        return 0
+    if a.cle &lt; b_inf:                          # racine et sous-arbre gauche trop petits
+        return compter_intervalle(a.droit, b_inf, b_sup)
+    if a.cle &gt; b_sup:                          # racine et sous-arbre droit trop grands
+        return compter_intervalle(a.gauche, b_inf, b_sup)
+    # b_inf &lt;= a.cle &lt;= b_sup : la racine compte, et on explore des deux côtés
+    return (1 + compter_intervalle(a.gauche, b_inf, b_sup)
+              + compter_intervalle(a.droit, b_inf, b_sup))
+</code></pre>
+      <p>Complexité : <span class="math">O(h + m)</span>, où <span class="math">m</span> est le nombre de clés dans l'intervalle (on peut montrer que
+        les nœuds visités hors de l'intervalle se trouvent sur au plus deux chemins depuis la racine).</p>
+
+      <p><strong>2.</strong> On fait un parcours infixe avec un compteur, et on s'arrête dès que l'on a vu <span class="math">k</span> clés.</p>
+<pre data-lang="python"><code>
+def kieme(a, k):
+    """k-ième plus petite clé de a (k &gt;= 1), ou None si a a moins de k clés."""
+    compteur = 0
+    resultat = None
+    def parcours(n):
+        nonlocal compteur, resultat
+        if n is None or resultat is not None:
+            return
+        parcours(n.gauche)
+        if resultat is not None:      # trouvé dans le sous-arbre gauche : on arrête
+            return
+        compteur += 1
+        if compteur == k:
+            resultat = n.cle
+            return
+        parcours(n.droit)
+    parcours(a)
+    return resultat
+</code></pre>
+      <p>Complexité : <span class="math">O(h + k)</span> (on descend jusqu'au minimum, puis on visite <span class="math">k</span> nœuds et leurs chemins),
+        donc <span class="math">O(n)</span> dans le pire cas.</p>
+
+      <p><strong>3.</strong> On <em>augmente</em> la structure : chaque nœud stocke <code>taille</code>, le nombre de nœuds de son sous-arbre
+        (à mettre à jour lors des insertions et suppressions, le long du chemin parcouru, sans changer la complexité).
+        Soit <span class="math">g</span> la taille du sous-arbre gauche de la racine :
+        si <span class="math">k ≤ g</span>, la réponse est à gauche ; si <span class="math">k = g + 1</span>, c'est la racine ; sinon on cherche la
+        <span class="math">(k − g − 1)</span>-ième clé à droite.</p>
+<pre data-lang="python"><code>
+def taille_de(n):
+    return 0 if n is None else n.taille
+
+def kieme_rapide(a, k):
+    while a is not None:
+        g = taille_de(a.gauche)
+        if k &lt;= g:
+            a = a.gauche
+        elif k == g + 1:
+            return a.cle
+        else:
+            k -= g + 1                # on saute le sous-arbre gauche et la racine
+            a = a.droit
+    return None                       # moins de k clés
+</code></pre>
+      <p>Un seul chemin est parcouru : <span class="math">O(h)</span>. On appelle ces arbres des <em>arbres de rang</em> (<em>order-statistic trees</em>).</p>
+    </details>
+  </section>
+
+  <!-- ===================== Exercice 9 ===================== -->
+  <section class="exercise" data-level="2" id="ex9">
+    <h3>Exercice 9 — Plus proche ancêtre commun <span class="level l2">★★</span> <span class="theme-tag">Chapitre 3</span></h3>
+    <p>Le <em>plus proche ancêtre commun</em> (PPAC) de deux nœuds <span class="math">u</span> et <span class="math">v</span> est le nœud le plus profond
+      qui est ancêtre à la fois de <span class="math">u</span> et de <span class="math">v</span> (un nœud est considéré comme son propre ancêtre).</p>
+    <figure class="figure"><div class="tree" data-tree="15(6(3(2,4),7(,13(9,))),18(17,20))"></div></figure>
+    <ol>
+      <li>Dans l'arbre ci-dessus, donner PPAC(2, 4), PPAC(4, 9), PPAC(9, 17) et PPAC(7, 9).</li>
+      <li>Écrire une fonction <code>ppac(a, x, y)</code> en <span class="math">O(h)</span> qui, pour deux clés <span class="math">x ≤ y</span> présentes dans l'ABR,
+        renvoie la clé de leur PPAC.</li>
+    </ol>
+    <details class="hint"><summary>Indice</summary>
+      <p>Tant que <span class="math">x</span> et <span class="math">y</span> sont du même côté du nœud courant, on peut descendre. Que se passe-t-il quand ils se séparent ?</p>
+    </details>
+    <details class="solution"><summary>Correction</summary>
+      <p><strong>1.</strong> PPAC(2, 4) = 3 ; PPAC(4, 9) = 6 ; PPAC(9, 17) = 15 ; PPAC(7, 9) = 7 (7 est un ancêtre de 9).</p>
+      <p><strong>2.</strong> On descend depuis la racine. Si <span class="math">x</span> et <span class="math">y</span> sont tous deux plus petits que le nœud courant, leur PPAC
+        est dans le sous-arbre gauche ; s'ils sont tous deux plus grands, dans le sous-arbre droit. Sinon, on a
+        <span class="math">x ≤ cle ≤ y</span> : les chemins vers <span class="math">x</span> et <span class="math">y</span> se séparent (ou l'un d'eux s'arrête) ici,
+        c'est donc le PPAC.</p>
+<pre data-lang="python"><code>
+def ppac(a, x, y):
+    """Clé du plus proche ancêtre commun de x et y (x &lt;= y, toutes deux présentes)."""
+    while a is not None:
+        if y &lt; a.cle:            # x &lt;= y &lt; cle : les deux sont à gauche
+            a = a.gauche
+        elif x &gt; a.cle:          # cle &lt; x &lt;= y : les deux sont à droite
+            a = a.droit
+        else:                    # x &lt;= cle &lt;= y : les chemins se séparent ici
+            return a.cle
+    return None
+</code></pre>
+      <p>On suit un seul chemin depuis la racine : <span class="math">O(h)</span>. Remarquez que l'on n'a pas besoin de pointeurs vers le père,
+        contrairement au cas d'un arbre binaire quelconque.</p>
+      <figure class="figure"><div class="tree" data-tree="15(6(3(2,4),7(,13(9,))),18(17,20))" data-path="15" data-found="6" data-hl="4,9" data-dx="40"></div>
+        <figcaption>PPAC(4, 9) : 4 et 9 sont &lt; 15 → gauche ; 4 &lt; 6 &lt; 9 → c'est 6.</figcaption></figure>
+    </details>
+  </section>
+
+  <!-- ===================== Exercice 10 ===================== -->
+  <section class="exercise" data-level="3" id="ex10">
+    <h3>Exercice 10 — Arbres filiformes et ordre d'insertion <span class="level l3">★★★</span> <span class="theme-tag">Chapitres 4, 6</span></h3>
+    <p>On insère les clés <span class="math">1, 2, …, n</span> dans un ABR initialement vide, dans un certain ordre (une permutation).</p>
+    <ol>
+      <li>Pour <span class="math">n = 3</span>, énumérer les 6 ordres possibles et l'arbre obtenu. Combien donnent un arbre filiforme (de hauteur 2) ?</li>
+      <li>Montrer que l'arbre obtenu est filiforme si et seulement si chaque clé insérée (sauf la dernière) est le minimum ou le maximum
+        des clés <em>non encore insérées</em> (elle comprise).</li>
+      <li>En déduire le nombre d'ordres d'insertion qui produisent un arbre filiforme. Quelle est la probabilité d'obtenir un arbre filiforme
+        si la permutation est tirée uniformément ? Faire l'application numérique pour <span class="math">n = 10</span>.</li>
+    </ol>
+    <details class="hint"><summary>Indice</summary>
+      <p>Dans un arbre filiforme, chaque nœud a au plus un fils. Que dire des clés restant à insérer par rapport à la clé qu'on vient d'insérer ?</p>
+    </details>
+    <details class="solution"><summary>Correction</summary>
+      <p><strong>1.</strong></p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ordre</th><th>Arbre</th><th>Filiforme ?</th></tr></thead>
+        <tbody>
+          <tr><td>1, 2, 3</td><td>1(, 2(, 3))</td><td>oui</td></tr>
+          <tr><td>1, 3, 2</td><td>1(, 3(2, ))</td><td>oui</td></tr>
+          <tr><td>2, 1, 3</td><td>2(1, 3)</td><td>non</td></tr>
+          <tr><td>2, 3, 1</td><td>2(1, 3)</td><td>non</td></tr>
+          <tr><td>3, 1, 2</td><td>3(1(, 2), )</td><td>oui</td></tr>
+          <tr><td>3, 2, 1</td><td>3(2(1, ), )</td><td>oui</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>4 ordres sur 6 donnent un arbre filiforme. Remarquez que deux ordres différents donnent le même arbre équilibré.</p>
+
+      <p><strong>2.</strong> Notons <span class="math">R</span> l'ensemble des clés restant à insérer juste avant une insertion
+        (la clé que l'on va insérer comprise).</p>
+      <p><em>Lemme.</em> Si toutes les clés insérées jusqu'ici étaient, au moment de leur insertion, le minimum ou le maximum de <span class="math">R</span>,
+        alors l'arbre courant est filiforme, et la recherche de <strong>n'importe quelle</strong> clé de <span class="math">R</span> parcourt le chemin
+        en entier et échoue sous la dernière clé insérée.</p>
+      <p><em>Preuve du lemme</em> (récurrence sur le nombre d'insertions). Chaque clé <span class="math">c</span> déjà insérée était un extrême de
+        l'ensemble des clés restantes à son insertion ; elle est donc <span class="math">&lt;</span> toutes les clés de <span class="math">R</span>, ou
+        <span class="math">&gt;</span> toutes. Ainsi, en chaque nœud <span class="math">c</span>, toutes les clés de <span class="math">R</span> partent du même côté.
+        Ce côté est justement celui où a été accrochée la clé insérée après <span class="math">c</span> (qui appartenait elle aussi à l'ensemble restant à
+        ce moment-là). Toutes les recherches de clés de <span class="math">R</span> suivent donc le chemin entier. ∎</p>
+      <ul>
+        <li>(⇐) Si la condition est vérifiée à chaque étape, le lemme montre que chaque nouvelle clé est accrochée sous la dernière : l'arbre
+          final est filiforme.</li>
+        <li>(⇒) Par contraposée, soit <span class="math">x</span> la <strong>première</strong> clé (pas la dernière) qui n'est ni le minimum ni le maximum
+          de <span class="math">R</span>. Il existe donc <span class="math">u, v ∈ R</span> avec <span class="math">u &lt; x &lt; v</span>. Par le lemme, <span class="math">x</span>
+          est accrochée au bout du chemin. Les ancêtres de <span class="math">x</span> sont exactement les clés insérées avant elle ; chacune est
+          <span class="math">&lt;</span> toutes les clés de <span class="math">R</span> ou <span class="math">&gt;</span> toutes, donc <span class="math">u</span>, <span class="math">x</span> et
+          <span class="math">v</span> prennent les mêmes directions en chacun de ces ancêtres : les recherches de <span class="math">u</span> et de
+          <span class="math">v</span> arrivent toutes deux en <span class="math">x</span> : <span class="math">u</span> se retrouve dans le sous-arbre gauche de
+          <span class="math">x</span> et <span class="math">v</span> dans son sous-arbre droit. Le nœud <span class="math">x</span> a deux fils : l'arbre n'est pas filiforme. ∎</li>
+      </ul>
+
+      <p><strong>3.</strong> Pour chacune des <span class="math">n − 1</span> premières insertions, on a exactement 2 choix (le minimum ou le maximum
+        des clés restantes ; ces deux choix sont distincts tant qu'il reste au moins 2 clés), et la dernière clé est imposée.
+        Il y a donc <strong><span class="math">2<sup>n−1</sup></span></strong> ordres produisant un arbre filiforme (pour <span class="math">n = 3</span> : 4, comme
+        trouvé à la question 1).</p>
+      <p>Probabilité : <span class="math">2<sup>n−1</sup> / n!</span>. Pour <span class="math">n = 10</span> : <span class="math">512 / 3 628 800 ≈ 1,4 × 10<sup>−4</sup></span>.
+        Sur des données aléatoires, le pire cas est donc extrêmement rare — mais sur des données triées, il est certain !
+        C'est toute la différence entre le cas moyen et le pire cas (<a href="complexite.html#moyen">chapitre 6</a>).</p>
+    </details>
+  </section>
+
+  <div class="callout tip">
+    <span class="callout-title">Pour aller plus loin</span>
+    <ul>
+      <li>Programmez la fusion de deux ABR en <span class="math">O(n + m)</span> (indice : parcours infixes, fusion de listes triées, puis exercice 7).</li>
+      <li>Écrivez un parcours infixe <strong>itératif</strong> à l'aide d'une pile explicite.</li>
+      <li>Ajoutez la mise à jour du champ <code>taille</code> (exercice 8) dans <code>inserer</code> et <code>supprimer</code>.</li>
+      <li>Implémentez un arbre AVL à l'aide des rotations du <a href="complexite.html#equilibrage">chapitre 6</a>.</li>
+    </ul>
+  </div>
+
+  <nav class="pager" aria-label="Pagination">
+    <a class="prev" href="complexite.html"><small>← Précédent</small>6. Complexité et équilibrage</a>
+    <a class="next" href="visualiseur.html"><small>Suivant →</small>Visualiseur interactif</a>
+  </nav>
+</main>
+
+<footer class="site-footer">Cours d'algorithmique — L2 informatique · Arbres binaires de recherche</footer>
+<script src="js/arbre.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+Forme[] dessin = {
+    new Cercle(1.0),
+    new Rectangle(2, 3),
+    new Carre(2)
+};                                              // un tableau hétérogène, mais typé
+
+System.out.println(Geometrie.aireTotale(dessin)); // 13.141592653589793
+Forme g = Geometrie.plusGrande(dessin);
+System.out.println(g);                            // Rectangle 2.0 x 3.0

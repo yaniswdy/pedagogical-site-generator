@@ -1,0 +1,7 @@
+interface Imprimable { String description(); }
+interface Exportable { String description(); }
+
+class Rapport implements Imprimable, Exportable {
+    @Override
+    public String description() { return "Rapport annuel"; }   // vaut pour les deux
+}

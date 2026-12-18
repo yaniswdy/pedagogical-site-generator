@@ -1,0 +1,10 @@
+public interface Journal {
+    void ecrire(String message);
+
+    default void info(String msg)   { ecrire(formater("INFO", msg)); }
+    default void erreur(String msg) { ecrire(formater("ERREUR", msg)); }
+
+    private String formater(String niveau, String msg) {   // invisible de l'extérieur
+        return "[" + niveau + "] " + java.time.LocalTime.now() + " " + msg;
+    }
+}

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1. Pourquoi des interfaces ? — Les interfaces</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="progress"></div>
+<header class="site-header">
+  <div class="inner">
+    <a class="logo" href="index.html"><span>interface</span> — cours L2</a>
+    <nav class="site-nav">
+      <a href="index.html">Accueil</a>
+      <a href="chap1-contrat.html" class="active">1. Contrat</a>
+      <a href="chap2-syntaxe.html">2. Syntaxe</a>
+      <a href="chap3-polymorphisme.html">3. Polymorphisme</a>
+      <a href="chap4-multiple.html">4. Multiple</a>
+      <a href="chap5-java8.html">5. default &amp; lambdas</a>
+      <a href="chap6-api.html">6. API Java</a>
+      <a href="chap7-conception.html">7. Conception</a>
+      <a href="exercices.html">Exercices</a>
+    </nav>
+  </div>
+</header>
+
+<div class="layout">
+<aside class="toc"><h2>Sur cette page</h2><ol></ol></aside>
+<main>
+  <span class="chapter-label">Chapitre 1</span>
+  <h1>Pourquoi des interfaces ?</h1>
+  <p class="lead">Avant d'apprendre la syntaxe, comprenons le problème que les interfaces résolvent. Nous partons d'un programme simple, nous constatons ses limites, puis nous dégageons l'idée centrale : le <strong>contrat</strong>.</p>
+
+  <div class="objectives">
+    <h2>Objectifs du chapitre</h2>
+    <ul>
+      <li>Identifier les défauts d'un code qui teste le type des objets avec des <code>if</code>/<code>instanceof</code>.</li>
+      <li>Comprendre pourquoi l'héritage de classes ne suffit pas toujours.</li>
+      <li>Définir une interface comme un <em>contrat</em> entre un fournisseur et un utilisateur.</li>
+    </ul>
+  </div>
+
+  <h2>Un problème concret : le panier d'achat</h2>
+  <p>Vous développez la boutique en ligne d'une salle de spectacle. Le client peut mettre dans son panier des objets très différents :</p>
+  <ul>
+    <li>un <strong>livre</strong> (prix hors taxe, TVA à 5,5 %) ;</li>
+    <li>une <strong>place de concert</strong> (prix fixe, plus des frais de réservation) ;</li>
+    <li>un <strong>abonnement</strong> mensuel (prix par mois × nombre de mois).</li>
+  </ul>
+  <p>Ces trois classes existent déjà et n'ont <em>rien en commun</em> : des attributs différents, des constructeurs différents, des façons différentes de calculer un prix.</p>
+
+<pre data-file="Livre.java, Place.java, Abonnement.java"><code>public class Livre {
+    private String titre;
+    private double prixHT;
+
+    public Livre(String titre, double prixHT) {
+        this.titre = titre;
+        this.prixHT = prixHT;
+    }
+
+    public double prixLivre() {          // TVA réduite à 5,5 %
+        return prixHT * 1.055;
+    }
+}
+
+public class Place {
+    private String artiste;
+    private double tarif;
+
+    public Place(String artiste, double tarif) {
+        this.artiste = artiste;
+        this.tarif = tarif;
+    }
+
+    public double tarifAvecFrais() {     // 2 € de frais de réservation
+        return tarif + 2.0;
+    }
+}
+
+public class Abonnement {
+    private double prixMensuel;
+    private int nbMois;
+
+    public Abonnement(double prixMensuel, int nbMois) {
+        this.prixMensuel = prixMensuel;
+        this.nbMois = nbMois;
+    }
+
+    public double cout() {
+        return prixMensuel * nbMois;
+    }
+}</code></pre>
+
+  <p>On veut maintenant écrire une méthode qui calcule le <strong>total du panier</strong>.</p>
+
+  <h2>Première tentative : tester le type</h2>
+  <p>Comme les trois classes n'ont pas de type commun (à part <code>Object</code>), on stocke tout dans un tableau d'<code>Object</code> et on teste le type de chaque élément :</p>
+
+<pre class="bad" data-file="Panier.java — version naïve"><code>public class Panier {
+    private Object[] articles;   // aucun type plus précis n'est possible
+    private int nb;
+
+    public double total() {
+        double somme = 0;
+        for (int i = 0; i &lt; nb; i++) {
+            Object a = articles[i];
+            if (a instanceof Livre) {
+                somme += ((Livre) a).prixLivre();          // transtypage obligatoire
+            } else if (a instanceof Place) {
+                somme += ((Place) a).tarifAvecFrais();
+            } else if (a instanceof Abonnement) {
+                somme += ((Abonnement) a).cout();
+            }
+            // et si quelqu'un a ajouté une String dans le panier ? Rien ne l'empêche…
+        }
+        return somme;
+    }
+}</code></pre>
+
+  <p>Ce code fonctionne, mais il présente de sérieux défauts :</p>
+  <table>
+    <tr><th>Défaut</th><th>Conséquence</th></tr>
+    <tr><td><strong>Fragilité à l'évolution</strong></td><td>Le jour où la boutique vend des <em>cartes cadeaux</em>, il faut modifier <code>total()</code>… et toutes les autres méthodes qui contiennent une chaîne de <code>if</code> similaire (affichage, facture, statistiques…).</td></tr>
+    <tr><td><strong>Absence de vérification</strong></td><td>Le tableau d'<code>Object</code> accepte n'importe quoi. Une erreur (ajouter un <code>String</code>) n'est détectée ni à la compilation, ni même à l'exécution : l'article est silencieusement ignoré.</td></tr>
+    <tr><td><strong>Couplage fort</strong></td><td><code>Panier</code> doit connaître <em>toutes</em> les classes d'articles et le nom de <em>chaque</em> méthode de calcul.</td></tr>
+    <tr><td><strong>Lisibilité</strong></td><td>La logique « calculer un total » est noyée dans des détails de types.</td></tr>
+  </table>
+
+  <div class="box warn">
+    <span class="box-title">Signal d'alarme</span>
+    <p>Une cascade de <code>if (x instanceof A) … else if (x instanceof B) …</code> est presque toujours le symptôme d'une abstraction manquante. Retenez ce réflexe : quand vous écrivez ce genre de code, demandez-vous quel <em>comportement commun</em> vous êtes en train de chercher.</p>
+  </div>
+
+  <h2>Deuxième tentative : l'héritage ?</h2>
+  <p>On pourrait créer une classe mère <code>Article</code> avec une méthode <code>prix()</code>, et faire hériter les trois classes. Mais :</p>
+  <ul>
+    <li><strong>Java n'autorise qu'une seule classe mère.</strong> Si <code>Livre</code> hérite déjà de <code>Document</code> (pour la médiathèque) et <code>Place</code> de <code>Evenement</code> (pour le calendrier), il n'y a plus de place pour <code>Article</code>.</li>
+    <li><strong>L'héritage exprime une relation « est un »</strong> forte et partage de l'état (des attributs). Or un livre, une place et un abonnement ne partagent aucun attribut : ils partagent seulement une <em>capacité</em>, celle d'avoir un prix.</li>
+    <li>On ne peut pas toujours modifier la hiérarchie : la classe peut venir d'une bibliothèque externe.</li>
+  </ul>
+
+  <figure>
+    <svg viewBox="0 0 640 210" role="img" aria-labelledby="fig1-title">
+      <title id="fig1-title">Livre hérite de Document et Place hérite de Evenement : impossible d'ajouter une seconde classe mère Article</title>
+      <defs>
+        <marker id="tri1" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto">
+          <path d="M1,1 L11,6 L1,11 Z" fill="#fff" stroke="#1f2430" stroke-width="1.5"/>
+        </marker>
+      </defs>
+      <rect class="uml-box" x="30" y="15" width="140" height="40" rx="4"/>
+      <text class="uml-title" x="100" y="40" text-anchor="middle">Document</text>
+      <rect class="uml-box" x="470" y="15" width="140" height="40" rx="4"/>
+      <text class="uml-title" x="540" y="40" text-anchor="middle">Evenement</text>
+      <rect class="uml-box" x="250" y="15" width="140" height="40" rx="4" stroke-dasharray="5 4"/>
+      <text class="uml-title" x="320" y="40" text-anchor="middle" fill="#b3363b">Article ?</text>
+
+      <rect class="uml-box" x="30" y="150" width="140" height="40" rx="4"/>
+      <text class="uml-title" x="100" y="175" text-anchor="middle">Livre</text>
+      <rect class="uml-box" x="470" y="150" width="140" height="40" rx="4"/>
+      <text class="uml-title" x="540" y="175" text-anchor="middle">Place</text>
+
+      <line class="uml-line" x1="100" y1="150" x2="100" y2="57" marker-end="url(#tri1)"/>
+      <line class="uml-line" x1="540" y1="150" x2="540" y2="57" marker-end="url(#tri1)"/>
+      <line x1="140" y1="150" x2="290" y2="57" stroke="#b3363b" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <line x1="500" y1="150" x2="350" y2="57" stroke="#b3363b" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="215" y="115" font-size="26" fill="#b3363b" text-anchor="middle">✘</text>
+      <text x="425" y="115" font-size="26" fill="#b3363b" text-anchor="middle">✘</text>
+      <text class="uml-note" x="320" y="125" text-anchor="middle">Une seule classe</text>
+      <text class="uml-note" x="320" y="141" text-anchor="middle">mère en Java</text>
+    </svg>
+    <figcaption>L'héritage simple ne permet pas d'ajouter une deuxième « famille » à des classes qui en ont déjà une.</figcaption>
+  </figure>
+
+  <h2>L'idée clé : un contrat</h2>
+  <p>Que demande vraiment la méthode <code>total()</code> ? Pas de savoir si un article est un livre ou une place. Elle a seulement besoin que chaque article <strong>sache donner son prix</strong>. C'est tout.</p>
+  <p>Formulons cette exigence comme un <strong>contrat</strong> :</p>
+  <blockquote><p><em>« Tout objet qui veut entrer dans le panier doit fournir une méthode <code>double prixTTC()</code>. En échange, le panier s'engage à l'accepter et à l'inclure dans le total. »</em></p></blockquote>
+
+  <div class="box analogy">
+    <span class="box-title">Analogie : la prise électrique</span>
+    <p>Une prise murale est un <strong>contrat standardisé</strong> : deux broches, 230 V, 50 Hz. Le fournisseur d'électricité ne sait pas si vous branchez une lampe, un grille-pain ou un ordinateur. L'appareil, lui, ne sait pas si le courant vient d'une centrale nucléaire ou d'un panneau solaire. Grâce à la norme, <strong>les deux côtés peuvent évoluer indépendamment</strong>.</p>
+    <p>Une interface joue exactement le rôle de cette norme entre deux morceaux de code.</p>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 660 220" role="img" aria-labelledby="fig2-title">
+      <title id="fig2-title">Le code client dépend uniquement de l'interface ; les implémentations la réalisent</title>
+      <defs>
+        <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+          <path d="M0,0 L10,5 L0,10" fill="none" stroke="#1f2430" stroke-width="1.5"/>
+        </marker>
+        <marker id="tri2" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto">
+          <path d="M1,1 L11,6 L1,11 Z" fill="#fff" stroke="#2f5fd0" stroke-width="1.5"/>
+        </marker>
+      </defs>
+      <!-- Client -->
+      <rect x="15" y="80" width="150" height="60" rx="8" fill="#f1eafb" stroke="#7a46c2" stroke-width="1.5"/>
+      <text class="uml-title" x="90" y="106" text-anchor="middle">Panier</text>
+      <text class="uml-note" x="90" y="124" text-anchor="middle">(code client)</text>
+      <!-- Interface -->
+      <rect class="uml-iface" x="235" y="70" width="190" height="80" rx="4"/>
+      <text class="uml-stereo" x="330" y="90" text-anchor="middle">«interface»</text>
+      <text class="uml-title" x="330" y="107" text-anchor="middle">Facturable</text>
+      <line x1="235" y1="115" x2="425" y2="115" stroke="#2f5fd0"/>
+      <text class="uml-mono" x="245" y="137">+ prixTTC() : double</text>
+      <line class="uml-line" x1="165" y1="110" x2="233" y2="110" marker-end="url(#arr2)"/>
+      <text class="uml-note" x="199" y="102" text-anchor="middle">utilise</text>
+      <!-- Implementations -->
+      <rect class="uml-box" x="510" y="15" width="130" height="40" rx="4"/>
+      <text class="uml-title" x="575" y="40" text-anchor="middle">Livre</text>
+      <rect class="uml-box" x="510" y="90" width="130" height="40" rx="4"/>
+      <text class="uml-title" x="575" y="115" text-anchor="middle">Place</text>
+      <rect class="uml-box" x="510" y="165" width="130" height="40" rx="4"/>
+      <text class="uml-title" x="575" y="190" text-anchor="middle">Abonnement</text>
+      <path class="uml-dashed" d="M510,35 L470,35 L470,110 L428,110" marker-end="url(#tri2)"/>
+      <path class="uml-dashed" d="M510,110 L470,110"/>
+      <path class="uml-dashed" d="M510,185 L470,185 L470,110"/>
+      <text class="uml-note" x="470" y="215" text-anchor="middle">implémentent</text>
+    </svg>
+    <figcaption>Le panier ne connaît plus que le contrat <code>Facturable</code>. Les flèches pointillées à tête triangulaire signifient « implémente » en UML.</figcaption>
+  </figure>
+
+  <h2>Aperçu de la solution</h2>
+  <p>Voici, en avant-première, à quoi ressemble la solution. La syntaxe détaillée est l'objet du chapitre suivant ; pour l'instant, concentrez-vous sur la <em>forme</em> du code.</p>
+
+<pre class="good" data-file="Facturable.java"><code>/** Contrat : tout ce qui peut être mis dans le panier. */
+public interface Facturable {
+    double prixTTC();      // pas de corps : on dit QUOI, pas COMMENT
+}</code></pre>
+
+<pre class="good" data-file="Livre.java"><code>public class Livre implements Facturable {   // « je m'engage à respecter le contrat »
+    private String titre;
+    private double prixHT;
+
+    public Livre(String titre, double prixHT) {
+        this.titre = titre;
+        this.prixHT = prixHT;
+    }
+
+    @Override
+    public double prixTTC() {                 // je tiens ma promesse
+        return prixHT * 1.055;
+    }
+}</code></pre>
+
+<pre class="good" data-file="Panier.java — version avec interface"><code>public class Panier {
+    private Facturable[] articles = new Facturable[100]; // seuls les Facturable sont acceptés
+    private int nb = 0;
+
+    public void ajouter(Facturable f) {
+        articles[nb++] = f;
+    }
+
+    public double total() {
+        double somme = 0;
+        for (int i = 0; i &lt; nb; i++) {
+            somme += articles[i].prixTTC();   // aucun test de type !
+        }
+        return somme;
+    }
+}</code></pre>
+
+  <p>Comparez avec la version naïve :</p>
+  <ul>
+    <li>plus aucun <code>instanceof</code> ni transtypage ;</li>
+    <li>ajouter une classe <code>CarteCadeau implements Facturable</code> <strong>ne nécessite aucune modification de <code>Panier</code></strong> ;</li>
+    <li><code>panier.ajouter("bonjour")</code> est maintenant <strong>refusé par le compilateur</strong> ;</li>
+    <li><code>Panier</code> ne dépend plus que d'<em>un seul</em> type : <code>Facturable</code>.</li>
+  </ul>
+
+  <h2>Vocabulaire</h2>
+  <div class="box def">
+    <span class="box-title">Définition — interface</span>
+    <p>Une <strong>interface</strong> est un type qui déclare un ensemble de méthodes (leurs signatures) sans, en général, fournir leur implémentation. Elle définit un <strong>contrat</strong> : <em>ce que</em> les objets de ce type savent faire.</p>
+  </div>
+  <table>
+    <tr><th>Terme</th><th>Sens</th></tr>
+    <tr><td><strong>Implémenter</strong> une interface</td><td>Pour une classe, s'engager à fournir un corps à toutes les méthodes du contrat (mot-clé <code>implements</code>).</td></tr>
+    <tr><td><strong>Réaliser</strong> une interface</td><td>Synonyme d'implémenter, surtout utilisé en UML.</td></tr>
+    <tr><td><strong>Code client</strong></td><td>Le code qui <em>utilise</em> l'interface (ici, <code>Panier</code>), sans connaître les classes concrètes.</td></tr>
+    <tr><td><strong>Implémentation</strong></td><td>Une classe concrète qui réalise l'interface (ici, <code>Livre</code>, <code>Place</code>…).</td></tr>
+    <tr><td><strong>Couplage</strong></td><td>Degré de dépendance entre deux parties du code. Les interfaces servent à le <em>réduire</em>.</td></tr>
+  </table>
+
+  <div class="box tip">
+    <span class="box-title">À retenir</span>
+    <p>Une classe dit <strong>ce qu'un objet est</strong> et <strong>comment</strong> il fonctionne. Une interface dit seulement <strong>ce qu'un objet sait faire</strong>. Le code qui ne s'intéresse qu'à cette capacité n'a besoin de connaître que l'interface.</p>
+  </div>
+
+  <h2>Testez-vous</h2>
+  <div class="quiz">
+    <p class="q">1. Quel est le principal défaut d'une cascade de <code>instanceof</code> dans <code>Panier.total()</code> ?</p>
+    <div class="choices">
+      <button class="choice">Elle est plus lente à l'exécution.</button>
+      <button class="choice" data-correct>Il faut modifier <code>Panier</code> à chaque nouveau type d'article.</button>
+      <button class="choice">Elle ne compile pas en Java.</button>
+    </div>
+    <p class="feedback">Le problème n'est pas la performance mais l'<em>évolutivité</em> : le code client doit connaître toutes les classes concrètes.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">2. Pourquoi ne pas simplement créer une classe mère <code>Article</code> ?</p>
+    <div class="choices">
+      <button class="choice">Parce qu'une classe mère ne peut pas avoir de méthode <code>prix()</code>.</button>
+      <button class="choice">Parce que l'héritage est interdit pour les classes qui ont des attributs privés.</button>
+      <button class="choice" data-correct>Parce qu'une classe Java ne peut avoir qu'une seule classe mère, et que ces classes n'ont pas d'état commun.</button>
+    </div>
+    <p class="feedback">L'héritage simple est une ressource rare : on la réserve aux vraies relations « est un » avec partage d'état.</p>
+  </div>
+  <div class="quiz">
+    <p class="q">3. Une interface décrit…</p>
+    <div class="choices">
+      <button class="choice" data-correct>… ce qu'un objet sait faire.</button>
+      <button class="choice">… comment un objet est stocké en mémoire.</button>
+      <button class="choice">… les attributs que doit posséder un objet.</button>
+    </div>
+    <p class="feedback">Une interface est un contrat de <em>comportement</em> : elle ne déclare pas d'attributs d'instance.</p>
+  </div>
+
+  <div class="pager">
+    <a class="prev" href="index.html"><small>Précédent</small>← Accueil</a>
+    <a class="next" href="chap2-syntaxe.html"><small>Suivant</small>2. Déclarer et implémenter →</a>
+  </div>
+</main>
+</div>
+
+<footer class="site-footer">Cours « Les interfaces » — Licence 2 Informatique</footer>
+<script src="js/main.js"></script>
+</body>
+</html>

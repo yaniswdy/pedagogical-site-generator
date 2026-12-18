@@ -1,0 +1,32 @@
+/** Un polygone sait calculer son périmètre à partir de ses côtés,
+ *  mais l'aire dépend du type de polygone : elle reste abstraite. */
+public abstract class Polygone implements Forme {
+
+    protected final double[] cotes;
+
+    protected Polygone(double... cotes) {
+        this.cotes = cotes;
+    }
+
+    @Override
+    public double perimetre() {      // implémentée une fois pour tous les polygones
+        double p = 0;
+        for (double c : cotes) {
+            p += c;
+        }
+        return p;
+    }
+
+    // aire() n'est pas implémentée : la classe est donc abstraite
+}
+
+public class Carre extends Polygone {   // hérite de Polygone, donc implémente Forme
+    public Carre(double cote) {
+        super(cote, cote, cote, cote);
+    }
+
+    @Override
+    public double aire() {
+        return cotes[0] * cotes[0];
+    }
+}

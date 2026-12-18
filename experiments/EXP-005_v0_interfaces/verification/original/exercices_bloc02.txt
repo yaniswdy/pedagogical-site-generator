@@ -1,0 +1,31 @@
+interface Salutation {
+    String saluer();
+    default String formule() {
+        return saluer() + " !";
+    }
+}
+
+class Francais implements Salutation {
+    public String saluer() { return "Bonjour"; }
+}
+
+class Quebecois extends Francais {
+    @Override public String saluer()  { return "Allô"; }
+    @Override public String formule() { return "Salut, " + super.formule(); }
+}
+
+class Anglais implements Salutation {
+    public String saluer()  { return "Hello"; }
+    public String formule() { return saluer() + "!"; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Salutation[] t = { new Francais(), new Quebecois(), new Anglais() };
+        for (Salutation s : t) {
+            System.out.println(s.formule());
+        }
+        Francais f = new Quebecois();
+        System.out.println(f.saluer());
+    }
+}

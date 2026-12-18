@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visualiseur interactif — Arbres binaires de recherche</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="currentColor" stroke-width="2" fill="none"><line x1="16" y1="8" x2="8" y2="20"/><line x1="16" y1="8" x2="24" y2="20"/><line x1="24" y1="20" x2="20" y2="28"/></g><circle cx="16" cy="7" r="4.5" fill="#1f6feb"/><circle cx="8" cy="21" r="4" fill="#0f8a6c"/><circle cx="24" cy="21" r="4" fill="#0f8a6c"/><circle cx="20" cy="28" r="3" fill="#f59f00"/></svg>
+      Arbres binaires de recherche
+    </a>
+    <nav class="site-nav" aria-label="Chapitres">
+      <a href="introduction.html">1. Introduction</a>
+      <a href="definition.html">2. Définition</a>
+      <a href="recherche.html">3. Recherche</a>
+      <a href="insertion.html">4. Insertion</a>
+      <a href="suppression.html">5. Suppression</a>
+      <a href="complexite.html">6. Complexité</a>
+      <a href="exercices.html">Exercices</a>
+      <a href="visualiseur.html">Visualiseur</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wide">
+  <span class="chapter-tag">Outil</span>
+  <h1>Visualiseur interactif</h1>
+  <p class="subtitle">Manipulez un ABR et observez chaque étape des algorithmes du cours. Idéal pour vérifier vos réponses aux exercices.</p>
+
+  <div class="viz-layout">
+    <div>
+      <section class="panel" aria-labelledby="t-ops">
+        <h3 id="t-ops">Opérations</h3>
+        <label for="cle">Clé (entier de 0 à 999)</label>
+        <div class="row"><input id="cle" type="number" min="0" max="999" value="11" inputmode="numeric"></div>
+        <div class="row">
+          <button class="btn" id="btn-inserer" type="button">Insérer</button>
+          <button class="btn secondary" id="btn-chercher" type="button">Rechercher</button>
+          <button class="btn secondary" id="btn-supprimer" type="button">Supprimer</button>
+        </div>
+        <p style="font-size:.82rem;color:var(--muted);margin:.2rem 0 0">Astuce : <kbd>Entrée</kbd> insère la clé.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="t-parcours">
+        <h3 id="t-parcours">Parcours</h3>
+        <div class="row">
+          <button class="btn secondary" type="button" data-parcours="prefixe">Préfixe</button>
+          <button class="btn secondary" type="button" data-parcours="infixe">Infixe</button>
+        </div>
+        <div class="row">
+          <button class="btn secondary" type="button" data-parcours="postfixe">Postfixe</button>
+          <button class="btn secondary" type="button" data-parcours="largeur">Largeur</button>
+        </div>
+        <div class="seq-out" id="sequence" aria-live="polite"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="t-arbres">
+        <h3 id="t-arbres">Construire un arbre</h3>
+        <label for="liste">Insérer une suite de clés</label>
+        <div class="row"><input id="liste" type="text" value="15, 6, 18, 3, 7, 17, 20, 2, 4, 13, 9"></div>
+        <div class="row"><button class="btn secondary" id="btn-suite" type="button">Insérer la suite</button></div>
+        <div class="row">
+          <button class="btn secondary" id="btn-aleatoire" type="button">10 clés aléatoires</button>
+          <button class="btn secondary" id="btn-trie" type="button">Insérer 1…10 dans l'ordre</button>
+        </div>
+        <div class="row"><button class="btn secondary" id="btn-vider" type="button">Vider l'arbre</button></div>
+      </section>
+
+      <section class="panel" aria-labelledby="t-vitesse">
+        <h3 id="t-vitesse">Animation</h3>
+        <label for="vitesse">Délai entre deux étapes</label>
+        <input id="vitesse" type="range" min="100" max="1500" step="50" value="650" style="width:100%">
+        <div style="display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted)"><span>rapide</span><span>lent</span></div>
+      </section>
+    </div>
+
+    <div>
+      <div class="stage" id="stage" aria-live="polite"></div>
+      <div class="legend">
+        <span class="l-path">chemin parcouru</span>
+        <span class="l-found">trouvé</span>
+        <span class="l-new">inséré</span>
+        <span class="l-bad">à supprimer</span>
+        <span class="l-succ">successeur</span>
+        <span class="l-hl">nœud courant / fils remonté</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="st-taille">0</b><span>taille n</span></div>
+        <div class="stat"><b id="st-hauteur">−1</b><span>hauteur h</span></div>
+        <div class="stat"><b id="st-hmin">−1</b><span>hauteur minimale ⌊log₂ n⌋</span></div>
+      </div>
+      <div class="stat" style="margin-bottom:1rem"><span>parcours infixe (toujours trié !)</span><div id="st-infixe" style="font-family:var(--mono)">—</div></div>
+      <h3 style="margin-top:0">Journal des opérations</h3>
+      <div class="log" id="log" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="callout tip" style="margin-top:2rem">
+    <span class="callout-title">Expériences suggérées</span>
+    <ol>
+      <li>Insérez 11 dans l'arbre de départ et comparez avec la figure du <a href="insertion.html">chapitre 4</a>.</li>
+      <li>Supprimez successivement 4, 10 et 3 : vous retrouvez les trois cas du <a href="suppression.html">chapitre 5</a>.</li>
+      <li>Cliquez sur « Insérer 1…10 dans l'ordre », puis recherchez 10 : combien de comparaisons ?</li>
+      <li>Générez plusieurs arbres aléatoires et comparez leur hauteur à la hauteur minimale.</li>
+      <li>Videz l'arbre, insérez la suite de l'exercice 2 et vérifiez vos parcours.</li>
+    </ol>
+  </div>
+
+  <nav class="pager" aria-label="Pagination">
+    <a class="prev" href="exercices.html"><small>← Précédent</small>Exercices corrigés</a>
+    <a class="next" href="index.html"><small>Retour →</small>Accueil</a>
+  </nav>
+</main>
+
+<footer class="site-footer">Cours d'algorithmique — L2 informatique · Arbres binaires de recherche</footer>
+<script src="js/arbre.js"></script>
+<script src="js/main.js"></script>
+<script src="js/visualiseur.js"></script>
+</body>
+</html>

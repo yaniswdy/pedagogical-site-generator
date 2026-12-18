@@ -1,0 +1,29 @@
+/** Stratégie de calcul du prix final. */
+@FunctionalInterface
+public interface PolitiqueTarifaire {
+    double prixFinal(double prixDeBase);
+}
+
+public class PrixNormal implements PolitiqueTarifaire {
+    @Override
+    public double prixFinal(double p) { return p; }
+}
+
+public class Soldes implements PolitiqueTarifaire {
+    private final double taux;                         // ex. 0.30 pour -30 %
+    public Soldes(double taux) { this.taux = taux; }
+    @Override
+    public double prixFinal(double p) { return p * (1 - taux); }
+}
+
+public class Caisse {
+    private PolitiqueTarifaire politique = new PrixNormal();
+
+    public void setPolitique(PolitiqueTarifaire p) {   // changement de stratégie à l'exécution
+        this.politique = p;
+    }
+
+    public double encaisser(double prixDeBase) {
+        return politique.prixFinal(prixDeBase);        // délégation à la stratégie
+    }
+}

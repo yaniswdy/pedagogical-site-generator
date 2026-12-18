@@ -1,0 +1,7 @@
+public class Freelance implements Remunere {
+    private final String nom;
+    private final double forfait;
+    public Freelance(String nom, double forfait) { this.nom = nom; this.forfait = forfait; }
+    @Override public String getNom()      { return nom; }
+    @Override public double coutMensuel() { return forfait; }
+}

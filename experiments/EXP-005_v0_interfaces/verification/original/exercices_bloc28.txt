@@ -1,0 +1,9 @@
+@FunctionalInterface
+public interface Capteur {
+    double mesurer();
+}
+
+@FunctionalInterface
+public interface Alerte {
+    void declencher(String message);
+}

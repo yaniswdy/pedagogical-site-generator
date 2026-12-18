@@ -1,0 +1,8 @@
+Forme point = new Forme() {        // classe sans nom qui implémente Forme
+    @Override
+    public double aire() { return 0; }
+
+    @Override
+    public double perimetre() { return 0; }
+};
+System.out.println(point.aire()); // 0.0

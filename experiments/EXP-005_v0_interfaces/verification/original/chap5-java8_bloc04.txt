@@ -1,0 +1,7 @@
+public class Carre extends Polygone {
+    ...
+    @Override
+    public String description() {
+        return "Carré de côté " + cotes[0];
+    }
+}

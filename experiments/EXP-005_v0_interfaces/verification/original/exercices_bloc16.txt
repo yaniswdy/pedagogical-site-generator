@@ -1,0 +1,19 @@
+// 1. Classe dédiée
+public class ParPrix implements Comparator<Produit> {
+    @Override
+    public int compare(Produit a, Produit b) {
+        return Double.compare(a.getPrix(), b.getPrix());
+    }
+}
+catalogue.sort(new ParPrix());
+
+// 2. Lambda : Comparator est une interface fonctionnelle (une seule méthode abstraite : compare)
+catalogue.sort((a, b) -> a.getNom().compareTo(b.getNom()));
+// équivalent : catalogue.sort(Comparator.comparing(Produit::getNom));
+
+// 3. Composition
+catalogue.sort(
+    Comparator.comparing(Produit::getCategorie)                       // critère principal
+              .thenComparing(Comparator.comparingDouble(Produit::getPrix)
+                                       .reversed())                   // départage, décroissant
+);

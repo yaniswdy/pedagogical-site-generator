@@ -1,0 +1,10 @@
+@Test
+void validerEnvoieUneNotification() {
+    FauxNotificateur faux = new FauxNotificateur();
+    ServiceCommande service = new ServiceCommande(faux);
+
+    service.valider(new Commande(42, new Client("Alice")));
+
+    assertEquals(1, faux.messagesEnvoyes.size());
+    assertTrue(faux.messagesEnvoyes.get(0).contains("42"));
+}

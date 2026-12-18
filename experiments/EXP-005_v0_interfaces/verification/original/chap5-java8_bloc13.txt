@@ -1,0 +1,3 @@
+double seuil = 5;
+int n = compter(dessin, f -> f.aire() > seuil);   // OK
+// seuil = 6;   // rendrait la ligne précédente illégale

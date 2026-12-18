@@ -1,0 +1,13 @@
+public class Livre implements Facturable {
+    private static final double TVA = 0.055;
+    private final String titre;
+    private final double prixHT;
+
+    public Livre(String titre, double prixHT) {
+        this.titre = titre;
+        this.prixHT = prixHT;
+    }
+
+    @Override public double prixTTC() { return prixHT * (1 + TVA); }
+    @Override public String libelle() { return "Livre « " + titre + " »"; }
+}

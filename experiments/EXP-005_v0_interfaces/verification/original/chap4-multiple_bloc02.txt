@@ -1,0 +1,17 @@
+public abstract class Animal {
+    protected final String nom;
+    protected Animal(String nom) { this.nom = nom; }
+    public abstract String cri();
+}
+
+/** Un canard EST un animal (héritage) et SAIT voler et nager (interfaces). */
+public class Canard extends Animal implements Volant, Nageur {
+//                  ↑ une seule classe     ↑ plusieurs interfaces, séparées par des virgules
+
+    public Canard(String nom) { super(nom); }
+
+    @Override public String cri()        { return "Coin coin"; }    // de Animal
+    @Override public void voler()        { System.out.println(nom + " s'envole"); }   // de Volant
+    @Override public int altitudeMax()   { return 1000; }           // de Volant
+    @Override public void nager()        { System.out.println(nom + " barbote"); }    // de Nageur
+}

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6. Complexité et équilibrage — Arbres binaires de recherche</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="currentColor" stroke-width="2" fill="none"><line x1="16" y1="8" x2="8" y2="20"/><line x1="16" y1="8" x2="24" y2="20"/><line x1="24" y1="20" x2="20" y2="28"/></g><circle cx="16" cy="7" r="4.5" fill="#1f6feb"/><circle cx="8" cy="21" r="4" fill="#0f8a6c"/><circle cx="24" cy="21" r="4" fill="#0f8a6c"/><circle cx="20" cy="28" r="3" fill="#f59f00"/></svg>
+      Arbres binaires de recherche
+    </a>
+    <nav class="site-nav" aria-label="Chapitres">
+      <a href="introduction.html">1. Introduction</a>
+      <a href="definition.html">2. Définition</a>
+      <a href="recherche.html">3. Recherche</a>
+      <a href="insertion.html">4. Insertion</a>
+      <a href="suppression.html">5. Suppression</a>
+      <a href="complexite.html">6. Complexité</a>
+      <a href="exercices.html">Exercices</a>
+      <a href="visualiseur.html">Visualiseur</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <span class="chapter-tag">Chapitre 6</span>
+  <h1>Complexité et équilibrage</h1>
+  <p class="subtitle">Tout se joue sur la hauteur. Que vaut-elle dans le pire cas, en moyenne, et comment la contrôler ?</p>
+
+  <nav class="toc" aria-label="Sommaire du chapitre">
+    <strong>Dans ce chapitre</strong>
+    <ol>
+      <li><a href="#bilan">Bilan : tout est en O(h)</a></li>
+      <li><a href="#bornes">Encadrement de la hauteur</a></li>
+      <li><a href="#moyen">Le cas moyen</a></li>
+      <li><a href="#comparaison">Comparaison avec les autres structures</a></li>
+      <li><a href="#tri">Application : le tri par ABR</a></li>
+      <li><a href="#equilibrage">Vers les arbres équilibrés : les rotations</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="bilan">1. Bilan : tout est en O(h)</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Opération</th><th>Coût</th><th>Raison</th></tr></thead>
+    <tbody>
+      <tr><td>Recherche</td><td><span class="math">O(h)</span></td><td>un chemin depuis la racine</td></tr>
+      <tr><td>Minimum, maximum</td><td><span class="math">O(h)</span></td><td>un chemin vers la gauche / la droite</td></tr>
+      <tr><td>Successeur, prédécesseur</td><td><span class="math">O(h)</span></td><td>un chemin (descendant ou montant)</td></tr>
+      <tr><td>Insertion</td><td><span class="math">O(h)</span></td><td>une recherche + création d'une feuille</td></tr>
+      <tr><td>Suppression</td><td><span class="math">O(h)</span></td><td>une recherche + recherche du successeur</td></tr>
+      <tr><td>Parcours (ex. : liste triée)</td><td><span class="math">Θ(n)</span></td><td>chaque nœud une fois</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>La question est donc : <strong>comment <span class="math">h</span> dépend-il de <span class="math">n</span> ?</strong></p>
+
+  <h2 id="bornes">2. Encadrement de la hauteur</h2>
+  <div class="callout thm">
+    <span class="callout-title">Proposition</span>
+    <p>Pour tout arbre binaire à <span class="math">n ≥ 1</span> nœuds, de hauteur <span class="math">h</span> :</p>
+    <span class="display-math">⌊log<sub>2</sub> n⌋ ≤ h ≤ n − 1</span>
+    <p>et les deux bornes sont atteintes.</p>
+  </div>
+  <ul>
+    <li><em>Borne supérieure</em> : un chemin de la racine à une feuille contient au plus <span class="math">n</span> nœuds, donc au plus
+      <span class="math">n − 1</span> arêtes. Elle est atteinte par un arbre <strong>filiforme</strong> (chaque nœud a au plus un fils).</li>
+    <li><em>Borne inférieure</em> : on a vu au chapitre 1 que <span class="math">n ≤ 2<sup>h+1</sup> − 1 &lt; 2<sup>h+1</sup></span>, donc
+      <span class="math">log<sub>2</sub> n &lt; h + 1</span>, soit <span class="math">h ≥ ⌊log<sub>2</sub> n⌋</span> puisque <span class="math">h</span> est entier.
+      Elle est atteinte par un arbre <strong>complet</strong> (tous les niveaux remplis, sauf peut-être le dernier).</li>
+  </ul>
+  <div class="figure-row">
+    <figure class="figure">
+      <div class="tree" data-tree="8(4(2(1,3),6(5,7)),12(10(9,11),14(13,15)))" data-dx="32" data-dy="52"></div>
+      <figcaption>15 nœuds, hauteur 3 = ⌊log<sub>2</sub> 15⌋</figcaption>
+    </figure>
+    <figure class="figure">
+      <div class="tree" data-tree="1(,2(,3(,4(,5(,6)))))" data-dx="32" data-dy="38"></div>
+      <figcaption>6 nœuds, hauteur 5 = n − 1</figcaption>
+    </figure>
+  </div>
+  <p>Concrètement, pour <span class="math">n = 10<sup>6</sup></span> clés : un arbre bien équilibré a une hauteur d'environ <strong>20</strong>,
+    un arbre filiforme une hauteur de <strong>999 999</strong>. La différence est colossale.</p>
+
+  <h2 id="moyen">3. Le cas moyen</h2>
+  <p>Supposons que l'on construise un ABR en insérant <span class="math">n</span> clés distinctes dans un <strong>ordre aléatoire</strong>
+    (les <span class="math">n!</span> ordres étant équiprobables). On peut démontrer que :</p>
+  <ul>
+    <li>la <strong>profondeur moyenne d'un nœud</strong> est environ <span class="math">2 ln n ≈ 1,39 log<sub>2</sub> n</span> ;</li>
+    <li>la <strong>hauteur moyenne</strong> de l'arbre est aussi <span class="math">Θ(log n)</span> (environ <span class="math">4,31 ln n</span> asymptotiquement).</li>
+  </ul>
+  <div class="callout ex">
+    <span class="callout-title">Lien avec le tri rapide (idée de preuve)</span>
+    <p>Lorsqu'on insère les clés dans l'ordre <span class="math">x<sub>1</sub>, x<sub>2</sub>, …</span>, la première clé devient la racine et
+      « partitionne » les suivantes : les plus petites partent à gauche, les plus grandes à droite. Puis chaque sous-arbre est
+      construit de la même façon. C'est exactement le <strong>tri rapide</strong> avec le premier élément comme pivot !
+      Le nombre total de comparaisons effectuées pour construire l'arbre (qui est la somme des profondeurs des nœuds) est donc
+      égal au nombre de comparaisons du tri rapide, en moyenne <span class="math">≈ 2 n ln n</span>. En divisant par <span class="math">n</span>,
+      la profondeur moyenne d'un nœud est <span class="math">≈ 2 ln n</span>.</p>
+  </div>
+  <div class="callout warn">
+    <span class="callout-title">Mais…</span>
+    <p>L'hypothèse « ordre aléatoire » est rarement vérifiée : les données arrivent souvent triées ou presque triées
+      (identifiants croissants, dates…), ce qui produit des arbres très déséquilibrés. De plus, les suppressions répétées ne
+      préservent pas le caractère « aléatoire » de l'arbre. On veut donc une garantie dans le <strong>pire cas</strong>.</p>
+  </div>
+
+  <h2 id="comparaison">4. Comparaison avec les autres structures</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Structure</th><th>Recherche</th><th>Insertion</th><th>Suppression</th><th>Min</th><th>Énumération triée</th></tr></thead>
+    <tbody>
+      <tr><td>Tableau trié</td><td>O(log n)</td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td>O(n)</td></tr>
+      <tr><td>Liste chaînée triée</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td>O(n)</td></tr>
+      <tr><td>ABR — pire cas</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td></tr>
+      <tr><td>ABR — cas moyen</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>O(n)</td></tr>
+      <tr><td>ABR équilibré (AVL, rouge-noir)</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>O(n)</td></tr>
+      <tr><td>Table de hachage (en moyenne)</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td><td>O(n log n)</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Les tables de hachage sont plus rapides pour rechercher, mais elles ne savent rien de l'<strong>ordre</strong> des clés.
+    Les ABR sont la bonne structure dès que l'on a besoin du minimum, du successeur, de l'énumération triée, ou des
+    <strong>requêtes par intervalle</strong> (« toutes les clés entre <span class="math">a</span> et <span class="math">b</span> »).</p>
+
+  <h2 id="tri">5. Application : le tri par ABR</h2>
+  <p>Pour trier un tableau, on peut insérer ses éléments un par un dans un ABR vide, puis faire un parcours infixe.</p>
+  <div class="code-tabs">
+<pre data-lang="python"><code>
+def tri_abr(t):
+    """Trie une liste d'éléments distincts à l'aide d'un ABR."""
+    a = None
+    for x in t:
+        a = inserer(a, x)      # n insertions
+    return vers_liste(a)       # parcours infixe : Θ(n)
+</code></pre>
+<pre data-lang="c"><code>
+/* Remplit t[i], t[i+1], ... avec les clés de a dans l'ordre infixe ;
+   renvoie l'indice de la prochaine case libre. */
+int remplir(Arbre a, int t[], int i) {
+    if (a == NULL) return i;
+    i = remplir(a-&gt;gauche, t, i);
+    t[i++] = a-&gt;cle;
+    return remplir(a-&gt;droit, t, i);
+}
+
+void tri_abr(int t[], int n) {
+    Arbre a = NULL;
+    for (int i = 0; i &lt; n; i++)
+        a = inserer(a, t[i]);
+    remplir(a, t, 0);
+    liberer(a);
+}
+</code></pre>
+  </div>
+  <p>Complexité : <span class="math">Θ(n<sup>2</sup>)</span> dans le pire cas (tableau déjà trié : <span class="math">0 + 1 + … + (n−1)</span> comparaisons),
+    <span class="math">Θ(n log n)</span> en moyenne. Comme le tri rapide… et pour la même raison (voir § 3).</p>
+
+  <h2 id="equilibrage">6. Vers les arbres équilibrés : les rotations</h2>
+  <p>Pour garantir <span class="math">h = O(log n)</span>, on modifie l'insertion et la suppression afin de <strong>rééquilibrer</strong>
+    l'arbre quand il devient trop déséquilibré. L'outil de base est la <strong>rotation</strong>, qui change la forme de l'arbre
+    localement, en temps constant, <strong>sans changer l'ordre infixe</strong>.</p>
+  <div class="figure-row">
+    <figure class="figure">
+      <div class="tree" data-tree="y(x(^A,^B),^C)" data-dx="54" data-hl="x,y"></div>
+      <figcaption>Avant</figcaption>
+    </figure>
+    <div class="arrow">⇄<small>rotation droite →<br>← rotation gauche</small></div>
+    <figure class="figure">
+      <div class="tree" data-tree="x(^A,y(^B,^C))" data-dx="54" data-hl="x,y"></div>
+      <figcaption>Après</figcaption>
+    </figure>
+  </div>
+  <p>Ici <span class="math">A</span>, <span class="math">B</span>, <span class="math">C</span> sont des sous-arbres quelconques. Dans les deux arbres, l'ordre
+    infixe est <span class="math">A · x · B · y · C</span> : si l'arbre de gauche est un ABR, celui de droite aussi.
+    Le sous-arbre <span class="math">B</span> (clés comprises entre <span class="math">x</span> et <span class="math">y</span>) change simplement de père.
+    La rotation droite fait remonter <span class="math">A</span> d'un niveau et descendre <span class="math">C</span> d'un niveau.</p>
+  <div class="code-tabs">
+<pre data-lang="python"><code>
+def rotation_droite(y):
+    """y doit avoir un fils gauche x. Renvoie la nouvelle racine x."""
+    x = y.gauche
+    y.gauche = x.droit     # le sous-arbre B passe sous y
+    x.droit = y            # y devient le fils droit de x
+    return x
+
+def rotation_gauche(x):
+    """x doit avoir un fils droit y. Renvoie la nouvelle racine y."""
+    y = x.droit
+    x.droit = y.gauche
+    y.gauche = x
+    return y
+</code></pre>
+<pre data-lang="c"><code>
+/* y doit avoir un fils gauche. Renvoie la nouvelle racine. */
+Arbre rotation_droite(Arbre y) {
+    Arbre x = y-&gt;gauche;
+    y-&gt;gauche = x-&gt;droit;   /* le sous-arbre B passe sous y */
+    x-&gt;droit = y;           /* y devient le fils droit de x */
+    return x;
+}
+
+/* x doit avoir un fils droit. Renvoie la nouvelle racine. */
+Arbre rotation_gauche(Arbre x) {
+    Arbre y = x-&gt;droit;
+    x-&gt;droit = y-&gt;gauche;
+    y-&gt;gauche = x;
+    return y;
+}
+</code></pre>
+  </div>
+  <p>Exemple : après l'insertion de 1, 2, 3 dans cet ordre, une rotation gauche autour de 1 rééquilibre l'arbre.</p>
+  <div class="figure-row">
+    <div class="tree" data-tree="1(,2(,3))" data-dx="40" data-dy="48" data-hl="1"></div>
+    <div class="arrow">→<small>rotation gauche en 1</small></div>
+    <div class="tree" data-tree="2(1,3)" data-dx="40" data-dy="48" data-hl="1"></div>
+  </div>
+
+  <h3>Les grandes familles d'arbres équilibrés</h3>
+  <ul>
+    <li><strong>Arbres AVL</strong> (Adelson-Velsky et Landis, 1962) : en chaque nœud, les hauteurs des deux sous-arbres diffèrent d'au plus 1.
+      On stocke la hauteur (ou le « facteur d'équilibre ») dans chaque nœud et on effectue une ou deux rotations après chaque
+      insertion ou suppression qui viole la condition. On démontre que <span class="math">h &lt; 1,45 log<sub>2</sub>(n + 2)</span>.</li>
+    <li><strong>Arbres rouge-noir</strong> : chaque nœud est coloré, et des règles de coloration garantissent que le plus long chemin
+      est au plus deux fois plus long que le plus court ; on a <span class="math">h ≤ 2 log<sub>2</sub>(n + 1)</span>. Utilisés par
+      <code>std::map</code> (C++), <code>TreeMap</code> (Java), et dans le noyau Linux.</li>
+    <li><strong>Arbres B</strong> : nœuds contenant de nombreuses clés, adaptés au stockage sur disque (bases de données, systèmes de fichiers).</li>
+    <li><strong>Structures randomisées ou auto-ajustantes</strong> : arbres-tas (<em>treaps</em>), arbres <em>splay</em>…</li>
+  </ul>
+  <p>Ces structures sont généralement étudiées en troisième année ; elles reposent toutes sur ce que vous avez appris ici.</p>
+
+  <h2>Testez-vous</h2>
+  <div class="qcm">
+    <p class="q">Quelle est la hauteur minimale d'un ABR contenant 100 clés ?</p>
+    <div class="choices">
+      <button>5</button>
+      <button data-ok>6</button>
+      <button>7</button>
+      <button>99</button>
+    </div>
+    <p class="fb">⌊log<sub>2</sub> 100⌋ = 6 car 2<sup>6</sup> = 64 ≤ 100 &lt; 128 = 2<sup>7</sup>. En effet, une hauteur 5 permet au plus 2<sup>6</sup> − 1 = 63 nœuds.</p>
+  </div>
+  <div class="qcm">
+    <p class="q">Une rotation modifie…</p>
+    <div class="choices">
+      <button>…l'ordre infixe des clés.</button>
+      <button data-ok>…uniquement un nombre constant de liens, et préserve l'ordre infixe.</button>
+      <button>…les profondeurs de tous les nœuds de l'arbre.</button>
+    </div>
+    <p class="fb">Trois liens au plus sont modifiés (y.gauche, x.droit, et le lien du père vers la racine du sous-arbre). L'ordre infixe A x B y C est inchangé.</p>
+  </div>
+  <div class="qcm">
+    <p class="q">Pour un ABR non équilibré, quel est le coût dans le pire cas de n insertions successives dans un arbre initialement vide ?</p>
+    <div class="choices">
+      <button>Θ(n log n)</button>
+      <button data-ok>Θ(n²)</button>
+      <button>Θ(n)</button>
+    </div>
+    <p class="fb">Si les clés arrivent triées, la i-ème insertion coûte i − 1 comparaisons : au total n(n − 1)/2 = Θ(n²).</p>
+  </div>
+
+  <nav class="pager" aria-label="Pagination">
+    <a class="prev" href="suppression.html"><small>← Précédent</small>5. Suppression</a>
+    <a class="next" href="exercices.html"><small>Suivant →</small>Exercices corrigés</a>
+  </nav>
+</main>
+
+<footer class="site-footer">Cours d'algorithmique — L2 informatique · Arbres binaires de recherche</footer>
+<script src="js/arbre.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

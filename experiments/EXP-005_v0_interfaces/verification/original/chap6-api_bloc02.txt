@@ -1,0 +1,21 @@
+public class Etudiant implements Comparable<Etudiant> {   // comparable à d'autres Etudiant
+    private final String nom;
+    private final double moyenne;
+
+    public Etudiant(String nom, double moyenne) {
+        this.nom = nom;
+        this.moyenne = moyenne;
+    }
+
+    public String getNom()      { return nom; }
+    public double getMoyenne()  { return moyenne; }
+
+    /** Ordre naturel : alphabétique sur le nom. */
+    @Override
+    public int compareTo(Etudiant autre) {
+        return this.nom.compareTo(autre.nom);   // String implémente déjà Comparable
+    }
+
+    @Override
+    public String toString() { return nom + " (" + moyenne + ")"; }
+}

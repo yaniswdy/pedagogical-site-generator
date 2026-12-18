@@ -1,0 +1,7 @@
+Capteur brut   = new CapteurAleatoire(15, 40);
+Capteur lisse  = new CapteurLisse(brut, 5);                 // on empile les comportements
+Surveillance s = new Surveillance(lisse, 30.0,
+                                  msg -> System.err.println("[ALERTE] " + msg));
+for (int i = 0; i < 10; i++) {
+    s.verifier();
+}

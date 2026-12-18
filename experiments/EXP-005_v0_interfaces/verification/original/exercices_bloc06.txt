@@ -1,0 +1,13 @@
+public class Place implements Facturable {
+    private static final double FRAIS = 2.0;
+    private final String artiste;
+    private final double tarif;
+
+    public Place(String artiste, double tarif) {
+        this.artiste = artiste;
+        this.tarif = tarif;
+    }
+
+    @Override public double prixTTC() { return tarif + FRAIS; }
+    @Override public String libelle() { return "Concert de " + artiste; }
+}

@@ -1,0 +1,14 @@
+public class Livre implements Facturable {   // « je m'engage à respecter le contrat »
+    private String titre;
+    private double prixHT;
+
+    public Livre(String titre, double prixHT) {
+        this.titre = titre;
+        this.prixHT = prixHT;
+    }
+
+    @Override
+    public double prixTTC() {                 // je tiens ma promesse
+        return prixHT * 1.055;
+    }
+}

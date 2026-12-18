@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arbres binaires de recherche — Cours de L2 informatique</title>
+  <meta name="description" content="Cours progressif sur les arbres binaires de recherche : définitions, algorithmes, code commenté, visualiseur interactif et exercices corrigés.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="currentColor" stroke-width="2" fill="none"><line x1="16" y1="8" x2="8" y2="20"/><line x1="16" y1="8" x2="24" y2="20"/><line x1="24" y1="20" x2="20" y2="28"/></g><circle cx="16" cy="7" r="4.5" fill="#1f6feb"/><circle cx="8" cy="21" r="4" fill="#0f8a6c"/><circle cx="24" cy="21" r="4" fill="#0f8a6c"/><circle cx="20" cy="28" r="3" fill="#f59f00"/></svg>
+      Arbres binaires de recherche
+    </a>
+    <nav class="site-nav" aria-label="Chapitres">
+      <a href="introduction.html">1. Introduction</a>
+      <a href="definition.html">2. Définition</a>
+      <a href="recherche.html">3. Recherche</a>
+      <a href="insertion.html">4. Insertion</a>
+      <a href="suppression.html">5. Suppression</a>
+      <a href="complexite.html">6. Complexité</a>
+      <a href="exercices.html">Exercices</a>
+      <a href="visualiseur.html">Visualiseur</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <span class="chapter-tag">Algorithmique · L2 informatique</span>
+      <h1>Les arbres binaires de recherche</h1>
+      <p class="subtitle">Une structure de données qui permet de chercher, d'insérer et de supprimer
+        des éléments en restant toujours <em>triée</em> — en un temps proportionnel à la
+        <strong>hauteur</strong> de l'arbre.</p>
+      <p>
+        <a class="btn" href="introduction.html">Commencer le cours</a>
+        <a class="btn secondary" href="visualiseur.html">Ouvrir le visualiseur</a>
+      </p>
+    </div>
+    <figure class="figure">
+      <div class="tree" data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-path="8,10,14" data-found="13"></div>
+      <figcaption>Recherche de la clé 13 : seuls 4 nœuds sur 9 sont examinés.</figcaption>
+    </figure>
+  </section>
+
+  <h2>Plan du cours</h2>
+  <p>Les chapitres sont conçus pour être lus dans l'ordre : chacun s'appuie sur le précédent.
+    Chaque chapitre se termine par un petit QCM d'auto-évaluation.</p>
+
+  <div class="cards">
+    <a class="card" href="introduction.html">
+      <span class="num">Chapitre 1</span>
+      <h3>Introduction et rappels</h3>
+      <p>Le problème du dictionnaire, les limites des tableaux et des listes, le vocabulaire des arbres binaires.</p>
+    </a>
+    <a class="card" href="definition.html">
+      <span class="num">Chapitre 2</span>
+      <h3>Définition et propriétés</h3>
+      <p>La propriété d'ABR, les pièges classiques, le parcours infixe qui donne les clés triées.</p>
+    </a>
+    <a class="card" href="recherche.html">
+      <span class="num">Chapitre 3</span>
+      <h3>Recherche, minimum, successeur</h3>
+      <p>Descendre dans l'arbre en ne visitant qu'un seul chemin. Versions récursive et itérative.</p>
+    </a>
+    <a class="card" href="insertion.html">
+      <span class="num">Chapitre 4</span>
+      <h3>Insertion</h3>
+      <p>Insérer « aux feuilles », et constater que l'ordre d'insertion détermine la forme de l'arbre.</p>
+    </a>
+    <a class="card" href="suppression.html">
+      <span class="num">Chapitre 5</span>
+      <h3>Suppression</h3>
+      <p>Les trois cas (feuille, un fils, deux fils) et le rôle du successeur.</p>
+    </a>
+    <a class="card" href="complexite.html">
+      <span class="num">Chapitre 6</span>
+      <h3>Complexité et équilibrage</h3>
+      <p>Pire cas, cas moyen, arbres dégénérés ; aperçu des rotations et des arbres AVL.</p>
+    </a>
+    <a class="card" href="exercices.html">
+      <span class="num">Entraînement</span>
+      <h3>Exercices corrigés</h3>
+      <p>Dix exercices de difficulté croissante, du dessin d'arbre à la preuve de complexité.</p>
+    </a>
+    <a class="card" href="visualiseur.html">
+      <span class="num">Outil</span>
+      <h3>Visualiseur interactif</h3>
+      <p>Insérez, cherchez, supprimez et parcourez un ABR pas à pas, avec explications.</p>
+    </a>
+  </div>
+
+  <h2>Objectifs</h2>
+  <p>À la fin de ce cours, vous devez être capable de :</p>
+  <ul>
+    <li>énoncer la définition d'un arbre binaire de recherche et reconnaître si un arbre en est un ;</li>
+    <li>exécuter <em>à la main</em> une recherche, une insertion et une suppression ;</li>
+    <li>programmer ces opérations en Python et en C, en version récursive ou itérative ;</li>
+    <li>justifier la correction des algorithmes (en particulier grâce au parcours infixe) ;</li>
+    <li>analyser leur complexité en fonction de la hauteur <span class="math">h</span>, et relier <span class="math">h</span> au nombre de nœuds <span class="math">n</span> ;</li>
+    <li>expliquer pourquoi on a besoin d'arbres <em>équilibrés</em>.</li>
+  </ul>
+
+  <h2>Prérequis</h2>
+  <ul>
+    <li>Récursivité (écrire et comprendre une fonction récursive).</li>
+    <li>Notions de base sur les pointeurs ou les références (structures chaînées, listes).</li>
+    <li>Notation <span class="math">O</span> et <span class="math">Θ</span> ; recherche dichotomique dans un tableau trié.</li>
+  </ul>
+
+  <div class="callout tip">
+    <span class="callout-title">Conseils de lecture</span>
+    <ul>
+      <li>Ayez une feuille et un crayon : <strong>dessiner les arbres</strong> est la meilleure façon de comprendre.</li>
+      <li>Les exemples de code sont proposés en <strong>Python</strong> et en <strong>C</strong> ; cliquez sur l'onglet de votre choix, il sera retenu pour tout le site.</li>
+      <li>Essayez toujours de résoudre un exercice avant d'ouvrir la correction. Les indices sont là pour vous débloquer.</li>
+      <li>Le <a href="visualiseur.html">visualiseur</a> permet de vérifier vos dessins.</li>
+    </ul>
+  </div>
+
+  <h2>Conventions</h2>
+  <ul>
+    <li>Les clés sont des entiers (tout ensemble totalement ordonné conviendrait).</li>
+    <li>Sauf mention contraire, les clés d'un ABR sont <strong>distinctes</strong>.</li>
+    <li>La <strong>hauteur</strong> d'un arbre est le nombre d'arêtes du plus long chemin de la racine à une feuille :
+      une feuille seule a la hauteur 0 et l'arbre vide la hauteur −1.
+      (Certains ouvrages comptent les nœuds au lieu des arêtes : la hauteur est alors décalée de 1, ce qui ne change aucune complexité.)</li>
+  </ul>
+  <div class="legend" aria-label="Légende des couleurs utilisées dans les figures">
+    <span class="l-path">chemin parcouru</span>
+    <span class="l-found">nœud trouvé</span>
+    <span class="l-new">nœud inséré</span>
+    <span class="l-bad">problème / suppression</span>
+    <span class="l-succ">successeur</span>
+    <span class="l-hl">mis en évidence</span>
+  </div>
+</main>
+
+<footer class="site-footer">Cours d'algorithmique — L2 informatique · Arbres binaires de recherche</footer>
+<script src="js/arbre.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

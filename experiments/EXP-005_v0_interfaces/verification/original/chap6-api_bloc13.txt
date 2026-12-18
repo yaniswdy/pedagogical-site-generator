@@ -1,0 +1,3 @@
+List<String> noms = new ArrayList<>();              // seul endroit où ArrayList apparaît
+
+public List<String> trier(List<String> l) { ... }   // accepte ArrayList, LinkedList, List.of(...)…

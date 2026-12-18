@@ -1,0 +1,17 @@
+@Test
+void alerteDeclencheeAuDessusDuSeuil() {
+    List<String> recues = new ArrayList<>();
+    Surveillance s = new Surveillance(() -> 35.0,      // faux capteur : toujours 35 °C
+                                      30.0,
+                                      recues::add);     // fausse alerte : mémorise le message
+    assertTrue(s.verifier());
+    assertEquals(1, recues.size());
+}
+
+@Test
+void pasDAlerteSousLeSeuil() {
+    List<String> recues = new ArrayList<>();
+    Surveillance s = new Surveillance(() -> 20.0, 30.0, recues::add);
+    assertFalse(s.verifier());
+    assertTrue(recues.isEmpty());
+}

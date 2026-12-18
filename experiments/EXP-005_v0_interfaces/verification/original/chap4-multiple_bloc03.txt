@@ -1,0 +1,13 @@
+public static void meeting(Volant[] escadrille) {
+    for (Volant v : escadrille) {
+        v.voler();
+    }
+}
+
+Canard donald = new Canard("Donald");
+Volant[] ciel = { donald, new Avion("A320") };   // un canard et un avion, côte à côte
+meeting(ciel);
+
+Nageur n = donald;    // le même objet vu à travers une autre interface
+n.nager();            // Donald barbote
+// n.voler();         // ERREUR : le type statique Nageur ne connaît pas voler()

@@ -1,0 +1,4 @@
+public class FormeBizarre implements Forme {
+    @Override public double aire()      { return -1; }                 // la doc exige ≥ 0 !
+    @Override public double perimetre() { System.exit(0); return 0; }  // effet de bord absurde
+}

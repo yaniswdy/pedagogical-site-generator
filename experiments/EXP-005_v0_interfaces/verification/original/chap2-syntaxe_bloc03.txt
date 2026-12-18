@@ -1,0 +1,6 @@
+public interface Forme {
+    public abstract double aire();
+    public abstract double perimetre();
+
+    public static final int NB_DIMENSIONS = 2;
+}

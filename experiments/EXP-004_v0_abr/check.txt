@@ -1,0 +1,78 @@
+Fichiers : 13 dont 9 pages HTML
+   complexite.html
+   css\style.css
+   definition.html
+   exercices.html
+   index.html
+   insertion.html
+   introduction.html
+   js\arbre.js
+   js\main.js
+   js\visualiseur.js
+   recherche.html
+   suppression.html
+   visualiseur.html
+
+== T1 Structure HTML ==
+complexite.html : 0 défaut(s)
+definition.html : 0 défaut(s)
+exercices.html : 0 défaut(s)
+index.html : 0 défaut(s)
+insertion.html : 0 défaut(s)
+introduction.html : 0 défaut(s)
+recherche.html : 0 défaut(s)
+suppression.html : 0 défaut(s)
+visualiseur.html : 0 défaut(s)
+
+== T2 Ressources externes ==
+Total ressources externes : 0
+
+== T3 Liens internes ==
+Liens internes : 176, cassés : 0
+
+== Présence (G2, G4, U5) et blocs de code ==
+complexite.html : img=0 svg=1 img_sans_alt=0 blocs_code=4 'exercice'=2 'correction'/'corrigé'=1
+definition.html : img=0 svg=1 img_sans_alt=0 blocs_code=2 'exercice'=2 'correction'/'corrigé'=0
+exercices.html : img=0 svg=1 img_sans_alt=0 blocs_code=11 'exercice'=17 'correction'/'corrigé'=13
+index.html : img=0 svg=1 img_sans_alt=0 blocs_code=0 'exercice'=4 'correction'/'corrigé'=3
+insertion.html : img=0 svg=1 img_sans_alt=0 blocs_code=4 'exercice'=2 'correction'/'corrigé'=0
+introduction.html : img=0 svg=1 img_sans_alt=0 blocs_code=5 'exercice'=1 'correction'/'corrigé'=0
+recherche.html : img=0 svg=1 img_sans_alt=0 blocs_code=8 'exercice'=1 'correction'/'corrigé'=2
+suppression.html : img=0 svg=1 img_sans_alt=0 blocs_code=2 'exercice'=1 'correction'/'corrigé'=0
+visualiseur.html : img=0 svg=1 img_sans_alt=0 blocs_code=0 'exercice'=4 'correction'/'corrigé'=1
+
+Blocs extraits (texte brut, entités HTML décodées) dans experiments/EXP-004_v0_abr/verification/original
+
+== Vérification du code (protocole §5 bis) ==
+C, chaque bloc seul : 1/15 compilent (les autres sont des fragments qui utilisent le type Arbre défini au chapitre 1)
+C, 15 blocs réunis : compile sans avertissement
+main du site (annonce 1 3 4 6 7 8 10 13 14) : 1 3 4 6 7 8 10 13 14 
+conformes : 16 ; ecarts : 0 ; blocs non liberes : 0
+sizeof(long) = 4 ; est_abr(racine INT_MIN, fils gauche 5), attendu 0 : 1
+code retour : 0
+-- avec UBSan (arrêt au premier comportement indéfini) --
+main du site (annonce 1 3 4 6 7 8 10 13 14) : 1 3 4 6 7 8 10 13 14 
+conformes : 16 ; ecarts : 0 ; blocs non liberes : 0
+sizeof(long) = 4 ; est_abr(racine INT_MIN, fils gauche 5), attendu 0 : verification/ajouts/verifier_code.sh: line 10:  1546 Illegal instruction        "$T/u.exe"
+code retour : 132
+-- Python --
+fragment seul : insertion_bloc01.py name 'Noeud' is not defined
+blocs exécutables seuls : 20/21 ; vérifications conformes : 8/8 (dont 300 arbres aléatoires)
+
+Comptage G5 : 15 blocs C, 21 blocs Python (langage déclaré par data-lang sur <pre>) -> C minoritaire (42 %).
+
+== Navigateur (http://127.0.0.1:8774) ==
+Figures : 59 <div data-tree="..."> sur 8 pages (index 1, introduction 2, definition 12, recherche 6, insertion 4, suppression 9,
+  complexite 6, exercices 19) : 0 dessinée. Cause : js/arbre.js l. 12 « const ABR = ... » ; js/main.js l. 14
+  « if (window.ABR) ABR.mountAll(); ». Une const de premier niveau n'est pas une propriété de window : typeof window.ABR = undefined.
+  Aucune erreur en console (échec silencieux). Vérifié sur la page ouverte normalement (capture) et en iframe.
+  Diagnostic (site non modifié) : en appelant ABR.mountAll() à la main, les 59 figures se dessinent.
+  Données des 59 figures relues par script : parcours infixes corrects ; les seuls arbres non ABR sont ceux voulus
+  (contre-exemples du chapitre 2, exercices 1 et 6).
+Visualiseur : fonctionne (insertion de 11 dans l'arbre d'exemple : résultat et dessin justes).
+375 px (avec et sans JS) : 8 pages sans défilement horizontal ; visualiseur 513 px pour 357 (avec JS seulement).
+Console : aucune erreur JS sur les 9 pages, ni après clic sur tous les boutons (136).
+Sans JS : texte, navigation, code C et Python, indices et corrections visibles ; perdus : les 59 figures (dessinées uniquement par JS),
+  les réponses des QCM, le visualiseur.
+Contrastes < 4,5:1. Thème clair : titres d'encadrés 4,3 ; liens 3,9 à 4,4 ; <summary> des corrections 4,1 ; étiquettes de niveau 3,1 à 4,3 ;
+  verdicts 3,2 à 4,2. Thème sombre : boutons principaux 2,5 ; étiquettes 3,3 à 3,6 ; verdicts 3,8 à 4,2.

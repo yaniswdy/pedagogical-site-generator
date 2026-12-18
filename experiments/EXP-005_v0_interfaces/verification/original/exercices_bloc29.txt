@@ -1,0 +1,21 @@
+public class Surveillance {
+    private final Capteur capteur;     // dépend d'abstractions uniquement
+    private final double seuil;
+    private final Alerte alerte;
+
+    public Surveillance(Capteur capteur, double seuil, Alerte alerte) {
+        this.capteur = capteur;
+        this.seuil = seuil;
+        this.alerte = alerte;
+    }
+
+    /** @return true si une alerte a été déclenchée */
+    public boolean verifier() {
+        double valeur = capteur.mesurer();
+        if (valeur > seuil) {
+            alerte.declencher(String.format("Seuil dépassé : %.1f > %.1f", valeur, seuil));
+            return true;
+        }
+        return false;
+    }
+}

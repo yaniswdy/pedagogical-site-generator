@@ -1,0 +1,8 @@
+Caisse caisse = new Caisse();
+System.out.println(caisse.encaisser(100));            // 100.0
+
+caisse.setPolitique(new Soldes(0.30));
+System.out.println(caisse.encaisser(100));            // 70.0
+
+caisse.setPolitique(p -> p > 50 ? p - 10 : p);        // stratégie ad hoc, par une lambda
+System.out.println(caisse.encaisser(100));            // 90.0

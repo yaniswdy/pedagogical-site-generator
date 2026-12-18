@@ -1,0 +1,15 @@
+public class ServiceCommande {
+
+    private final Notificateur notificateur;      // type interface
+
+    /** La dépendance est « injectée » : le service ne sait pas laquelle il reçoit. */
+    public ServiceCommande(Notificateur notificateur) {
+        this.notificateur = notificateur;
+    }
+
+    public void valider(Commande c) {
+        // … vérifications, enregistrement en base …
+        notificateur.notifier(c.getClient(),
+                              "Votre commande n°" + c.getNumero() + " est validée.");
+    }
+}

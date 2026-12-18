@@ -1,0 +1,12 @@
+public class ServiceCommande {
+
+    private final ClientEmail email = new ClientEmail("smtp.boutique.fr", 587);
+    //                                ↑ le service CRÉE lui-même sa dépendance concrète
+
+    public void valider(Commande c) {
+        // … vérifications, enregistrement en base …
+        email.envoyerMail(c.getClient().getEmail(),
+                          "Commande confirmée",
+                          "Votre commande n°" + c.getNumero() + " est validée.");
+    }
+}

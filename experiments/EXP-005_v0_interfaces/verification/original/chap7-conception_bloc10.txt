@@ -1,0 +1,15 @@
+public interface Peripherique {
+    void imprimer(Document d);
+    void numeriser(Document d);
+    void faxer(Document d, String numero);
+}
+
+public class ImprimanteBasique implements Peripherique {
+    @Override public void imprimer(Document d) { /* … */ }
+    @Override public void numeriser(Document d) {
+        throw new UnsupportedOperationException();     // promesse non tenue !
+    }
+    @Override public void faxer(Document d, String n) {
+        throw new UnsupportedOperationException();     // promesse non tenue !
+    }
+}

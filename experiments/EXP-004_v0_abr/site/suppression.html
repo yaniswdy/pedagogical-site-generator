@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5. Suppression — Arbres binaires de recherche</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="currentColor" stroke-width="2" fill="none"><line x1="16" y1="8" x2="8" y2="20"/><line x1="16" y1="8" x2="24" y2="20"/><line x1="24" y1="20" x2="20" y2="28"/></g><circle cx="16" cy="7" r="4.5" fill="#1f6feb"/><circle cx="8" cy="21" r="4" fill="#0f8a6c"/><circle cx="24" cy="21" r="4" fill="#0f8a6c"/><circle cx="20" cy="28" r="3" fill="#f59f00"/></svg>
+      Arbres binaires de recherche
+    </a>
+    <nav class="site-nav" aria-label="Chapitres">
+      <a href="introduction.html">1. Introduction</a>
+      <a href="definition.html">2. Définition</a>
+      <a href="recherche.html">3. Recherche</a>
+      <a href="insertion.html">4. Insertion</a>
+      <a href="suppression.html">5. Suppression</a>
+      <a href="complexite.html">6. Complexité</a>
+      <a href="exercices.html">Exercices</a>
+      <a href="visualiseur.html">Visualiseur</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <span class="chapter-tag">Chapitre 5</span>
+  <h1>Suppression</h1>
+  <p class="subtitle">L'opération la plus délicate : retirer un nœud sans casser la propriété d'ABR.</p>
+
+  <nav class="toc" aria-label="Sommaire du chapitre">
+    <strong>Dans ce chapitre</strong>
+    <ol>
+      <li><a href="#cas1">Cas 1 : le nœud est une feuille</a></li>
+      <li><a href="#cas2">Cas 2 : le nœud a un seul fils</a></li>
+      <li><a href="#cas3">Cas 3 : le nœud a deux fils</a></li>
+      <li><a href="#code">Code</a></li>
+      <li><a href="#remarques">Remarques</a></li>
+    </ol>
+  </nav>
+
+  <p>Pour supprimer la clé <span class="math">x</span>, on commence par la <strong>rechercher</strong>. Si elle est absente, il n'y a rien
+    à faire. Sinon, soit <span class="math">z</span> le nœud qui la contient ; on distingue trois cas selon le nombre de fils de <span class="math">z</span>.
+    Tous les exemples partent de l'arbre suivant :</p>
+  <figure class="figure">
+    <div class="tree" data-tree="8(3(1,6(4,7)),10(,14(13,)))"></div>
+  </figure>
+
+  <h2 id="cas1">1. Cas 1 : le nœud est une feuille</h2>
+  <p>C'est le cas facile : on retire simplement la feuille (son père pointe désormais vers l'arbre vide).</p>
+  <div class="figure-row">
+    <figure class="figure">
+      <div class="tree" data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-del="4" data-dx="40"></div>
+      <figcaption>Supprimer 4 (feuille)</figcaption>
+    </figure>
+    <div class="arrow">→</div>
+    <figure class="figure">
+      <div class="tree" data-tree="8(3(1,6(,7)),10(,14(13,)))" data-dx="40"></div>
+      <figcaption>Le fils gauche de 6 devient vide.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="cas2">2. Cas 2 : le nœud a un seul fils</h2>
+  <p>On « court-circuite » le nœud : son unique sous-arbre prend sa place, accroché directement au grand-père.
+    C'est comme supprimer une cellule dans une liste chaînée.</p>
+  <div class="figure-row">
+    <figure class="figure">
+      <div class="tree" data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-del="10" data-hl="14,13" data-dx="40"></div>
+      <figcaption>Supprimer 10 (un seul fils : 14)</figcaption>
+    </figure>
+    <div class="arrow">→</div>
+    <figure class="figure">
+      <div class="tree" data-tree="8(3(1,6(4,7)),14(13,))" data-hl="14,13" data-dx="40"></div>
+      <figcaption>Le sous-arbre de racine 14 remonte d'un niveau.</figcaption>
+    </figure>
+  </div>
+  <p><em>Pourquoi est-ce correct ?</em> Le sous-arbre {13, 14} était dans le sous-arbre droit de 8 : ses clés sont toutes
+    &gt; 8. Il reste à droite de 8 après l'opération. Plus généralement, le sous-arbre remonté reste du même côté de
+    tous les ancêtres de <span class="math">z</span> : la propriété d'ABR est préservée.</p>
+
+  <h2 id="cas3">3. Cas 3 : le nœud a deux fils</h2>
+  <p>On ne peut pas « court-circuiter » <span class="math">z</span> : il faudrait accrocher deux sous-arbres à un seul lien.
+    L'idée est de <strong>remplacer la clé de <span class="math">z</span> par une clé voisine</strong> qui peut prendre sa place sans
+    perturber l'ordre : son <strong>successeur</strong> <span class="math">s</span>, c'est-à-dire le minimum du sous-arbre droit.</p>
+  <ol>
+    <li>Trouver <span class="math">s</span> = minimum du sous-arbre droit de <span class="math">z</span> (on descend une fois à droite puis toujours à gauche).</li>
+    <li>Copier la clé de <span class="math">s</span> dans <span class="math">z</span>.</li>
+    <li>Supprimer <span class="math">s</span> du sous-arbre droit. Comme <span class="math">s</span> n'a <strong>pas de fils gauche</strong>
+      (c'est un minimum), on est ramené au cas 1 ou 2 : c'est facile.</li>
+  </ol>
+  <div class="figure-row">
+    <figure class="figure">
+      <div class="tree" data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-del="3" data-path="6" data-succ="4" data-dx="40"></div>
+      <figcaption>Supprimer 3 (deux fils).<br>Successeur : 3 → 6 → 4.</figcaption>
+    </figure>
+    <div class="arrow">→</div>
+    <figure class="figure">
+      <div class="tree" data-tree="8(4(1,6(,7)),10(,14(13,)))" data-succ="4" data-dx="40"></div>
+      <figcaption>4 prend la place de 3 ;<br>l'ancienne feuille 4 est retirée (cas 1).</figcaption>
+    </figure>
+  </div>
+  <p>Un second exemple, où le successeur a un fils droit : supprimer la racine 8. Le successeur est 10 (le sous-arbre
+    droit n'a pas de fils gauche), et 10 a un fils droit : sa suppression relève du cas 2.</p>
+  <div class="figure-row">
+    <figure class="figure">
+      <div class="tree" data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-del="8" data-succ="10" data-dx="40"></div>
+      <figcaption>Supprimer 8. Successeur : 10.</figcaption>
+    </figure>
+    <div class="arrow">→</div>
+    <figure class="figure">
+      <div class="tree" data-tree="10(3(1,6(4,7)),14(13,))" data-succ="10" data-dx="40"></div>
+      <figcaption>10 remplace 8 ; 14 remonte à la place de 10.</figcaption>
+    </figure>
+  </div>
+
+  <div class="callout thm">
+    <span class="callout-title">Pourquoi le successeur convient-il ?</span>
+    <p>Soit <span class="math">z</span> de clé <span class="math">x</span>, de sous-arbres <span class="math">G</span> et <span class="math">D</span>,
+      et <span class="math">s = min(D)</span>.</p>
+    <ul>
+      <li><span class="math">s ∈ D</span> donc <span class="math">s &gt; x &gt;</span> toutes les clés de <span class="math">G</span> ;</li>
+      <li><span class="math">s</span> est le minimum de <span class="math">D</span>, donc <span class="math">s &lt;</span> toutes les autres clés de <span class="math">D</span> ;</li>
+      <li>enfin <span class="math">s</span> était déjà dans le sous-arbre de <span class="math">z</span>, donc du même côté que <span class="math">x</span> pour tous les ancêtres.</li>
+    </ul>
+    <p>Mettre <span class="math">s</span> à la place de <span class="math">x</span> préserve donc la propriété d'ABR. Autrement dit, dans le parcours
+      infixe <span class="math">… G … x s …</span>, on retire <span class="math">x</span> et la suite reste triée. ∎</p>
+  </div>
+  <p>On aurait tout aussi bien pu utiliser le <strong>prédécesseur</strong> (maximum du sous-arbre gauche), qui n'a pas de fils droit.</p>
+
+  <h2 id="code">4. Code</h2>
+  <p>Comme pour l'insertion, la fonction renvoie la racine du (sous-)arbre après suppression, et l'appelant rebranche le résultat.</p>
+  <div class="code-tabs">
+<pre data-lang="python"><code>
+def supprimer(a, x):
+    """Supprime la clé x de l'ABR a (si elle y est) et renvoie la nouvelle racine.
+    Utilisation : a = supprimer(a, x)"""
+    if a is None:
+        return None                         # x absente : rien à faire
+    if x &lt; a.cle:
+        a.gauche = supprimer(a.gauche, x)   # x est à gauche
+    elif x &gt; a.cle:
+        a.droit = supprimer(a.droit, x)     # x est à droite
+    else:
+        # On a trouvé le nœud à supprimer.
+        if a.gauche is None:                # cas 1 (feuille) ou cas 2 (seulement un fils droit)
+            return a.droit
+        if a.droit is None:                 # cas 2 (seulement un fils gauche)
+            return a.gauche
+        # Cas 3 : deux fils. On remplace par le successeur...
+        s = minimum(a.droit)
+        a.cle = s.cle
+        # ...puis on supprime le successeur du sous-arbre droit (cas 1 ou 2).
+        a.droit = supprimer(a.droit, s.cle)
+    return a
+</code></pre>
+<pre data-lang="c"><code>
+/* Supprime la clé x de l'ABR a et renvoie la nouvelle racine.
+   Utilisation : a = supprimer(a, x); */
+Arbre supprimer(Arbre a, int x) {
+    if (a == NULL)
+        return NULL;                          /* x absente */
+    if (x &lt; a-&gt;cle) {
+        a-&gt;gauche = supprimer(a-&gt;gauche, x);
+    } else if (x &gt; a-&gt;cle) {
+        a-&gt;droit = supprimer(a-&gt;droit, x);
+    } else if (a-&gt;gauche == NULL) {           /* cas 1 ou 2 : pas de fils gauche */
+        Arbre d = a-&gt;droit;
+        free(a);                              /* on libère le nœud supprimé */
+        return d;                             /* son fils droit prend sa place */
+    } else if (a-&gt;droit == NULL) {            /* cas 2 : pas de fils droit */
+        Arbre g = a-&gt;gauche;
+        free(a);
+        return g;
+    } else {                                  /* cas 3 : deux fils */
+        Arbre s = minimum(a-&gt;droit);          /* successeur */
+        a-&gt;cle = s-&gt;cle;                      /* copie de sa clé */
+        a-&gt;droit = supprimer(a-&gt;droit, s-&gt;cle); /* suppression (cas 1 ou 2) */
+    }
+    return a;
+}
+</code></pre>
+  </div>
+  <p>Remarquez que le cas 1 (feuille) n'est pas traité à part : si <code>a.gauche</code> est vide, on renvoie <code>a.droit</code>,
+    qui est lui aussi vide pour une feuille.</p>
+  <div class="callout tip">
+    <span class="callout-title">Complexité</span>
+    <p>On descend jusqu'à <span class="math">z</span>, puis on continue jusqu'au successeur, qui est plus bas sur le même chemin
+      descendant. La seconde suppression (celle de <span class="math">s</span>) parcourt à nouveau ce chemin depuis <span class="math">z</span>.
+      Au total : <span class="math">O(h)</span>.</p>
+  </div>
+
+  <h2 id="remarques">5. Remarques</h2>
+  <ul>
+    <li><strong>Copier la clé ou déplacer le nœud ?</strong> Le code ci-dessus copie la clé du successeur. Si les nœuds contiennent
+      aussi des données associées, il faut les copier aussi. Si d'autres parties du programme gardent des pointeurs vers les
+      nœuds, il vaut mieux <em>déplacer le nœud</em> du successeur (en modifiant les liens) plutôt que de copier son contenu :
+      c'est ce que fait l'algorithme de Cormen <em>et al.</em> avec la procédure <code>TRANSPLANT</code>.</li>
+    <li><strong>Successeur ou prédécesseur ?</strong> Utiliser toujours le successeur rend l'arbre légèrement déséquilibré après de
+      nombreuses suppressions (les sous-arbres droits s'appauvrissent). Alterner aléatoirement successeur et prédécesseur
+      atténue ce phénomène.</li>
+  </ul>
+
+  <h2>Testez-vous</h2>
+  <div class="qcm">
+    <p class="q">Dans l'arbre de ce chapitre, on supprime 6. Quelle clé le remplace ?</p>
+    <div class="choices">
+      <button>4</button>
+      <button data-ok>7</button>
+      <button>8</button>
+    </div>
+    <p class="fb">6 a deux fils. Son successeur est le minimum de son sous-arbre droit {7} : c'est 7. (Avec la variante prédécesseur, ce serait 4.)</p>
+  </div>
+  <div class="qcm">
+    <p class="q">Pourquoi la suppression du successeur, dans le cas 3, est-elle toujours facile ?</p>
+    <div class="choices">
+      <button>Parce que le successeur est toujours une feuille.</button>
+      <button data-ok>Parce que le successeur n'a pas de fils gauche.</button>
+      <button>Parce que le successeur est toujours le fils droit du nœud supprimé.</button>
+    </div>
+    <p class="fb">Le successeur est le minimum d'un sous-arbre, il n'a donc pas de fils gauche : on est dans le cas 1 ou 2. Ce n'est pas forcément une feuille (cf. suppression de 8 ci-dessus : 10 a un fils droit), ni forcément le fils droit (cf. suppression de 3 : le successeur 4 est le petit-fils).</p>
+  </div>
+  <div class="qcm">
+    <p class="q">On supprime x puis on la réinsère immédiatement. Retrouve-t-on toujours l'arbre de départ ?</p>
+    <div class="choices">
+      <button>Oui, toujours.</button>
+      <button data-ok>Non, pas toujours.</button>
+    </div>
+    <p class="fb">Si x était une feuille, oui. Mais si x avait deux fils (par exemple la racine 8), elle est remplacée par son successeur, et la réinsertion la placera en feuille : 10(3(1,6(4,7)),14(13,)) devient 10(3(1,6(4,7(,8))),14(13,)).</p>
+  </div>
+
+  <nav class="pager" aria-label="Pagination">
+    <a class="prev" href="insertion.html"><small>← Précédent</small>4. Insertion</a>
+    <a class="next" href="complexite.html"><small>Suivant →</small>6. Complexité et équilibrage</a>
+  </nav>
+</main>
+
+<footer class="site-footer">Cours d'algorithmique — L2 informatique · Arbres binaires de recherche</footer>
+<script src="js/arbre.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

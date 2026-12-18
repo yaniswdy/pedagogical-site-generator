@@ -38,9 +38,11 @@ class Analyse(HTMLParser):
                 self.sans_alt.append(a.get("src"))
         if tag == "svg":
             self.svg += 1
+        if tag == "pre":
+            self.lang_pre = a.get("data-lang")
         if tag == "code" and self.pile and self.pile[-1][0] == "pre":
-            # langage annoncé par class="language-x" ou data-lang="x"
-            lang = a.get("data-lang")
+            # langage annoncé par class="language-x" ou data-lang="x" (sur <code> ou sur <pre>)
+            lang = a.get("data-lang") or self.lang_pre
             self.dans_code = [f"language-{lang}" if lang else (a.get("class") or ""), ""]
         if tag not in VIDES:
             self.pile.append((tag, self.getpos()[0]))
@@ -168,13 +170,13 @@ def selftest():
     assert any("<span>" in e for e in a.erreurs), a.erreurs
     assert a.code == [("language-c", "int a < 1;")], a.code
     assert a.sans_alt == ["https://x/y.png"]
-    # extraction : class="lang-x" doit donner la bonne extension (cas d'EXP-002)
+    # extraction : class="lang-x" doit donner la bonne extension (cas d'EXP-002), <pre data-lang="x"> aussi (EXP-004)
     with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
-        f.write('<html><body><pre><code class="lang-python">x = 1</code></pre></body></html>')
+        f.write('<html><body><pre><code class="lang-python">x = 1</code></pre><pre data-lang="c"><code>int x;</code></pre></body></html>')
     import contextlib, io
     with contextlib.redirect_stdout(io.StringIO()):
         main(d, os.path.join(d, "ext"))
-    assert os.listdir(os.path.join(d, "ext")) == ["index_bloc01.py"], os.listdir(os.path.join(d, "ext"))
+    assert sorted(os.listdir(os.path.join(d, "ext"))) == ["index_bloc01.py", "index_bloc02.c"], os.listdir(os.path.join(d, "ext"))
     print("selftest OK")
 
 

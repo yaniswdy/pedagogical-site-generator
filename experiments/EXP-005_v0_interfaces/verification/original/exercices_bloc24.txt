@@ -1,0 +1,9 @@
+public interface Remunere {
+    String getNom();
+    /** @return le coût mensuel pour l'entreprise, en euros */
+    double coutMensuel();
+
+    default String fichePaie() {                       // comportement commun par défaut
+        return getNom() + " : " + coutMensuel();
+    }
+}

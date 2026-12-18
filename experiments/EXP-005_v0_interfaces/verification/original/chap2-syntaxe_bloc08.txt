@@ -1,0 +1,5 @@
+public class Triangle implements Forme {
+    @Override
+    public double aire() { return 0.0; }
+    // perimetre() manquante
+}

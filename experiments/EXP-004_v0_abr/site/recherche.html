@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3. Recherche — Arbres binaires de recherche</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="currentColor" stroke-width="2" fill="none"><line x1="16" y1="8" x2="8" y2="20"/><line x1="16" y1="8" x2="24" y2="20"/><line x1="24" y1="20" x2="20" y2="28"/></g><circle cx="16" cy="7" r="4.5" fill="#1f6feb"/><circle cx="8" cy="21" r="4" fill="#0f8a6c"/><circle cx="24" cy="21" r="4" fill="#0f8a6c"/><circle cx="20" cy="28" r="3" fill="#f59f00"/></svg>
+      Arbres binaires de recherche
+    </a>
+    <nav class="site-nav" aria-label="Chapitres">
+      <a href="introduction.html">1. Introduction</a>
+      <a href="definition.html">2. Définition</a>
+      <a href="recherche.html">3. Recherche</a>
+      <a href="insertion.html">4. Insertion</a>
+      <a href="suppression.html">5. Suppression</a>
+      <a href="complexite.html">6. Complexité</a>
+      <a href="exercices.html">Exercices</a>
+      <a href="visualiseur.html">Visualiseur</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <span class="chapter-tag">Chapitre 3</span>
+  <h1>Recherche, minimum et successeur</h1>
+  <p class="subtitle">On ne parcourt pas tout l'arbre : on suit un unique chemin depuis la racine.</p>
+
+  <nav class="toc" aria-label="Sommaire du chapitre">
+    <strong>Dans ce chapitre</strong>
+    <ol>
+      <li><a href="#principe">Principe de la recherche</a></li>
+      <li><a href="#code">Code : version récursive et itérative</a></li>
+      <li><a href="#correction">Correction et complexité</a></li>
+      <li><a href="#minmax">Minimum et maximum</a></li>
+      <li><a href="#successeur">Successeur et prédécesseur</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="principe">1. Principe de la recherche</h2>
+  <p>Pour savoir si une clé <span class="math">x</span> appartient à l'ABR <span class="math">a</span> :</p>
+  <ol>
+    <li>si <span class="math">a</span> est vide, <span class="math">x</span> n'est pas présente : <strong>échec</strong> ;</li>
+    <li>si <span class="math">x</span> est égale à la clé de la racine : <strong>trouvé</strong> ;</li>
+    <li>si <span class="math">x</span> est plus petite : elle ne peut être que dans le sous-arbre <strong>gauche</strong>, on y continue ;</li>
+    <li>si <span class="math">x</span> est plus grande : elle ne peut être que dans le sous-arbre <strong>droit</strong>, on y continue.</li>
+  </ol>
+  <p>À chaque comparaison, on élimine la racine et <strong>tout un sous-arbre</strong> : c'est l'analogue de la dichotomie.</p>
+
+  <div class="figure-row">
+    <figure class="figure">
+      <div class="tree" data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-path="8,3,6" data-found="7" data-dx="42"></div>
+      <figcaption><strong>Recherche de 7</strong> : 7 &lt; 8 → gauche ; 7 &gt; 3 → droite ;<br>7 &gt; 6 → droite ; 7 = 7 → trouvé (4 comparaisons).</figcaption>
+    </figure>
+    <figure class="figure">
+      <div class="tree" data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-path="8,10,14,13" data-nil="true" data-dx="42"></div>
+      <figcaption><strong>Recherche de 11</strong> : 11 &gt; 8 → droite ; 11 &gt; 10 → droite ;<br>11 &lt; 14 → gauche ; 11 &lt; 13 → gauche : arbre vide → absent.</figcaption>
+    </figure>
+  </div>
+  <div class="legend">
+    <span class="l-path">nœuds comparés</span>
+    <span class="l-found">clé trouvée</span>
+  </div>
+  <p>Dans la figure de droite, les petits carrés représentent les sous-arbres vides. Une recherche infructueuse se termine
+    toujours sur l'un d'eux. Retenez-le : c'est précisément là que l'on insérera 11 au chapitre suivant.</p>
+
+  <h2 id="code">2. Code : version récursive et itérative</h2>
+  <p>La version récursive suit directement la définition. La fonction renvoie le nœud contenant la clé
+    (utile si le nœud porte aussi une valeur associée), ou l'arbre vide.</p>
+  <div class="code-tabs">
+<pre data-lang="python"><code>
+def rechercher(a, x):
+    """Renvoie le nœud de clé x dans l'ABR a, ou None s'il n'existe pas."""
+    if a is None or a.cle == x:      # arbre vide ou clé trouvée
+        return a
+    if x &lt; a.cle:
+        return rechercher(a.gauche, x)   # x ne peut être qu'à gauche
+    else:
+        return rechercher(a.droit, x)    # x ne peut être qu'à droite
+</code></pre>
+<pre data-lang="c"><code>
+/* Renvoie un pointeur vers le nœud de clé x, ou NULL s'il n'existe pas. */
+Arbre rechercher(Arbre a, int x) {
+    if (a == NULL || a-&gt;cle == x)     /* arbre vide ou clé trouvée */
+        return a;
+    if (x &lt; a-&gt;cle)
+        return rechercher(a-&gt;gauche, x);  /* x ne peut être qu'à gauche */
+    else
+        return rechercher(a-&gt;droit, x);   /* x ne peut être qu'à droite */
+}
+</code></pre>
+  </div>
+  <p>La récursion est <strong>terminale</strong> (l'appel récursif est la dernière opération) : on la transforme facilement
+    en boucle. La version itérative n'utilise qu'un espace mémoire constant, au lieu d'une pile d'appels de hauteur <span class="math">h</span>.</p>
+  <div class="code-tabs">
+<pre data-lang="python"><code>
+def rechercher_iter(a, x):
+    """Version itérative : on descend dans l'arbre avec une variable."""
+    while a is not None and a.cle != x:
+        if x &lt; a.cle:
+            a = a.gauche
+        else:
+            a = a.droit
+    return a        # None si on est tombé sur un sous-arbre vide
+</code></pre>
+<pre data-lang="c"><code>
+Arbre rechercher_iter(Arbre a, int x) {
+    while (a != NULL &amp;&amp; a-&gt;cle != x) {
+        if (x &lt; a-&gt;cle)
+            a = a-&gt;gauche;
+        else
+            a = a-&gt;droit;
+    }
+    return a;       /* NULL si on est tombé sur un sous-arbre vide */
+}
+</code></pre>
+  </div>
+
+  <h2 id="correction">3. Correction et complexité</h2>
+  <div class="callout thm">
+    <span class="callout-title">Invariant de boucle</span>
+    <p>« Si <span class="math">x</span> est présente dans l'arbre initial, alors elle est présente dans le sous-arbre courant <span class="math">a</span>. »</p>
+    <ul>
+      <li><em>Initialisation</em> : au départ, <span class="math">a</span> est l'arbre entier.</li>
+      <li><em>Conservation</em> : si <span class="math">x &lt; a.cle</span>, la propriété d'ABR garantit que <span class="math">x</span> n'est ni à la racine
+        ni dans le sous-arbre droit ; si elle est dans <span class="math">a</span>, elle est donc dans <span class="math">a.gauche</span>. Symétrique pour l'autre cas.</li>
+      <li><em>Terminaison</em> : la profondeur du nœud courant augmente de 1 à chaque tour, et elle est bornée par la hauteur.
+        En sortie, soit <span class="math">a.cle = x</span> (trouvé), soit <span class="math">a</span> est vide et l'invariant prouve que <span class="math">x</span> était absente.</li>
+    </ul>
+  </div>
+  <div class="callout tip">
+    <span class="callout-title">Complexité</span>
+    <p>On effectue au plus une comparaison par niveau, sur un seul chemin depuis la racine.
+      La recherche coûte donc <span class="math">O(h)</span>, où <span class="math">h</span> est la hauteur de l'arbre —
+      et non <span class="math">O(n)</span>. Toute la question sera de savoir si <span class="math">h</span> est petit devant <span class="math">n</span>
+      (<a href="complexite.html">chapitre 6</a>).</p>
+  </div>
+
+  <h2 id="minmax">4. Minimum et maximum</h2>
+  <p>Toute clé plus petite que la racine est à gauche. Le minimum s'obtient donc en descendant <strong>toujours à gauche</strong>,
+    jusqu'à un nœud sans fils gauche. Symétriquement, le maximum est le nœud le plus à droite.</p>
+  <div class="figure-row">
+    <figure class="figure">
+      <div class="tree" data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-path="8,3" data-found="1" data-dx="40"></div>
+      <figcaption>Minimum : 8 → 3 → 1</figcaption>
+    </figure>
+    <figure class="figure">
+      <div class="tree" data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-path="8,10" data-found="14" data-dx="40"></div>
+      <figcaption>Maximum : 8 → 10 → 14 (14 a un fils gauche, mais pas de fils droit)</figcaption>
+    </figure>
+  </div>
+  <div class="code-tabs">
+<pre data-lang="python"><code>
+def minimum(a):
+    """Nœud de clé minimale d'un ABR NON VIDE."""
+    while a.gauche is not None:
+        a = a.gauche
+    return a
+
+def maximum(a):
+    """Nœud de clé maximale d'un ABR NON VIDE."""
+    while a.droit is not None:
+        a = a.droit
+    return a
+</code></pre>
+<pre data-lang="c"><code>
+/* Précondition : a != NULL */
+Arbre minimum(Arbre a) {
+    while (a-&gt;gauche != NULL)
+        a = a-&gt;gauche;
+    return a;
+}
+
+/* Précondition : a != NULL */
+Arbre maximum(Arbre a) {
+    while (a-&gt;droit != NULL)
+        a = a-&gt;droit;
+    return a;
+}
+</code></pre>
+  </div>
+  <p>Complexité : <span class="math">O(h)</span>. Ces fonctions seront réutilisées pour la suppression.</p>
+
+  <h2 id="successeur">5. Successeur et prédécesseur</h2>
+  <p>Le <strong>successeur</strong> d'une clé <span class="math">x</span> est la plus petite clé de l'arbre strictement supérieure à <span class="math">x</span>,
+    c'est-à-dire la clé qui suit <span class="math">x</span> dans le parcours infixe. Il y a deux situations :</p>
+  <div class="figure-row">
+    <figure class="figure">
+      <div class="tree" data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-hl="3" data-path="6" data-succ="4" data-dx="40"></div>
+      <figcaption><strong>Cas 1</strong> : 3 a un sous-arbre droit.<br>Successeur = minimum de ce sous-arbre = 4.</figcaption>
+    </figure>
+    <figure class="figure">
+      <div class="tree" data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-hl="7" data-succ="8" data-dx="40"></div>
+      <figcaption><strong>Cas 2</strong> : 7 n'a pas de sous-arbre droit.<br>Successeur = premier ancêtre dont on est dans le sous-arbre <em>gauche</em> = 8.</figcaption>
+    </figure>
+  </div>
+  <p>Dans le cas 2, on remonte de 7 à 6 (on venait de la droite), puis à 3 (de la droite), puis à 8 : on arrive enfin
+    <em>par la gauche</em>, donc 8 est le successeur. Si un tel ancêtre n'existe pas, <span class="math">x</span> est le maximum et n'a pas de successeur.</p>
+  <p>Sans pointeur vers le père, on peut calculer le successeur en descendant depuis la racine, comme pour une recherche :
+    chaque fois que l'on part à gauche, le nœud courant est un <em>candidat</em> (il est plus grand que <span class="math">x</span>), et le dernier
+    candidat rencontré est le bon. Cette version a l'avantage de fonctionner même si <span class="math">x</span> n'est pas dans l'arbre.</p>
+  <div class="code-tabs">
+<pre data-lang="python"><code>
+def successeur(a, x):
+    """Plus petite clé de l'ABR a strictement supérieure à x, ou None.
+    x n'a pas besoin d'être présente dans l'arbre."""
+    candidat = None
+    while a is not None:
+        if x &lt; a.cle:
+            candidat = a.cle   # a.cle &gt; x : candidat, mais il y a peut-être mieux à gauche
+            a = a.gauche
+        else:
+            a = a.droit        # a.cle &lt;= x : le successeur est forcément à droite
+    return candidat
+</code></pre>
+<pre data-lang="c"><code>
+/* Renvoie le nœud contenant la plus petite clé &gt; x, ou NULL.
+   x n'a pas besoin d'être présente dans l'arbre. */
+Arbre successeur(Arbre a, int x) {
+    Arbre candidat = NULL;
+    while (a != NULL) {
+        if (x &lt; a-&gt;cle) {
+            candidat = a;      /* plus grand que x : on le retient */
+            a = a-&gt;gauche;     /* et on cherche plus petit à gauche */
+        } else {
+            a = a-&gt;droit;      /* trop petit (ou égal) : à droite */
+        }
+    }
+    return candidat;
+}
+</code></pre>
+  </div>
+  <p>Le <strong>prédécesseur</strong> s'obtient de manière symétrique (échanger gauche et droite, et inverser les comparaisons).
+    Complexité : <span class="math">O(h)</span>.</p>
+
+  <h2>Testez-vous</h2>
+  <div class="qcm">
+    <p class="q">Dans l'arbre de ce chapitre, combien de comparaisons de clés faut-il pour constater que 5 est absente ?</p>
+    <div class="choices">
+      <button>3</button>
+      <button data-ok>4</button>
+      <button>9</button>
+    </div>
+    <p class="fb">5 &lt; 8 → gauche ; 5 &gt; 3 → droite ; 5 &lt; 6 → gauche ; 5 &gt; 4 → droite : sous-arbre vide. On a comparé 5 à 8, 3, 6 et 4.</p>
+  </div>
+  <div class="qcm">
+    <p class="q">Quel est le successeur de 14 dans l'arbre de ce chapitre ?</p>
+    <div class="choices">
+      <button>13</button>
+      <button>8</button>
+      <button data-ok>Il n'y en a pas.</button>
+    </div>
+    <p class="fb">14 est la clé maximale : aucune clé n'est plus grande. On peut le voir avec le cas 2 : en remontant, on arrive toujours par la droite (14 → 10 → 8) jusqu'à la racine.</p>
+  </div>
+  <div class="qcm">
+    <p class="q">Le nœud contenant le minimum d'un ABR non vide…</p>
+    <div class="choices">
+      <button>…est toujours une feuille.</button>
+      <button data-ok>…n'a jamais de fils gauche.</button>
+      <button>…n'a jamais de fils droit.</button>
+    </div>
+    <p class="fb">S'il avait un fils gauche, celui-ci contiendrait une clé plus petite. En revanche il peut avoir un fils droit : c'est important pour la suppression (chapitre 5).</p>
+  </div>
+
+  <nav class="pager" aria-label="Pagination">
+    <a class="prev" href="definition.html"><small>← Précédent</small>2. Définition et propriétés</a>
+    <a class="next" href="insertion.html"><small>Suivant →</small>4. Insertion</a>
+  </nav>
+</main>
+
+<footer class="site-footer">Cours d'algorithmique — L2 informatique · Arbres binaires de recherche</footer>
+<script src="js/arbre.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

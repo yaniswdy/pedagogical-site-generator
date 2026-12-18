@@ -1,0 +1,3 @@
+Forme f = new Rectangle(2, 3);
+Cercle c = (Cercle) f;   // compile, mais lève ClassCastException à l'exécution :
+                         // class Rectangle cannot be cast to class Cercle

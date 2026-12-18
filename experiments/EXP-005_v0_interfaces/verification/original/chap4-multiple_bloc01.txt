@@ -1,0 +1,8 @@
+public interface Volant {
+    void voler();
+    int altitudeMax();          // en mètres
+}
+
+public interface Nageur {
+    void nager();
+}

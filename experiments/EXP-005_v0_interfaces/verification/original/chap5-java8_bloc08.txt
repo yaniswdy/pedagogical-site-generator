@@ -1,0 +1,4 @@
+@FunctionalInterface              // facultatif, mais le compilateur vérifie la règle
+public interface Critere {
+    boolean accepte(Forme f);     // une seule méthode abstraite
+}

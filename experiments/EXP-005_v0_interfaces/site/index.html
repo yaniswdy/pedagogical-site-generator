@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Les interfaces en programmation orientée objet — Cours L2</title>
+  <meta name="description" content="Cours progressif sur les interfaces en Java pour les étudiants de L2 informatique : explications, schémas, code commenté et exercices corrigés.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="progress"></div>
+<header class="site-header">
+  <div class="inner">
+    <a class="logo" href="index.html"><span>interface</span> — cours L2</a>
+    <nav class="site-nav">
+      <a href="index.html" class="active">Accueil</a>
+      <a href="chap1-contrat.html">1. Contrat</a>
+      <a href="chap2-syntaxe.html">2. Syntaxe</a>
+      <a href="chap3-polymorphisme.html">3. Polymorphisme</a>
+      <a href="chap4-multiple.html">4. Multiple</a>
+      <a href="chap5-java8.html">5. default &amp; lambdas</a>
+      <a href="chap6-api.html">6. API Java</a>
+      <a href="chap7-conception.html">7. Conception</a>
+      <a href="exercices.html">Exercices</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <span class="chapter-label">Programmation orientée objet · Licence 2</span>
+    <h1>Les interfaces</h1>
+    <p class="lead">
+      Une interface décrit <strong>ce qu'un objet sait faire</strong>, sans dire <strong>comment</strong> il le fait.
+      C'est l'un des outils les plus puissants de la programmation orientée objet : il permet d'écrire du code
+      générique, de découpler les composants d'un programme et de le faire évoluer sans tout réécrire.
+    </p>
+  </section>
+
+  <figure>
+    <svg viewBox="0 0 640 230" role="img" aria-labelledby="fig0-title">
+      <title id="fig0-title">Une interface Volant implémentée par trois classes : Oiseau, Avion et Drone</title>
+      <defs>
+        <marker id="tri0" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto">
+          <path d="M1,1 L11,6 L1,11 Z" fill="#fff" stroke="#2f5fd0" stroke-width="1.5"/>
+        </marker>
+      </defs>
+      <!-- Interface -->
+      <rect class="uml-iface" x="230" y="10" width="180" height="78" rx="4"/>
+      <text class="uml-stereo" x="320" y="28" text-anchor="middle">«interface»</text>
+      <text class="uml-title" x="320" y="45" text-anchor="middle">Volant</text>
+      <line x1="230" y1="53" x2="410" y2="53" stroke="#2f5fd0"/>
+      <text class="uml-mono" x="242" y="74">+ voler() : void</text>
+      <!-- Classes -->
+      <rect class="uml-box" x="20" y="150" width="160" height="60" rx="4"/>
+      <text class="uml-title" x="100" y="172" text-anchor="middle">Oiseau</text>
+      <line x1="20" y1="180" x2="180" y2="180" stroke="#1f2430"/>
+      <text class="uml-mono" x="30" y="200">+ voler() : void</text>
+
+      <rect class="uml-box" x="240" y="150" width="160" height="60" rx="4"/>
+      <text class="uml-title" x="320" y="172" text-anchor="middle">Avion</text>
+      <line x1="240" y1="180" x2="400" y2="180" stroke="#1f2430"/>
+      <text class="uml-mono" x="250" y="200">+ voler() : void</text>
+
+      <rect class="uml-box" x="460" y="150" width="160" height="60" rx="4"/>
+      <text class="uml-title" x="540" y="172" text-anchor="middle">Drone</text>
+      <line x1="460" y1="180" x2="620" y2="180" stroke="#1f2430"/>
+      <text class="uml-mono" x="470" y="200">+ voler() : void</text>
+      <!-- Flèches de réalisation -->
+      <path class="uml-dashed" d="M100,150 L100,120 L320,120 L320,90" marker-end="url(#tri0)"/>
+      <path class="uml-dashed" d="M320,150 L320,120"/>
+      <path class="uml-dashed" d="M540,150 L540,120 L320,120"/>
+    </svg>
+    <figcaption>Trois classes sans aucun lien de parenté — un oiseau, un avion, un drone — partagent pourtant une même capacité : <code>voler()</code>. L'interface <code>Volant</code> exprime cette capacité commune.</figcaption>
+  </figure>
+
+  <h2 id="parcours">Parcours du cours</h2>
+  <p>Les chapitres sont conçus pour être lus dans l'ordre. Chacun se termine par un court quiz d'auto-évaluation ; les exercices corrigés sont regroupés sur une page dédiée.</p>
+
+  <div class="cards">
+    <a class="card" href="chap1-contrat.html">
+      <span class="num">Chapitre 1</span>
+      <h3>Pourquoi des interfaces ?</h3>
+      <p>Le problème du couplage, la notion de contrat, l'analogie de la prise électrique.</p>
+    </a>
+    <a class="card" href="chap2-syntaxe.html">
+      <span class="num">Chapitre 2</span>
+      <h3>Déclarer et implémenter</h3>
+      <p>Syntaxe <code>interface</code> / <code>implements</code>, règles, erreurs de compilation fréquentes.</p>
+    </a>
+    <a class="card" href="chap3-polymorphisme.html">
+      <span class="num">Chapitre 3</span>
+      <h3>L'interface comme type</h3>
+      <p>Type statique et type dynamique, liaison dynamique, <code>instanceof</code> et transtypage.</p>
+    </a>
+    <a class="card" href="chap4-multiple.html">
+      <span class="num">Chapitre 4</span>
+      <h3>Implémentation multiple</h3>
+      <p>Plusieurs interfaces, héritage entre interfaces, interface ou classe abstraite ?</p>
+    </a>
+    <a class="card" href="chap5-java8.html">
+      <span class="num">Chapitre 5</span>
+      <h3>Méthodes <code>default</code> et lambdas</h3>
+      <p>Les nouveautés depuis Java 8 : <code>default</code>, <code>static</code>, interfaces fonctionnelles.</p>
+    </a>
+    <a class="card" href="chap6-api.html">
+      <span class="num">Chapitre 6</span>
+      <h3>Les interfaces de l'API Java</h3>
+      <p><code>Comparable</code>, <code>Comparator</code>, <code>Iterable</code>, <code>List</code>… les interfaces que vous utilisez déjà.</p>
+    </a>
+    <a class="card" href="chap7-conception.html">
+      <span class="num">Chapitre 7</span>
+      <h3>Concevoir avec des interfaces</h3>
+      <p>Programmer vers une interface, patron Stratégie, inversion des dépendances, tests.</p>
+    </a>
+    <a class="card exo" href="exercices.html">
+      <span class="num">Pratique</span>
+      <h3>Exercices corrigés</h3>
+      <p>12 exercices de difficulté croissante, avec indices et corrections commentées.</p>
+    </a>
+  </div>
+
+  <h2 id="prerequis">Prérequis</h2>
+  <p>Ce cours suppose que vous maîtrisez déjà :</p>
+  <ul>
+    <li>les bases de Java : types, variables, boucles, méthodes, tableaux ;</li>
+    <li>la notion de <strong>classe</strong> et d'<strong>objet</strong> (attributs, constructeurs, méthodes, <code>this</code>) ;</li>
+    <li>l'<strong>encapsulation</strong> (<code>private</code>, <code>public</code>, accesseurs) ;</li>
+    <li>l'<strong>héritage</strong> simple (<code>extends</code>, <code>super</code>, redéfinition avec <code>@Override</code>) ;</li>
+    <li>idéalement, les classes et méthodes <strong>abstraites</strong> (rappelées au chapitre 4).</li>
+  </ul>
+
+  <h2 id="objectifs">Objectifs d'apprentissage</h2>
+  <p>À la fin de ce cours, vous serez capable de :</p>
+  <ol>
+    <li>expliquer ce qu'est une interface et à quel problème elle répond ;</li>
+    <li>déclarer une interface et l'implémenter dans une ou plusieurs classes ;</li>
+    <li>utiliser une interface comme type de variable, de paramètre ou de retour, et prédire quelle méthode est exécutée ;</li>
+    <li>choisir entre interface, classe abstraite et classe concrète ;</li>
+    <li>utiliser les méthodes <code>default</code>/<code>static</code> et les expressions lambda ;</li>
+    <li>exploiter les interfaces de la bibliothèque standard (<code>Comparable</code>, <code>Comparator</code>, <code>Iterable</code>, collections) ;</li>
+    <li>concevoir un petit programme découplé grâce aux interfaces.</li>
+  </ol>
+
+  <h2 id="conventions">Conventions de ce site</h2>
+  <div class="box def"><span class="box-title">Définition</span>Les définitions à retenir sont encadrées en bleu.</div>
+  <div class="box analogy"><span class="box-title">Analogie</span>Les analogies avec la vie courante sont encadrées en violet.</div>
+  <div class="box tip"><span class="box-title">Bonne pratique</span>Les conseils et bonnes pratiques sont encadrés en vert.</div>
+  <div class="box warn"><span class="box-title">Attention</span>Les pièges classiques sont encadrés en orange.</div>
+  <div class="box err"><span class="box-title">Erreur de compilation</span>Les erreurs que le compilateur vous signalera sont encadrées en rouge.</div>
+  <p>Les exemples sont écrits en <strong>Java 17</strong> (ou plus récent). Un bloc de code bordé de rouge montre une <em>mauvaise</em> pratique ou un code incorrect ; un bloc bordé de vert montre la version recommandée. Survolez un bloc pour faire apparaître le bouton <kbd>Copier</kbd>.</p>
+
+  <div class="pager">
+    <span></span>
+    <a class="next" href="chap1-contrat.html"><small>Commencer</small>1. Pourquoi des interfaces ? →</a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  Cours « Les interfaces » — Licence 2 Informatique · Programmation orientée objet en Java
+</footer>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+Etudiant[] promo = {
+    new Etudiant("Moreau", 14.5),
+    new Etudiant("Bernard", 11.0),
+    new Etudiant("Petit", 16.25)
+};
+Arrays.sort(promo);                         // utilise compareTo
+System.out.println(Arrays.toString(promo));
+// [Bernard (11.0), Moreau (14.5), Petit (16.25)]
