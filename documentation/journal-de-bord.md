@@ -221,3 +221,26 @@ Une entrée par séance : ce qui a été fait, appris, décidé, et ce qui reste
 
 **Limites laissées aux étapes suivantes**
 - Étape 3 : carte figée à 1440 × 810 et mise en page de 8 niveaux. Étape 4 : liens simulés, aucune sauvegarde. Étape 6 : vue de la pile propre à une notion.
+
+## 19/12/2026 — Phase 3 : carte modulaire (étape 3)
+
+**Fait**
+- Une mise en page par nombre de niveaux, de 3 à 10, composée avec les îles, monuments et ponts existants. Le chemin part toujours de la grande île et finit au sanctuaire. Aucune image nouvelle.
+- Carte adaptée à la fenêtre : agrandissement toujours entier (×2, ×3, puis ×4 en 1920 × 1080). Si la fenêtre est plus petite que la carte, celle-ci défile sous les panneaux et amène le niveau choisi dans la zone libre. Sur les petites fenêtres, le résumé se replie derrière « Détails ».
+- Clavier : le focus n'est plus perdu quand on change de niveau depuis l'aperçu.
+
+**Vérifié** ([résultats et captures](../tests/socle/resultats/carte.md))
+- `tests/socle/tester_carte.mjs` : 11 tailles d'écran, de 320 × 568 à 1920 × 1080, pour chaque nombre de niveaux et avec des textes longs ; clavier ; animations actives et réduites. Aucun échec sur la version finale.
+- `tests/socle/comparer.py` : la carte de 8 niveaux reste identique au pixel près au prototype.
+
+**Corrigé grâce aux tests**
+- Ponts longs dessinés en pointillés (3 et 4 niveaux) ; niveau masqué par un aperçu très long à 768 px ; badge couvert par un titre de cours très long (repéré à l'œil, test durci ensuite).
+
+**Décision technique**
+- L'aperçu ne change plus de côté : les mises en page gardent son coin libre.
+
+**Non vérifié**
+- Firefox, Chrome, appareil tactile réel, lecteur d'écran.
+
+**Reste pour l'étape 4**
+- Terminer le défi final, ouvrir de vraies pages, sauvegarder, révision libre, liste des chapitres sans JavaScript.

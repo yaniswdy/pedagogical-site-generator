@@ -7,13 +7,14 @@
   --_display: "Jacquard 24", "Pixelify Sans", serif; --_body: "EB Garamond", Georgia, serif; --_meta: "Pixelify Sans", ui-monospace, monospace;
 }
 .ar-home {
-  position: relative; width: 1440px; height: 810px; overflow: hidden; background: var(--_deep); color: var(--_ink);
+  position: relative; width: 100%; height: 810px; margin: 0 auto; overflow: hidden; background: var(--_deep); color: var(--_ink);
   font-family: var(--_body); outline: none; -webkit-font-smoothing: antialiased; isolation: isolate;
 }
 .ar-home *, .ar-home *::before, .ar-home *::after { box-sizing: border-box; }
 .ar-home p, .ar-home h1, .ar-home h2, .ar-home ul, .ar-home ol { margin: 0; padding: 0; }
 .ar-home:focus-visible { box-shadow: inset 0 0 0 3px var(--_current); }
-.ar-scroller { position: absolute; inset: 0; overflow: hidden; }
+.ar-scroller { position: absolute; inset: 0; overflow: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; outline: none; }
+.ar-scroller::-webkit-scrollbar { display: none; }
 .ar-stage { position: relative; will-change: transform; }
 .ar-map { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
 .ar-home kbd { font: inherit; font-size: 11px; padding: 1px 5px; margin: 0 2px; border: 1px solid color-mix(in srgb, var(--_ink) 60%, transparent); }
@@ -44,7 +45,8 @@
 
 /* preview panel: anchored to the bottom so the upper right stays clear for the final level */
 .ar-panel { right: 24px; bottom: 24px; width: 392px; padding: 24px 26px 24px; display: flex; flex-direction: column; gap: 12px; }
-.ar-panel--left { right: auto; left: 24px; }
+.ar-panel { max-height: calc(100% - 280px); }
+.ar-panel.is-long .ar-more, .ar-compact .ar-more { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--_line) var(--_surface-2); }
 .ar-lvl { color: var(--_ink); }
 .ar-dur { margin-left: auto; letter-spacing: .06em; }
 .ar-chapter { font-family: var(--_display); font-weight: 400; font-size: 42px; line-height: .92; color: var(--_accent); margin: 2px 0 2px !important; text-wrap: balance; }
@@ -84,7 +86,7 @@
 .ar-key--done { background: var(--_done); } .ar-key--current { background: var(--_current); }
 .ar-key--available { background: var(--_available); } .ar-key--locked { background: var(--_locked); box-shadow: inset 0 0 0 2px #14100c, 0 0 0 1px #5d6a6c; }
 
-.ar-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ar-sr { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .ar-sr button:focus { outline: none; }
 
 /* ---------------------------------------------------------------- entering a chapter: zoom on the level, fade to its title card */
@@ -120,21 +122,32 @@
 }
 
 /* ---------------------------------------------------------------- mobile: panoramic map + bottom sheet */
-.ar-home.ar-mobile { width: 100%; height: 100%; min-height: 640px; }
 .ar-mobile .ar-cartouche { left: 0; right: 0; top: 0; width: auto; padding: 16px 18px 14px; box-shadow: inset 0 -2px 0 var(--_line), inset 0 -5px 0 var(--_surface), inset 0 -6px 0 color-mix(in srgb, var(--_line) 50%, transparent); z-index: 2; }
 .ar-mobile .ar-cartouche::before { top: auto; bottom: -7px; }
 .ar-mobile .ar-title { font-size: 40px; margin: 4px 0 10px !important; }
 .ar-mobile .ar-segs { height: 8px; }
 .ar-mobile .ar-progress-text { font-size: 12px; margin-top: 8px !important; }
-.ar-mobile .ar-scroller { top: 132px; bottom: auto; height: 540px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
-.ar-mobile .ar-scroller::-webkit-scrollbar { display: none; }
+.ar-mobile .ar-scroller { top: 132px; }
 .ar-mobile .ar-legend { display: none; }
-.ar-mobile .ar-panel { left: 0; right: 0; bottom: 0; width: auto; padding: 20px 18px 18px; gap: 10px; max-height: 72%; overflow-y: auto; box-shadow: inset 0 2px 0 var(--_line), inset 0 5px 0 var(--_surface), inset 0 6px 0 color-mix(in srgb, var(--_line) 50%, transparent), 0 -10px 0 0 rgba(4,12,16,.35); }
+.ar-mobile .ar-panel { left: 0; right: 0; bottom: 0; width: auto; padding: 20px 18px 18px; gap: 10px; max-height: 72%; overflow: hidden; box-shadow: inset 0 2px 0 var(--_line), inset 0 5px 0 var(--_surface), inset 0 6px 0 color-mix(in srgb, var(--_line) 50%, transparent), 0 -10px 0 0 rgba(4,12,16,.35); }
 .ar-mobile .ar-chapter { font-size: 34px; }
-.ar-mobile .ar-more { display: none; }
-.ar-mobile .ar-panel.is-open .ar-more { display: flex; }
 .ar-mobile .ar-text { font-size: 17px; }
 .ar-mobile .ar-points { font-size: 16px; }
 .ar-mobile .ar-btn { padding: 13px 12px 12px; }
 .ar-mobile .ar-enter-title { font-size: 52px; }
 
+/* ---------------------------------------------------------------- small windows: the details fold away, so the panels leave the levels free */
+.ar-compact .ar-more { display: none; }
+.ar-compact .ar-panel.is-open .ar-more { display: flex; }
+.ar-compact:not(.ar-mobile) .ar-panel { max-height: calc(100% - 48px); }
+.ar-low .ar-cartouche { left: 12px; top: 14px; width: 270px; padding: 12px 16px 10px; }
+.ar-low .ar-title { font-size: 30px; margin: 0 0 8px !important; }
+.ar-home .ar-title--long { font-size: 38px; }
+.ar-mobile .ar-title--long { font-size: 28px; }
+.ar-low .ar-title--long { font-size: 22px; }
+.ar-low .ar-panel { right: 12px; bottom: 12px; width: 300px; padding: 14px 16px; gap: 8px; }
+.ar-low .ar-chapter { font-size: 28px; }
+.ar-low .ar-btn { padding: 10px 12px 9px; }
+.ar-low .ar-cartouche .ar-kicker, .ar-low .ar-legend { display: none; }
+@media (max-width: 1140px) { .ar-hint { display: none !important; } }
+@media (max-width: 860px) { .ar-legend { display: none; } }

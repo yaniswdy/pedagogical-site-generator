@@ -8,8 +8,43 @@
   var ATLAS = {"atlas":[512,532],"sprites":{"isle-landing-shallows":[0,0,480,94,0,0],"isle-landing":[0,95,480,94,0,0],"isle-landing-top":[0,190,480,94,0,0],"isle-citadel-shallows":[0,285,99,91,0,0],"isle-citadel":[100,285,99,91,0,0],"isle-citadel-top":[200,285,99,91,0,0],"isle-temple-shallows":[300,285,83,69,0,0],"isle-temple":[384,285,83,69,0,0],"isle-temple-top":[0,377,83,69,0,0],"isle-observatory-shallows":[84,377,92,67,0,0],"isle-observatory":[177,377,92,67,0,0],"isle-observatory-top":[270,377,92,67,0,0],"isle-archive-shallows":[363,377,73,58,0,0],"isle-archive":[437,377,73,58,0,0],"isle-archive-top":[0,447,73,58,0,0],"isle-gate-shallows":[74,447,60,51,0,0],"isle-gate":[135,447,60,51,0,0],"isle-gate-top":[196,447,60,51,0,0],"isle-shrine-shallows":[257,447,53,47,0,0],"isle-shrine":[311,447,53,47,0,0],"isle-shrine-top":[365,447,53,47,0,0],"sanctum":[419,447,34,34,3,30],"archive-ruins":[454,447,44,30,14,20],"temple":[0,506,26,26,2,22],"observatory":[27,506,32,22,15,14],"tree-r3":[60,506,20,20,8,17],"tree-r4":[81,506,20,20,8,17],"tree-r5":[102,506,20,20,8,17],"tree-r4b":[123,506,20,20,8,17],"cyp-9":[144,506,20,20,8,17],"cyp-11":[165,506,20,20,8,17],"pillar-2":[186,506,12,20,4,17],"pillar-3":[199,506,12,20,4,17],"pillar-4":[212,506,12,20,4,17],"gate":[225,506,22,20,4,17],"column":[248,506,8,18,2,15],"column-broken":[257,506,8,14,2,11],"boat":[266,506,18,14,2,12]},"islands":[{"type":"landing","x":0,"y":176,"w":480,"h":94,"trees":[[6,15,1],[15,17,5],[85,24,4],[105,27,3],[3,31,4],[13,32,1],[15,33,0],[104,37,2],[56,38,2],[46,39,0],[25,41,5],[27,42,3],[35,44,4],[26,45,2],[47,46,4],[88,46,3],[96,46,2],[95,47,0],[16,52,1],[67,53,3],[68,57,1],[81,58,1],[48,60,2],[58,61,2],[68,62,1],[35,63,5],[55,63,2],[70,63,1],[40,66,4],[34,68,0],[69,68,2],[73,69,3],[70,71,1],[76,74,4],[53,76,0],[83,76,0],[62,80,5]],"falls":[]},{"type":"archive","x":42,"y":129,"w":73,"h":58,"trees":[[53,11,2],[55,11,1],[57,12,0],[52,13,5],[40,14,0],[59,14,5],[48,15,2],[57,15,0],[39,16,4],[48,16,0],[59,16,3],[37,17,4],[28,18,2],[38,18,3],[44,18,5],[52,18,4],[33,19,1],[41,19,2],[53,19,3],[59,19,5],[60,19,5],[36,20,5],[43,20,2],[55,20,1],[61,20,0],[30,21,5],[38,21,3],[44,21,5],[50,21,4],[51,21,2],[52,21,3],[31,22,5],[36,22,5],[48,22,1],[55,22,1],[29,23,2],[34,23,4],[48,23,5],[51,23,1],[21,24,1],[23,24,1],[43,24,4],[45,24,2],[48,24,4],[22,25,1],[26,25,2],[35,25,0],[49,25,3],[18,26,0],[21,26,4],[43,26,5],[46,26,2],[50,26,3],[25,27,0],[36,27,5],[44,27,0],[16,28,0],[34,28,4],[50,28,0],[26,29,3],[32,29,5],[37,29,5],[43,29,2],[17,30,0],[29,30,2],[35,30,3],[42,30,1],[45,30,1],[46,30,0],[14,31,2],[25,31,4],[32,31,0],[39,31,1],[17,32,1],[24,32,5],[31,32,3],[36,32,0],[41,32,4],[47,32,1],[49,32,4],[14,33,1],[22,33,3],[26,33,3],[44,33,1],[45,33,5],[27,34,2],[33,34,4],[39,34,4],[46,34,1],[24,35,4],[25,35,3],[32,35,4],[33,35,2],[38,35,1],[18,36,3],[21,36,2],[24,36,4],[19,37,4],[28,37,0],[26,38,3],[22,39,2]],"falls":[]},{"type":"temple","x":108,"y":91,"w":83,"h":69,"trees":[[62,14,2],[63,16,3],[62,18,4],[58,19,0],[22,20,5],[39,20,2],[52,20,2],[58,20,2],[16,21,1],[19,21,5],[44,21,2],[56,21,2],[21,22,1],[27,22,1],[41,22,4],[59,22,0],[19,23,1],[36,23,0],[49,23,3],[62,23,1],[14,24,2],[29,24,0],[35,24,3],[49,24,0],[55,24,3],[62,24,0],[25,25,4],[31,25,4],[50,25,2],[15,26,3],[25,26,0],[14,27,4],[33,27,1],[34,27,5],[42,27,4],[53,27,5],[64,27,1],[66,27,2],[22,28,1],[28,28,3],[49,28,5],[61,28,3],[25,29,2],[26,29,1],[29,29,1],[33,29,1],[37,29,0],[13,30,2],[29,30,1],[45,30,4],[26,31,1],[32,31,5],[42,31,3],[26,32,2],[41,32,0],[59,32,3],[41,33,2],[41,33,3],[52,33,1],[25,34,4],[37,34,2],[30,35,5],[39,35,0],[43,35,3],[49,35,0],[53,35,2],[58,35,1],[28,36,3],[41,36,5],[54,36,5],[57,36,0],[46,37,4],[53,37,4],[56,37,5],[44,38,4],[41,39,0],[53,39,1],[36,41,5],[40,41,0],[54,41,0],[35,42,0],[46,42,4],[54,42,5],[37,43,1],[41,43,1],[50,43,4],[36,44,0],[41,44,4],[43,44,3],[47,44,0],[43,45,1],[46,45,4]],"falls":[]},{"type":"shrine","x":194,"y":143,"w":53,"h":47,"trees":[[19,11,4],[21,11,4],[18,12,4],[20,12,5],[26,12,5],[25,13,5],[15,14,3],[22,14,0],[17,15,4],[22,15,4],[23,15,2],[22,16,3],[26,16,3],[31,16,0],[15,17,4],[17,17,5],[21,17,5],[18,18,4],[28,18,5],[16,19,1],[18,19,1],[21,19,4],[29,19,1],[13,20,3],[18,20,3],[23,20,5],[26,20,0],[35,20,3],[37,20,1],[13,21,5],[15,21,0],[20,21,4],[23,21,2],[33,21,5],[38,21,3],[20,22,4],[22,22,0],[17,23,0],[18,23,1],[25,23,1],[29,23,1],[32,23,4],[36,23,5],[16,24,3],[31,24,2],[15,25,3],[21,25,4],[29,25,2],[30,25,3],[36,25,2],[18,26,5],[21,26,3],[26,26,5],[29,26,0],[30,26,0],[32,26,4],[20,27,4],[25,27,5],[30,27,4],[34,27,5],[30,28,0],[33,28,1],[39,28,1],[30,29,5],[38,29,5],[31,30,5]],"falls":[]},{"type":"observatory","x":232,"y":186,"w":92,"h":67,"trees":[[37,15,5],[44,15,3],[43,16,4],[33,17,5],[38,17,3],[38,18,3],[33,19,0],[36,19,4],[38,19,3],[31,20,2],[37,20,1],[44,20,0],[46,20,1],[29,21,1],[44,21,3],[53,21,3],[27,22,3],[42,22,4],[51,22,4],[26,23,2],[32,23,2],[39,23,0],[54,23,3],[35,24,2],[42,24,5],[52,24,5],[54,24,0],[37,25,5],[26,26,2],[39,26,3],[56,26,3],[27,27,4],[54,27,3],[52,28,1],[23,29,2],[29,29,0],[43,29,3],[24,30,4],[38,30,5],[51,30,4],[52,30,4],[66,30,3],[28,31,4],[37,31,2],[50,31,5],[51,31,4],[67,31,2],[34,32,2],[42,32,1],[60,32,5],[30,33,5],[42,33,1],[56,33,0],[69,33,1],[36,34,0],[43,34,0],[50,34,4],[54,34,4],[58,34,2],[66,34,5],[15,35,3],[50,35,2],[68,35,0],[71,35,0],[25,36,4],[39,36,1],[16,37,4],[32,37,4],[40,37,3],[51,37,4],[67,37,1],[24,38,3],[33,38,1],[46,38,0],[50,38,1],[58,38,3],[74,38,4],[24,39,0],[38,39,0],[45,39,1],[56,39,2],[71,39,2],[13,40,3],[40,40,3],[42,40,2],[55,40,4],[13,41,4],[21,41,4],[54,41,3],[63,41,0],[74,41,4],[20,42,2],[52,42,2],[63,42,5],[69,42,3],[59,43,3],[72,43,3],[26,44,5],[54,44,2],[62,44,1],[65,44,2],[74,44,0],[22,45,1],[74,45,3],[65,46,4],[67,46,2],[73,46,0],[57,47,1],[70,47,3],[58,49,3],[61,49,5],[63,49,4]],"falls":[]},{"type":"gate","x":285,"y":115,"w":60,"h":51,"trees":[[33,11,4],[37,11,0],[33,13,2],[41,13,2],[31,14,4],[33,14,0],[38,14,2],[30,15,5],[39,15,3],[43,15,2],[32,16,1],[40,16,0],[41,16,0],[45,16,3],[23,17,3],[35,17,4],[41,17,0],[43,17,3],[23,18,0],[29,18,1],[37,18,1],[15,19,4],[22,19,5],[31,19,3],[35,19,5],[36,19,5],[43,19,3],[23,20,1],[30,20,0],[31,20,2],[38,20,5],[18,21,2],[25,21,2],[33,21,3],[39,21,2],[43,21,2],[20,22,5],[23,22,4],[29,22,4],[34,22,4],[38,22,0],[16,23,3],[23,23,4],[29,23,1],[30,23,4],[33,23,2],[41,23,5],[15,24,0],[17,24,4],[23,24,3],[25,24,1],[33,24,2],[15,25,3],[18,25,4],[21,25,0],[28,25,5],[30,25,0],[15,26,3],[19,26,5],[24,26,4],[27,26,4],[33,26,2],[16,27,5],[25,27,2],[31,27,5],[34,27,4],[18,28,3],[24,28,4],[26,28,1],[31,28,5],[16,29,1],[21,29,4],[28,29,5],[19,30,0],[14,31,4],[17,31,5],[18,31,1],[31,31,1],[18,32,0],[21,32,3],[23,33,3],[30,33,3],[23,34,1]],"falls":[]},{"type":"citadel","x":330,"y":41,"w":99,"h":91,"trees":[[50,9,2],[44,10,4],[48,10,0],[50,11,2],[48,12,0],[56,12,5],[36,13,2],[58,14,3],[29,15,2],[58,15,5],[33,16,1],[50,16,2],[52,16,5],[49,17,0],[60,18,5],[26,19,0],[34,19,4],[45,20,2],[22,21,2],[29,21,4],[41,21,2],[44,21,4],[65,21,4],[58,22,2],[66,22,5],[27,23,5],[74,23,0],[39,24,0],[53,24,1],[25,25,0],[53,25,1],[64,25,0],[13,26,3],[42,26,2],[71,26,5],[27,27,1],[31,27,1],[37,27,3],[41,27,2],[76,27,4],[26,28,3],[43,28,5],[53,28,5],[72,28,2],[42,29,1],[33,30,5],[45,30,5],[75,30,0],[15,31,0],[28,31,5],[58,31,0],[75,31,1],[22,32,2],[45,32,2],[81,32,1],[40,33,5],[76,33,0],[38,34,1],[39,34,0],[50,34,0],[58,34,3],[21,35,2],[38,35,2],[69,35,3],[19,36,3],[22,36,5],[43,36,5],[46,36,4],[56,36,2],[73,36,1],[84,36,3],[27,37,2],[36,38,3],[51,38,4],[69,38,0],[83,38,1],[42,39,0],[77,39,0],[76,40,3],[46,41,0],[66,41,2],[70,42,4],[73,43,5]],"falls":[[22,40,34],[74,47,34]]}],"landmarks":[["boat",14,260],["column",31,214],["column-broken",57,210],["pillar-4",117,196],["pillar-3",89,194],["pillar-2",125,214],["archive-ruins",74,140],["temple",158,118],["pillar-3",227,164],["observatory",293,211],["gate",319,134],["sanctum",381,63]],"landmarkMeta":{"sanctum":{"beacon":[14,5]}}};
   var W = 480, H = 270, HORIZON = 36, PER = 36;
 
-  var DEFAULT_NODES = [[44, 226], [104, 204], [82, 152], [146, 128], [214, 160], [270, 212], [306, 140], [372, 58]];
-  var DEFAULT_START = [-12, 252];
+  /* where a level's seal sits on each island, and the landmarks that come with the island (offsets from the island's corner) */
+  var SITES = {
+    landing: { seal: [104, 28], props: [['boat', 14, 84], ['column', 31, 38], ['column-broken', 57, 34], ['pillar-4', 117, 20], ['pillar-3', 89, 18], ['pillar-2', 125, 38]] },
+    archive: { seal: [40, 23], props: [['archive-ruins', 32, 11]] },
+    temple: { seal: [38, 37], props: [['temple', 50, 27]] },
+    shrine: { seal: [20, 17], props: [['pillar-3', 33, 21]] },
+    observatory: { seal: [38, 26], props: [['observatory', 61, 25]] },
+    gate: { seal: [21, 25], props: [['gate', 34, 19]] },
+    citadel: { seal: [42, 17], props: [['sanctum', 51, 22]] }
+  };
+  /* one layout per number of levels: [island, level x, level y]. The first island always starts the path, the citadel
+     always ends it, and nothing sits under the title (top left) or the preview (bottom right). */
+  var START = [-12, 252], DEPART = ['landing', 104, 204], FIN = ['citadel', 372, 58];
+  var TRONC = [['archive', 82, 152], ['temple', 146, 128]], SUITE = [['shrine', 214, 160], ['observatory', 270, 212], ['gate', 306, 140]];
+  var LAYOUTS = {
+    3: [DEPART, ['observatory', 214, 150], ['citadel', 356, 58]],
+    4: [DEPART, ['temple', 160, 132], ['observatory', 262, 172], FIN],
+    5: [DEPART, TRONC[1], ['observatory', 226, 190], SUITE[2], FIN],
+    6: [DEPART].concat(TRONC, [['observatory', 232, 196], SUITE[2], FIN]),
+    7: [DEPART].concat(TRONC, SUITE, [FIN]),
+    8: [['landing', 44, 226], DEPART].concat(TRONC, SUITE, [FIN]),
+    9: [['landing', 44, 226], DEPART].concat(TRONC, [['archive', 232, 90]], SUITE, [FIN]),
+    10: [['landing', 44, 226], DEPART].concat(TRONC, [['archive', 230, 90], ['shrine', 290, 78]], SUITE, [FIN])
+  };
+  function layoutFor(n) {
+    var L = LAYOUTS[n];
+    if (!L) throw new Error('La carte accepte de 3 à 10 niveaux (reçu : ' + n + ').');
+    var out = { start: START, nodes: [], islands: [], landmarks: [] };
+    L.forEach(function (l, i) {
+      out.nodes.push([l[1], l[2]]);
+      if (l[0] === 'landing' && i) return; /* the large first island carries two levels */
+      var site = SITES[l[0]], x = l[0] === 'landing' ? 0 : l[1] - site.seal[0], y = l[0] === 'landing' ? 176 : l[2] - site.seal[1];
+      out.islands.push({ type: l[0], x: x, y: y, h: ATLAS.sprites['isle-' + l[0]][3] });
+      site.props.forEach(function (p) { out.landmarks.push([p[0], x + p[1], y + p[2]]); });
+    });
+    return out;
+  }
 
   var C = {
     ink: '#14100c', outline: '#1a1214',
@@ -196,7 +231,11 @@
     /* path: one catmull spline through start + levels */
     var path = catmull([layout.start].concat(layout.nodes), PER);
     var dist = new Float32Array(W * H).fill(99);
-    path.forEach(function (q) {
+    path.reduce(function (out, q, i) { /* long bridges: fill the gaps between samples, or the deck breaks into beads */
+      var o = path[i - 1], m = o ? Math.ceil(Math.hypot(q.x - o.x, q.y - o.y) / 4.5) : 1;
+      for (var j = 1; j < m; j++) out.push({ x: o.x + (q.x - o.x) * j / m, y: o.y + (q.y - o.y) * j / m });
+      out.push(q); return out;
+    }, []).forEach(function (q) {
       for (var y = Math.floor(q.y) - 5; y <= q.y + 5; y++) for (var x = Math.floor(q.x) - 5; x <= q.x + 5; x++) {
         if (x < 0 || y < 0 || x >= W || y >= H) continue;
         var d = Math.hypot(x - q.x, y - q.y), k = y * W + x;
@@ -400,24 +439,15 @@
     opts = opts || {};
     var levels = opts.levels.map(function (l) { return Object.assign({}, l); });
     var initial = levels.map(function (l) { return Object.assign({}, l); });
-    var layout = opts.layout || {
-      start: DEFAULT_START, nodes: DEFAULT_NODES,
-      islands: ATLAS.islands.map(function (i) { return { type: i.type, x: i.x, y: i.y, h: i.h }; }),
-      landmarks: ATLAS.landmarks
-    };
-    layout.islands.forEach(function (i) { if (i.h == null) { var m = ATLAS.islands.filter(function (a) { return a.type === i.type; })[0]; i.h = m ? m.h : 0; } });
-    var N = layout.nodes.length, FINAL = N - 1;
-    var mobile = opts.mobile != null ? opts.mobile : root.clientWidth < 760;
-    var SC = mobile ? 2 : 3;
+    var layout = layoutFor(levels.length), N = levels.length, FINAL = N - 1;
+    var mobile, compact, SC;
 
-    var wrap = el('div', 'ar-home' + (mobile ? ' ar-mobile' : ''));
+    var wrap = el('div', 'ar-home');
     wrap.setAttribute('data-theme', 'archipel'); wrap.setAttribute('data-concept', 'c');
     root.appendChild(wrap);
-    var scroller = el('div', 'ar-scroller'); wrap.appendChild(scroller);
+    var scroller = el('div', 'ar-scroller'); scroller.tabIndex = -1; wrap.appendChild(scroller);
     var stage = el('div', 'ar-stage'); scroller.appendChild(stage);
-    stage.style.width = W * SC + 'px'; stage.style.height = H * SC + 'px';
     var cv = el('canvas', 'ar-map'); cv.width = W; cv.height = H;
-    cv.style.width = W * SC + 'px'; cv.style.height = H * SC + 'px';
     cv.setAttribute('aria-hidden', 'true');
     stage.appendChild(cv);
     var ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
@@ -440,11 +470,21 @@
     function curIdx() { for (var i = 0; i < N; i++) if (levels[i].state === 'current') return i; return -1; }
     selected = Math.max(0, curIdx());
 
+    /* ---- screen: whole-number scale; when the window is smaller than the map, the map scrolls under the panels */
+    function fit() {
+      var vw = root.clientWidth, vh = opts.height || window.innerHeight, low = vh < 560;
+      mobile = vw < 760 && !low; compact = mobile || vh < 700 || vw < 900;
+      SC = mobile ? 2 : low ? (vw > W * 2 ? 3 : 2) : Math.max(3, Math.floor(Math.min(vw / W, vh / H)));
+      wrap.classList.toggle('ar-mobile', mobile); wrap.classList.toggle('ar-compact', compact); wrap.classList.toggle('ar-low', low);
+      wrap.style.maxWidth = W * SC + 'px'; wrap.style.height = Math.min(vh, mobile ? 860 : H * SC) + 'px';
+      stage.style.width = cv.style.width = W * SC + 'px'; stage.style.height = cv.style.height = H * SC + 'px';
+    }
+
     /* ---- cartouche */
     function renderCart() {
       var done = levels.filter(function (l) { return l.state === 'done'; }).length, ci = curIdx(), cur = levels[ci];
       var pct = Math.round((done + (cur && cur.of ? cur.progress / cur.of : 0)) / N * 100);
-      cart.innerHTML = '<p class="ar-kicker">' + course.subject + '</p><h1 class="ar-title">' + course.title + '</h1>' +
+      cart.innerHTML = '<p class="ar-kicker">' + course.subject + '</p><h1 class="ar-title' + (course.title.length > 24 ? ' ar-title--long' : '') + '">' + course.title + '</h1>' +
         '<div class="ar-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="Progression du cours">' +
         '<div class="ar-segs" style="--n:' + N + '">' + levels.map(function (l, i) {
           return '<i class="ar-seg ar-seg--' + l.state + (i === FINAL ? ' ar-seg--final' : '') + '"' + (l.state === 'current' && l.of ? ' style="--fill:' + (l.progress / l.of * 100) + '%"' : '') + '></i>';
@@ -463,7 +503,7 @@
     }
     /* ---- preview panel */
     function renderPanel() {
-      var l = levels[selected], s = l.state, isFinal = selected === FINAL, action, sub = '';
+      var hadFocus = panel.contains(document.activeElement), l = levels[selected], s = l.state, isFinal = selected === FINAL, action, sub = '';
       if (s === 'done') { action = 'Revoir le niveau'; sub = 'Score ' + (l.score || '\u2014'); }
       else if (s === 'current') { action = isFinal ? 'Relever le défi' : 'Reprendre'; sub = l.of ? 'Section ' + l.progress + ' sur ' + l.of : ''; }
       else if (s === 'available') { action = isFinal ? 'Relever le défi' : 'Commencer'; sub = 'Prêt à démarrer'; }
@@ -478,29 +518,44 @@
         '<div class="ar-more"><p class="ar-text">' + l.text + '</p>' +
         '<ul class="ar-points">' + l.points.map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ul></div>' +
         '<div class="ar-actions"><button class="ar-btn" type="button"' + (s === 'locked' ? ' disabled' : '') + '>' + action + (s === 'locked' ? '' : '<span aria-hidden="true">\u2192</span>') + '</button>' +
-        (mobile ? '<button class="ar-toggle" type="button" aria-expanded="false">Détails</button>' : '') + '</div>';
+        (compact ? '<button class="ar-toggle" type="button" aria-expanded="false">Détails</button>' : '') + '</div>';
       panel.querySelector('.ar-btn').addEventListener('click', openChapter);
       var tg = panel.querySelector('.ar-toggle');
-      if (tg) tg.addEventListener('click', function () { var o = panel.classList.toggle('is-open'); tg.setAttribute('aria-expanded', o); tg.textContent = o ? 'Réduire' : 'Détails'; });
-      placePanel();
-    }
-    /* keep every level visible: if the panel would cover a level's badge, move it to the other side */
-    function placePanel() {
-      if (mobile) return;
-      panel.classList.remove('ar-panel--left');
-      var pr = { x0: 1440 - 24 - 392, x1: 1440 - 24, y1: 810 - 24, y0: 810 - 24 - panel.offsetHeight };
-      var hit = layout.nodes.some(function (n) { var x = n[0] * 3, y = n[1] * 3; return x > pr.x0 - 40 && x < pr.x1 + 40 && y > pr.y0 - 30 && y < pr.y1 + 60; });
-      if (hit) panel.classList.add('ar-panel--left');
+      if (tg) tg.addEventListener('click', function () { var o = panel.classList.toggle('is-open'); tg.setAttribute('aria-expanded', o); tg.textContent = o ? 'Réduire' : 'Détails'; reveal(selected, true); });
+      panel.classList.remove('is-long'); panel.classList.toggle('is-long', panel.scrollHeight > panel.clientHeight);
+      if (hadFocus) (s === 'locked' ? wrap : panel.querySelector('.ar-btn')).focus({ preventScroll: true });
     }
     function select(i) {
       if (i === selected || i < 0 || i >= N) return;
       selected = i; renderPanel();
       Array.prototype.forEach.call(navList.querySelectorAll('button'), function (b, j) { if (j === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
-      if (mobile) centerOn(i, true);
+      reveal(i, true);
     }
-    function centerOn(i, smooth) {
-      var x = layout.nodes[i][0] * SC - scroller.clientWidth / 2;
-      scroller.scrollTo({ left: clamp(x, 0, W * SC - scroller.clientWidth), behavior: smooth && !still ? 'smooth' : 'auto' });
+    /* scroll so that level i sits clear of the panels, as close to the centre as possible */
+    function reveal(i, smooth) {
+      stage.style.marginBottom = mobile ? panel.offsetHeight + 'px' : 0; /* the bottom sheet must not hide the lowest levels */
+      var box = scroller.getBoundingClientRect(), n = layout.nodes[i], x = n[0] * SC, y = n[1] * SC;
+      var top = y - (i === curIdx() ? 42 : 20) * SC, side = 13 * SC, low = y + 8 * SC;
+      var maxX = Math.max(0, scroller.scrollWidth - scroller.clientWidth), maxY = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+      var walls = [cart, panel, legend].map(function (e) {
+        var r = e.getBoundingClientRect(); return { x0: r.left - box.left, x1: r.right - box.left, y0: r.top - box.top, y1: r.bottom - box.top };
+      });
+      function hidden(sx, sy) {
+        var over = Math.max(0, sy - top) + Math.max(0, low - sy - scroller.clientHeight) + Math.max(0, sx - x + side) + Math.max(0, x + side - sx - scroller.clientWidth);
+        walls.forEach(function (w) {
+          var ox = Math.min(x + side - sx, w.x1) - Math.max(x - side - sx, w.x0), oy = Math.min(low - sy, w.y1) - Math.max(top - sy, w.y0);
+          if (ox > 0 && oy > 0) over += Math.min(ox, oy);
+        });
+        return over;
+      }
+      var cx = clamp(x - scroller.clientWidth / 2, 0, maxX), cy = clamp((top + low - scroller.clientHeight) / 2, 0, maxY), best = null;
+      function test(sx, sy) {
+        var cost = hidden(sx, sy) * 1e4 + Math.hypot(sx - cx, sy - cy);
+        if (!best || cost < best[0]) best = [cost, sx, sy];
+      }
+      test(cx, cy);
+      for (var sx = 0; sx < maxX + 12; sx += 12) for (var sy = 0; sy < maxY + 12; sy += 12) test(Math.min(sx, maxX), Math.min(sy, maxY));
+      scroller.scrollTo({ left: best[1], top: best[2], behavior: smooth && !still ? 'smooth' : 'auto' });
     }
 
     /* ---- chapter entry: zoom into the level, fade to the chapter's title card */
@@ -548,7 +603,7 @@
         if (after < N && levels[after].state === 'locked') fx.push({ type: 'unlock', k: after, t0: performance.now() + 200, dur: 1300, onFlip: function () { levels[after].state = 'available'; renderAll(); } });
         renderAll(); busy = false;
       } };
-      if (mobile) centerOn(next, true);
+      reveal(next, true);
       renderAll();
       if (still) { /* reduced motion: resolve at once, no travel and no effects */
         fx = []; trailAnim = null; marker = null;
@@ -560,7 +615,7 @@
     function reset() {
       if (busy) return;
       levels = initial.map(function (l) { return Object.assign({}, l); }); fx = []; marker = null; trailAnim = null;
-      selected = curIdx(); renderAll(); if (mobile) centerOn(selected, false);
+      selected = curIdx(); renderAll(); reveal(selected, false);
     }
     function renderAll() { renderCart(); renderNav(); renderPanel(); }
 
@@ -678,18 +733,20 @@
     function onload() {
       if (++loaded < 2) return;
       scene = buildScene(fond, atlas, layout);
-      renderAll(); if (mobile) centerOn(selected, false);
+      reveal(selected, false);
       start();
     }
     function loop(now) { draw(now); raf = requestAnimationFrame(loop); }
     function start() { cancelAnimationFrame(raf); still = reduced(); if (still) draw(0); else raf = requestAnimationFrame(loop); }
     if (window.matchMedia) { var mq = window.matchMedia('(prefers-reduced-motion: reduce)'); if (mq.addEventListener) mq.addEventListener('change', function () { wrap.classList.toggle('is-still', reduced()); start(); }); }
     wrap.classList.toggle('is-still', still);
+    window.addEventListener('resize', function () { if (!busy) { fit(); renderPanel(); reveal(selected, false); } });
+    fit();
     fond.onload = atlas.onload = onload;
     fond.src = PM.IMAGES.fond; atlas.src = PM.IMAGES.atlas;
     renderAll();
     return { complete: completeCurrent, reset: reset, select: select, open: openChapter, close: closeChapter };
   }
 
-  PM.Archipel = { mount: mount, ATLAS: ATLAS, drawHead: drawHead };
+  PM.Archipel = { mount: mount, layoutFor: layoutFor, catmull: catmull, ATLAS: ATLAS };
 })();
