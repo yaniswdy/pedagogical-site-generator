@@ -15,6 +15,7 @@ Règles : une ADR acceptée n'est pas réécrite ; si la décision change, une n
 | [007](ADR-007-effort-et-permissions-des-essais.md) | Niveau d'effort et permissions des essais | acceptée |
 | [008](ADR-008-langage-c-exclusif.md) | Contenus pédagogiques exclusivement en C | acceptée |
 | [009](ADR-009-cadrage-skill-v1.md) | Cadrage du skill v1 : notion ambiguë, exécution du code, notions réservées | acceptée |
+| [010](ADR-010-carte-interactivite-claude-design.md) | Navigation par carte, interactivité pédagogique et usage ponctuel de Claude Design | acceptée |
 
 ## Modèle
 

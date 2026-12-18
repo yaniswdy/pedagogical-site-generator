@@ -24,7 +24,7 @@ Critères d'évaluation annoncés : qualité, robustesse, réutilisabilité du s
 - **F1 Entrée** [E+C] : une notion en texte libre. Option : niveau (défaut : L2).
 - **F2 Langage** [C] : explications, exemples, exercices et corrections **exclusivement en C**, y compris pour les interfaces ; HTML, CSS et JavaScript servent seulement à la réalisation du site. (ADR-008, qui remplace l'ADR-004)
 - **F3 Sortie** [C] : un dossier autonome `<slug-notion>/` contenant un site statique (`index.html` ouvrable par double-clic, publiable tel quel).
-- **F4 Structure pédagogique** [E+C] — même squelette pour toutes les notions :
+- **F4 Structure pédagogique** [E+C] — même squelette pour toutes les notions (depuis le 18/12/2026 : noyau obligatoire, autres parties selon la pertinence, [ADR-010](decisions/ADR-010-carte-interactivite-claude-design.md), [spécifications V1](specifications-v1.md)) :
   1. objectifs et prérequis ;
   2. intuition / analogie ;
   3. définition précise ;
@@ -46,6 +46,8 @@ Critères d'évaluation annoncés : qualité, robustesse, réutilisabilité du s
 - **NF5 Maintenabilité** [C] : `SKILL.md` concis (< 500 lignes, recommandation officielle), détails dans des fichiers de référence, `CHANGELOG.md` justifiant chaque version.
 
 ## 4. Périmètre par version
+
+> Depuis le 18/12/2026, l'interactivité fait partie de la V1 ([ADR-010](decisions/ADR-010-carte-interactivite-claude-design.md), [spécifications V1](specifications-v1.md)). Le tableau ci-dessous est conservé comme plan d'origine.
 
 | Version | Contenu prévu |
 |---|---|

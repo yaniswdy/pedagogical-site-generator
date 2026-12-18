@@ -167,3 +167,19 @@ Une entrée par séance : ce qui a été fait, appris, décidé, et ce qui reste
 
 **Reste à faire**
 - L'étudiant définit ses attentes fonctionnelles, pédagogiques et visuelles ; la conception du skill v1 ne commence qu'ensuite.
+
+## 18/12/2026 — Phase 3 : exigences du skill V1
+
+**Fait**
+- [specifications-v1.md](specifications-v1.md) : exigences de l'étudiant classées en validées, souhaitées et à expérimenter.
+- [ADR-010](decisions/ADR-010-carte-interactivite-claude-design.md) (acceptée) : navigation par carte en pixel art, laboratoires et simulation, Claude Design réservé à la conception initiale.
+- Baseline et grille v1.2 non modifiées ; simples renvois ajoutés au cahier des charges (F4, §4) et au protocole (§6). Les nouveautés auront une évaluation complémentaire distincte.
+
+**Appris**
+- Six points de tension avec les décisions antérieures (K1 à K6), surtout le découpage des versions et la généricité du skill. Tranchés par l'étudiant : développement progressif avec tests techniques ciblés, mais essais officiels seulement une fois la V1 complète ; composants génériques, sans cours ni simulateur prédéfini pour les notions évaluées.
+- Conséquence : la comparaison mesurera la V1 dans son ensemble, pas l'apport de chaque fonctionnalité.
+
+**Reste à faire**
+- Sur décision de l'étudiant : design system, puis prototypes des choix X1 à X8.
+- Fixer le noyau obligatoire du plan (K3) et les critères de l'évaluation complémentaire, avant le premier essai V1.
+- Pour le rapport : recopier les demandes de la phase 2 dans [prompts-conception.md](prompts-conception.md), à partir des échanges conservés.

@@ -80,6 +80,8 @@ Même procédure avec ou sans skill, pour que les niveaux C1 et C2 soient compar
 
 ## 6. Plan d'essais
 
+> Depuis le 18/12/2026, les lignes « Première version », « Itérations » et « Évolution » sont remplacées par une comparaison v0 / V1 complète, menée une fois toutes les exigences obligatoires intégrées ([ADR-010](decisions/ADR-010-carte-interactivite-claude-design.md), [spécifications V1](specifications-v1.md)). Le prompt, les conditions et la grille ne changent pas.
+
 | Étape | Version | Notions | Ce qu'on mesure |
 |---|---|---|---|
 | Baseline | v0 (sans skill) | conception | point de départ |

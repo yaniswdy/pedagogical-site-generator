@@ -356,7 +356,95 @@ Indique-moi simplement les modifications effectuées, les éventuels points bloq
 
 Réalisation : voir [ADR-006](decisions/ADR-006-corrections-audit-phase1.md) — protocole et grille en v1.1 ; mises à jour de `environnement.md`, de l'ADR-005, du modèle d'évaluation et du journal ; création de ce document.
 
+## Séance 2 — Phase 3 (18/12/2026)
+
+### D11 — Exigences du skill V1
+
+```text
+Nous allons commencer la phase 3 de notre projet. Après réflexion et analyse de la baseline v0, j'ai défini de nouvelles exigences fonctionnelles, pédagogiques et artistiques pour le skill V1.
+1. Vision générale
+Le skill devra générer automatiquement une plateforme pédagogique immersive, interactive, visuellement distinctive et professionnelle.
+Nous ne voulons ni un site générique généré par IA, ni un véritable jeu vidéo. Nous voulons une plateforme d'apprentissage dont la navigation s'inspire des cartes de progression des jeux vidéo rétro.
+2. Direction artistique
+
+* Pixel art haut de gamme avec une identité graphique originale.
+* Carte d'aventure immersive constituant la navigation principale.
+* Pages de cours au design éditorial, minimaliste et professionnel.
+* Cohérence graphique entre la carte et les pages pédagogiques.
+* Typographie soignée, palette distinctive, icônes homogènes.
+* Thèmes clair et sombre.
+* Responsive design et accessibilité.
+* Éviter les dégradés génériques bleu-violet, les emojis décoratifs, les accumulations de cartes et les effets visuels excessifs.
+
+Nous utiliserons Claude Design uniquement pendant la conception initiale du design system et du prototype, puis Claude Code pour l'implémentation. Claude Design ne devra pas être nécessaire lors des générations ultérieures du skill.
+3. Carte de progression
+
+* Chemin reliant les différents chapitres, représentés par des niveaux numérotés.
+* Adaptation automatique au nombre de chapitres.
+* Marqueur de progression constitué uniquement d'une tête de personnage originale en pixel art avec une flèche pointant précisément vers le niveau actuel.
+* Aucun personnage entier, contrôle au clavier, moteur physique ou mécanique de jeu de plateforme.
+* Déplacement animé du marqueur entre les niveaux.
+* Transition immersive lors de l'entrée et de la sortie d'un chapitre.
+* Distinction visuelle entre les niveaux disponibles, terminés et verrouillés.
+* Mini-défi pédagogique à la fin de chaque chapitre permettant de débloquer le suivant.
+* Sauvegarde locale de la progression.
+* Possibilité de revisiter les chapitres terminés.
+* Mode de révision libre permettant d'accéder aux contenus sans blocage pédagogique.
+* Animations environnementales légères, si elles ne nuisent pas aux performances ou à l'accessibilité.
+
+4. Contenus pédagogiques
+
+* Explications progressives, rigoureuses et adaptées à la notion.
+* Prérequis, intuition, théorie, représentation, opérations, implémentation, complexité, erreurs fréquentes, exercices et synthèse, selon la pertinence pour chaque notion.
+* Tous les contenus de programmation pédagogique exclusivement en C.
+* Exemples commentés, vérifiés, copiables et téléchargeables lorsqu'ils constituent des programmes complets.
+* Illustrations adaptées à chaque notion.
+* Exercices progressifs avec corrections expliquées et indices lorsque cela est pertinent.
+
+5. Laboratoires interactifs
+L'étudiant doit pouvoir manipuler directement les structures de données.
+Par exemple, pour une pile, il doit pouvoir saisir une valeur, empiler, dépiler, consulter le sommet et observer les transformations en animation.
+Ce principe devra être généralisé aux différentes notions, avec des opérations et des visualisations adaptées.
+6. Synchronisation du code et des illustrations
+Certains exemples pédagogiques devront permettre à l'étudiant de modifier des instructions C, puis de lancer une simulation qui transforme réellement la représentation visuelle de la structure.
+Exigences :
+
+* Éditeur de code modifiable.
+* Coloration syntaxique et numéros de ligne.
+* Surlignage de l'instruction en cours.
+* Exécution pas à pas.
+* Animation synchronisée avec les opérations.
+* Réinitialisation.
+* Détection et explication des instructions invalides.
+* Validation interactive des exercices lorsque cela est pertinent.
+
+Fonctionnalités souhaitées : pause, réglage de la vitesse, visualisation des variables, des pointeurs et de la mémoire.
+La solution technique exacte reste à déterminer par prototypage. Une simulation JavaScript d'un sous-ensemble d'instructions C ne devra jamais être présentée comme une véritable compilation du C.
+7. Contraintes techniques
+Conserver les contraintes déjà validées : sites statiques, autonomes, compatibles avec GitHub Pages, sans dépendance réseau indispensable, accessibles et réutilisables.
+Prévoir des composants génériques réutilisables afin de ne pas reconstruire le design, la carte, le système de progression et les mécanismes communs à chaque génération.
+Les contenus essentiels devront rester accessibles sans JavaScript, même si les fonctionnalités interactives nécessitent JavaScript.
+8. Travail demandé maintenant
+Pour cette étape uniquement :
+
+1. Consigne ces exigences dans un document de spécifications dédié à la V1.
+2. Crée un ADR documentant le choix de la navigation par carte pixel art, de l'interactivité pédagogique et de l'utilisation ponctuelle de Claude Design.
+3. Distingue clairement les exigences validées, les fonctionnalités souhaitées et les choix techniques restant à expérimenter.
+4. Mets à jour le journal de bord et les références documentaires strictement nécessaires.
+5. Préserve intégralement les résultats de la baseline et les critères de comparaison historiques. Les nouvelles fonctionnalités devront faire l'objet d'une évaluation complémentaire distincte afin de ne pas fausser rétroactivement les comparaisons.
+6. Signale les éventuelles contradictions avec nos décisions précédentes, sans les résoudre arbitrairement.
+
+Ne commence pas encore à coder le skill, le template, la carte ou les simulateurs.
+Ne lance aucune expérimentation, aucun sous-agent et aucun audit global.
+Économise les tokens, évite les lectures redondantes et limite les modifications aux documents concernés.
+À la fin, présente un résumé concis des fichiers modifiés, des décisions consignées et des éventuels points à valider.
+Ne fais aucun commit ni push avant ma validation.
+```
+
+Réalisation : [specifications-v1.md](specifications-v1.md) et [ADR-010](decisions/ADR-010-carte-interactivite-claude-design.md) ; aucun code, aucune expérimentation.
+
 ## Éléments manquants
 
+- Les demandes de la phase 2 (lancement et validation des essais v0, correction « C exclusif », synthèse) ne sont pas encore recopiées ici. **À compléter pour le rapport**, à partir des échanges conservés et non de mémoire.
 - Le texte exact des deux demandes adressées par Claude à des sous-agents de lecture de documentation (D1, D7) n'a pas été recopié dans le dépôt.
 - Les réponses complètes de Claude ne sont pas recopiées ; seules leurs réalisations sont résumées.
