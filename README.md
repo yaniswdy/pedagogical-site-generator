@@ -17,10 +17,11 @@ avec une attention particulière à la qualité pédagogique, à l'exactitude sc
 
 | Dossier | Contenu | État |
 |---|---|---|
-| `.claude/skills/generating-pedagogical-sites/` | Le skill (livrable principal) | à créer (phase 3) |
+| `.claude/skills/generating-pedagogical-sites/` | Le skill (livrable principal) | en construction : socle graphique (phase 3) |
 | `documentation/` | Cahier des charges, protocole, grille d'évaluation, environnement, journal de bord | en place |
 | `documentation/decisions/` | Fiches de décision (ADR) | en place |
 | `experiments/` | Une expérimentation = un dossier (prompt exact, métadonnées, site brut, évaluation) | structure en place |
+| `tests/socle/` | Démonstration du socle (`demo.html`) et comparaison avec le prototype (`comparer.py`) | en place |
 | `docs/` | Sites retenus, publiés avec GitHub Pages | phase 7 |
 | `rapport/` | Rapport universitaire | phase 8 |
 

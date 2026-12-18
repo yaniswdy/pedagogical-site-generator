@@ -1,0 +1,18 @@
+/* Réservé aux tests : bandeau de démonstration et spécimen du kit, repris de l’export. */
+/* ---------------------------------------------------------------- demo strip (not part of the product) */
+.ar-demo { display: flex; gap: 10px; align-items: center; padding: 12px 24px; background: #0b0a0c; color: #b4a98f; font-family: "Pixelify Sans", ui-monospace, monospace; font-size: 13px; }
+.ar-demo span { letter-spacing: .14em; text-transform: uppercase; margin-right: 8px; }
+.ar-demo button { border: 0; background: #183139; color: #f1e6cc; font: inherit; padding: 8px 14px; box-shadow: inset 0 0 0 1px #c9a45a; cursor: pointer; }
+
+/* ---------------------------------------------------------------- kit specimen */
+.lx-kit { padding: 22px; display: grid; gap: 18px; }
+.lx-kit-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.lx-kit .lx-theme { color: var(--_text); box-shadow: inset 0 0 0 1px var(--_rule); }
+.lx-kit-icons { display: flex; flex-wrap: wrap; gap: 6px; }
+.lx-kit-icons span { display: grid; justify-items: center; gap: 6px; width: 66px; padding: 10px 4px; box-shadow: inset 0 0 0 1px var(--_rule); color: var(--_head); }
+.lx-kit-icons em { font: 11px var(--_mono); font-style: normal; color: var(--_muted); }
+.lx-kit-callouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+@media (max-width: 860px) {
+  .lx-kit-callouts { grid-template-columns: 1fr; }
+}

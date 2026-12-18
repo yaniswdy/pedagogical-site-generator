@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Démonstration du socle graphique</title>
+<link rel="stylesheet" href="../../.claude/skills/generating-pedagogical-sites/assets/socle/css/polices.css">
+<link rel="stylesheet" href="../../.claude/skills/generating-pedagogical-sites/assets/socle/css/tokens.css">
+<link rel="stylesheet" href="../../.claude/skills/generating-pedagogical-sites/assets/socle/css/carte.css">
+<link rel="stylesheet" href="../../.claude/skills/generating-pedagogical-sites/assets/socle/css/pages.css">
+<link rel="stylesheet" href="demo.css">
+<style>html, body { margin: 0; } #menu { padding: 24px; font: 18px/1.8 "IBM Plex Sans", sans-serif; }</style>
+</head>
+<body>
+<div id="root"></div>
+<nav id="menu" hidden>
+  <h1>Socle graphique : écrans de démonstration</h1>
+  <ul>
+    <li><a href="#carte">Carte</a></li>
+    <li><a href="#carte-mobile">Carte, mobile</a></li>
+    <li><a href="#cours-clair">Cours, thème clair</a></li>
+    <li><a href="#cours-sombre">Cours, thème sombre</a></li>
+    <li><a href="#laboratoire">Laboratoire</a></li>
+    <li><a href="#code">Code</a></li>
+    <li><a href="#defi">Défi</a></li>
+    <li><a href="#reussite">Défi réussi</a></li>
+    <li><a href="#kit">Kit commun</a></li>
+  </ul>
+</nav>
+<script src="../../.claude/skills/generating-pedagogical-sites/assets/socle/js/images.js"></script>
+<script src="../../.claude/skills/generating-pedagogical-sites/assets/socle/js/carte.js"></script>
+<script src="../../.claude/skills/generating-pedagogical-sites/assets/socle/js/pages.js"></script>
+<script src="demo-piles.js"></script>
+<script>
+  if (location.search === '?fige') { /* captures reproductibles, voir comparer.py */
+    document.head.insertAdjacentHTML('beforeend', '<style>*,*::before,*::after{transition:none!important;animation-duration:0s!important;animation-delay:0s!important}</style>');
+  }
+  var root = document.getElementById('root');
+  var course = { subject: 'Structures de données · Langage C', title: 'Les piles en C' };
+  function carte(opts) { Socle.Archipel.mount(root, Object.assign({ levels: Demo.CHAPTERS, course: course }, opts)); }
+  var ecrans = {
+    'carte': function () { carte({ demo: true, mobile: false }); document.body.style.background = '#0b0a0c'; },
+    'carte-mobile': function () {
+      root.style.cssText = 'position:relative;width:390px;height:844px';
+      carte({ mobile: true }); document.body.style.background = '#0b0a0c';
+    },
+    'cours-clair': function () { Demo.mountCourse(root, { theme: 'clair' }); },
+    'cours-sombre': function () { Demo.mountCourse(root, { theme: 'sombre' }); },
+    'laboratoire': function () { Demo.mountLab(root, { theme: 'sombre' }); },
+    'code': function () { Demo.mountEditor(root, { theme: 'sombre', autostep: 5 }); },
+    'defi': function () { Demo.mountChallenge(root, { theme: 'clair' }); },
+    'reussite': function () { Demo.mountChallenge(root, { theme: 'sombre', solved: true }); },
+    'kit': function () { Demo.mountKit(root, { theme: 'clair' }); }
+  };
+  var ecran = ecrans[location.hash.slice(1)];
+  if (ecran) ecran(); else document.getElementById('menu').hidden = false;
+  window.addEventListener('hashchange', function () { location.reload(); });
+</script>
+</body>
+</html>

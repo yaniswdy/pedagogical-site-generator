@@ -1,0 +1,140 @@
+/* ===================================================================== Direction C — L'Archipel des Piliers (retenue) */
+.ar-home, .ar-spec, .ar-atlas {
+  --_surface: var(--surface, #10232a); --_surface-2: var(--surface-2, #183139); --_deep: var(--surface-deep, #08151a);
+  --_ink: var(--ink, #f1e6cc); --_muted: var(--ink-muted, #b4a98f); --_line: var(--line, #c9a45a);
+  --_accent: var(--accent, #e2b45a); --_accent-ink: var(--accent-ink, #1a1408);
+  --_done: var(--done, #7fbaa3); --_current: var(--current, #ffd27a); --_available: var(--available, #ecdcb8); --_locked: var(--locked, #2c3a3e);
+  --_display: "Jacquard 24", "Pixelify Sans", serif; --_body: "EB Garamond", Georgia, serif; --_meta: "Pixelify Sans", ui-monospace, monospace;
+}
+.ar-home {
+  position: relative; width: 1440px; height: 810px; overflow: hidden; background: var(--_deep); color: var(--_ink);
+  font-family: var(--_body); outline: none; -webkit-font-smoothing: antialiased; isolation: isolate;
+}
+.ar-home *, .ar-home *::before, .ar-home *::after { box-sizing: border-box; }
+.ar-home p, .ar-home h1, .ar-home h2, .ar-home ul, .ar-home ol { margin: 0; padding: 0; }
+.ar-home:focus-visible { box-shadow: inset 0 0 0 3px var(--_current); }
+.ar-scroller { position: absolute; inset: 0; overflow: hidden; }
+.ar-stage { position: relative; will-change: transform; }
+.ar-map { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+.ar-home kbd { font: inherit; font-size: 11px; padding: 1px 5px; margin: 0 2px; border: 1px solid color-mix(in srgb, var(--_ink) 60%, transparent); }
+
+/* ---------------------------------------------------------------- panels: dark stone, double gold rule, keystone */
+.ar-cartouche, .ar-panel, .ar-legend {
+  position: absolute; background: color-mix(in srgb, var(--_surface) 95%, transparent); color: var(--_ink);
+  box-shadow: inset 0 0 0 2px var(--_line), inset 0 0 0 5px var(--_surface), inset 0 0 0 6px color-mix(in srgb, var(--_line) 50%, transparent), 0 10px 0 0 rgba(4, 12, 16, .45);
+  transition: opacity .25s ease, transform .25s ease;
+}
+.ar-cartouche::before, .ar-panel::before {
+  content: ""; position: absolute; left: 50%; top: -7px; width: 12px; height: 12px; transform: translateX(-50%) rotate(45deg);
+  background: var(--_accent); box-shadow: 0 0 0 3px var(--_surface);
+}
+.ar-kicker { font-family: var(--_meta); font-size: 12px; line-height: 1.3; letter-spacing: .14em; text-transform: uppercase; color: var(--_muted); display: flex; gap: 8px; align-items: baseline; }
+
+.ar-cartouche { left: 24px; top: 24px; width: 440px; padding: 20px 26px 18px; }
+.ar-title { font-family: var(--_display); font-weight: 400; font-size: 60px; line-height: .9; color: var(--_accent); margin: 8px 0 16px !important; letter-spacing: .005em; }
+.ar-segs { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 4px; height: 10px; }
+.ar-seg { display: block; background: var(--_surface-2); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--_line) 70%, transparent); }
+.ar-seg--done { background: var(--_done); box-shadow: none; }
+.ar-seg--current { background: linear-gradient(90deg, var(--_current) var(--fill, 0%), var(--_surface-2) var(--fill, 0%)); }
+.ar-seg--locked { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--_line) 22%, transparent) 0 2px, transparent 2px 5px); }
+.ar-seg--final { box-shadow: inset 0 0 0 1px var(--_accent), 0 0 0 1px color-mix(in srgb, var(--_accent) 40%, transparent); }
+.ar-progress-text { margin-top: 10px !important; font-family: var(--_meta); font-size: 13px; color: var(--_muted); display: flex; justify-content: space-between; }
+.ar-progress-text b { color: var(--_ink); }
+.ar-progress-text span { color: var(--_ink); }
+
+/* preview panel: anchored to the bottom so the upper right stays clear for the final level */
+.ar-panel { right: 24px; bottom: 24px; width: 392px; padding: 24px 26px 24px; display: flex; flex-direction: column; gap: 12px; }
+.ar-panel--left { right: auto; left: 24px; }
+.ar-lvl { color: var(--_ink); }
+.ar-dur { margin-left: auto; letter-spacing: .06em; }
+.ar-chapter { font-family: var(--_display); font-weight: 400; font-size: 42px; line-height: .92; color: var(--_accent); margin: 2px 0 2px !important; text-wrap: balance; }
+.ar-status { display: flex; align-items: center; gap: 8px; font-family: var(--_meta); font-size: 13px; letter-spacing: .04em; }
+.ar-status b { font-weight: 600; text-transform: uppercase; letter-spacing: .1em; font-size: 12px; }
+.ar-status span { margin-left: auto; color: var(--_muted); }
+.ar-mini { height: 4px; background: var(--_surface-2); margin-top: -4px; }
+.ar-mini i { display: block; height: 100%; background: var(--_current); }
+.ar-more { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--_line) 45%, transparent); }
+.ar-text { font-size: 18px; line-height: 1.45; }
+.ar-points { list-style: none; display: grid; gap: 6px; font-size: 16.5px; line-height: 1.35; color: color-mix(in srgb, var(--_ink) 88%, var(--_muted)); }
+.ar-points li { position: relative; padding-left: 20px; }
+.ar-points li::before { content: ""; position: absolute; left: 3px; top: .5em; width: 6px; height: 6px; background: var(--_accent); transform: rotate(45deg); }
+.ar-actions { display: flex; gap: 10px; margin-top: 4px; }
+.ar-btn {
+  flex: 1; display: inline-flex; justify-content: center; align-items: center; gap: 10px; border: 0; cursor: pointer;
+  font-family: var(--_meta); font-weight: 600; font-size: 16px; letter-spacing: .04em; padding: 14px 16px 13px;
+  background: var(--_accent); color: var(--_accent-ink);
+  box-shadow: inset 0 0 0 2px var(--_deep), inset 0 0 0 3px color-mix(in srgb, var(--_accent-ink) 30%, transparent), inset 0 -4px 0 0 rgba(0,0,0,.25);
+}
+.ar-btn:hover:not(:disabled) { filter: brightness(1.07); }
+.ar-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 0 0 2px var(--_deep), inset 0 3px 0 0 rgba(0,0,0,.3); }
+.ar-btn:focus-visible, .ar-toggle:focus-visible, .ar-back:focus-visible, .ar-demo button:focus-visible { outline: 3px solid var(--_current); outline-offset: 4px; }
+.ar-btn:disabled { cursor: not-allowed; background: var(--_locked); color: #b9b8b0; box-shadow: inset 0 0 0 2px var(--_deep); }
+.ar-toggle { border: 0; background: transparent; color: var(--_ink); font-family: var(--_meta); font-size: 14px; padding: 0 12px; box-shadow: inset 0 0 0 1px var(--_line); cursor: pointer; }
+
+/* the final level's panel */
+.ar-final-tag { display: flex; align-items: center; gap: 10px; font-family: var(--_meta); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--_accent); }
+.ar-final-tag::before, .ar-final-tag::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--_accent)); }
+.ar-final-tag::after { background: linear-gradient(90deg, var(--_accent), transparent); }
+.ar-panel--final { box-shadow: inset 0 0 0 2px var(--_accent), inset 0 0 0 5px var(--_surface), inset 0 0 0 6px var(--_accent), 0 0 0 3px color-mix(in srgb, var(--_accent) 25%, transparent), 0 10px 0 0 rgba(4, 12, 16, .45); }
+
+.ar-legend { left: 24px; bottom: 20px; display: flex; gap: 18px; align-items: center; padding: 10px 16px; font-family: var(--_meta); font-size: 13px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--_line) 70%, transparent), 0 6px 0 0 rgba(4,12,16,.4); }
+.ar-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.ar-hint { margin-left: 6px; color: var(--_muted); }
+.ar-key { display: inline-block; width: 11px; height: 11px; box-shadow: inset 0 0 0 2px #14100c; flex: none; }
+.ar-key--done { background: var(--_done); } .ar-key--current { background: var(--_current); }
+.ar-key--available { background: var(--_available); } .ar-key--locked { background: var(--_locked); box-shadow: inset 0 0 0 2px #14100c, 0 0 0 1px #5d6a6c; }
+
+.ar-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ar-sr button:focus { outline: none; }
+
+/* ---------------------------------------------------------------- entering a chapter: zoom on the level, fade to its title card */
+.ar-stage { transform-origin: 50% 50%; transition: transform 1s cubic-bezier(.55, 0, .25, 1); }
+.ar-home.is-in .ar-stage { transform: scale(2.6); }
+.ar-home.is-entering .ar-cartouche, .ar-home.is-entering .ar-panel, .ar-home.is-entering .ar-legend { opacity: 0; transform: translateY(6px); pointer-events: none; }
+.ar-enter { position: absolute; inset: 0; display: grid; place-items: center; background: var(--_deep); opacity: 0; transition: opacity .45s ease .15s; z-index: 5; }
+.ar-enter[hidden] { display: none; }
+.ar-home.is-in .ar-enter { opacity: 1; transition: opacity .5s ease .55s; }
+.ar-enter-card { text-align: center; display: grid; justify-items: center; gap: 14px; max-width: 760px; padding: 0 24px; transform: translateY(8px); transition: transform .6s ease .6s; }
+.ar-home.is-in .ar-enter-card { transform: none; }
+.ar-enter-card .ar-kicker { justify-content: center; }
+.ar-enter-title { font-family: var(--_display); font-weight: 400; font-size: 84px; line-height: .9; color: var(--_accent); text-wrap: balance; }
+.ar-loader { display: flex; gap: 6px; margin-top: 6px; }
+.ar-loader i { width: 10px; height: 10px; background: var(--_surface-2); box-shadow: inset 0 0 0 1px var(--_line); animation: ar-load 1.6s steps(1) infinite; }
+.ar-loader i:nth-child(2) { animation-delay: .2s } .ar-loader i:nth-child(3) { animation-delay: .4s } .ar-loader i:nth-child(4) { animation-delay: .6s }
+.ar-loader i:nth-child(5) { animation-delay: .8s } .ar-loader i:nth-child(6) { animation-delay: 1s } .ar-loader i:nth-child(7) { animation-delay: 1.2s } .ar-loader i:nth-child(8) { animation-delay: 1.4s }
+@keyframes ar-load { 0% { background: var(--_accent); } 25% { background: var(--_surface-2); } }
+.ar-enter-note { font-size: 18px; color: var(--_muted); font-style: italic; }
+.ar-back { margin-top: 10px; border: 0; background: transparent; color: var(--_ink); font-family: var(--_meta); font-size: 15px; padding: 10px 18px; box-shadow: inset 0 0 0 1px var(--_line); cursor: pointer; }
+.ar-back:hover { background: color-mix(in srgb, var(--_line) 12%, transparent); }
+
+/* reduced motion: no zoom, a short cross-fade only */
+.ar-home.is-still .ar-stage { transition: none; }
+.ar-home.is-still.is-in .ar-stage { transform: none; }
+.ar-home.is-still .ar-enter, .ar-home.is-still.is-in .ar-enter { transition: opacity .15s linear; }
+.ar-home.is-still .ar-enter-card { transition: none; transform: none; }
+.ar-home.is-still .ar-loader i { animation: none; background: var(--_accent); }
+@media (prefers-reduced-motion: reduce) {
+  .ar-stage, .ar-enter-card, .ar-cartouche, .ar-panel, .ar-legend { transition: none !important; }
+  .ar-home.is-in .ar-stage { transform: none; }
+  .ar-loader i { animation: none; }
+}
+
+/* ---------------------------------------------------------------- mobile: panoramic map + bottom sheet */
+.ar-home.ar-mobile { width: 100%; height: 100%; min-height: 640px; }
+.ar-mobile .ar-cartouche { left: 0; right: 0; top: 0; width: auto; padding: 16px 18px 14px; box-shadow: inset 0 -2px 0 var(--_line), inset 0 -5px 0 var(--_surface), inset 0 -6px 0 color-mix(in srgb, var(--_line) 50%, transparent); z-index: 2; }
+.ar-mobile .ar-cartouche::before { top: auto; bottom: -7px; }
+.ar-mobile .ar-title { font-size: 40px; margin: 4px 0 10px !important; }
+.ar-mobile .ar-segs { height: 8px; }
+.ar-mobile .ar-progress-text { font-size: 12px; margin-top: 8px !important; }
+.ar-mobile .ar-scroller { top: 132px; bottom: auto; height: 540px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.ar-mobile .ar-scroller::-webkit-scrollbar { display: none; }
+.ar-mobile .ar-legend { display: none; }
+.ar-mobile .ar-panel { left: 0; right: 0; bottom: 0; width: auto; padding: 20px 18px 18px; gap: 10px; max-height: 72%; overflow-y: auto; box-shadow: inset 0 2px 0 var(--_line), inset 0 5px 0 var(--_surface), inset 0 6px 0 color-mix(in srgb, var(--_line) 50%, transparent), 0 -10px 0 0 rgba(4,12,16,.35); }
+.ar-mobile .ar-chapter { font-size: 34px; }
+.ar-mobile .ar-more { display: none; }
+.ar-mobile .ar-panel.is-open .ar-more { display: flex; }
+.ar-mobile .ar-text { font-size: 17px; }
+.ar-mobile .ar-points { font-size: 16px; }
+.ar-mobile .ar-btn { padding: 13px 12px 12px; }
+.ar-mobile .ar-enter-title { font-size: 52px; }
+

@@ -205,3 +205,19 @@ Une entrée par séance : ce qui a été fait, appris, décidé, et ce qui reste
 **Reste à faire**
 - L'étudiant copie les demandes adressées à Claude Design.
 - Étape 2 (socle graphique autonome), après validation.
+
+## 19/12/2026 — Phase 3 : socle graphique autonome (étape 2)
+
+**Fait**
+- [assets/socle/](../.claude/skills/generating-pedagogical-sites/assets/socle/README.md) : styles, tokens, carte, kit des pages et images repris de l'export ; directions A et B et spécimens retirés ; espace de noms `PileMap` renommé `Socle`.
+- Six polices locales (8 fichiers WOFF2, environ 370 Ko, jeu latin de Google Fonts, non modifiés) avec leurs licences OFL.
+- Contenu d'exemple et écrans « piles » placés hors du socle, dans `tests/socle/`.
+
+**Vérifié**
+- `tests/socle/comparer.py` : neuf écrans ouverts en `file://` dans Edge, réseau bloqué, **identiques au pixel près** au prototype avec polices en ligne (animations et transitions figées dans les deux cas, pour des captures reproductibles).
+
+**Non vérifié**
+- Firefox, Chrome et un vrai téléphone.
+
+**Limites laissées aux étapes suivantes**
+- Étape 3 : carte figée à 1440 × 810 et mise en page de 8 niveaux. Étape 4 : liens simulés, aucune sauvegarde. Étape 6 : vue de la pile propre à une notion.
