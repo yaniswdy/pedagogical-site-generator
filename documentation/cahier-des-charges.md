@@ -21,8 +21,8 @@ Critères d'évaluation annoncés : qualité, robustesse, réutilisabilité du s
 
 ## 2. Exigences fonctionnelles
 
-- **F1 Entrée** [E+C] : une notion en texte libre. Options : niveau (défaut : L2), langage.
-- **F2 Choix du langage** [C] : langage demandé explicitement → ce langage ; notion orientée objet (interfaces, héritage, polymorphisme…) → Java ; sinon → **C**. Le langage retenu est annoncé à l'utilisateur. (ADR-004)
+- **F1 Entrée** [E+C] : une notion en texte libre. Option : niveau (défaut : L2).
+- **F2 Langage** [C] : explications, exemples, exercices et corrections **exclusivement en C**, y compris pour les interfaces ; HTML, CSS et JavaScript servent seulement à la réalisation du site. (ADR-008, qui remplace l'ADR-004)
 - **F3 Sortie** [C] : un dossier autonome `<slug-notion>/` contenant un site statique (`index.html` ouvrable par double-clic, publiable tel quel).
 - **F4 Structure pédagogique** [E+C] — même squelette pour toutes les notions :
   1. objectifs et prérequis ;
@@ -50,7 +50,7 @@ Critères d'évaluation annoncés : qualité, robustesse, réutilisabilité du s
 | Version | Contenu prévu |
 |---|---|
 | v0 | Aucune : baseline, prompt simple **sans skill** |
-| v1.0 | Workflow, références pédagogiques, gabarit HTML/CSS, scripts de vérification (structure, code C/Java/Python) |
+| v1.0 | Workflow, références pédagogiques, gabarit HTML/CSS, scripts de vérification (structure, code C) |
 | v1.x | Corrections justifiées par les défauts observés |
 | v2.0 | Visualisations interactives et animations (composant générique), quiz et sous-agent relecteur **seulement si** les expériences en montrent l'utilité |
 

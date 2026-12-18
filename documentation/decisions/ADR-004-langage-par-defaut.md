@@ -1,6 +1,6 @@
 # ADR-004 — Langage des exemples : C par défaut
 
-- Statut : acceptée
+- Statut : remplacée par [ADR-008](ADR-008-langage-c-exclusif.md) (18/12/2026)
 - Date : 17/12/2026
 - Origine : décision de l'étudiant (langage du cours) ; l'énoncé ne fixe aucun langage
 

@@ -1,8 +1,8 @@
 # Protocole expérimental
 
-Version 1.1 — 18/12/2026 — **figé avant la première expérimentation.** Toute modification passe par une ADR.
+Version 1.2 — 18/12/2026 — v1.1 **figée avant la première expérimentation** ; v1.2 après la baseline v0. Toute modification passe par une ADR.
 
-Historique : v1.0 (18/12/2026) · v1.1 (18/12/2026, avant tout essai) : isolement des essais, mémoire automatique, vérification commune du code, comparaison baseline sur deux notions inédites, évaluateur — voir [ADR-006](decisions/ADR-006-corrections-audit-phase1.md).
+Historique : v1.0 (18/12/2026) · v1.1 (18/12/2026, avant tout essai) : isolement des essais, mémoire automatique, vérification commune du code, comparaison baseline sur deux notions inédites, évaluateur — voir [ADR-006](decisions/ADR-006-corrections-audit-phase1.md) · v1.2 (18/12/2026, après la baseline v0) : contenus exclusivement en C, notion de test « interfaces en C », prompt inchangé — voir [ADR-008](decisions/ADR-008-langage-c-exclusif.md).
 
 ## 1. Objectif
 
@@ -30,7 +30,7 @@ Définis avant les tests. **Les notions de test ne doivent jamais être utilisé
 | Jeu | Notions | Rôle |
 |---|---|---|
 | Conception | piles · listes chaînées · récursivité | Mettre au point et comparer les versions (v0, v1, v1.x, v2) |
-| Test de généralisation | arbres binaires de recherche · files · interfaces (Java) · tables de hachage (hors liste de l'énoncé) | Mesurer la généralisation avec la version finale |
+| Test de généralisation | arbres binaires de recherche · files · interfaces en C (définition à fixer par l'étudiant avant l'essai) · tables de hachage (hors liste de l'énoncé) | Mesurer la généralisation avec la version finale |
 | Robustesse | « arbre » (ambigu) · une notion hors informatique | Vérifier la demande de précision et le refus argumenté |
 
 ## 4. Gabarits de prompt
@@ -46,6 +46,7 @@ Le site doit proposer des explications progressives, des illustrations, des exem
 
 - Avec skill, on note si le skill s'est **déclenché automatiquement** (c'est une mesure de robustesse de sa `description`).
 - S'il ne s'est pas déclenché, l'essai est conservé tel quel, puis un essai distinct est lancé avec invocation explicite `/generating-pedagogical-sites {NOTION}` et signalé comme tel.
+- Le prompt ne nomme **aucun langage** : le C est une exigence du cours que le skill doit appliquer (ADR-008) ; le critère G5 de la grille mesure si elle est respectée.
 - Le prompt réellement envoyé est copié **à l'identique** dans `prompt.md`, même s'il contient une faute.
 
 ## 5. Déroulement d'un essai
@@ -89,7 +90,7 @@ Même procédure avec ou sans skill, pour que les niveaux C1 et C2 soient compar
 | Comparaison sur notions inédites | v0 (sans skill) | **arbres binaires de recherche** et **interfaces** (choisies avant tout essai) | apport du skill sur des notions qui n'ont pas servi à sa conception |
 | Portabilité | version finale | une notion de test | autonomie hors du dépôt (§7) |
 
-**Comparaison sur notions inédites — limites** : deux notions seulement (une structure de données en C, une notion objet en Java), un seul essai par notion et par version. Elle donne une **indication** de l'apport du skill hors des notions de conception, pas une preuve générale ; les écarts faibles ne seront pas interprétés. Les deux autres notions de test (files, tables de hachage) ne sont évaluées qu'avec la version finale.
+**Comparaison sur notions inédites — limites** : deux notions seulement (une structure de données et une notion de modularité, toutes deux en C), un seul essai par notion et par version. Elle donne une **indication** de l'apport du skill hors des notions de conception, pas une preuve générale ; les écarts faibles ne seront pas interprétés. Les deux autres notions de test (files, tables de hachage) ne sont évaluées qu'avec la version finale.
 
 **Variabilité** : la génération n'est pas déterministe. Lorsque le temps le permet, un essai est répété (même version, même notion) pour estimer l'écart entre deux générations. Sinon, cette limite est explicitement déclarée.
 

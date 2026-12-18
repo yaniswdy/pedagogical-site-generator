@@ -105,3 +105,19 @@ Une entrée par séance : ce qui a été fait, appris, décidé, et ce qui reste
 
 **Reste à faire**
 - Synthèse de la baseline v0 et conception du skill v1, sur décision de l'étudiant.
+
+## 18/12/2026 — Correction du besoin : contenus exclusivement en C
+
+**Fait**
+- Correction de l'étudiant : toutes les notions du projet sont enseignées en C, y compris les interfaces. HTML, CSS et JavaScript restent permis pour réaliser les sites, Python pour nos outils de vérification.
+- [ADR-008](decisions/ADR-008-langage-c-exclusif.md) : contenus exclusivement en C ; elle remplace l'[ADR-004](decisions/ADR-004-langage-par-defaut.md) (C par défaut, Java pour les notions objet).
+- Démarche retenue par l'étudiant : prompt inchangé, aucun essai relancé, nouveau critère G5 « Langage C » ([grille](grille-evaluation.md) v1.2), noté par comptage des blocs et appliqué a posteriori : EXP-001 = 1, EXP-002 = 2, EXP-003 = 1.
+- [Protocole](protocole-experimental.md) v1.2 (notion de test « interfaces en C ») et [cahier des charges](cahier-des-charges.md) (F1, F2, contenu de la v1.0) mis à jour. Expériences, sites et historique Git conservés.
+
+**Appris**
+- Sans consigne, le modèle choisit le langage de lui-même (Python deux fois sur trois) : imposer le C est un apport attendu du skill, désormais mesurable par G5.
+- Ajouter un critère après coup reste rigoureux s'il est fixé avant d'être appliqué et noté de façon objective (comptage), ce qui limite le biais.
+
+**Reste à faire**
+- Définir « interfaces en C » (séparation `.h` / `.c` et type opaque, tables de pointeurs de fonctions, ou les deux) avant les essais sur notions inédites.
+- Synthèse de la baseline v0 et conception du skill v1, sur décision de l'étudiant.

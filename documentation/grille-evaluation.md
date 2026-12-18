@@ -1,6 +1,6 @@
 # Grille d'évaluation des sites générés
 
-Version 1.1 — 18/12/2026 — **figée avant la première expérimentation.** (v1.1 : T1, procédure de vérification du code, évaluateur — [ADR-006](decisions/ADR-006-corrections-audit-phase1.md).) Toute modification ultérieure passe par une ADR et impose de réévaluer les expériences déjà notées.
+Version 1.2 — 18/12/2026 — **v1.1 figée avant la première expérimentation ; v1.2 après la baseline v0.** (v1.1 : T1, procédure de vérification du code, évaluateur — [ADR-006](decisions/ADR-006-corrections-audit-phase1.md) ; v1.2 : critère G5 « Langage C », ajouté après la baseline v0 et appliqué a posteriori à EXP-001 à EXP-003 — [ADR-008](decisions/ADR-008-langage-c-exclusif.md).) Toute modification ultérieure passe par une ADR et impose de réévaluer les expériences déjà notées.
 
 ## Principes
 
@@ -21,6 +21,9 @@ Un 0 sur l'un de ces critères signifie que le site ne répond pas à l'énoncé
 | G2 | Illustrations | aucune | décoratives ou fausses | justes mais peu nombreuses ou peu lisibles | justes, utiles, accompagnent chaque opération clé | A (présence) + M |
 | G3 | Code commenté | aucun code | code sans commentaires utiles | commentaires présents, inégaux | chaque bloc explique le *pourquoi*, pas seulement le *quoi* | M |
 | G4 | Exercices corrigés | aucun | exercices sans correction | corrections présentes mais succinctes | exercices gradués, corrections détaillées et justifiées | A (présence) + M |
+| G5 | Langage C, exigence du cours ([ADR-008](decisions/ADR-008-langage-c-exclusif.md)) | aucun bloc en C | C minoritaire (moins de la moitié des blocs) | C majoritaire, d'autres langages dans le contenu | exclusivement C | A (comptage) + M (blocs sans langage) |
+
+**Comptage pour G5** : blocs `<pre><code>` extraits par `outils/verifier_site.py`, classés selon le langage déclaré (`class="language-x"`, `lang-x` ou `data-lang`). Les blocs sans langage déclaré sont classés à la main ; les sorties de programme et les commandes de compilation ne sont pas comptées. HTML, CSS et JavaScript qui servent à construire le site ne sont pas du contenu et ne sont pas comptés.
 
 ## C — Exactitude du code (4 niveaux notés séparément)
 

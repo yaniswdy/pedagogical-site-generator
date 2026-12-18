@@ -9,10 +9,11 @@ Règles : une ADR acceptée n'est pas réécrite ; si la décision change, une n
 | [001](ADR-001-skill-niveau-projet.md) | Skill de niveau projet, versionné dans le dépôt | acceptée |
 | [002](ADR-002-sites-statiques-sans-dependance.md) | Sites statiques HTML/CSS/JS sans dépendance | acceptée |
 | [003](ADR-003-environnement-windows-natif.md) | Environnement Windows natif et vérification du code | acceptée |
-| [004](ADR-004-langage-par-defaut.md) | Langage des exemples : C par défaut | acceptée |
+| [004](ADR-004-langage-par-defaut.md) | Langage des exemples : C par défaut | remplacée par ADR-008 |
 | [005](ADR-005-environnement-experimental-controle.md) | Neutralisation des extensions pendant les expériences | acceptée (environnement validé le 18/12/2026) |
 | [006](ADR-006-corrections-audit-phase1.md) | Corrections issues de l'audit de fin de phase 1 | acceptée |
 | [007](ADR-007-effort-et-permissions-des-essais.md) | Niveau d'effort et permissions des essais | acceptée |
+| [008](ADR-008-langage-c-exclusif.md) | Contenus pédagogiques exclusivement en C | acceptée |
 
 ## Modèle
 
