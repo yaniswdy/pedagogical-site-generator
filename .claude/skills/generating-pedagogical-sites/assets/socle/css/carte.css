@@ -151,3 +151,15 @@
 .ar-low .ar-cartouche .ar-kicker, .ar-low .ar-legend { display: none; }
 @media (max-width: 1140px) { .ar-hint { display: none !important; } }
 @media (max-width: 860px) { .ar-legend { display: none; } }
+
+/* progression buttons: in the legend, or under the title when the legend is hidden */
+.ar-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ar-tool { border: 0; background: transparent; color: var(--_ink); font-family: var(--_meta); font-size: 13px; padding: 6px 10px; box-shadow: inset 0 0 0 1px var(--_line); cursor: pointer; }
+.ar-tool:hover { background: color-mix(in srgb, var(--_line) 12%, transparent); }
+.ar-tool[aria-pressed=true] { background: var(--_accent); color: #1a1408; }
+.ar-tool:focus-visible { outline: 3px solid var(--_current); outline-offset: 2px; }
+.ar-notice { flex-basis: 100%; margin: 0; font-family: var(--_meta); font-size: 12px; color: var(--_ink); }
+.ar-cartouche .ar-tools { margin-top: 10px; }
+.ar-mobile:has(.ar-tools) .ar-scroller { top: 170px; }
+.ar-legend:has(.ar-tools) { flex-wrap: wrap; gap: 8px 18px; max-width: calc(100% - 490px); box-sizing: border-box; }
+@media (max-width: 1400px) { .ar-legend:has(.ar-tools) .ar-hint { display: none; } }

@@ -437,8 +437,8 @@
 
   function mount(root, opts) {
     opts = opts || {};
-    var levels = opts.levels.map(function (l) { return Object.assign({}, l); });
-    var initial = levels.map(function (l) { return Object.assign({}, l); });
+    function copy(list) { return list.map(function (l) { return Object.assign({}, l); }); }
+    var levels = copy(opts.levels), initial = copy(levels);
     var layout = layoutFor(levels.length), N = levels.length, FINAL = N - 1;
     var mobile, compact, SC;
 
@@ -468,7 +468,14 @@
     var selected = 0, hover = -1, T = function (n) { return getComputedStyle(wrap).getPropertyValue('--' + n).trim() || FALLBACK[n]; };
     var scene = null, fx = [], marker = null, trailAnim = null, busy = false, still = reduced();
     function curIdx() { for (var i = 0; i < N; i++) if (levels[i].state === 'current') return i; return -1; }
-    selected = Math.max(0, curIdx());
+    function home() { var c = curIdx(); return c >= 0 ? c : levels[FINAL].state === 'done' ? FINAL : 0; }
+    selected = home();
+    var tools = opts.tools, leaving = 0; /* tools: optional element with the progression buttons */
+    function placeTools() {
+      if (!tools) return;
+      var place = getComputedStyle(legend).display === 'none' ? cart : legend, focus = document.activeElement;
+      if (tools.parentNode !== place) { var had = tools.contains(focus); place.appendChild(tools); if (had) focus.focus({ preventScroll: true }); }
+    }
 
     /* ---- screen: whole-number scale; when the window is smaller than the map, the map scrolls under the panels */
     function fit() {
@@ -482,6 +489,7 @@
 
     /* ---- cartouche */
     function renderCart() {
+      var focus = tools && tools.contains(document.activeElement) ? document.activeElement : null;
       var done = levels.filter(function (l) { return l.state === 'done'; }).length, ci = curIdx(), cur = levels[ci];
       var pct = Math.round((done + (cur && cur.of ? cur.progress / cur.of : 0)) / N * 100);
       cart.innerHTML = '<p class="ar-kicker">' + course.subject + '</p><h1 class="ar-title' + (course.title.length > 24 ? ' ar-title--long' : '') + '">' + course.title + '</h1>' +
@@ -490,6 +498,7 @@
           return '<i class="ar-seg ar-seg--' + l.state + (i === FINAL ? ' ar-seg--final' : '') + '"' + (l.state === 'current' && l.of ? ' style="--fill:' + (l.progress / l.of * 100) + '%"' : '') + '></i>';
         }).join('') + '</div>' +
         '<p class="ar-progress-text"><span><b>' + done + '</b> sur ' + N + ' niveaux terminés</span><span>' + pct + '\u00a0%</span></p></div>';
+      placeTools(); if (focus) focus.focus({ preventScroll: true });
     }
     /* ---- level list */
     function renderNav() {
@@ -504,8 +513,8 @@
     /* ---- preview panel */
     function renderPanel() {
       var hadFocus = panel.contains(document.activeElement), l = levels[selected], s = l.state, isFinal = selected === FINAL, action, sub = '';
-      if (s === 'done') { action = 'Revoir le niveau'; sub = 'Score ' + (l.score || '\u2014'); }
-      else if (s === 'current') { action = isFinal ? 'Relever le défi' : 'Reprendre'; sub = l.of ? 'Section ' + l.progress + ' sur ' + l.of : ''; }
+      if (s === 'done') { action = 'Revoir le niveau'; sub = l.score ? 'Score ' + l.score : 'Validé'; }
+      else if (s === 'current') { action = isFinal ? 'Relever le défi' : l.of ? 'Reprendre' : 'Commencer'; sub = l.of ? 'Section ' + l.progress + ' sur ' + l.of : 'Prêt à démarrer'; }
       else if (s === 'available') { action = isFinal ? 'Relever le défi' : 'Commencer'; sub = 'Prêt à démarrer'; }
       else { action = 'Verrouillé'; sub = 'Après le niveau ' + levels[selected - 1].n; }
       panel.setAttribute('data-state', s); panel.classList.toggle('ar-panel--final', isFinal);
@@ -529,7 +538,7 @@
       if (i === selected || i < 0 || i >= N) return;
       selected = i; renderPanel();
       Array.prototype.forEach.call(navList.querySelectorAll('button'), function (b, j) { if (j === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
-      reveal(i, true);
+      reveal(i, true); if (still) draw(0);
     }
     /* scroll so that level i sits clear of the panels, as close to the centre as possible */
     function reveal(i, smooth) {
@@ -568,14 +577,16 @@
       wrap.classList.add('is-entering');
       enter.innerHTML = '<div class="ar-enter-card"><p class="ar-kicker">Niveau ' + l.n + ' \u00b7 ' + l.kind + '</p>' +
         '<h2 class="ar-enter-title">' + l.title + '</h2><div class="ar-loader" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
-        '<p class="ar-enter-note">La page du chapitre s\u2019ouvrira ici.</p>' +
+        '<p class="ar-enter-note">' + (opts.open ? 'Ouverture du chapitre\u2026' : 'La page du chapitre s\u2019ouvrira ici.') + '</p>' +
         '<button type="button" class="ar-back">\u2190 Retour à la carte</button></div>';
       enter.hidden = false;
       requestAnimationFrame(function () { requestAnimationFrame(function () { wrap.classList.add('is-in'); }); });
       enter.querySelector('.ar-back').addEventListener('click', closeChapter);
+      if (opts.open) leaving = setTimeout(function () { opts.open(l); }, still ? 200 : 1600);
       setTimeout(function () { var b = enter.querySelector('.ar-back'); if (b) b.focus({ preventScroll: true }); }, still ? 50 : 1100);
     }
     function closeChapter() {
+      clearTimeout(leaving);
       wrap.classList.remove('is-in');
       setTimeout(function () {
         wrap.classList.remove('is-entering'); enter.hidden = true; busy = false;
@@ -584,39 +595,53 @@
     }
 
     /* ---- progression sequence (complete current → marker travels → next level unlocks) */
-    function completeCurrent() {
-      var k = curIdx(); if (k < 0 || k >= FINAL || busy) return;
+    function completeCurrent() { /* demo strip only: real sites pass their own states to advance() */
+      var k = curIdx(); if (k < 0 || k >= FINAL) return;
+      var next = copy(levels);
+      next[k].state = 'done'; next[k].score = next[k].score || '9/10';
+      next[k + 1].state = 'current'; next[k + 1].progress = 0; next[k + 1].of = next[k + 1].of || 4;
+      if (k + 2 < N && next[k + 2].state === 'locked') next[k + 2].state = 'available';
+      advance(next);
+    }
+    /* animate from the states on screen to the target states; false if the map is not ready or already moving */
+    function advance(target) {
+      if (busy || !scene) return false;
+      var from = curIdx(), to = -1, now = performance.now();
+      target.forEach(function (l, i) { if (l.state === 'current') to = i; });
+      var goal = to < 0 || (target[FINAL].state === 'done' && levels[FINAL].state !== 'done') ? FINAL : to;
+      if (still) { set(target, goal); return true; } /* reduced motion: resolve at once, no travel and no effects */
       busy = true;
-      var now = performance.now();
-      levels[k].state = 'done'; levels[k].score = levels[k].score || '9/10';
-      fx.push({ type: 'flag', k: k, t0: now });
-      var next = k + 1, wasLocked = levels[next].state === 'locked';
-      if (wasLocked) fx.push({ type: 'unlock', k: next, t0: now + 300, dur: 1300, onFlip: function () { levels[next].state = 'available'; } });
-      trailAnim = { seg: next, t0: now + (wasLocked ? 900 : 200), dur: 900 };
-      var startMove = now + (wasLocked ? 1500 : 700);
-      var a = (k + 1) * PER, b = (next + 1) * PER;
-      var len = 0; for (var i = a; i < b; i++) len += Math.hypot(scene.path[i + 1].x - scene.path[i].x, scene.path[i + 1].y - scene.path[i].y);
-      marker = { a: a, b: b, t0: startMove, dur: clamp(len * 18, 1100, 2600), done: function () {
-        levels[next].state = 'current'; levels[next].progress = 0; levels[next].of = levels[next].of || 4;
-        selected = next; marker = null; trailAnim = null;
-        var after = next + 1;
-        if (after < N && levels[after].state === 'locked') fx.push({ type: 'unlock', k: after, t0: performance.now() + 200, dur: 1300, onFlip: function () { levels[after].state = 'available'; renderAll(); } });
-        renderAll(); busy = false;
-      } };
-      reveal(next, true);
-      renderAll();
-      if (still) { /* reduced motion: resolve at once, no travel and no effects */
-        fx = []; trailAnim = null; marker = null;
-        levels[next].state = 'current'; levels[next].progress = 0; levels[next].of = levels[next].of || 4; selected = next;
-        if (next + 1 < N && levels[next + 1].state === 'locked') levels[next + 1].state = 'available';
-        renderAll(); busy = false; draw(0);
+      levels.forEach(function (l, k) {
+        if (k === FINAL || l.state === 'done' || target[k].state !== 'done') return;
+        levels[k] = Object.assign({}, target[k]); fx.push({ type: 'flag', k: k, t0: now });
+      });
+      function finish() {
+        marker = null; trailAnim = null;
+        levels = target.map(function (l, i) {
+          var held = levels[i].state, flips = l.state !== held && (held === 'locked' || (i === FINAL && l.state === 'done'));
+          if (flips) fx.push({ type: 'unlock', k: i, t0: performance.now() + 200, dur: 1300, onFlip: function () { levels[i].state = l.state; } });
+          return Object.assign({}, l, flips ? { state: held } : null);
+        });
+        selected = goal; renderAll(); busy = false;
       }
+      reveal(goal, true);
+      if (from < 0 || to < 0 || from === to) { finish(); return true; }
+      var wasLocked = levels[to].state === 'locked';
+      if (wasLocked) fx.push({ type: 'unlock', k: to, t0: now + 300, dur: 1300, onFlip: function () { levels[to].state = 'available'; } });
+      trailAnim = { seg: to, t0: now + (wasLocked ? 900 : 200), dur: 900 };
+      var a = (from + 1) * PER, b = (to + 1) * PER, len = 0;
+      for (var i = a; i < b; i++) len += Math.hypot(scene.path[i + 1].x - scene.path[i].x, scene.path[i + 1].y - scene.path[i].y);
+      marker = { a: a, b: b, t0: now + (wasLocked ? 1500 : 700), dur: clamp(len * 18, 1100, 2600), done: finish };
+      renderAll();
+      return true;
     }
-    function reset() {
-      if (busy) return;
-      levels = initial.map(function (l) { return Object.assign({}, l); }); fx = []; marker = null; trailAnim = null;
-      selected = curIdx(); renderAll(); reveal(selected, false);
+    /* show these states at once */
+    function set(next, sel) {
+      levels = copy(next); fx = []; marker = null; trailAnim = null; busy = false;
+      if (sel != null) selected = sel;
+      renderAll(); reveal(selected, false); if (still) draw(0);
     }
+    function reset() { if (!busy) { levels = copy(initial); set(levels, home()); } }
     function renderAll() { renderCart(); renderNav(); renderPanel(); }
 
     /* ---- per-frame drawing */
@@ -625,7 +650,7 @@
       var t = still ? 0 : now / 1000;
       ctx.drawImage(scene.canvas, 0, 0);
       drawEnvironment(ctx, scene, t, levels[FINAL].state !== 'locked');
-      var ci = curIdx(), P = scene.path, i;
+      var ci = home(), P = scene.path, i; /* once everything is done the head stays in the sanctuary */
       /* trail: walked stretches lit, the way to an available level dotted */
       var reach = -1; for (i = 0; i < N; i++) if (levels[i].state === 'done' || levels[i].state === 'current') reach = i;
       for (i = 0; i < P.length; i += 6) {
@@ -710,7 +735,7 @@
     wrap.setAttribute('aria-label', 'Carte du cours ' + course.title + '. Flèches gauche et droite pour parcourir les niveaux, Entrée pour ouvrir.');
     wrap.addEventListener('keydown', function (ev) {
       if (wrap.classList.contains('is-entering')) { if (ev.key === 'Escape') closeChapter(); return; }
-      var tgt = ev.target, inPanel = panel.contains(tgt) && tgt.tagName === 'BUTTON';
+      var tgt = ev.target, inPanel = tgt.tagName === 'BUTTON' && !nav.contains(tgt);
       if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') select(Math.min(N - 1, selected + 1));
       else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') select(Math.max(0, selected - 1));
       else if (ev.key === 'Home') select(0);
@@ -735,17 +760,18 @@
       scene = buildScene(fond, atlas, layout);
       reveal(selected, false);
       start();
+      if (opts.ready) opts.ready();
     }
     function loop(now) { draw(now); raf = requestAnimationFrame(loop); }
     function start() { cancelAnimationFrame(raf); still = reduced(); if (still) draw(0); else raf = requestAnimationFrame(loop); }
     if (window.matchMedia) { var mq = window.matchMedia('(prefers-reduced-motion: reduce)'); if (mq.addEventListener) mq.addEventListener('change', function () { wrap.classList.toggle('is-still', reduced()); start(); }); }
     wrap.classList.toggle('is-still', still);
-    window.addEventListener('resize', function () { if (!busy) { fit(); renderPanel(); reveal(selected, false); } });
+    window.addEventListener('resize', function () { if (!busy) { fit(); placeTools(); renderPanel(); reveal(selected, false); } });
     fit();
     fond.onload = atlas.onload = onload;
     fond.src = PM.IMAGES.fond; atlas.src = PM.IMAGES.atlas;
     renderAll();
-    return { complete: completeCurrent, reset: reset, select: select, open: openChapter, close: closeChapter };
+    return { complete: completeCurrent, reset: reset, advance: advance, set: set, select: select, open: openChapter, close: closeChapter };
   }
 
   PM.Archipel = { mount: mount, layoutFor: layoutFor, catmull: catmull, ATLAS: ATLAS };

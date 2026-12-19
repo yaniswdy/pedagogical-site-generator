@@ -244,3 +244,38 @@ Une entrée par séance : ce qui a été fait, appris, décidé, et ce qui reste
 
 **Reste pour l'étape 4**
 - Terminer le défi final, ouvrir de vraies pages, sauvegarder, révision libre, liste des chapitres sans JavaScript.
+
+## 19/12/2026 — Phase 3 : navigation et progression (étape 4)
+
+**Fait**
+- `parcours.js` relie la carte à de vraies pages de chapitre, une section affichée à la fois : sections, défi, écran de réussite, retour sur la carte avec l'animation validée.
+- Progression enregistrée dans le navigateur, révision libre et réinitialisation (avec confirmation) dans la légende de la carte, ou sous le titre quand la légende est masquée.
+- Site de démonstration à 4 niveaux (`tests/socle/site/`), avec des questions à choix unique comme défis.
+
+**Décisions techniques**
+- Déverrouillage : le premier niveau non terminé est en cours, le suivant est disponible (règle du prototype). Le défi final attend tous les autres niveaux. Le défi d'un chapitre attend que ses sections aient été ouvertes.
+- Isolation : une clé par site, formée de son identifiant et de son dossier. Conséquence : déplacer ou renommer le dossier fait repartir la progression de zéro.
+- En fichiers locaux, ou si le stockage est bloqué, la progression voyage aussi dans les liens entre les pages. En ligne avec stockage disponible, l'adresse n'est jamais lue.
+- Le verrou porte sur la carte : une page de chapitre ouverte directement reste lisible.
+
+**Vérifié** ([résultats et captures](../tests/socle/resultats/parcours.md))
+- `tests/socle/tester_parcours.mjs`, sous Edge et Chrome : parcours complet jusqu'au défi final, fermeture et réouverture, deux onglets, deux sites, stockage bloqué, plein ou séparé par page, données abîmées, clavier, 9 tailles d'écran, lecture sans JavaScript. Aucun échec sur la version finale.
+- `tester_carte.mjs` sans échec et `comparer.py` identique au pixel près : pas de régression de l'étape 3.
+
+**Corrigé au passage**
+- Animations réduites : le cadre de sélection de la carte ne suivait pas le niveau choisi.
+
+**Non vérifié**
+- Firefox réel (seul son stockage séparé par page est simulé), appareil tactile réel, lecteur d'écran, publication sur GitHub Pages (seul un serveur local a été testé).
+
+## 19/12/2026 — Étape 4 validée, règle de déverrouillage modifiée
+
+**Décision (utilisateur)**
+- En progression normale, seul le premier niveau est ouvert au départ. Réussir le défi d'un niveau débloque le niveau immédiatement suivant. Cette règle remplace celle du prototype (un niveau d'avance) notée dans l'entrée précédente, et applique l'exigence CA8.
+- La révision libre ouvre toujours tous les niveaux. Les autres règles de l'étape 4 sont validées sans changement.
+
+**Conséquence**
+- L'état « Disponible » de la légende n'apparaît plus qu'en révision libre, ou après un niveau réussi dans ce mode.
+
+**Vérifié**
+- `tester_parcours.mjs` adapté puis relancé sous Edge : aucun échec. Chrome n'a pas été relancé après cette modification. Les fichiers de la carte et des styles n'ont pas changé.

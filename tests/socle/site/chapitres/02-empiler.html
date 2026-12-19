@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Empiler · Les piles en C</title>
+<link rel="stylesheet" href="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/css/polices.css">
+<link rel="stylesheet" href="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/css/tokens.css">
+<link rel="stylesheet" href="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/css/carte.css">
+<link rel="stylesheet" href="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="empiler">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Empiler</p></header>
+<main class="lx-main">
+<section class="lx-article" id="ajouter" data-etape="cours" data-titre="Ajouter au sommet" data-min="3">
+<h1 class="lx-h1">Ajouter au sommet</h1>
+<p>On vérifie la place, on écrit dans la première case libre, puis on avance <code>sommet</code>.</p>
+<pre data-fichier="pile.c">bool empiler(Pile *p, int valeur) {
+    if (p-&gt;sommet == CAPACITE) return false;
+    p-&gt;donnees[p-&gt;sommet] = valeur;
+    p-&gt;sommet++;
+    return true;
+}</pre>
+</section>
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : où est le sommet ?">
+<div class="lx-chal-brief">
+<h1 class="lx-h1 lx-h1--s">Défi : où est le sommet ?</h1>
+<form class="lx-goal" data-reponse="5" data-acquis="Suivre &lt;code&gt;sommet&lt;/code&gt; pendant un ajout">
+<p>Une pile contient 4 éléments. Après un <code>empiler</code> réussi, que vaut <code>sommet</code> ?</p>
+<label><input type="radio" name="r" value="3"> 3</label>
+<label><input type="radio" name="r" value="4"> 4</label>
+<label><input type="radio" name="r" value="5"> 5</label>
+<p class="lx-verdict" role="status"></p>
+<button class="lx-btn lx-btn--primary" type="submit" hidden>Vérifier</button>
+<details><summary>Correction expliquée</summary><p><code>sommet</code> compte les éléments : il passe de 4 à 5.</p></details>
+</form>
+</div>
+</section>
+</main>
+</div>
+<script src="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/js/pages.js"></script>
+<script src="../site.js"></script>
+<script src="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/js/parcours.js"></script>
+<script src="../defis.js"></script>
+</body>
+</html>

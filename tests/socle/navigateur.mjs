@@ -4,18 +4,29 @@ import { mkdtempSync, readFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+// SOCLE_NAVIGATEUR : chemin d'un autre navigateur Chromium (Chrome par exemple).
+const EXE = process.env.SOCLE_NAVIGATEUR || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 export const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function ouvrir() {
-  const profil = mkdtempSync(join(tmpdir(), 'socle-'));
-  spawn(EDGE, ['--headless=new', '--disable-gpu', '--no-first-run', '--remote-debugging-port=0', `--user-data-dir=${profil}`,
+// profil : dossier d'un navigateur déjà fermé avec fermer(true), pour le rouvrir avec ses données
+export async function ouvrir(profil = mkdtempSync(join(tmpdir(), 'socle-'))) {
+  rmSync(join(profil, 'DevToolsActivePort'), { force: true });
+  spawn(EXE, ['--headless=new', '--disable-gpu', '--no-first-run', '--remote-debugging-port=0', `--user-data-dir=${profil}`,
     '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', 'about:blank'], { stdio: 'ignore' });
   const f = join(profil, 'DevToolsActivePort');
   for (let i = 0; i < 100 && !existsSync(f); i++) await pause(100);
   await pause(200);
   const port = readFileSync(f, 'utf8').split('\n')[0];
   const cible = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((c) => c.type === 'page');
+  const premier = await onglet(cible);
+  return Object.assign(premier, {
+    profil,
+    nouvelOnglet: async () => onglet(await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json()),
+    async fermer(garder) { await premier.cdp('Browser.close').catch(() => {}); await pause(1200); if (!garder) try { rmSync(profil, { recursive: true, force: true }); } catch {} },
+  });
+}
+
+async function onglet(cible) {
   const ws = new WebSocket(cible.webSocketDebuggerUrl);
   await new Promise((r) => { ws.onopen = r; });
   let id = 0; const attente = new Map(), erreurs = [];
@@ -25,14 +36,14 @@ export async function ouvrir() {
     if (d.method === 'Runtime.exceptionThrown') erreurs.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text);
   };
   const cdp = (method, params = {}) => new Promise((ok, ko) => { attente.set(++id, [ok, ko]); ws.send(JSON.stringify({ id, method, params })); });
-  await cdp('Page.enable'); await cdp('Runtime.enable');
+  await cdp('Page.enable'); await cdp('Runtime.enable'); await cdp('Emulation.setFocusEmulationEnabled', { enabled: true });
   const js = async (expression) => {
     const r = await cdp('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
     return r.result.value;
   };
   return {
-    erreurs, js,
+    erreurs, js, cdp,
     async taille(l, h, reduit = false) {
       await cdp('Emulation.setDeviceMetricsOverride', { width: l, height: h, deviceScaleFactor: 1, mobile: l < 760 });
       await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: reduit ? 'reduce' : 'no-preference' }] });
@@ -54,6 +65,5 @@ export async function ouvrir() {
       await pause(30);
     },
     image: async () => Buffer.from((await cdp('Page.captureScreenshot', { format: 'png' })).data, 'base64'),
-    async fermer() { await cdp('Browser.close').catch(() => {}); await pause(800); try { rmSync(profil, { recursive: true, force: true }); } catch {} },
   };
 }

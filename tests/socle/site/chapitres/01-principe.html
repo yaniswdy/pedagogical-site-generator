@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le principe de la pile · Les piles en C</title>
+<link rel="stylesheet" href="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/css/polices.css">
+<link rel="stylesheet" href="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/css/tokens.css">
+<link rel="stylesheet" href="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/css/carte.css">
+<link rel="stylesheet" href="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="principe">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Le principe de la pile</p></header>
+<main class="lx-main">
+<section class="lx-article" id="regle" data-etape="cours" data-titre="La règle" data-min="3">
+<h1 class="lx-h1">La règle</h1>
+<p>Une <strong>pile</strong> range des valeurs les unes sur les autres. On ajoute et on retire toujours au même endroit : le <strong>sommet</strong>. La dernière valeur entrée est donc la première sortie.</p>
+</section>
+<section class="lx-article" id="memoire" data-etape="cours" data-titre="En mémoire" data-min="3">
+<h1 class="lx-h1">En mémoire</h1>
+<p>Un tableau et un entier suffisent. <code>sommet</code> compte les éléments : c'est aussi l'indice de la première case libre.</p>
+<pre data-fichier="pile.c">#define CAPACITE 6
+
+typedef struct {
+    int donnees[CAPACITE];
+    int sommet;   /* nombre d&#x27;éléments */
+} Pile;</pre>
+</section>
+<section class="lx-article" id="code" data-etape="code" data-titre="Lire le sommet" data-min="2">
+<h1 class="lx-h1">Lire le sommet</h1>
+<p>Le dernier élément est juste avant la première case libre. L'appelant vérifie d'abord que la pile n'est pas vide.</p>
+<pre data-fichier="pile.c">int sommet(const Pile *p) {
+    return p-&gt;donnees[p-&gt;sommet - 1];
+}</pre>
+</section>
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : quel élément sort ?">
+<div class="lx-chal-brief">
+<h1 class="lx-h1 lx-h1--s">Défi : quel élément sort ?</h1>
+<form class="lx-goal" data-reponse="30" data-acquis="Prévoir la valeur qui sort d&#x27;une pile">
+<p>On empile 10, puis 20, puis 30, et on dépile une fois. Quelle valeur sort ?</p>
+<label><input type="radio" name="r" value="10"> 10</label>
+<label><input type="radio" name="r" value="20"> 20</label>
+<label><input type="radio" name="r" value="30"> 30</label>
+<p class="lx-verdict" role="status"></p>
+<button class="lx-btn lx-btn--primary" type="submit" hidden>Vérifier</button>
+<details><summary>Correction expliquée</summary><p>30 est entrée en dernier, elle se trouve au sommet : elle sort en premier.</p></details>
+</form>
+</div>
+</section>
+</main>
+</div>
+<script src="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/js/pages.js"></script>
+<script src="../site.js"></script>
+<script src="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/js/parcours.js"></script>
+<script src="../defis.js"></script>
+</body>
+</html>

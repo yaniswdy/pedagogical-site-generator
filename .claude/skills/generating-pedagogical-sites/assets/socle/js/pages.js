@@ -132,14 +132,14 @@
     var h = el('header', 'lx-head');
     var done = o.done || [];
     h.innerHTML =
-      '<a class="lx-back" href="#" data-act="map">' + icon('back', 12) + '<span>Carte</span></a>' +
+      '<a class="lx-back" href="' + (o.href ? o.href.map : '#') + '" data-act="map">' + icon('back', 12) + '<span>Carte</span></a>' +
       '<div class="lx-ident">' +
       '<span class="lx-badge" aria-hidden="true">' + o.level + '</span>' +
       '<div><p class="lx-kicker">' + esc(o.course) + ' \u00b7 Niveau ' + o.level + '</p>' +
       '<p class="lx-chapter">' + esc(o.chapter) + '</p></div></div>' +
-      '<nav class="lx-steps" aria-label="Étapes du chapitre"><ol>' + STEPS.map(function (s, i) {
+      '<nav class="lx-steps" aria-label="Étapes du chapitre"><ol>' + STEPS.filter(function (s) { return !o.href || o.href[s[0]]; }).map(function (s, i) {
         var st = s[0] === o.step ? 'current' : (done.indexOf(s[0]) >= 0 ? 'done' : (o.locked && o.locked.indexOf(s[0]) >= 0 ? 'locked' : 'todo'));
-        return '<li class="is-' + st + '"><a href="#" data-step="' + s[0] + '"' + (st === 'current' ? ' aria-current="step"' : '') + '>' +
+        return '<li class="is-' + st + '"><a href="' + (o.href ? o.href[s[0]] : '#') + '" data-step="' + s[0] + '"' + (st === 'current' ? ' aria-current="step"' : '') + '>' +
           '<i aria-hidden="true">' + (st === 'done' ? icon('check', 9) : st === 'locked' ? icon('lock', 9) : (i + 1)) + '</i>' + s[1] +
           (st === 'done' ? '<span class="lx-sr"> (terminé)</span>' : st === 'locked' ? '<span class="lx-sr"> (verrouillé)</span>' : '') + '</a></li>';
       }).join('') + '</ol></nav>' +

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dépiler · Les piles en C</title>
+<link rel="stylesheet" href="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/css/polices.css">
+<link rel="stylesheet" href="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/css/tokens.css">
+<link rel="stylesheet" href="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/css/carte.css">
+<link rel="stylesheet" href="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="depiler">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Dépiler</p></header>
+<main class="lx-main">
+<section class="lx-article" id="retirer" data-etape="cours" data-titre="Retirer du sommet" data-min="3">
+<h1 class="lx-h1">Retirer du sommet</h1>
+<p>On vérifie que la pile n'est pas vide, on recule <code>sommet</code>, puis on lit la case.</p>
+<pre data-fichier="pile.c">bool depiler(Pile *p, int *valeur) {
+    if (p-&gt;sommet == 0) return false;
+    p-&gt;sommet--;
+    *valeur = p-&gt;donnees[p-&gt;sommet];
+    return true;
+}</pre>
+</section>
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : pile vide">
+<div class="lx-chal-brief">
+<h1 class="lx-h1 lx-h1--s">Défi : pile vide</h1>
+<form class="lx-goal" data-reponse="false" data-acquis="Refuser de dépiler une pile vide">
+<p>Que renvoie <code>depiler</code> sur une pile vide ?</p>
+<label><input type="radio" name="r" value="true"> true</label>
+<label><input type="radio" name="r" value="false"> false</label>
+<label><input type="radio" name="r" value="0 est écrit dans valeur"> 0 est écrit dans valeur</label>
+<p class="lx-verdict" role="status"></p>
+<button class="lx-btn lx-btn--primary" type="submit" hidden>Vérifier</button>
+<details><summary>Correction expliquée</summary><p>Le test <code>p-&gt;sommet == 0</code> renvoie <code>false</code> avant toute lecture. <code>*valeur</code> ne change pas.</p></details>
+</form>
+</div>
+</section>
+</main>
+</div>
+<script src="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/js/pages.js"></script>
+<script src="../site.js"></script>
+<script src="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/js/parcours.js"></script>
+<script src="../defis.js"></script>
+</body>
+</html>
