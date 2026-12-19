@@ -21,7 +21,7 @@ Distances en pixels d'art (carte de 480 × 270). Seuils : 50 px entre deux nivea
 
 ## Tailles d'écran
 
-Pour chaque case, tous les niveaux sont sélectionnés un par un : le niveau est visible et cliquable, le titre, l'aperçu et son bouton sont entiers à l'écran, les détails dépliés restent lisibles. « 10-long » reprend 10 niveaux avec des titres et des textes deux à trois fois plus longs.
+Pour chaque case, tous les niveaux sont sélectionnés un par un : le niveau est visible et cliquable, le titre, l'aperçu et son bouton sont entiers à l'écran, les détails dépliés restent lisibles, la carte remplit la fenêtre sans bande vide et ses pixels restent réguliers. « 10-long » reprend 10 niveaux avec des titres et des textes deux à trois fois plus longs.
 
 | Écran | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 10-long |
 |---|---|---|---|---|---|---|---|---|---|
@@ -36,6 +36,13 @@ Pour chaque case, tous les niveaux sont sélectionnés un par un : le niveau est
 | 1366 × 650 | ok | ok | ok | ok | ok | ok | ok | ok | ok |
 | 1440 × 810 | ok | ok | ok | ok | ok | ok | ok | ok | ok |
 | 1920 × 1080 | ok | ok | ok | ok | ok | ok | ok | ok | ok |
+| 412 × 915 (échelle 262.5 %) | ok | ok | ok | ok | ok | ok | ok | ok | ok |
+| 1536 × 864 (échelle 125 %) | ok | ok | ok | ok | ok | ok | ok | ok | ok |
+| 1536 × 730 (échelle 125 %) | ok | ok | ok | ok | ok | ok | ok | ok | ok |
+| 1440 × 900 | ok | ok | ok | ok | ok | ok | ok | ok | ok |
+| 1600 × 900 | ok | ok | ok | ok | ok | ok | ok | ok | ok |
+| 1707 × 960 (échelle 150 %) | ok | ok | ok | ok | ok | ok | ok | ok | ok |
+| 2560 × 1080 | ok | ok | ok | ok | ok | ok | ok | ok | ok |
 
 ## Clavier et animations
 

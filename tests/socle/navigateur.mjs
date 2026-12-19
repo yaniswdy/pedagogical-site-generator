@@ -44,8 +44,8 @@ async function onglet(cible) {
   };
   return {
     erreurs, js, cdp,
-    async taille(l, h, reduit = false) {
-      await cdp('Emulation.setDeviceMetricsOverride', { width: l, height: h, deviceScaleFactor: 1, mobile: l < 760 });
+    async taille(l, h, reduit = false, dpr = 1) {
+      await cdp('Emulation.setDeviceMetricsOverride', { width: l, height: h, deviceScaleFactor: dpr, mobile: l < 760 });
       await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: reduit ? 'reduce' : 'no-preference' }] });
     },
     async aller(url) {

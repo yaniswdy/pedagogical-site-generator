@@ -7,7 +7,8 @@ import { ouvrir, pause } from './navigateur.mjs';
 
 const ICI = dirname(fileURLToPath(import.meta.url)), SORTIE = join(ICI, 'resultats');
 const DEMO = new URL('demo.html', import.meta.url).href;
-const TAILLES = [[320, 568], [375, 667], [390, 844], [667, 375], [844, 390], [768, 1024], [1024, 768], [1280, 600], [1366, 650], [1440, 810], [1920, 1080]];
+const TAILLES = [[320, 568], [375, 667], [390, 844], [667, 375], [844, 390], [768, 1024], [1024, 768], [1280, 600], [1366, 650], [1440, 810], [1920, 1080],
+  [412, 915, 2.625], [1536, 864, 1.25], [1536, 730, 1.25], [1440, 900], [1600, 900], [1707, 960, 1.5], [2560, 1080]]; // 3e nombre : mise à l'échelle de l'écran
 const NIVEAUX = [3, 4, 5, 6, 7, 8, 9, 10, '10-long'];
 const echecs = [], lignes = [];
 const nav = await ouvrir();
@@ -38,16 +39,20 @@ for (const n of [2, 11]) verifier(await nav.js(`(() => { try { Socle.Archipel.la
 
 // 2. Écrans : chaque niveau sélectionné est visible, cliquable, et le panneau entier reste à l'écran
 const grille = [];
-for (const [l, h] of TAILLES) {
+for (const [l, h, dpr = 1] of TAILLES) {
   const ligne = [];
   for (const n of NIVEAUX) {
-    await nav.taille(l, h, true); await nav.aller(DEMO + '#carte-' + n);
+    await nav.taille(l, h, true, dpr); await nav.aller(DEMO + '#carte-' + n);
     const pb = await nav.js(`(async () => {
       const pb = [], q = (s) => document.querySelector(s), L = Socle.Archipel.layoutFor(${parseInt(n)}), cv = q('.ar-map');
       if (document.documentElement.scrollWidth > innerWidth) pb.push('débordement horizontal');
       for (let i = 0; i < ${parseInt(n)}; i++) {
         app.select(i); await new Promise(requestAnimationFrame);
         const r = cv.getBoundingClientRect(), k = r.width / 480;
+        /* aucune bande : la carte va d'un bord à l'autre, ou passe sous le titre (liseré sombre de 6 px du prototype) et l'aperçu sur téléphone */
+        const tel = q('.ar-mobile'), haut = tel ? q('.ar-cartouche').getBoundingClientRect().bottom : 0, bas = tel ? q('.ar-panel').getBoundingClientRect().top : innerHeight;
+        if (r.left > 1 || r.top > haut + (tel ? 6.5 : 1) || r.right < innerWidth - 1 || r.bottom < bas - 1) pb.push('bande vide, niveau ' + (i + 1));
+        if (Math.abs(k * devicePixelRatio - Math.round(k * devicePixelRatio)) > .01) pb.push('pixels inégaux');
         for (const [dx, dy] of [[0, 0], [0, -15], [-8, -15], [8, -15], [-8, 3], [8, 3]]) {
           const x = r.left + (L.nodes[i][0] + dx) * k, y = r.top + (L.nodes[i][1] + dy) * k;
           if (document.elementFromPoint(x, y) !== cv) { pb.push('niveau ' + (i + 1) + ' masqué'); break; }
@@ -69,7 +74,7 @@ for (const [l, h] of TAILLES) {
     })()`);
     ligne.push(verifier(!pb.length, `${l}x${h}, ${n} niveaux : ${pb.join(' ; ')}`) ? 'ok' : 'échec');
   }
-  grille.push(`| ${l} × ${h} | ${ligne.join(' | ')} |`);
+  grille.push(`| ${l} × ${h}${dpr > 1 ? ' (échelle ' + dpr * 100 + ' %)' : ''} | ${ligne.join(' | ')} |`);
   console.log(`${l}x${h} ${ligne.join(' ')}`);
 }
 
@@ -135,7 +140,7 @@ ${lignes.join('\n')}
 
 ## Tailles d'écran
 
-Pour chaque case, tous les niveaux sont sélectionnés un par un : le niveau est visible et cliquable, le titre, l'aperçu et son bouton sont entiers à l'écran, les détails dépliés restent lisibles. « 10-long » reprend 10 niveaux avec des titres et des textes deux à trois fois plus longs.
+Pour chaque case, tous les niveaux sont sélectionnés un par un : le niveau est visible et cliquable, le titre, l'aperçu et son bouton sont entiers à l'écran, les détails dépliés restent lisibles, la carte remplit la fenêtre sans bande vide et ses pixels restent réguliers. « 10-long » reprend 10 niveaux avec des titres et des textes deux à trois fois plus longs.
 
 | Écran | ${NIVEAUX.join(' | ')} |
 |---|${NIVEAUX.map(() => '---|').join('')}

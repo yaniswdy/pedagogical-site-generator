@@ -477,13 +477,16 @@
       if (tools.parentNode !== place) { var had = tools.contains(focus); place.appendChild(tools); if (had) focus.focus({ preventScroll: true }); }
     }
 
-    /* ---- screen: whole-number scale; when the window is smaller than the map, the map scrolls under the panels */
+    /* ---- screen: the map always covers the window. The scale is whole in screen pixels, not CSS pixels: with a 125 %
+       display, 3.2 is sharp and fills a 1536 px window. What exceeds the window scrolls under the panels. */
     function fit() {
       var vw = root.clientWidth, vh = opts.height || window.innerHeight, low = vh < 560;
       mobile = vw < 760 && !low; compact = mobile || vh < 700 || vw < 900;
-      SC = mobile ? 2 : low ? (vw > W * 2 ? 3 : 2) : Math.max(3, Math.floor(Math.min(vw / W, vh / H)));
+      var dpr = window.devicePixelRatio || 1, least = mobile || (low && vw <= W * 2) ? 2 : 3;
+      var cover = Math.max(least, vw / W, (mobile ? vh - 340 : vh) / H); /* 340: title bar and bottom sheet on a phone */
+      SC = Math.ceil(cover * dpr - 0.003) / dpr; /* 0.003: the browser rounds window sizes */
       wrap.classList.toggle('ar-mobile', mobile); wrap.classList.toggle('ar-compact', compact); wrap.classList.toggle('ar-low', low);
-      wrap.style.maxWidth = W * SC + 'px'; wrap.style.height = Math.min(vh, mobile ? 860 : H * SC) + 'px';
+      wrap.style.height = vh + 'px';
       stage.style.width = cv.style.width = W * SC + 'px'; stage.style.height = cv.style.height = H * SC + 'px';
     }
 

@@ -39,7 +39,7 @@
   var course = { subject: 'Structures de données · Langage C', title: 'Les piles en C' };
   function carte(opts) { Socle.Archipel.mount(root, Object.assign({ levels: Demo.CHAPTERS, course: course }, opts)); }
   var ecrans = {
-    'carte': function () { carte({ demo: true }); document.body.style.background = '#0b0a0c'; },
+    'carte': function () { carte({ demo: true, height: 810 }); document.body.style.background = '#0b0a0c'; },
     'carte-mobile': function () {
       root.style.cssText = 'position:relative;width:390px;height:844px';
       carte({ height: 844 }); document.body.style.background = '#0b0a0c';

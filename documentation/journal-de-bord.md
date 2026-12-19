@@ -279,3 +279,16 @@ Une entrée par séance : ce qui a été fait, appris, décidé, et ce qui reste
 
 **Vérifié**
 - `tester_parcours.mjs` adapté puis relancé sous Edge : aucun échec. Chrome n'a pas été relancé après cette modification. Les fichiers de la carte et des styles n'ont pas changé.
+
+## 19/12/2026 — Carte plein écran, sans bandes blanches
+
+**Défaut (signalé par l'utilisateur, reproduit)**
+- Écran 1920 × 1080 avec une échelle Windows de 125 % : le navigateur dispose de 1536 × 864 px, mais la carte s'agrandissait par multiples entiers de ces pixels (×3, soit 1440 × 810). Le reste montrait le fond blanc de la page.
+
+**Correction** (`carte.js`, fonction `fit`)
+- La carte couvre toujours la fenêtre. L'agrandissement est entier en pixels réels de l'écran : ×4 sur cet écran, qui est alors rempli exactement.
+- Si les proportions de la fenêtre diffèrent, la carte dépasse et défile sous les panneaux, en suivant le niveau choisi. Elle n'est jamais déformée.
+
+**Vérifié** (Edge)
+- `tester_carte.mjs` complété : 18 tailles d'écran, dont celle du défaut, avec contrôle des bandes vides et de la régularité des pixels. Aucun échec.
+- `tester_parcours.mjs` : aucun échec. Cartes de référence (1440 × 810 et mobile) identiques au prototype.
