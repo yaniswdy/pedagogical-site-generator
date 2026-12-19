@@ -449,3 +449,5 @@
 .lx-sommaire { display: grid; gap: 12px; padding-left: 24px !important; }
 .lx-chal [tabindex="-1"]:focus, .lx-article [tabindex="-1"]:focus { outline: none; }
 @media (max-width: 860px) { .lx-main > .lx-pager { padding: 0 18px 40px; } }
+.lx-vars .lx-cadre th { color: var(--_acc); font-weight: 600; padding-top: 12px; }
+.lx-ws-stack:empty { display: none; }

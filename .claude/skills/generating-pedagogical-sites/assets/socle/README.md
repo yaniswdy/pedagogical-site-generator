@@ -9,6 +9,8 @@ Ressources communes à tous les sites, copiées telles quelles. Aucune ressource
 | `css/carte.css`, `js/carte.js` | Carte de **3 à 10 niveaux** : `Socle.Archipel.mount(element, { course: { subject, title }, levels: [...] })`. La mise en page suit le nombre de niveaux ; le dernier est toujours le défi final. Hors de cette plage, l'appel est refusé |
 | `css/pages.css`, `js/pages.js` | Kit des pages : en-tête, code coloré, encadrés, icônes, pile, éditeur (`Socle.Pages`) |
 | `js/images.js` | Fond et atlas intégrés, à charger avant `carte.js` |
+| `js/moteur.js` | Moteur de simulation, sans affichage (`Socle.Moteur`) |
+| `js/simulateur.js` | Atelier de simulation : éditeur, commandes, variables, vue, console (`Socle.Simulateur`). À charger après `pages.js` et `moteur.js` |
 | `js/parcours.js` | Navigation et progression : relie la carte aux chapitres, enregistre, déverrouille. À charger en dernier |
 
 Ordre de chargement : `tests/socle/site/` dans le dépôt est un site complet à prendre pour modèle ; `tests/socle/demo.html` montre chaque écran seul.
@@ -25,3 +27,33 @@ Déverrouillage : seul le premier niveau est ouvert au départ, réussir un déf
 - Les liens internes nomment toujours le fichier (`../index.html`, jamais `../`).
 
 Les polices ne couvrent que les caractères latins courants. Les autres symboles (→, ≤, ∑) s'affichent avec une police du système.
+
+## Simulation
+
+Le moteur rejoue un **petit sous-ensemble du C**, étape par étape. Ce n'est ni un compilateur ni un interpréteur C complet, et l'atelier l'affiche toujours. Ce qu'il ne connaît pas est refusé avant l'exécution, avec la ligne et la raison.
+
+```js
+Socle.Simulateur.mount(element, { code: '…', fichier: 'main.c', notion: maNotion });
+```
+
+**Pris en charge** : `int`, `bool`, les structures de la notion et les pointeurs simples vers elles ; déclarations, `=`, `+= -= *= /= %=`, `i++;`, calculs, comparaisons, `&& || !`, `.`, `->`, `&` ; `printf` avec `%d` ; et, selon `instructions` : `'si'` (`if`/`else`), `'boucles'` (`while`, `for`, `break`), `'fonctions'` (fonctions de l'élève, récursivité), `'memoire'` (`malloc(sizeof(Type))`, `free`).
+
+**Refusé** : tableaux dans le code, `char`, réels, `*p`, `? :`, `switch`, `do`, `continue`, conversions, `#define`, variables globales, copie de structures, `scanf`, et tout calcul dont l'ordre n'est pas fixé par le C.
+
+**Arrêts pendant l'exécution** : variable sans valeur, division par zéro, dépassement d'un `int`, pointeur `NULL` ou libéré, double `free`, `return` manquant, plus de 2000 étapes ou de 100 appels imbriqués (réglables avec `reglages: { etapes, profondeur }`).
+
+### Décrire une notion
+
+Le moteur ne connaît aucune notion. Chaque activité lui fournit la sienne (trois exemples : `tests/socle/simulation/notions.js`) :
+
+```js
+{ entete: 'ma_notion.h', inclut: ['stdio.h'], constantes: { MAX: 6 }, instructions: ['si', 'boucles'],
+  types: { MonType: { valeur: 'int', suivant: 'MonType *' } },
+  operations: { modifier: { params: ['MonType *', 'int'], retour: 'bool', role: 'phrase courte',
+    executer: function (ctx, p, v) { ctx.exister(p).champs.valeur = v; ctx.expliquer('…'); return true; } } },
+  vue: function (hote, Pages) { return { afficher: function (etape) { /* null = état initial */ } }; } }
+```
+
+- `ctx` : `expliquer(phrase)`, `afficher(sortie)`, `invalide(message)` pour une opération interdite, `exister(objet, nom)`, `allouer(type)`, `liberer(objet)`.
+- `&variable` transmet la structure (`.champs`) ; `&pointeur` transmet la case du pointeur (`.v`). `pure: true` : l'opération ne modifie rien.
+- **Écrire aussi la version C réelle de chaque opération, et comparer les deux avec GCC.** Le moteur ne peut pas deviner qu'une opération est mal décrite.

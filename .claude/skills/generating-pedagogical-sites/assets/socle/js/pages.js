@@ -57,7 +57,7 @@
 
   /* ------------------------------------------------------------------ C syntax highlighting */
   var KW = /^(if|else|while|for|do|return|break|continue|switch|case|default|sizeof|typedef|struct|const|static|void|enum|union|goto)$/;
-  var TY = /^(int|char|float|double|long|short|unsigned|signed|size_t|bool|Pile|FILE)$/;
+  var TY = /^(int|char|float|double|long|short|unsigned|signed|size_t|bool|FILE|[A-Z]\w*[a-z]\w*)$/;
   function highlightC(src) {
     var out = '', i = 0, n = src.length, m;
     var rules = [

@@ -21,7 +21,7 @@ avec une attention particulière à la qualité pédagogique, à l'exactitude sc
 | `documentation/` | Cahier des charges, protocole, grille d'évaluation, environnement, journal de bord | en place |
 | `documentation/decisions/` | Fiches de décision (ADR) | en place |
 | `experiments/` | Une expérimentation = un dossier (prompt exact, métadonnées, site brut, évaluation) | structure en place |
-| `tests/socle/` | Démonstration du socle (`demo.html`), comparaison avec le prototype (`comparer.py`), tests de la carte (`tester_carte.mjs`), site de démonstration (`site/`) et tests du parcours (`tester_parcours.mjs`), avec leurs résultats | en place |
+| `tests/socle/` | Démonstration du socle (`demo.html`), comparaison avec le prototype (`comparer.py`), tests de la carte (`tester_carte.mjs`), site de démonstration (`site/`) tests du parcours (`tester_parcours.mjs`), notions de test (`simulation/`) et comparaison du moteur de simulation à GCC (`tester_moteur.mjs`), avec leurs résultats | en place |
 | `docs/` | Sites retenus, publiés avec GitHub Pages | phase 7 |
 | `rapport/` | Rapport universitaire | phase 8 |
 

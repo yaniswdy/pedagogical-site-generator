@@ -292,3 +292,31 @@ Une entrée par séance : ce qui a été fait, appris, décidé, et ce qui reste
 **Vérifié** (Edge)
 - `tester_carte.mjs` complété : 18 tailles d'écran, dont celle du défaut, avec contrôle des bandes vides et de la régularité des pixels. Aucun échec.
 - `tester_parcours.mjs` : aucun échec. Cartes de référence (1440 × 810 et mobile) identiques au prototype.
+
+## 19/12/2026 — Phase 3, étape 5 : moteur de simulation
+
+**Fait**
+- `moteur.js` : analyse un sous-ensemble défini du C, puis l'exécute étape par étape en suivant variables, mémoire, appels et sortie. Aucune notion n'y est inscrite : chaque activité fournit ses types, ses opérations et sa vue.
+- `simulateur.js` : atelier repris du prototype (éditeur, exécuter, pas à pas, pause, réinitialiser, vitesse), avec la liste de ce qui est pris en charge et un bandeau rappelant que le code n'est pas compilé.
+- Piles, listes chaînées et récursivité décrites dans `tests/socle/simulation/`, hors du skill (K2).
+
+**Décisions techniques**
+- Une instruction non prise en charge arrête la simulation avant la première étape, au lieu d'être ignorée.
+- Les comportements indéfinis du C arrêtent la simulation avec une explication, là où un vrai programme pourrait continuer avec un résultat quelconque.
+- Un calcul dont l'ordre n'est pas fixé par le C est refusé, car le moteur ne pourrait pas garantir le résultat de GCC.
+- Le texte saisi est analysé par le moteur ; il n'est jamais transmis à `eval` ni à `new Function`.
+
+**Vérifié** ([résultats et captures](../tests/socle/resultats/moteur.md), GCC 16.2.0 et Edge)
+- 10 programmes écrits à la main : même sortie et même code de retour que GCC.
+- 1500 programmes tirés au hasard (graine fixe). 851 vont au bout : tous identiques à GCC, avec et sans optimisation. 649 sont arrêtés : GCC y trouve aussi un comportement indéfini, 648 à l'exécution après la même sortie, 1 dès la compilation sur la même ligne.
+- 38 instructions valides mais non prises en charge refusées, 22 programmes faux refusés comme par GCC, 14 opérations invalides arrêtées, 1 fuite de mémoire signalée, garde-fous et réinitialisation.
+- Affichage synchronisé, pause, erreurs, HTML saisi inoffensif, largeurs 390 et 768 px.
+- `tester_parcours.mjs` sans échec. `comparer.py` : 8 écrans sur 9 identiques au premier passage, `kit` différait de 607 pixels ; relancé sans modification, `kit` est identique (capture instable).
+
+**Corrigé pendant les tests**
+- `i++;` employé seul était refusé à tort.
+
+**Limites**
+- Les programmes aléatoires couvrent entiers, conditions, boucles, appels et piles, mais pas les pointeurs ni `malloc`, vérifiés seulement par les programmes écrits à la main.
+- L'analyse s'arrête à la première erreur. Une opération mal décrite par la notion ne peut pas être détectée par le moteur, d'où la comparaison avec GCC demandée pour chaque notion.
+- Non vérifié : Chrome et Firefox pour l'atelier, appareil tactile réel, lecteur d'écran.
