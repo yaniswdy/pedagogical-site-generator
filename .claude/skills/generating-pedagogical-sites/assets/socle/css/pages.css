@@ -451,3 +451,45 @@
 @media (max-width: 860px) { .lx-main > .lx-pager { padding: 0 18px 40px; } }
 .lx-vars .lx-cadre th { color: var(--_acc); font-weight: 600; padding-top: 12px; }
 .lx-ws-stack:empty { display: none; }
+
+/* ---------------------------------------------------------------- vues de l'état : piles côte à côte, objets reliés, appels */
+.lx-vue-piles { display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-around; } .lx-vue-piles > div { display: grid; gap: 12px; }
+.lx-vue-piles > div:only-child { width: 100%; }
+.lx-liens { display: grid; gap: 10px; width: 100%; min-width: 0; }
+.lx-liens-libres { display: flex; flex-wrap: wrap; gap: 6px; min-height: 22px; }
+.lx-liens-zone { overflow: auto hidden; padding: 2px; } .lx-liens-plan { position: relative; margin: 0 auto; transition: height .3s; }
+.lx-liens svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
+.lx-liens svg path { fill: none; stroke: var(--_info); stroke-width: 2; transition: d .45s ease; } .lx-liens svg marker path { fill: var(--_info); stroke: none; }
+.lx-liens svg path.is-change { stroke: var(--_key); stroke-width: 3; }
+.lx-noeud { position: absolute; height: 44px; display: grid; grid-template-columns: 48px; grid-auto-columns: 1fr; grid-auto-flow: column; background: var(--_sunk); box-shadow: inset 0 0 0 1px var(--_acc); font: 500 14px var(--_mono); transition: left .45s ease, top .45s ease, opacity .3s; animation: lx-in .35s ease; }
+.lx-noeud > b, .lx-noeud > i { display: grid; place-items: center; font-style: normal; } .lx-noeud > b { font-size: 16px; } .lx-noeud > i { font-size: 11px; color: var(--_muted); border-left: 1px solid var(--_rule); }
+.lx-noeud > .is-change { background: var(--_key-bg); color: var(--_key); box-shadow: inset 0 0 0 1px var(--_key); } .lx-noeud > .is-perdu { color: var(--_danger); }
+.lx-noeud > em { position: absolute; top: 100%; right: 0; font: 11px var(--_ui); color: var(--_muted); } .lx-noeud.is-out { opacity: 0; }
+.lx-noms { position: absolute; bottom: calc(100% + 4px); left: 0; display: flex; gap: 4px; }
+.lx-nom { font: 600 12px/18px var(--_mono); padding: 0 6px; white-space: nowrap; color: var(--_acc); box-shadow: inset 0 0 0 1px var(--_acc); background: var(--_raised); }
+.lx-nom.is-change { background: var(--_key-bg); color: var(--_key); box-shadow: inset 0 0 0 1px var(--_key); } .lx-nom.is-perdu { color: var(--_danger); box-shadow: inset 0 0 0 1px var(--_danger); }
+.lx-vue-appels { display: grid; gap: 10px; width: 100%; }
+.lx-appels { list-style: none; display: grid; gap: 4px; max-height: 420px; overflow-y: auto; }
+.lx-appels li { display: grid; grid-template-columns: minmax(84px, auto) 1fr auto; gap: 4px 12px; align-items: center; padding: 9px 12px; font-size: 14px; background: var(--_sunk); box-shadow: inset 0 0 0 1px var(--_rule); animation: lx-in .3s ease; }
+.lx-appels span { font: 13px var(--_mono); } .lx-appels em { font: 600 12px var(--_ui); color: var(--_muted); }
+.lx-appels .is-active { box-shadow: inset 3px 0 0 var(--_acc), inset 0 0 0 1px var(--_acc); } .lx-appels .is-active em { color: var(--_acc); }
+.lx-appels .is-retour { box-shadow: inset 3px 0 0 var(--_ok), inset 0 0 0 1px var(--_ok); } .lx-appels .is-retour em { color: var(--_ok); }
+
+/* ---------------------------------------------------------------- laboratoires et défis montés par activites.js */
+.lx-lab-viz > .lx-viz-host { width: 100%; max-width: 620px; gap: 20px; grid-template-columns: minmax(0, 1fr); } .lx-lab-viz .lx-vue-piles { width: 100%; } .lx-lab-viz .lx-vars { width: 100%; }
+.lx-lab-viz .lx-vue-piles .lx-eyebrow { text-align: center; }
+.lx-lab-viz.is-monte { align-content: start; } .lx-lab [tabindex="-1"]:focus, [data-etape="code"] [tabindex="-1"]:focus { outline: none; }
+.lx-lab-pas { display: flex; flex-wrap: wrap; gap: 8px; } .lx-lab-pas[hidden] { display: none; }
+.lx-log code { overflow-wrap: anywhere; }
+.lx-chal-viz > .lx-viz-host { width: 100%; gap: 16px; grid-template-columns: minmax(0, 1fr); } .lx-chal-viz .lx-vars { width: 100%; } .lx-etape:empty { display: none; }
+.lx-builder { min-width: 0; } .lx-builder .lx-editor { height: 300px; box-shadow: inset 0 0 0 1px var(--_rule); background: var(--_code-bg); } .lx-builder .lx-editor:focus-within { box-shadow: inset 0 0 0 2px var(--_focus); }
+.lx-builder ul { padding-left: 18px !important; }
+.lx-hint { font-size: 15px; padding: 10px 14px; background: var(--_key-bg); box-shadow: inset 3px 0 0 var(--_key); animation: lx-in .3s ease; } .lx-hints .lx-hint p { display: inline; padding: 0; background: none; box-shadow: none; animation: none; }
+.lx-verdict:not(.is-ok):not(.is-error) { padding: 0; }
+.lx-choix { display: grid; gap: 8px; border: 0; margin: 0; padding: 0; } .lx-choix label { display: flex; gap: 10px; align-items: baseline; }
+.lx-correction, .lx-indice { padding: 12px 16px; background: var(--_raised); box-shadow: inset 0 0 0 1px var(--_rule); font-size: 15px; line-height: 1.6; } .lx-correction[open] { display: grid; gap: 12px; } .lx-correction summary, .lx-indice summary { cursor: pointer; font-weight: 600; color: var(--_acc); }
+.lx .lx-indice[hidden], .lx .lx-correction[hidden], .lx-chal-actions [hidden] { display: none; }
+.lx-chal.is-won .lx-correction { order: 1; }
+.lx-exo { display: grid; gap: 16px; font-family: var(--_ui); } .lx-exo .lx-chal-viz { position: static; }
+.is-parcours > [data-etape="code"] > :not(.lx-ws) { max-width: 1384px; margin: 28px auto 0; padding: 0 28px; }
+@media (max-width: 860px) { .is-parcours > [data-etape="code"] > :not(.lx-ws) { padding: 0 18px; } .lx-lab-viz { padding: 18px 12px 8px; } }

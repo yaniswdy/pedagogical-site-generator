@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S'appeler soi-même · Structures et appels en C</title>
+<link rel="stylesheet" href="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/css/polices.css">
+<link rel="stylesheet" href="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/css/tokens.css">
+<link rel="stylesheet" href="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/css/carte.css">
+<link rel="stylesheet" href="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="recursivite">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">S'appeler soi-même</p></header>
+<main class="lx-main">
+<section class="lx-article" id="cours" data-etape="cours" data-titre="L'essentiel" data-min="4">
+<h1 class="lx-h1">Un appel dans l'appel</h1>
+<p>Une fonction récursive s'appelle elle-même sur un problème plus petit, jusqu'à un cas d'arrêt. Chaque appel garde ses propres variables et attend le résultat du suivant.</p>
+<pre data-fichier="fact.c">int fact(int n)
+{
+    if (n == 0) return 1;
+    return n * fact(n - 1);
+}
+</pre>
+<div class="lx-exo" id="exo">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><label class="lx-field"><span>Combien d'appels à <code>fact</code> sont faits pour calculer <code>fact(3)</code>, en comptant le premier ?</span><input type="number" name="r"></label></div>
+<details class="lx-indice"><summary>Indice 1</summary>Écrivez la suite des appels, jusqu'à celui qui ne rappelle personne.</details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p><code>fact(3)</code>, <code>fact(2)</code>, <code>fact(1)</code>, puis <code>fact(0)</code> qui renvoie 1 sans rappeler : <b>4</b> appels.</p>
+</details>
+</div>
+</section>
+<section id="labo" data-etape="labo" data-titre="Manipuler">
+<h1 class="lx-h1 lx-h1--s">Ce que fait chaque opération</h1>
+<p><code>fact(3)</code> attend <code>fact(2)</code>, qui attend <code>fact(1)</code>, qui attend <code>fact(0)</code>. Ce dernier renvoie 1, et les résultats remontent : 1, puis 2, puis 6.</p>
+</section>
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>Lancez le programme, changez une instruction et observez l'effet.</p>
+<pre data-fichier="main.c">#include &lt;stdio.h&gt;
+
+int fact(int n)
+{
+    if (n == 0) return 1;
+    return n * fact(n - 1);
+}
+
+int main(void)
+{
+    int r = fact(4);
+    printf("4! = %d\n", r);
+    return 0;
+}
+</pre>
+</section>
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : la somme des n premiers entiers">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">La somme des n premiers entiers</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Écrivez <code>somme(n)</code>, qui renvoie <code>1 + 2 + … + n</code> par récursivité. <code>somme(0)</code> vaut 0.</p><ul class="lx-rules"><li>Sans boucle.</li></ul></div>
+<pre data-fichier="reponse.c" data-depart>#include &lt;stdio.h&gt;
+
+int somme(int n)
+{
+    return 0;
+}
+</pre>
+<details class="lx-indice"><summary>Indice 1</summary>Quel est le cas le plus simple, celui qui ne demande aucun calcul ?</details>
+<details class="lx-indice"><summary>Indice 2</summary><code>somme(4)</code>, c'est <code>4 + somme(3)</code>.</details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>Le cas d'arrêt est <code>n == 0</code>. Sinon, on ajoute <code>n</code> à la somme des entiers qui le précèdent.</p><pre data-fichier="solution.c">#include &lt;stdio.h&gt;
+
+int somme(int n)
+{
+    if (n == 0) return 0;
+    return n + somme(n - 1);
+}
+</pre><p>Sans le cas d'arrêt, les appels continueraient avec des valeurs négatives et ne s'arrêteraient jamais.</p>
+</details>
+</div>
+</section>
+</main>
+</div>
+<script src="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/js/pages.js"></script>
+<script src="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/js/moteur.js"></script>
+<script src="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/js/vues.js"></script>
+<script src="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/js/simulateur.js"></script>
+<script src="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/js/activites.js"></script>
+<script src="../../simulation/notions.js"></script>
+<script src="../activites.js"></script>
+<script src="../site.js"></script>
+<script src="../../../../.claude/skills/generating-pedagogical-sites/assets/socle/js/parcours.js"></script>
+</body>
+</html>

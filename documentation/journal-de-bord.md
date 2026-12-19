@@ -320,3 +320,34 @@ Une entrée par séance : ce qui a été fait, appris, décidé, et ce qui reste
 - Les programmes aléatoires couvrent entiers, conditions, boucles, appels et piles, mais pas les pointeurs ni `malloc`, vérifiés seulement par les programmes écrits à la main.
 - L'analyse s'arrête à la première erreur. Une opération mal décrite par la notion ne peut pas être détectée par le moteur, d'où la comparaison avec GCC demandée pour chaque notion.
 - Non vérifié : Chrome et Firefox pour l'atelier, appareil tactile réel, lecteur d'écran.
+
+## 19/12/2026 — Phase 3, étape 6 : laboratoires, vues et défis
+
+**Fait**
+- `vues.js` : piles, objets reliés par des pointeurs, appels en cours, tableau des variables.
+- `activites.js` : laboratoires, et trois formes d'exercice ou de défi (question, suite d'appels, code à écrire), avec indices progressifs, retours explicatifs, correction détaillée et lien avec la progression.
+- Site de démonstration à 3 niveaux dans `tests/socle/activites/` : piles, listes chaînées, récursivité. Énoncés dans les pages, opérations et règles dans le site, rien dans le socle (K2).
+
+**Décisions techniques**
+- Une seule source de vérité : chaque manipulation ajoute une instruction C à un programme, rejoué en entier par le moteur. Le programme construit s'ouvre tel quel dans l'éditeur.
+- Une instruction refusée n'est pas gardée dans le programme du laboratoire ; l'état précédent est rétabli.
+- Un exercice placé dans le cours ne compte pas dans la progression ; seul le défi valide le niveau.
+- Score : 10, moins 1 par essai faux et par indice, moins 4 si la correction est ouverte avant de réussir. Choix provisoire, à valider.
+- Moteur complété de deux informations pour l'affichage : la valeur renvoyée par un appel, et le signal « refus » ou « lecture » d'une opération.
+
+**Vérifié** ([résultats et captures](../tests/socle/resultats/activites.md))
+- `tester_activites.mjs`, 75 vérifications sans échec sous Edge et Chrome : laboratoires, trois formes de défis, déblocage des niveaux, trois largeurs d'écran, animations actives et réduites, lecture sans JavaScript.
+- Cohérence : les programmes construits dans les laboratoires des piles et des listes, terminés par un affichage, donnent avec GCC l'état montré à l'écran. Le programme de la pile, rejoué dans l'éditeur, donne aussi le même état.
+- Les exemples modifiables et les corrections en code complet sont acceptés par GCC sans avertissement et donnent le même résultat que la simulation.
+- Non-régression : `tester_moteur.mjs`, `tester_parcours.mjs` et `tester_carte.mjs` sans échec, 9 écrans sur 9 identiques au prototype.
+
+**Corrigé pendant les tests**
+- Après une erreur d'analyse, la vue du défi gardait le résultat de l'essai précédent.
+- Après une réussite, la correction n'était plus accessible.
+
+**Limites**
+- Chaque opération d'un laboratoire rejoue tout le programme : au-delà de 2000 étapes, il faut réinitialiser.
+- `Vues.liens` n'a été testée qu'avec un seul lien par objet. Plusieurs liens sont prévus, mais pas vérifiés.
+- Le code d'un défi est jugé sur quelques essais et par la simulation : un code faux qui passe ces essais est accepté, un code juste qui emploie une instruction non prise en charge est refusé, avec un message qui le dit.
+- Les solutions d'exercice et de défi présentées en simples suites d'appels ne sont pas compilées par GCC.
+- Non vérifié : Firefox, appareil tactile réel, lecteur d'écran.

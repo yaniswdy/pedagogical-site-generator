@@ -10,10 +10,12 @@ Ressources communes à tous les sites, copiées telles quelles. Aucune ressource
 | `css/pages.css`, `js/pages.js` | Kit des pages : en-tête, code coloré, encadrés, icônes, pile, éditeur (`Socle.Pages`) |
 | `js/images.js` | Fond et atlas intégrés, à charger avant `carte.js` |
 | `js/moteur.js` | Moteur de simulation, sans affichage (`Socle.Moteur`) |
-| `js/simulateur.js` | Atelier de simulation : éditeur, commandes, variables, vue, console (`Socle.Simulateur`). À charger après `pages.js` et `moteur.js` |
+| `js/simulateur.js` | Atelier de simulation : éditeur, commandes, variables, vue, console (`Socle.Simulateur`). À charger après `vues.js` |
+| `js/vues.js` | Vues animées de l'état : pile, objets reliés par des pointeurs, appels, variables (`Socle.Vues`). À charger après `moteur.js` |
+| `js/activites.js` | Laboratoires (`Socle.Labo`), exercices et défis (`Socle.Defi`). À charger après `simulateur.js` |
 | `js/parcours.js` | Navigation et progression : relie la carte aux chapitres, enregistre, déverrouille. À charger en dernier |
 
-Ordre de chargement : `tests/socle/site/` dans le dépôt est un site complet à prendre pour modèle ; `tests/socle/demo.html` montre chaque écran seul.
+Ordre de chargement : `tests/socle/activites/` dans le dépôt est un site complet, avec laboratoires et défis, à prendre pour modèle ; `tests/socle/demo.html` montre chaque écran seul.
 
 Déverrouillage : seul le premier niveau est ouvert au départ, réussir un défi ouvre le niveau suivant. La révision libre ouvre tout.
 
@@ -54,6 +56,39 @@ Le moteur ne connaît aucune notion. Chaque activité lui fournit la sienne (tro
   vue: function (hote, Pages) { return { afficher: function (etape) { /* null = état initial */ } }; } }
 ```
 
-- `ctx` : `expliquer(phrase)`, `afficher(sortie)`, `invalide(message)` pour une opération interdite, `exister(objet, nom)`, `allouer(type)`, `liberer(objet)`.
+- `ctx` : `expliquer(phrase)`, `afficher(sortie)`, `signaler('refus')` (opération permise mais sans effet, comme une pile pleine) ou `signaler('lecture')`, `invalide(message)` pour une opération interdite, `exister(objet, nom)`, `allouer(type)`, `liberer(objet)`.
 - `&variable` transmet la structure (`.champs`) ; `&pointeur` transmet la case du pointeur (`.v`). `pure: true` : l'opération ne modifie rien.
 - **Écrire aussi la version C réelle de chaque opération, et comparer les deux avec GCC.** Le moteur ne peut pas deviner qu'une opération est mal décrite.
+
+## Laboratoires, exercices et défis
+
+Tout passe par un programme C rejoué par le moteur : un bouton de laboratoire ajoute une instruction, un défi juge l'état final. Aucune notion ne recalcule un état de son côté. Modèle complet : `tests/socle/activites/activites.js`.
+
+Ordre : `pages.js`, `moteur.js`, `vues.js`, `simulateur.js`, `activites.js`, les notions et activités du site, `site.js`, puis `parcours.js`.
+
+**Vues** (une notion peut aussi écrire la sienne) :
+
+- `Socle.Vues.pile(hote, { type, donnees, taille, cap, grand })` : tableau rempli jusqu'à un sommet, une colonne par variable de ce type.
+- `Socle.Vues.liens(hote, { type, valeur, liens: ['suivant'], titre })` : objets, flèches et pointeurs, avec `NULL`, mémoire libérée et objets inaccessibles.
+- `Socle.Vues.appels(hote, { titre })` : appels en cours et valeurs renvoyées.
+
+**Laboratoire** : `Socle.Labo.mount(section, { titre, intro, notion, avant, apres, champs, operations, etat, variables, simulateur })`
+
+- `avant` est le programme jusqu'à l'endroit où les boutons ajoutent leurs instructions. `operations: [{ titre, code: 'empiler(&p, {v});', icone, pas }]`, où `{v}` est le champ `v`. `pas: true` laisse l'étudiant avancer lui-même dans les étapes.
+- `simulateur` : atelier qui reçoit le programme construit (« Modifier ce programme »).
+- Le contenu de la section, une explication fixe de chaque opération, sert sans JavaScript ; le laboratoire le remplace.
+
+**Simulateur dans une page** : sans `code`, `Socle.Simulateur.mount(section, { notion })` prend la place du premier `<pre data-fichier>`.
+
+**Exercice ou défi** : `Socle.Defi.mount(element, options)`. L'énoncé (`.lx-goal`), les indices (`details.lx-indice`) et la correction (`details.lx-correction`) s'écrivent dans la page et restent lisibles sans JavaScript.
+
+| Forme | Options |
+|---|---|
+| Question (champs nommés `r`) | `reponse`, `retours: { 'réponse fausse': 'explication' }`, `programme` à rejouer après la bonne réponse |
+| Suite d'appels | `avant`, `appels: [{ code }]`, `champs`, `max`, `cible`, `verifier(etape)` qui renvoie la liste des raisons d'échec |
+| Code à écrire (`pre[data-depart]`) | `cas: [{ nom, suite, sortie, verifier, aide }]` : `suite` est ajoutée au code de l'élève et contient `main` |
+
+- Options communes : `notion`, `variables`, `explication`, `acquis`. Pour interdire les boucles, retirer `'boucles'` des `instructions` de la notion.
+- Dans une section `data-etape="defi"`, réussir valide le niveau. Ailleurs, c'est un exercice, sans effet sur la progression.
+- Score : 10, moins 1 par essai faux et par indice, moins 4 si la correction est ouverte avant de réussir, 1 au minimum. La correction est proposée après le dernier indice ou trois essais faux.
+- Prévoir plusieurs `cas`, dont les cas limites : un seul laisserait passer une réponse écrite en dur.

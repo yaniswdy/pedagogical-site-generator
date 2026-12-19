@@ -359,7 +359,7 @@
   /* ================================================================== 3. exécution
      Chaque « yield » est une étape visible. Une variable est une case { nom, ty, v } ; v indéfini = jamais initialisée. */
   function executer(prog, N, max) {
-    var appels = [], tas = [], sortie = { t: '' }, notes = [], ids = 0, texte = prog.texte;
+    var appels = [], tas = [], sortie = { t: '' }, notes = [], signal = '', ids = 0, texte = prog.texte;
     function objet(ty) {
       var o = { id: ++ids, type: ty, champs: {}, mort: false };
       Object.keys(N.types[ty]).forEach(function (c) { var m = /\[(\d+)\]/.exec(N.types[ty][c]); o.champs[c] = m ? new Array(+m[1]).fill(undefined) : undefined; });
@@ -417,6 +417,8 @@
         v = n.op.executer.apply(null, [{
           invalide: function (msg) { stop(n.ligne, msg); },
           expliquer: function (msg) { notes.push(msg); },
+          /* 'refus' : l'opération est correcte mais ne fait rien (pile pleine…) ; 'lecture' : elle consulte sans modifier */
+          signaler: function (nom) { signal = nom; },
           afficher: function (t) { sortie.t += t; },
           allouer: function (ty) { var o = objet(ty); tas.push(o); return o; },
           liberer: function (o) { o.mort = true; },
@@ -498,11 +500,11 @@
         case 'return':
           v = s.e ? yield* ev(s.e) : undefined; c = cadre();
           yield c.nom === 'main' ? { genre: 'fin', ligne: s.ligne, texte: pris() + '`main` se termine et renvoie ' + v + '.' } :
-            { genre: 'retour', ligne: s.ligne, texte: pris() + '`' + c.titre + '` ' + (s.e ? 'renvoie ' + aff(v) + '.' : 'se termine.') };
+            { genre: 'retour', ligne: s.ligne, valeur: v, texte: pris() + '`' + c.titre + '` ' + (s.e ? 'renvoie ' + aff(v) + '.' : 'se termine.') };
           return { valeur: v };
       }
     }
-    return { etapes: appeler(prog.fonctions.main, [], 1), appels: appels, tas: tas, sortie: sortie };
+    return { etapes: appeler(prog.fonctions.main, [], 1), appels: appels, tas: tas, sortie: sortie, signal: function () { var s = signal; signal = ''; return s; } };
   }
 
   /* ================================================================== 4. pilotage : une étape à la fois, avec l'état complet après chacune */
@@ -549,7 +551,7 @@
       }
       var s = etat(), p = plat(s), chg = Object.keys(p).filter(function (k) { return p[k] !== avant[k]; }); avant = p;
       if (r && r.genre === 'fin') fini = true;
-      return Object.assign(s, { numero: n, genre: err ? 'erreur' : r.genre, ligne: err ? err.ligne : r.ligne, explication: err ? err.message : r.texte, changements: chg, fini: fini, erreur: err,
+      return Object.assign(s, { numero: n, genre: err ? 'erreur' : r.genre, ligne: err ? err.ligne : r.ligne, explication: err ? err.message : r.texte, changements: chg, fini: fini, erreur: err, signal: E.signal(), valeur: r && copie(r.valeur),
         fuites: r && r.genre === 'fin' ? s.tas.filter(function (o) { return !o.libere; }).length : 0 });
     }
     reinitialiser();
