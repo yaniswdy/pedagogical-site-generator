@@ -190,7 +190,7 @@
         dire('error', titre || 'Pas encore', '<ul>' + raisons.join('') + '</ul><p class="lx-small">Modifiez votre réponse et validez à nouveau.' + (vus < indices.length ? ' Un indice est disponible.' : '') + (corr && corr.hidden && !bouton('corr').hidden ? ' La correction est disponible.' : '') + '</p>');
         return;
       }
-      var score = Math.max(1, 10 - faux - vus - (corrige ? 4 : 0)) + '/10';
+      var score = Math.max(1, 10 - vus - (corrige ? 4 : 0)) + '/10';
       gagne = true; if (corr) corr.hidden = false; peindre(); if (vue) vue.reussir(); if (ed) ed.setActive(-1);
       dire('ok', final ? 'Défi réussi' : 'Bonne réponse', '<p>' + (o.explication || '') + '</p>');
       if (o.reussi) o.reussi(score);

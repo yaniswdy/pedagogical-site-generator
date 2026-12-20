@@ -85,6 +85,18 @@ const rendus = []; for (let i = 0; i < 20 && !await n.js('document.querySelector
 verifier('remontée : 1, 1, 2, 6, puis r = 6', rendus.join() === '1,1,2,6' && /r6/.test(await texte('#labo .lx-state')), rendus.join());
 await mettre('[data-v=n]', -1); await clic('.lx-ops [data-op="0"]'); await clic('[data-p=fin]'); verifier('sans cas d’arrêt atteint : arrêt expliqué, programme inchangé', /refusée/.test(await texte('#labo .lx-feedback')) && /appels/.test(await texte('#labo .lx-feedback')), await texte('#labo .lx-feedback'));
 
+groupe('Thèmes clair et sombre');
+/* contraste texte / fond (WCAG) des vues animées, de l'éditeur et du défi, dans le thème courant */
+const contraste = () => n.js(`(() => { const lum = (c) => { const [r, g, b] = c.match(/[\\d.]+/g).map(Number); return [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0); };
+  const fond = (e) => { for (; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (!/rgba\\(.*, 0\\)$|transparent/.test(c)) return c; } return 'rgb(255,255,255)'; };
+  return Math.min(...['#labo .lx-appels li', '#labo .lx-state dd', '#labo .lx-feedback', '#code .lx-editor', '#defi .lx-chal'].map((q) => document.querySelector(q)).filter(Boolean).map((e) => { const a = lum(getComputedStyle(e).color), b = lum(fond(e)); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); })).toFixed(1); })()`);
+const theme = () => n.js(`document.querySelector('.lx').getAttribute('data-theme')`);
+const t0 = await theme(), c0 = await contraste(); await clic('.lx-theme'); await pause(150); const t1 = await theme(), c1 = await contraste();
+verifier('bascule de thème : contraste du texte ≥ 4,5 dans les deux thèmes', t0 !== t1 && +c0 >= 4.5 && +c1 >= 4.5, `${t0} ${c0} / ${t1} ${c1}`);
+images.push(['Laboratoire en thème ' + (t1 === 'archipel' ? 'sombre' : 'clair'), await n.image()]);
+await n.aller(SITE + 'chapitres/01-piles.html'); verifier('thème retenu d’une page à l’autre', await theme() === t1, await theme());
+await clic('.lx-theme'); await pause(150);
+
 groupe('Exercices et défis');
 await n.aller(SITE + 'index.html'); await n.js('localStorage.clear()'); await n.aller(SITE + 'chapitres/01-piles.html');
 verifier('indices et correction cachés au départ', await n.js(`[...document.querySelectorAll('.lx-indice, .lx-correction')].every((d) => d.hidden) && document.querySelector('#exo [data-a=corr]').hidden`));
@@ -100,7 +112,7 @@ await clic('#defi [data-a=hint]'); await clic('#defi [data-a=hint]'); verifier('
 await clic('#defi [data-a=clear]'); await ajouter([null, null, null, null]); verifier('nombre d’appels limité', await n.js(`document.querySelector('#defi [data-n="0"]').disabled`));
 v = await valider('#defi'); verifier('pile vidée : expliqué', /0 élément.*vide/.test(v), v);
 await clic('#defi [data-a=clear]'); await ajouter([null, null, 50]); await clic('#defi [data-a=check]'); await attendre('!!document.querySelector("#defi .lx-win")');
-verifier('réussite : niveau suivant débloqué, score selon essais et indices (10 − 2 − 2)', await niveaux() === 'done current locked' && /6\/10/.test(await texte('#defi .lx-win')) && /Niveau 02 débloqué/.test(await texte('#defi .lx-win')), await niveaux() + await texte('#defi .lx-win'));
+verifier('réussite : niveau suivant débloqué, score sans pénalité des essais faux, 2 indices (10 − 2)', await niveaux() === 'done current locked' && /8\/10/.test(await texte('#defi .lx-win')) && /Niveau 02 débloqué/.test(await texte('#defi .lx-win')), await niveaux() + await texte('#defi .lx-win'));
 await pause(100); verifier('après réussite, la correction est visible sous l’écran de réussite', await n.js(`document.querySelector('#defi .lx-correction').getBoundingClientRect().top >= document.querySelector('#defi .lx-win').getBoundingClientRect().bottom`));
 
 await n.aller(SITE + 'chapitres/02-listes.html');

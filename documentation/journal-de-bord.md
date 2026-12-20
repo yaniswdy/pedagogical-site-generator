@@ -332,7 +332,7 @@ Une entrée par séance : ce qui a été fait, appris, décidé, et ce qui reste
 - Une seule source de vérité : chaque manipulation ajoute une instruction C à un programme, rejoué en entier par le moteur. Le programme construit s'ouvre tel quel dans l'éditeur.
 - Une instruction refusée n'est pas gardée dans le programme du laboratoire ; l'état précédent est rétabli.
 - Un exercice placé dans le cours ne compte pas dans la progression ; seul le défi valide le niveau.
-- Score : 10, moins 1 par essai faux et par indice, moins 4 si la correction est ouverte avant de réussir. Choix provisoire, à valider.
+- Score : 10, moins 1 par essai faux et par indice, moins 4 si la correction est ouverte avant de réussir. Remplacé à l'étape 7 : les essais faux ne sont plus pénalisés.
 - Moteur complété de deux informations pour l'affichage : la valeur renvoyée par un appel, et le signal « refus » ou « lecture » d'une opération.
 
 **Vérifié** ([résultats et captures](../tests/socle/resultats/activites.md))
@@ -351,3 +351,24 @@ Une entrée par séance : ce qui a été fait, appris, décidé, et ce qui reste
 - Le code d'un défi est jugé sur quelques essais et par la simulation : un code faux qui passe ces essais est accepté, un code juste qui emploie une instruction non prise en charge est refusé, avec un message qui le dit.
 - Les solutions d'exercice et de défi présentées en simples suites d'appels ne sont pas compilées par GCC.
 - Non vérifié : Firefox, appareil tactile réel, lecteur d'écran.
+
+## 21/12/2026 — Phase 3, étape 7 : intégration et validation du socle
+
+### Fait
+
+- Barème modifié à la demande : les essais faux ne coûtent plus rien. Il reste −1 par indice et −4 si la correction est ouverte avant de réussir, 1 au minimum (`activites.js`, README du socle). Le déverrouillage dépend seulement de la réussite : `Parcours.valider` marque le défi réussi quel que soit le score.
+- Le site de démonstration `tests/socle/activites/` est réutilisé tel quel, sans nouveau site.
+- `tester_activites.mjs` : le test de score attend 8/10 (deux indices, un essai faux non compté). Nouveau groupe « Thèmes clair et sombre » : bascule, contraste texte/fond ≥ 4,5 dans les deux thèmes sur les vues du laboratoire, l'éditeur et le défi, thème retenu d'une page à l'autre.
+
+### Vérifié
+
+- `tester_activites.mjs` (77 vérifications), `tester_moteur.mjs`, `tester_parcours.mjs`, `tester_carte.mjs` : sans échec. Ils couvrent ensemble la carte et ses transitions, la navigation, les laboratoires, l'éditeur synchronisé, les exercices, indices et corrections, les défis, la progression sauvegardée, les thèmes, et le contenu sans JavaScript.
+- `comparer.py` : 9 écrans sur 9 identiques au prototype.
+- Hors ligne : aucune adresse réseau dans le socle ni dans le site de démonstration, hors des fichiers de licence des polices. Les sites s'ouvrent en `file://`.
+- Généricité : le JavaScript du socle ne contient ni énoncé, ni opération, ni règle de validation propre à une notion. Les notions de démonstration sont définies dans `tests/socle/`.
+
+### Limites
+
+- Les limites de l'étape 6 restent valables. Les défis sont jugés sur quelques cas : ce n'est pas une preuve de correction algorithmique.
+- Le socle garde des noms tirés du Design System : la vue générique `Vues.pile` (pile rangée dans un tableau, paramétrée par les noms de champs) et le nom de fichier par défaut `pile.c` de `codeBlock`, que les pages remplacent par `file`. Non modifiés, pour ne pas toucher aux écrans validés.
+- Le contraste est mesuré sur cinq zones représentatives, pas sur tout le site.

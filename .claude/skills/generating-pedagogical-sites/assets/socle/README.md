@@ -90,5 +90,5 @@ Ordre : `pages.js`, `moteur.js`, `vues.js`, `simulateur.js`, `activites.js`, les
 
 - Options communes : `notion`, `variables`, `explication`, `acquis`. Pour interdire les boucles, retirer `'boucles'` des `instructions` de la notion.
 - Dans une section `data-etape="defi"`, réussir valide le niveau. Ailleurs, c'est un exercice, sans effet sur la progression.
-- Score : 10, moins 1 par essai faux et par indice, moins 4 si la correction est ouverte avant de réussir, 1 au minimum. La correction est proposée après le dernier indice ou trois essais faux.
+- Score : 10, moins 1 par indice (les essais faux ne coûtent rien), moins 4 si la correction est ouverte avant de réussir, 1 au minimum. La correction est proposée après le dernier indice ou trois essais faux.
 - Prévoir plusieurs `cas`, dont les cas limites : un seul laisserait passer une réponse écrite en dur.

@@ -52,6 +52,13 @@ Produit par `node tests/socle/tester_activites.mjs`, sous Edge et avec GCC. **Au
 | remontée : 1, 1, 2, 6, puis r = 6 | ok |
 | sans cas d’arrêt atteint : arrêt expliqué, programme inchangé | ok |
 
+## Thèmes clair et sombre
+
+| Vérification | Résultat |
+|---|---|
+| bascule de thème : contraste du texte ≥ 4,5 dans les deux thèmes | ok |
+| thème retenu d’une page à l’autre | ok |
+
 ## Exercices et défis
 
 | Vérification | Résultat |
@@ -65,7 +72,7 @@ Produit par `node tests/socle/tester_activites.mjs`, sous Edge et avec GCC. **Au
 | indices donnés un par un | ok |
 | nombre d’appels limité | ok |
 | pile vidée : expliqué | ok |
-| réussite : niveau suivant débloqué, score selon essais et indices (10 − 2 − 2) | ok |
+| réussite : niveau suivant débloqué, score sans pénalité des essais faux, 2 indices (10 − 2) | ok |
 | après réussite, la correction est visible sous l’écran de réussite | ok |
 | liste, exercice : erreur de maillon expliquée | ok |
 | liste, exercice : autre ordre correct accepté | ok |
