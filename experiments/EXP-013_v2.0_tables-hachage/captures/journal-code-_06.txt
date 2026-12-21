@@ -1,0 +1,7 @@
+06-bilan [correction] → Défi réussi Votre nombre_sondages compte les cases examinées par chercher sur ces cinq cas : clé trouvée, clé absente, retour au début, case SUPPRIME et table pleine.
+06-bilan [code de départ] → Pas encore Essai Collisions : attendu 1 3 4, obtenu 1 1 1. Pour 31 (indice 3), les cases 3, 4 et 5 sont occupées et la case 6 est VIDE : 4 cases examinées. La case qui arrête la recherche compte. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+06-bilan [case d’arrêt VIDE non comptée] → Pas encore Essai Table vide : attendu 1, obtenu 0. La case 5 est VIDE : la recherche l’examine, puis s’arrête. Cela fait une case. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+06-bilan [SUPPRIME non compté] → Pas encore Essai Case SUPPRIME : attendu 3 4, obtenu 2 3. SUPPRIME n’arrête pas la recherche : la case compte, et on continue. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+06-bilan [table pleine : renvoie 8] → Pas encore Essai Table pleine : attendu 7 1, obtenu 8 1. Sans case VIDE, la recherche d’une clé absente examine les 7 cases, puis s’arrête. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+06-bilan [variante juste (k + 1)] → Défi réussi Votre nombre_sondages compte les cases examinées par chercher sur ces cinq cas : clé trouvée, clé absente, retour au début, case SUPPRIME et table pleine.
+erreurs JS : []

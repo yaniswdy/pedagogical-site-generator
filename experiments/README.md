@@ -32,6 +32,7 @@ Notes de 0 à 3 par critère (voir la grille). Aucune ligne n'est remplie tant q
 | [EXP-010](EXP-010_v2.0_abr/) | 21/12/2026 | V2.0 | arbres binaires de recherche | oui | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 12/12 | 15/15 | 14/15 | 12/12 | 0 |
 | [EXP-011](EXP-011_v2.0_interfaces/) | 21/12/2026 | V2.0 | interfaces | oui | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 12/12 | 15/15 | 14/15 | 12/12 | 1 |
 | [EXP-012](EXP-012_v2.0_files/) | 21/12/2026 | V2.0 | files | oui | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 12/12 | 15/15 | 14/15 | 12/12 | 0 |
+| [EXP-013](EXP-013_v2.0_tables-hachage/) | 22/12/2026 | V2.0 | tables de hachage | oui | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 12/12 | 15/15 | 13/15 | 12/12 | 1 |
 
 Colonne G5 (grille v1.2, ADR-008) : ajoutée après la baseline v0, notée a posteriori pour EXP-001 à EXP-003.
 
@@ -48,5 +49,7 @@ EXP-010 : notes finalisées le 21/12/2026. Grille complémentaire : L1 = 1, L2 =
 EXP-011 : notes finalisées le 21/12/2026 (décision de l'étudiant, après son propre test). Erreur bloquante : les défis-questions des ch. 2 et 5 n'ont pas de champ de réponse, ce qui bloque le parcours guidé au niveau 02. Grille complémentaire : D2 = 2, R1 = 1, L3 = 2, Y2 = 2, Q1 = 0, Q2 = 2 ; laboratoires L1 = L2 = 3. La grille complémentaire V1 est notée à part, dans l'`evaluation.md` de l'essai.
 
 EXP-012 : notes finalisées le 21/12/2026 (décision de l'étudiant). Pas de baseline ni de référentiel pour les files (protocole § 6). Défaut majeur non bloquant : le laboratoire de la file chaînée (ch. 5) reste vide, **récidive du défaut d'EXP-010** avec la même cause (`apres` vide la structure) ; défaut récurrent, priorité haute pour la V2.1. Grille complémentaire : L1 = 2, L2 = 1, L3 = 2, Y2 = 2, Q2 = 2, le reste à 3 (dont R1 = Q1 = 3 : défis et parcours complets).
+
+EXP-013 : notes finalisées le 22/12/2026 (décision de l'étudiant). Pas de baseline ni de référentiel (protocole § 6). Premier lancement coupé par la limite d'utilisation, archivé sans évaluation. Erreur bloquante : aucune des 7 questions n'a de champ de réponse, ce qui bloque le parcours guidé dès le niveau 01 ; **défaut récurrent (EXP-011, EXP-013)**, priorité haute. Réserve méthodologique : notes M proposées par Claude Opus 5.6, modèle évaluateur différent de celui des essais précédents. Grille complémentaire : Q1 = 0, R1 = 1, D2 = 2, D3 = 2, Y2 = 2, Q2 = 2, le reste à 3 (dont L1 = L2 = L3 = 3 : laboratoires complets).
 
 Colonnes S, P, U, T : somme des critères de la famille / maximum possible (ex. `9/12`).

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collisions : le chaînage · Les tables de hachage</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="chainage">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Collisions : le chaînage</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#idee">Une liste par case</a></li><li><a href="#operations">Les opérations en C</a></li><li><a href="#cout">Coût et pièges</a></li><li><a href="#defi">Défi : compter</a></li></ol></nav>
+
+<section class="lx-article" id="idee" data-etape="cours" data-titre="Une liste par case" data-min="8">
+<h1 class="lx-h1">Une liste chaînée dans chaque case</h1>
+<p class="lx-lead">Première stratégie pour les collisions : une case ne contient plus une clé, mais une liste chaînée de toutes les clés qui ont cet indice. C'est le <strong>chaînage</strong>, ou hachage ouvert.</p>
+<p>Objectif : savoir insérer, chercher et supprimer dans une table à chaînage, et libérer toute sa mémoire. Prérequis : les listes simplement chaînées, <code>malloc</code> et <code>free</code>.</p>
+<p>La table est un tableau de <var>m</var> pointeurs. La case <var>i</var> pointe sur le premier maillon de la liste des clés <var>k</var> telles que <var>h</var>(<var>k</var>) = <var>i</var>, ou vaut <code>NULL</code> si cette liste est vide. Dans ce chapitre, <var>m</var> = 5 (constante <code>NB_CASES</code>) et <code>hacher_chainee(cle)</code> = <code>cle % NB_CASES</code>.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Table à chaînage de 5 cases après insertion de 12, 7, 3, 17 et 8. Les cases 0, 1 et 4 valent NULL. La case 2 pointe sur la liste 17, 7, 12. La case 3 pointe sur la liste 8, 3." viewBox="0 0 400 274" width="100%">
+<defs><marker id="f3-pointe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<line x1="65" y1="142" x2="117" y2="142" stroke="currentColor" stroke-width="2" marker-end="url(#f3-pointe)"/>
+<line x1="170" y1="142" x2="209" y2="142" stroke="currentColor" stroke-width="2" marker-end="url(#f3-pointe)"/>
+<line x1="262" y1="142" x2="301" y2="142" stroke="currentColor" stroke-width="2" marker-end="url(#f3-pointe)"/>
+<line x1="65" y1="192" x2="117" y2="192" stroke="currentColor" stroke-width="2" marker-end="url(#f3-pointe)"/>
+<line x1="170" y1="192" x2="209" y2="192" stroke="currentColor" stroke-width="2" marker-end="url(#f3-pointe)"/>
+<text x="24" y="49" text-anchor="middle" font-size="18" fill="var(--_muted)">0</text>
+<text x="24" y="99" text-anchor="middle" font-size="18" fill="var(--_muted)">1</text>
+<text x="24" y="149" text-anchor="middle" font-size="18" fill="var(--_muted)">2</text>
+<text x="24" y="199" text-anchor="middle" font-size="18" fill="var(--_muted)">3</text>
+<text x="24" y="249" text-anchor="middle" font-size="18" fill="var(--_muted)">4</text>
+<rect x="40" y="20" width="50" height="44" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<line x1="40" y1="64" x2="90" y2="20" stroke="var(--_muted)" stroke-width="1.5"/>
+<rect x="40" y="70" width="50" height="44" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<line x1="40" y1="114" x2="90" y2="70" stroke="var(--_muted)" stroke-width="1.5"/>
+<rect x="40" y="120" width="50" height="44" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<circle cx="65" cy="142" r="4" fill="currentColor"/>
+<rect x="40" y="170" width="50" height="44" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<circle cx="65" cy="192" r="4" fill="currentColor"/>
+<rect x="40" y="220" width="50" height="44" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<line x1="40" y1="264" x2="90" y2="220" stroke="var(--_muted)" stroke-width="1.5"/>
+<rect x="120" y="124" width="60" height="36" fill="var(--_raised)" stroke="currentColor" stroke-width="1.5"/>
+<line x1="160" y1="124" x2="160" y2="160" stroke="currentColor" stroke-width="1.5"/>
+<text x="140" y="149" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">17</text>
+<circle cx="170" cy="142" r="4" fill="currentColor"/>
+<rect x="212" y="124" width="60" height="36" fill="var(--_raised)" stroke="currentColor" stroke-width="1.5"/>
+<line x1="252" y1="124" x2="252" y2="160" stroke="currentColor" stroke-width="1.5"/>
+<text x="232" y="149" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">7</text>
+<circle cx="262" cy="142" r="4" fill="currentColor"/>
+<rect x="304" y="124" width="60" height="36" fill="var(--_raised)" stroke="currentColor" stroke-width="1.5"/>
+<line x1="344" y1="124" x2="344" y2="160" stroke="currentColor" stroke-width="1.5"/>
+<text x="324" y="149" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">12</text>
+<line x1="344" y1="160" x2="364" y2="124" stroke="var(--_muted)" stroke-width="1.5"/>
+<rect x="120" y="174" width="60" height="36" fill="var(--_raised)" stroke="currentColor" stroke-width="1.5"/>
+<line x1="160" y1="174" x2="160" y2="210" stroke="currentColor" stroke-width="1.5"/>
+<text x="140" y="199" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">8</text>
+<circle cx="170" cy="192" r="4" fill="currentColor"/>
+<rect x="212" y="174" width="60" height="36" fill="var(--_raised)" stroke="currentColor" stroke-width="1.5"/>
+<line x1="252" y1="174" x2="252" y2="210" stroke="currentColor" stroke-width="1.5"/>
+<text x="232" y="199" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">3</text>
+<line x1="252" y1="210" x2="272" y2="174" stroke="var(--_muted)" stroke-width="1.5"/>
+</svg>
+<figcaption>Le tableau <code>cases</code> à gauche, indices 0 à 4. Une case barrée, ou un champ <code>suivant</code> barré, vaut <code>NULL</code>. Chaque maillon contient une clé (<code>cle</code>) et le pointeur <code>suivant</code>. Les clés ont été insérées dans l'ordre 12, 7, 3, 17, 8, chacune <strong>en tête</strong> de sa liste.</figcaption>
+</figure>
+<p>Les indices : 12 % 5 = 2, 7 % 5 = 2, 3 % 5 = 3, 17 % 5 = 2 et 8 % 5 = 3. Les trois clés 12, 7 et 17 sont en collision et partagent la liste de la case 2. Avec le chaînage, une collision ne pose plus de problème de place : la liste s'allonge.</p>
+<aside class="lx-callout lx-callout--key" role="note"><p class="lx-callout-title">À retenir</p><div class="lx-callout-body"><p>Invariant : toute clé <var>k</var> de la table se trouve dans la liste <code>cases[hacher_chainee(k)]</code>, et n'y apparaît qu'une fois. Les opérations commencent toutes par calculer cet indice, puis travaillent sur une seule liste.</p></div></aside>
+</section>
+
+<section class="lx-article" id="operations" data-etape="cours" data-titre="Les opérations en C" data-min="12">
+<h1 class="lx-h1">Les opérations en C</h1>
+<p class="lx-lead">Chaque opération se ramène à une opération sur une liste chaînée. Le programme complet a été compilé et exécuté avec GCC ; il n'est pas rejoué par la simulation, qui ne connaît pas les tableaux de pointeurs.</p>
+<h2 class="lx-h2">Les types</h2>
+<pre data-fichier="03-chainage.c" data-extrait="../code/03-chainage.c"><code class="language-c">#define NB_CASES 5
+
+typedef struct Maillon {
+    int cle;
+    struct Maillon *suivant;
+} Maillon;
+
+typedef struct {
+    Maillon *cases[NB_CASES];   /* cases[i] : tête de la liste i, ou NULL */
+    int taille;                 /* nombre total de clés */
+} TableChainee;</code></pre>
+<p><code>initialiser_chainee</code> met les <code>NB_CASES</code> pointeurs à <code>NULL</code> et <code>taille</code> à 0. Sans cette étape, les pointeurs d'une variable locale ont une valeur indéterminée, et les suivre est un comportement indéfini.</p>
+<h2 class="lx-h2">Chercher</h2>
+<pre data-fichier="03-chainage.c" data-extrait="../code/03-chainage.c"><code class="language-c">bool chercher_chainee(TableChainee *t, int cle)
+{
+    for (Maillon *m = t-&gt;cases[hacher_chainee(cle)]; m != NULL; m = m-&gt;suivant) {
+        if (m-&gt;cle == cle) {
+            return true;
+        }
+    }
+    return false;
+}</code></pre>
+<p>On ne parcourt que la liste de la case <code>hacher_chainee(cle)</code>. Pour conclure qu'une clé est absente, il faut aller jusqu'au bout de cette liste, jusqu'à <code>NULL</code>.</p>
+<h2 class="lx-h2">Insérer en tête</h2>
+<p>L'ordre dans une liste n'a aucune importance : on insère au plus simple, en tête, en O(1). On vérifie d'abord l'absence de la clé, pour respecter l'invariant « pas de doublon ».</p>
+<pre data-fichier="03-chainage.c" data-extrait="../code/03-chainage.c"><code class="language-c">bool inserer_chainee(TableChainee *t, int cle)
+{
+    if (chercher_chainee(t, cle)) {
+        return false;
+    }
+    Maillon *m = malloc(sizeof(Maillon));
+    if (m == NULL) {
+        return false;
+    }
+    int i = hacher_chainee(cle);
+    m-&gt;cle = cle;
+    m-&gt;suivant = t-&gt;cases[i];   /* l'ancienne tête devient le second maillon */
+    t-&gt;cases[i] = m;
+    t-&gt;taille++;
+    return true;
+}</code></pre>
+<figure class="lx-figure">
+<svg role="img" aria-label="Insertion en tête de la clé 22 dans la case 2. Avant : la case 2 pointe sur 17, puis 7, puis 12. Après : la case 2 pointe sur le nouveau maillon 22, qui pointe sur 17, puis 7, puis 12." viewBox="0 0 400 176" width="100%">
+<defs><marker id="f3b-pointe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<line x1="53" y1="56" x2="101" y2="56" stroke="currentColor" stroke-width="2" marker-end="url(#f3b-pointe)"/>
+<line x1="148" y1="56" x2="179" y2="56" stroke="currentColor" stroke-width="2" marker-end="url(#f3b-pointe)"/>
+<line x1="226" y1="56" x2="257" y2="56" stroke="currentColor" stroke-width="2" marker-end="url(#f3b-pointe)"/>
+<line x1="53" y1="146" x2="101" y2="146" stroke="var(--_acc)" stroke-width="2.5" marker-end="url(#f3b-pointe)"/>
+<line x1="148" y1="146" x2="179" y2="146" stroke="var(--_acc)" stroke-width="2.5" marker-end="url(#f3b-pointe)"/>
+<line x1="226" y1="146" x2="257" y2="146" stroke="currentColor" stroke-width="2" marker-end="url(#f3b-pointe)"/>
+<line x1="304" y1="146" x2="335" y2="146" stroke="currentColor" stroke-width="2" marker-end="url(#f3b-pointe)"/>
+<text x="22" y="22" font-size="18" fill="currentColor">avant</text>
+<text x="14" y="63" text-anchor="middle" font-size="18" fill="var(--_muted)">2</text>
+<rect x="30" y="34" width="46" height="44" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<circle cx="53" cy="56" r="4" fill="currentColor"/>
+<rect x="104" y="38" width="52" height="36" fill="var(--_raised)" stroke="currentColor" stroke-width="1.5"/>
+<line x1="140" y1="38" x2="140" y2="74" stroke="currentColor" stroke-width="1.5"/>
+<text x="122" y="63" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">17</text>
+<circle cx="148" cy="56" r="4" fill="currentColor"/>
+<rect x="182" y="38" width="52" height="36" fill="var(--_raised)" stroke="currentColor" stroke-width="1.5"/>
+<line x1="218" y1="38" x2="218" y2="74" stroke="currentColor" stroke-width="1.5"/>
+<text x="200" y="63" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">7</text>
+<circle cx="226" cy="56" r="4" fill="currentColor"/>
+<rect x="260" y="38" width="52" height="36" fill="var(--_raised)" stroke="currentColor" stroke-width="1.5"/>
+<line x1="296" y1="38" x2="296" y2="74" stroke="currentColor" stroke-width="1.5"/>
+<text x="278" y="63" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">12</text>
+<line x1="296" y1="74" x2="312" y2="38" stroke="var(--_muted)" stroke-width="1.5"/>
+<text x="22" y="112" font-size="18" fill="currentColor">après inserer_chainee(&amp;t, 22)</text>
+<text x="14" y="153" text-anchor="middle" font-size="18" fill="var(--_muted)">2</text>
+<rect x="30" y="124" width="46" height="44" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<circle cx="53" cy="146" r="4" fill="currentColor"/>
+<rect x="104" y="128" width="52" height="36" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/>
+<line x1="140" y1="128" x2="140" y2="164" stroke="var(--_acc)" stroke-width="2"/>
+<text x="122" y="153" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">22</text>
+<circle cx="148" cy="146" r="4" fill="currentColor"/>
+<rect x="182" y="128" width="52" height="36" fill="var(--_raised)" stroke="currentColor" stroke-width="1.5"/>
+<line x1="218" y1="128" x2="218" y2="164" stroke="currentColor" stroke-width="1.5"/>
+<text x="200" y="153" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">17</text>
+<circle cx="226" cy="146" r="4" fill="currentColor"/>
+<rect x="260" y="128" width="52" height="36" fill="var(--_raised)" stroke="currentColor" stroke-width="1.5"/>
+<line x1="296" y1="128" x2="296" y2="164" stroke="currentColor" stroke-width="1.5"/>
+<text x="278" y="153" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">7</text>
+<circle cx="304" cy="146" r="4" fill="currentColor"/>
+<rect x="338" y="128" width="52" height="36" fill="var(--_raised)" stroke="currentColor" stroke-width="1.5"/>
+<line x1="374" y1="128" x2="374" y2="164" stroke="currentColor" stroke-width="1.5"/>
+<text x="356" y="153" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">12</text>
+<line x1="374" y1="164" x2="390" y2="128" stroke="var(--_muted)" stroke-width="1.5"/>
+</svg>
+<figcaption>22 % 5 = 2. Le nouveau maillon (encadré) reçoit d'abord l'ancienne tête dans <code>suivant</code>, puis <code>cases[2]</code> pointe sur lui. Seuls les deux pointeurs en couleur ont changé : le reste de la liste n'est pas touché.</figcaption>
+</figure>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Inverser les deux affectations : <code>t-&gt;cases[i] = m;</code> puis <code>m-&gt;suivant = t-&gt;cases[i];</code>. Le maillon pointe alors sur lui-même, et l'ancienne liste est perdue : c'est une fuite de mémoire, et tout parcours de la liste boucle sans fin.</p></div></aside>
+<h2 class="lx-h2">Supprimer</h2>
+<p>Supprimer un maillon demande de modifier le pointeur qui le désigne : soit <code>cases[i]</code> s'il est en tête, soit le champ <code>suivant</code> du maillon précédent. Un pointeur sur ce pointeur, <code>Maillon **p</code>, traite les deux cas de la même façon.</p>
+<pre data-fichier="03-chainage.c" data-extrait="../code/03-chainage.c"><code class="language-c">bool supprimer_chainee(TableChainee *t, int cle)
+{
+    /* p désigne le pointeur à modifier : d'abord la tête de liste,
+       puis le champ suivant du maillon précédent. */
+    Maillon **p = &amp;t-&gt;cases[hacher_chainee(cle)];
+    while (*p != NULL) {
+        if ((*p)-&gt;cle == cle) {
+            Maillon *a_liberer = *p;
+            *p = a_liberer-&gt;suivant;    /* on court-circuite le maillon */
+            free(a_liberer);
+            t-&gt;taille--;
+            return true;
+        }
+        p = &amp;(*p)-&gt;suivant;
+    }
+    return false;
+}</code></pre>
+<h2 class="lx-h2">Libérer toute la table</h2>
+<pre data-fichier="03-chainage.c" data-extrait="../code/03-chainage.c"><code class="language-c">void liberer_chainee(TableChainee *t)
+{
+    for (int i = 0; i &lt; NB_CASES; i++) {
+        Maillon *m = t-&gt;cases[i];
+        while (m != NULL) {
+            Maillon *suivant = m-&gt;suivant;  /* à lire AVANT free */
+            free(m);
+            m = suivant;
+        }
+        t-&gt;cases[i] = NULL;
+    }
+    t-&gt;taille = 0;
+}</code></pre>
+<p>Le <code>main</code> du programme insère 12, 7, 3, 17 et 8, affiche la table, cherche 17 (trouvée) et 22 (absente), supprime 7, puis libère tout. Sa sortie, vérifiée avec GCC, commence par :</p>
+<pre data-fichier="03-chainage.c" data-extrait="../code/03-chainage.c"><code class="language-c">    afficher_chainee(&amp;t);
+    printf("17 present : %d\n", chercher_chainee(&amp;t, 17));
+    printf("22 present : %d\n", chercher_chainee(&amp;t, 22));</code></pre>
+<p>qui affiche les lignes <code>2 : 17 7 12</code> et <code>3 : 8 3</code> pour les cases non vides, puis <code>17 present : 1</code> et <code>22 present : 0</code>. Après la suppression de 7, la case 2 devient <code>2 : 17 12</code> et la taille vaut 4.</p>
+<p><a href="../code/03-chainage.c" download>Télécharger 03-chainage.c</a> (programme complet, à compiler avec <code>gcc -std=c11 -Wall 03-chainage.c</code>)</p>
+</section>
+
+<section class="lx-article" id="cout" data-etape="cours" data-titre="Coût et pièges" data-min="10">
+<h1 class="lx-h1">Coût et facteur de charge</h1>
+<p class="lx-lead">Le coût d'une opération est celui du parcours d'une liste. Tout dépend donc de la longueur des listes, mesurée par le facteur de charge.</p>
+<p>Le <strong>facteur de charge</strong> est α = <var>n</var> / <var>m</var>, où <var>n</var> est le nombre de clés et <var>m</var> le nombre de cases. C'est la longueur <em>moyenne</em> d'une liste. Avec le chaînage, α peut dépasser 1.</p>
+<p>Sous l'hypothèse de hachage uniforme (chapitre 2) :</p>
+<ul>
+<li>une <strong>recherche infructueuse</strong> parcourt une liste entière, de longueur moyenne α : coût moyen Θ(1 + α). Le « 1 » compte le calcul de l'indice et l'accès à la case, même quand la liste est vide ;</li>
+<li>une <strong>recherche fructueuse</strong> s'arrête en moyenne vers le milieu de la liste : environ 1 + α/2 maillons examinés, donc aussi Θ(1 + α) ;</li>
+<li><strong>insérer</strong> coûte une recherche (pour refuser les doublons) plus O(1) ; <strong>supprimer</strong> coûte une recherche plus O(1).</li>
+</ul>
+<p>Si l'on garde <var>m</var> proportionnel à <var>n</var>, α reste borné et toutes les opérations coûtent O(1) <em>en moyenne</em>. Dans le <strong>pire cas</strong>, toutes les clés tombent dans la même case : une seule liste de longueur <var>n</var>, et chaque opération coûte Θ(<var>n</var>). Une fonction de hachage adaptée aux clés rend ce cas très improbable, mais ne l'interdit pas.</p>
+<div class="lx-tableau"><table><thead><tr><th>Opération</th><th>Moyenne (hachage uniforme)</th><th>Pire cas</th></tr></thead><tbody>
+<tr><td>Chercher</td><td>Θ(1 + α)</td><td>Θ(<var>n</var>)</td></tr>
+<tr><td>Insérer (sans doublon)</td><td>Θ(1 + α)</td><td>Θ(<var>n</var>)</td></tr>
+<tr><td>Supprimer</td><td>Θ(1 + α)</td><td>Θ(<var>n</var>)</td></tr>
+<tr><td>Libérer la table</td><td>Θ(<var>m</var> + <var>n</var>)</td><td>Θ(<var>m</var> + <var>n</var>)</td></tr>
+</tbody></table></div>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Écrire <code>free(m); m = m-&gt;suivant;</code> dans <code>liberer_chainee</code>. Après <code>free</code>, lire <code>m-&gt;suivant</code> est un comportement indéfini : il faut sauvegarder le suivant <strong>avant</strong> de libérer. Autres cas limites à vérifier : table vide (toutes les cases à <code>NULL</code>), suppression du premier maillon, du dernier, et d'une clé absente.</p></div></aside>
+
+<div class="lx-exo" id="exo-tete">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 1</p><p>Dans la figure de la première section, on a inséré 12, 7, 3, 17 et 8 dans cet ordre, en tête. Quelle clé contient le premier maillon de la liste de la case 2 ? Répondez par un entier.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Listez les clés d'indice 2, dans leur ordre d'arrivée.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Une insertion en tête place toujours la clé la plus récente en premier.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Les clés d'indice 2 sont, dans l'ordre d'arrivée, 12, 7 et 17. Chaque insertion en tête passe devant les précédentes : après 12, la liste est 12 ; après 7, elle est 7, 12 ; après 17, elle est 17, 7, 12. Le premier maillon contient 17.</p></details>
+</div>
+
+<div class="lx-exo" id="exo-longueur">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 2</p><p>Écrivez <code>int longueur_max(TableChainee *t)</code>, qui renvoie la longueur de la plus longue liste de la table, et 0 si la table est vide. Cette valeur donne le coût d'une recherche dans le pire cas pour cette table.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Deux boucles imbriquées : une sur les cases, une sur les maillons de la liste de chaque case.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Remettez le compteur de maillons à 0 au début de chaque case, et comparez-le au maximum à la fin de la liste.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>On compte les maillons de chaque liste dans <code>n</code>, puis on garde le maximum. Le maximum part de 0, ce qui donne le bon résultat pour une table vide : aucune liste ne le dépasse. Le coût est Θ(<var>m</var> + <var>n</var>), car chaque case et chaque maillon est visité une fois. Sur la table de la figure, la fonction renvoie 3 (la case 2), ce que confirme la ligne <code>longueur max : 3</code> de la sortie GCC.</p>
+<pre data-fichier="03-chainage.c" data-extrait="../code/03-chainage.c"><code class="language-c">int longueur_max(TableChainee *t)
+{
+    int max = 0;
+    for (int i = 0; i &lt; NB_CASES; i++) {
+        int n = 0;
+        for (Maillon *m = t-&gt;cases[i]; m != NULL; m = m-&gt;suivant) {
+            n++;
+        }
+        if (n &gt; max) {
+            max = n;
+        }
+    }
+    return max;
+}</code></pre></details>
+</div>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : compter">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Le coût d'une recherche infructueuse</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Une table à chaînage de 5 cases (<code>hacher_chainee(cle)</code> = <code>cle % 5</code>, insertion en tête) est vide. On insère dans l'ordre 4, 9, 14, 1, 19 et 6. Combien de comparaisons de clés (<code>m-&gt;cle == cle</code>) effectue <code>chercher_chainee(&amp;t, 24)</code> ? Répondez par un entier.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Calculez l'indice de chaque clé insérée, puis celui de 24.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>24 n'est pas dans la table : la recherche parcourt toute la liste de sa case, une comparaison par maillon.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Indices : 4, 9, 14 et 19 donnent 4 ; 1 et 6 donnent 1. Avec l'insertion en tête, la case 4 contient la liste 19, 14, 9, 4 et la case 1 la liste 6, 1. <code>hacher_chainee(24)</code> = 4 : la recherche compare 24 à 19, 14, 9 puis 4, toutes différentes, et s'arrête sur <code>NULL</code>. Il y a donc <strong>4</strong> comparaisons. Les clés de la case 1 ne sont jamais examinées. Ici α = 6 / 5 = 1,2, mais la liste parcourue a une longueur 4 : ces clés, toutes congrues à 4 modulo 5, sont un mauvais cas pour cette fonction.</p></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

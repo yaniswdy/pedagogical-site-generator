@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choisir une fonction de hachage · Les tables de hachage</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="fonctions">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Choisir une fonction de hachage</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#qualites">Une bonne fonction</a></li><li><a href="#negatifs">Clés négatives</a></li><li><a href="#chaines">Hacher des chaînes</a></li><li><a href="#code">Modifier le code</a></li><li><a href="#defi">Défi : un indice sûr</a></li></ol></nav>
+
+<section class="lx-article" id="qualites" data-etape="cours" data-titre="Une bonne fonction" data-min="10">
+<h1 class="lx-h1">Qu'est-ce qu'une bonne fonction de hachage ?</h1>
+<p class="lx-lead">Toutes les fonctions qui renvoient un indice entre 0 et <var>m</var> − 1 ne se valent pas. Ce chapitre donne trois qualités à exiger, et deux pièges du C à éviter.</p>
+<h2 class="lx-h2">Trois qualités</h2>
+<ol>
+<li><strong>Déterministe</strong> : la même clé donne toujours le même indice. Sinon, une clé rangée en case 3 serait cherchée ailleurs. Une fonction de hachage ne dépend donc ni du hasard, ni de l'heure, ni de l'adresse mémoire d'une variable temporaire.</li>
+<li><strong>Rapide</strong> : en O(1) pour un entier, en O(<var>L</var>) pour une chaîne de longueur <var>L</var>. Elle est appelée à chaque opération.</li>
+<li><strong>Uniforme</strong> : les clés réellement utilisées se répartissent à peu près également entre les cases. Les analyses de coût des chapitres suivants reposent sur cette <strong>hypothèse de hachage uniforme</strong> : chaque clé tombe dans chacune des <var>m</var> cases avec la même probabilité, indépendamment des autres.</li>
+</ol>
+<p>L'uniformité ne dépend pas que de la fonction : elle dépend aussi des clés. Une fonction excellente pour des numéros tirés au hasard peut être mauvaise pour des numéros qui suivent un motif.</p>
+<h2 class="lx-h2">Pourquoi une capacité première ?</h2>
+<p>Prenons les 8 clés 0, 4, 8, …, 28, toutes multiples de 4, et le hachage par division.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Nombre de clés par case pour les clés 0, 4, 8 jusqu'à 28. Avec 8 cases, seules les cases 0 et 4 sont utilisées, avec 4 clés chacune. Avec 7 cases, toutes les cases sont utilisées : 2 clés en case 0 et 1 clé dans chacune des autres." viewBox="0 0 400 218" width="100%">
+<text x="22" y="22" font-size="18" fill="currentColor">m = 8 : 2 cases utilisées sur 8</text>
+<text x="42" y="50" text-anchor="middle" font-size="18" fill="var(--_muted)">0</text>
+<text x="87" y="50" text-anchor="middle" font-size="18" fill="var(--_muted)">1</text>
+<text x="132" y="50" text-anchor="middle" font-size="18" fill="var(--_muted)">2</text>
+<text x="177" y="50" text-anchor="middle" font-size="18" fill="var(--_muted)">3</text>
+<text x="222" y="50" text-anchor="middle" font-size="18" fill="var(--_muted)">4</text>
+<text x="267" y="50" text-anchor="middle" font-size="18" fill="var(--_muted)">5</text>
+<text x="312" y="50" text-anchor="middle" font-size="18" fill="var(--_muted)">6</text>
+<text x="357" y="50" text-anchor="middle" font-size="18" fill="var(--_muted)">7</text>
+<rect x="22" y="58" width="40" height="40" fill="var(--_sunk)" stroke="var(--_danger)" stroke-width="3"/>
+<text x="42" y="85" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">4</text>
+<rect x="67" y="58" width="40" height="40" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<text x="87" y="85" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="var(--_muted)">0</text>
+<rect x="112" y="58" width="40" height="40" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<text x="132" y="85" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="var(--_muted)">0</text>
+<rect x="157" y="58" width="40" height="40" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<text x="177" y="85" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="var(--_muted)">0</text>
+<rect x="202" y="58" width="40" height="40" fill="var(--_sunk)" stroke="var(--_danger)" stroke-width="3"/>
+<text x="222" y="85" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">4</text>
+<rect x="247" y="58" width="40" height="40" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<text x="267" y="85" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="var(--_muted)">0</text>
+<rect x="292" y="58" width="40" height="40" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<text x="312" y="85" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="var(--_muted)">0</text>
+<rect x="337" y="58" width="40" height="40" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<text x="357" y="85" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="var(--_muted)">0</text>
+<text x="22" y="134" font-size="18" fill="currentColor">m = 7 : les 7 cases sont utilisées</text>
+<text x="45" y="162" text-anchor="middle" font-size="18" fill="var(--_muted)">0</text>
+<text x="97" y="162" text-anchor="middle" font-size="18" fill="var(--_muted)">1</text>
+<text x="149" y="162" text-anchor="middle" font-size="18" fill="var(--_muted)">2</text>
+<text x="201" y="162" text-anchor="middle" font-size="18" fill="var(--_muted)">3</text>
+<text x="253" y="162" text-anchor="middle" font-size="18" fill="var(--_muted)">4</text>
+<text x="305" y="162" text-anchor="middle" font-size="18" fill="var(--_muted)">5</text>
+<text x="357" y="162" text-anchor="middle" font-size="18" fill="var(--_muted)">6</text>
+<rect x="22" y="170" width="46" height="40" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<text x="45" y="197" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">2</text>
+<rect x="74" y="170" width="46" height="40" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<text x="97" y="197" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">1</text>
+<rect x="126" y="170" width="46" height="40" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<text x="149" y="197" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">1</text>
+<rect x="178" y="170" width="46" height="40" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<text x="201" y="197" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">1</text>
+<rect x="230" y="170" width="46" height="40" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<text x="253" y="197" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">1</text>
+<rect x="282" y="170" width="46" height="40" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<text x="305" y="197" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">1</text>
+<rect x="334" y="170" width="46" height="40" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<text x="357" y="197" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">1</text>
+</svg>
+<figcaption>Chaque case indique <strong>combien</strong> de clés parmi 0, 4, 8, …, 28 elle reçoit. Avec <var>m</var> = 8, les restes ne peuvent valoir que 0 ou 4. Avec <var>m</var> = 7, les mêmes clés se répartissent sur toutes les cases.</figcaption>
+</figure>
+<p>Plus généralement, si les clés sont en progression arithmétique de pas <var>p</var>, elles n'utilisent que <var>m</var> / <var>d</var> cases, où <var>d</var> est le plus grand diviseur commun de <var>p</var> et <var>m</var>. Avec <var>m</var> premier, <var>d</var> vaut 1 dès que <var>p</var> n'est pas un multiple de <var>m</var> : toutes les cases servent. C'est pourquoi on choisit souvent pour <var>m</var> un nombre premier, pas trop proche d'une puissance de 2. Avec <var>m</var> = 2<sup><var>b</var></sup>, <var>k</var> mod <var>m</var> ne garde que les <var>b</var> bits de poids faible de la clé, et ignore tous les autres.</p>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>Il existe d'autres familles de fonctions, comme la <strong>méthode de la multiplication</strong>, qui tolère n'importe quelle capacité, ou le <strong>hachage universel</strong>, qui tire la fonction au hasard dans une famille au moment de créer la table, pour qu'aucun jeu de clés ne soit systématiquement mauvais. Elles dépassent le cadre de ce cours.</p></div></aside>
+<div class="lx-exo" id="exo-premier">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Des identifiants de produits sont tous des multiples de 10 : 10, 20, 30… On hésite entre une table de 100 cases et une table de 101 cases, avec le hachage par division. Combien de cases chaque table peut-elle utiliser ? Laquelle choisir ?</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Calculez le plus grand diviseur commun du pas 10 et de chaque capacité.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Avec <var>m</var> = 100, quels restes peut avoir un multiple de 10 ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Avec <var>m</var> = 100 : pgcd(10, 100) = 10, donc seules 100 / 10 = 10 cases servent (les restes 0, 10, 20, …, 90). Il y aura en moyenne 10 fois plus de collisions que prévu. Avec <var>m</var> = 101, nombre premier : pgcd(10, 101) = 1, donc les 101 cases peuvent servir. On choisit 101. Ce raisonnement ne vaut que pour des clés en progression arithmétique : il ne garantit pas une bonne répartition pour n'importe quel jeu de clés.</p></details>
+</div>
+</section>
+
+<section class="lx-article" id="negatifs" data-etape="cours" data-titre="Clés négatives" data-min="6">
+<h1 class="lx-h1">Le piège du reste négatif</h1>
+<p class="lx-lead">En mathématiques, <var>k</var> mod <var>m</var> est toujours entre 0 et <var>m</var> − 1. En C, l'opérateur <code>%</code> ne se comporte pas ainsi pour un nombre négatif.</p>
+<p>Depuis C99, la division entière <code>a / b</code> <strong>tronque vers zéro</strong>, et la norme impose <code>(a / b) * b + a % b == a</code>. Donc <code>-10 / 7</code> vaut −1 et <code>-10 % 7</code> vaut −10 − (−1 × 7) = −3. Le reste a le signe du dividende. La section « Modifier le code » le montre sur quatre calculs.</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Utiliser <code>cle % m</code> comme indice avec une clé qui peut être négative. Pour <code>cle</code> = −10, on accède à <code>cles[-3]</code> : c'est un accès hors du tableau, donc un <strong>comportement indéfini</strong>. Le programme peut planter, ou lire et écraser une autre variable sans rien signaler.</p></div></aside>
+<p>Deux corrections sont possibles : ajouter <var>m</var> quand le reste est négatif, ou travailler en <code>unsigned int</code>. La première est l'objet du défi. Attention à une fausse bonne idée : <code>abs(cle) % m</code>. Elle envoie −3 et 3 dans la même case, et <code>abs(INT_MIN)</code> est elle-même un comportement indéfini, car +2 147 483 648 ne tient pas dans un <code>int</code> de 32 bits.</p>
+<p>Dans la bibliothèque <code>hachage.c</code> de ce cours, les clés sont toujours positives ou nulles : <code>inserer</code> refuse une clé négative avant d'appeler <code>hacher</code>.</p>
+</section>
+
+<section class="lx-article" id="chaines" data-etape="cours" data-titre="Hacher des chaînes" data-min="10">
+<h1 class="lx-h1">Hacher une chaîne de caractères</h1>
+<p class="lx-lead">Pour ranger des mots, il faut d'abord transformer la chaîne en entier, puis prendre le reste modulo <var>m</var>. La façon de combiner les caractères compte beaucoup.</p>
+<p>Ce programme compare deux fonctions sur quatre mots. Il manipule des chaînes : il n'est pas rejoué par la simulation, mais il a été compilé et exécuté avec GCC.</p>
+<div class="lx-annotated"><pre data-fichier="02-chaines.c" data-source="../code/02-chaines.c"><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdio.h&gt;
+
+/* Somme des codes des caractères : simple, mais deux anagrammes
+   ont toujours le même indice. */
+unsigned int hacher_somme(const char *s, unsigned int m)
+{
+    unsigned int h = 0;
+    for (size_t i = 0; s[i] != '\0'; i++) {
+        h += (unsigned char)s[i];
+    }
+    return h % m;
+}
+
+/* Hachage polynomial évalué par la méthode de Horner :
+   h = s[0]*31^(n-1) + s[1]*31^(n-2) + ... + s[n-1].
+   En unsigned int, un dépassement est défini (calcul modulo 2^N),
+   contrairement au dépassement d'un int, qui est un comportement indéfini. */
+unsigned int hacher_chaine(const char *s, unsigned int m)
+{
+    unsigned int h = 0;
+    for (size_t i = 0; s[i] != '\0'; i++) {
+        h = h * 31u + (unsigned char)s[i];
+    }
+    return h % m;
+}
+
+int main(void)
+{
+    const char *mots[] = {"ab", "ba", "chien", "niche"};
+    for (int i = 0; i &lt; 4; i++) {
+        printf("%s : somme %u, polynomial %u\n", mots[i],
+               hacher_somme(mots[i], 7), hacher_chaine(mots[i], 7));
+    }
+    return 0;
+}</code></pre>
+<ol class="lx-notes">
+<li><b class="lx-n">1</b><span>La boucle s'arrête sur le caractère nul <code>'\0'</code> : le coût est proportionnel à la longueur de la chaîne.</span></li>
+<li><b class="lx-n">2</b><span>La conversion <code>(unsigned char)</code> compte : le type <code>char</code> peut être signé, et les octets d'une lettre accentuée en UTF-8 donneraient alors des valeurs négatives.</span></li>
+<li><b class="lx-n">3</b><span>Méthode de Horner : multiplier l'accumulateur par 31 à chaque caractère revient à donner un poids différent à chaque position. L'ordre des lettres compte, ce que la somme ignore.</span></li>
+<li><b class="lx-n">4</b><span><code>h</code> est de type <code>unsigned int</code> : un dépassement est calculé modulo 2<sup>N</sup>, ce qui est défini par la norme. Avec un <code>int</code>, le dépassement serait un comportement indéfini.</span></li>
+</ol></div>
+<p><a href="../code/02-chaines.c" download>Télécharger 02-chaines.c</a></p>
+<p>Sortie obtenue avec GCC :</p>
+<div class="lx-tableau"><table><thead><tr><th>Mot</th><th>Somme mod 7</th><th>Polynomial mod 7</th></tr></thead><tbody>
+<tr><td><code>ab</code></td><td>6</td><td>4</td></tr>
+<tr><td><code>ba</code></td><td>6</td><td>6</td></tr>
+<tr><td><code>chien</code></td><td>1</td><td>5</td></tr>
+<tr><td><code>niche</code></td><td>1</td><td>1</td></tr>
+</tbody></table></div>
+<p>La somme donne le même indice aux anagrammes « chien » et « niche », et à « ab » et « ba » : elle est mauvaise pour des mots, où les anagrammes sont fréquentes. Le hachage polynomial les sépare ici. Il produit encore des collisions, comme toute fonction, mais elles ne suivent plus un motif aussi prévisible.</p>
+<div class="lx-exo" id="exo-ab">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Calculez à la main <code>hacher_chaine("ab", 7)</code>. Les codes ASCII de <code>'a'</code> et <code>'b'</code> sont 97 et 98. Vérifiez votre résultat avec le tableau.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Suivez la boucle : <code>h</code> part de 0, puis vaut 0 × 31 + 97 après le premier caractère.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Après le second caractère, <code>h</code> = 97 × 31 + 98. Il reste à prendre le reste modulo 7.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Premier tour : <code>h</code> = 0 × 31 + 97 = 97. Second tour : <code>h</code> = 97 × 31 + 98 = 3007 + 98 = 3105. Aucun dépassement : 3105 tient largement dans un <code>unsigned int</code>. Enfin 3105 = 443 × 7 + 4, donc le résultat est 4, comme dans le tableau. Astuce de calcul : on peut réduire modulo 7 à chaque étape, car 31 ≡ 3 et 97 ≡ 6 (mod 7) : 6 × 3 + 98 = 116 ≡ 4 (mod 7).</p></details>
+</div>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>Exécutez ce programme dans la simulation et observez le signe des restes. Puis remplacez −10 par −14 dans la déclaration de <code>r</code> : le test <code>r &lt; 0</code> est-il encore utile ? Essayez enfin −1.</p>
+<pre data-fichier="02-modulo.c" data-source="../code/02-modulo.c"><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    /* En C, le reste a le signe du dividende (la clé) */
+    printf("%d\n", 10 % 7);
+    printf("%d\n", -10 % 7);
+    printf("%d\n", 10 % -7);
+    int r = -10 % 7;
+    if (r &lt; 0) {
+        r += 7;      /* on ramène le reste entre 0 et 6 */
+    }
+    printf("%d\n", r);
+    return 0;
+}</code></pre>
+<p><a href="../code/02-modulo.c" download>Télécharger 02-modulo.c</a></p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : un indice sûr">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Un indice toujours valide</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Complétez <code>int indice(int cle, int m)</code> pour qu'elle renvoie le reste mathématique de <code>cle</code> modulo <code>m</code> : un entier entre 0 et <code>m</code> − 1, pour toute clé, négative comprise. On suppose <code>m</code> &gt; 0. Le code de départ renvoie <code>cle % m</code>, qui est faux pour les clés négatives. Votre fonction sera essayée sur des clés positives, négatives, et avec une autre capacité que 7.</p></div>
+<pre data-fichier="indice.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+
+int indice(int cle, int m)
+{
+    return cle % m;
+}</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Pour une clé positive ou nulle, <code>cle % m</code> est déjà correct. Le problème ne concerne que les restes négatifs.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Si <code>cle % m</code> est négatif, il est compris entre −(<var>m</var> − 1) et −1. Quelle valeur lui ajouter pour revenir entre 1 et <var>m</var> − 1 sans changer la classe modulo <var>m</var> ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>On calcule le reste du C, puis on le corrige s'il est négatif. Ajouter <code>m</code> ne change pas la classe modulo <code>m</code>, et ramène un reste entre −(<var>m</var> − 1) et −1 entre 1 et <var>m</var> − 1. Cas limites : −7 % 7 vaut 0, qui n'est pas négatif : pas de correction, le résultat 0 est juste. −1 % 10 vaut −1, corrigé en 9. Une variante sans <code>if</code> est <code>((cle % m) + m) % m</code>. Elle est juste, mais la somme <code>(cle % m) + m</code> peut dépasser <code>INT_MAX</code> quand <var>m</var> dépasse <code>INT_MAX</code> / 2 et que le reste est positif : ce serait un comportement indéfini. La version avec <code>if</code> n'additionne <var>m</var> qu'à un reste négatif, et n'a pas ce risque.</p>
+<pre data-fichier="indice.c" data-extrait="../code/02-defi.c"><code class="language-c">#include &lt;stdio.h&gt;
+
+int indice(int cle, int m)
+{
+    int r = cle % m;
+    if (r &lt; 0) {
+        r += m;
+    }
+    return r;
+}</code></pre></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

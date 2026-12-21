@@ -1,0 +1,28 @@
+01-principe #exo-case : champs name=r : 0 ; input/textarea/select/contenteditable dans la section : 0 ; boutons visibles : Copier | Copier | Valider | Indice
+(0/2)
+  Valider → Réponse manquante Donnez une réponse avant de valider.
+01-principe #defi : champs name=r : 0 ; input/textarea/select/contenteditable dans la section : 0 ; boutons visibles : Valider | Indice
+(0/2)
+  Valider → Réponse manquante Donnez une réponse avant de valider.
+03-chainage #exo-tete : champs name=r : 0 ; input/textarea/select/contenteditable dans la section : 0 ; boutons visibles : Valider | Indice
+(0/2) | 
+  Valider → Réponse manquante Donnez une réponse avant de valider.
+03-chainage #defi : champs name=r : 0 ; input/textarea/select/contenteditable dans la section : 0 ; boutons visibles : Valider | Indice
+(0/2)
+  Valider → Réponse manquante Donnez une réponse avant de valider.
+04-sondage #exo-13 : champs name=r : 0 ; input/textarea/select/contenteditable dans la section : 0 ; boutons visibles : Copier | Copier | Valider | Indice
+(0/2)
+  Valider → Réponse manquante Donnez une réponse avant de valider.
+05-suppression #exo-naif : champs name=r : 0 ; input/textarea/select/contenteditable dans la section : 0 ; boutons visibles : Valider | Indice
+(0/2)
+  Valider → Réponse manquante Donnez une réponse avant de valider.
+06-bilan #exo-redim : champs name=r : 0 ; input/textarea/select/contenteditable dans la section : 0 ; boutons visibles : Copier | Copier | Valider | Indice
+(0/2)
+  Valider → Réponse manquante Donnez une réponse avant de valider.
+  [CONTRE-ÉPREUVE, champ ajouté à la main] « 101 » → Pas encore hacher(101) = 101 % 7 = 3, alors que hacher(100) = 2. Deux clés voisines ne sont pas dans la même case. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+  [CONTRE-ÉPREUVE, champ ajouté à la main] « 114 » → Pas encore 114 entre bien en collision avec 100 (reste 2), mais il existe un entier plus petit qui convient. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+  [CONTRE-ÉPREUVE, champ ajouté à la main] « 2 » → Pas encore C’est l’indice de 100, pas une clé plus grande que 100. Modifiez votre réponse et validez à nouveau. Un indice est disponible. La correction est disponible.
+  [CONTRE-ÉPREUVE, champ ajouté à la main] « 100 » → Pas encore La question demande un entier strictement supérieur à 100. Modifiez votre réponse et validez à nouveau. Un indice est disponible. La correction est disponible.
+  [CONTRE-ÉPREUVE, champ ajouté à la main] « 93 » → Pas encore Ce n’est pas la bonne réponse. Modifiez votre réponse et validez à nouveau. Un indice est disponible. La correction est disponible.
+  [CONTRE-ÉPREUVE, champ ajouté à la main] « 107 » → Défi réussi hacher(100) = 2. Les clés de même indice diffèrent d’un multiple de 7 : la plus petite au-dessus de 100 est 107.
+erreurs JS : []

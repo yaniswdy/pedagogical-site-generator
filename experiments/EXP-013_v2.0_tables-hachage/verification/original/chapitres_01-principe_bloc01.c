@@ -1,0 +1,1 @@
+#define CAPACITE 7      /* nombre de cases : un nombre premier */

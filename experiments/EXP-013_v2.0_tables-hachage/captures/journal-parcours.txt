@@ -1,0 +1,50 @@
+profil neuf : 01:en cours 02:verrouillé 03:verrouillé 04:verrouillé 05:verrouillé 06:verrouillé
+01-principe ouvert par son adresse : « Carte 01 LES TABLES DE HACHAGE · NIVEAU 01 Le principe du hachage 1 Cours 2 Code Défi (verrouillé) 25 % Thème sombre DANS CE CHAPI »
+  réponse impossible à saisir : champs name=r : 0 ; input/textarea/select/contenteditable dans la section : 0 ; boutons visibles : Valider | Indice
+(0/2)
+  verdict : Réponse manquante Donnez une réponse avant de valider.
+  fin de niveau : (aucune)
+  carte : 01:en cours 02:verrouillé 03:verrouillé 04:verrouillé 05:verrouillé 06:verrouillé
+02-fonctions ouvert par son adresse : « Carte 02 LES TABLES DE HACHAGE · NIVEAU 02 Choisir une fonction de hachage 1 Cours 2 Code Défi (verrouillé) 20 % Thème sombre DANS »
+  verdict : Défi réussi Votre indice donne un résultat entre 0 et m − 1 sur ces cas, y compris pour des clés négatives et 
+  fin de niveau : 02 NIVEAU 02 ACCOMPLI Choisir une fonction de hachage Score retenu 10/10 CE QUE VOUS SAVEZ FAIRE Savoir que le reste de % a le signe du dividende en C Ramener u
+  carte : 01:en cours 02:terminé 03:disponible 04:verrouillé 05:verrouillé 06:verrouillé
+03-chainage ouvert par son adresse : « Carte 03 LES TABLES DE HACHAGE · NIVEAU 03 Collisions : le chaînage 1 Cours Défi (verrouillé) 25 % Thème sombre DANS CE CHAPITRE 1 »
+  réponse impossible à saisir : champs name=r : 0 ; input/textarea/select/contenteditable dans la section : 0 ; boutons visibles : Valider | Indice
+(0/2)
+  verdict : Réponse manquante Donnez une réponse avant de valider.
+  fin de niveau : (aucune)
+  carte : 01:en cours 02:terminé 03:disponible 04:verrouillé 05:verrouillé 06:verrouillé
+04-sondage ouvert par son adresse : « Carte 04 LES TABLES DE HACHAGE · NIVEAU 04 Le sondage linéaire 1 Cours 2 Laboratoire 3 Code Défi (verrouillé) 17 % Thème sombre DA »
+  verdict : Défi réussi Les cases 3 et 4 étaient occupées et la case 5 libre : le sondage de la clé 3 part de la case 3 et
+  fin de niveau : 04 NIVEAU 04 ACCOMPLI Le sondage linéaire Score retenu 10/10 CE QUE VOUS SAVEZ FAIRE Prévoir la case choisie par le sondage linéaire Provoquer volontairement de
+  carte : 01:en cours 02:terminé 03:disponible 04:terminé 05:disponible 06:verrouillé
+05-suppression ouvert par son adresse : « Carte 05 LES TABLES DE HACHAGE · NIVEAU 05 Supprimer une clé 1 Cours 2 Laboratoire 3 Code Défi (verrouillé) 20 % Thème sombre DANS »
+  verdict : Défi réussi Votre est_present parcourt les cases depuis hacher(cle), revient au début du tableau, franchit SUP
+  fin de niveau : 05 NIVEAU 05 ACCOMPLI Supprimer une clé Score retenu 10/10 CE QUE VOUS SAVEZ FAIRE Écrire la recherche par sondage linéaire Traiter SUPPRIME, le retour au début
+  carte : 01:en cours 02:terminé 03:disponible 04:terminé 05:terminé 06:verrouillé
+06-bilan ouvert par son adresse : « Carte 06 LES TABLES DE HACHAGE · NIVEAU 06 Charge et rehachage 1 Cours Défi (verrouillé) 25 % Thème sombre DANS CE CHAPITRE 1 Le f »
+  verdict : Défi réussi Votre nombre_sondages compte les cases examinées par chercher sur ces cinq cas : clé trouvée, clé 
+  fin de niveau : 06 DÉFI FINAL ACCOMPLI Charge et rehachage Score retenu 10/10 CE QUE VOUS SAVEZ FAIRE Mesurer le coût réel d’une recherche Relier collisions, suppressions et co
+  carte : 01:en cours 02:terminé 03:disponible 04:terminé 05:terminé 06:terminé
+après fermeture et réouverture : 01:en cours 02:terminé 03:disponible 04:terminé 05:terminé 06:terminé
+révision libre : 01:en cours 02:terminé 03:disponible 04:terminé 05:terminé 06:terminé
+== N2 clavier, ch. 05
+  Tab 1 : A « Carte »
+  Tab 2 : A « 1 Cours »
+  Tab 3 : A « Laboratoire (terminé) »
+  Tab 4 : A « Code (terminé) »
+  Tab 5 : A « Défi (terminé) »
+  Tab 6 : BUTTON « Passer au thème sombre »
+  Tab 7 : A « 1 Le piège de la case vidée 8 min »
+  Tab 8 : A « Le marqueur SUPPRIME (lu) 12 min »
+  Tab 9 : A « Manipuler »
+  Tab 10 : A « Modifier le code »
+  Tab 11 : A « Défi : est_present »
+  Tab 12 : BUTTON « Valider »
+  Tab 13 : BUTTON « Indice (0/2) »
+  Tab 14 : A « Suivant Le marqueur SUPPRIME »
+  Tab 15 : body
+  Tab 16 : A « Carte »
+  Entrée sur Suivant → #marqueur
+erreurs JS : []

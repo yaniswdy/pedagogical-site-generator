@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charge et rehachage · Les tables de hachage</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="bilan">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Charge et rehachage</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#charge">Le facteur de charge</a></li><li><a href="#redim">Agrandir la table</a></li><li><a href="#synthese">Synthèse</a></li><li><a href="#defi">Défi final : compter les sondages</a></li></ol></nav>
+
+<section class="lx-article" id="charge" data-etape="cours" data-titre="Le facteur de charge" data-min="8">
+<h1 class="lx-h1">Le facteur de charge décide de tout</h1>
+<p class="lx-lead">Une table de hachage n'est rapide que si elle n'est pas trop remplie. Ce chapitre mesure ce « trop », puis montre comment agrandir la table à temps.</p>
+<p>Objectif : savoir évaluer le coût moyen d'une recherche à partir du facteur de charge, et savoir quand et comment agrandir une table. Prérequis : chapitres 3 à 5.</p>
+<p>Rappel : le facteur de charge est α = <var>n</var> / <var>m</var>. Avec le chaînage, α peut dépasser 1 ; en adressage ouvert, α ≤ 1, et le coût explose quand α s'approche de 1. Le tableau donne les nombres moyens de cases (ou de maillons) examinés, sous l'hypothèse de hachage uniforme, pour une grande table : formules du chapitre 3 pour le chaînage, de Knuth (chapitre 4) pour le sondage linéaire.</p>
+<div class="lx-tableau"><table><thead><tr><th>α</th><th>Chaînage, trouvée ≈ 1 + α/2</th><th>Chaînage, absente ≈ α</th><th>Sondage linéaire, trouvée</th><th>Sondage linéaire, absente</th></tr></thead><tbody>
+<tr><td>0,5</td><td>1,25</td><td>0,5</td><td>1,5</td><td>2,5</td></tr>
+<tr><td>0,75</td><td>1,375</td><td>0,75</td><td>2,5</td><td>8,5</td></tr>
+<tr><td>0,9</td><td>1,45</td><td>0,9</td><td>5,5</td><td>50,5</td></tr>
+</tbody></table></div>
+<p>Pour le sondage linéaire, une recherche infructueuse passe de 2,5 cases examinées à α = 0,5 à 50,5 cases à α = 0,9 : c'est l'effet des agrégats. D'où la règle pratique : en adressage ouvert, garder α en dessous de 3/4 environ ; avec le chaînage, autour de 1. Ces chiffres sont des moyennes sous une hypothèse : sur une table réelle, de mauvaises clés ou une mauvaise fonction font bien pire.</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Oublier les marqueurs dans le calcul de la charge. En adressage ouvert, les cases <code>SUPPRIME</code> allongent les recherches comme des clés. Une table de 7 cases avec 2 clés et 5 marqueurs a α = 2/7, mais aucune case <code>VIDE</code> : chaque recherche infructueuse examine les 7 cases.</p></div></aside>
+</section>
+
+<section class="lx-article" id="redim" data-etape="cours" data-titre="Agrandir la table" data-min="12">
+<h1 class="lx-h1">Agrandir la table : le rehachage</h1>
+<p class="lx-lead">Quand la charge dépasserait un seuil, on alloue un tableau plus grand et on y <strong>réinsère</strong> toutes les clés. C'est le <strong>rehachage</strong>.</p>
+<p>La table de <code>hachage.c</code> a une capacité fixe de 7 cases. Le programme <code>06-redim.c</code> écrit une variante dynamique, <code>TableDyn</code>, en adressage ouvert et sans suppression pour rester court. Son tableau est alloué avec <code>malloc</code>. Il n'est pas rejoué par la simulation, mais il a été compilé et exécuté avec GCC.</p>
+<pre data-fichier="06-redim.c" data-extrait="../code/06-redim.c"><code class="language-c">bool inserer_dyn(TableDyn *t, int cle)
+{
+    if (cle &lt; 0 || chercher_dyn(t, cle)) {
+        return false;
+    }
+    /* La charge après insertion dépasserait-elle 3/4 ?
+       (taille + 1) / capacite &gt; 3 / 4, calculé en entiers. */
+    if (4 * (t-&gt;taille + 1) &gt; 3 * t-&gt;capacite &amp;&amp; !agrandir(t)) {
+        return false;
+    }
+    placer(t, cle);
+    return true;
+}</code></pre>
+<p>Le test compare 4 × (<var>n</var> + 1) et 3 × <var>m</var> plutôt que deux réels : pas d'arrondi, et pas de division entière qui donnerait toujours 0.</p>
+<pre data-fichier="06-redim.c" data-extrait="../code/06-redim.c"><code class="language-c">/* Rehachage : capacité 2c + 1. Chaque clé est réinsérée, car son
+   indice cle % capacite change avec la capacité. */
+static bool agrandir(TableDyn *t)
+{
+    int ancienne_capacite = t-&gt;capacite;
+    int *anciennes = t-&gt;cles;
+    int *cles = nouvelles_cases(2 * ancienne_capacite + 1);
+    if (cles == NULL) {
+        return false;               /* l'ancienne table reste utilisable */
+    }
+    t-&gt;cles = cles;
+    t-&gt;capacite = 2 * ancienne_capacite + 1;
+    t-&gt;taille = 0;
+    for (int i = 0; i &lt; ancienne_capacite; i++) {
+        if (anciennes[i] != LIBRE) {
+            placer(t, anciennes[i]);
+        }
+    }
+    free(anciennes);
+    return true;
+}</code></pre>
+<p>Points d'attention : on ne libère l'ancien tableau qu'après avoir recopié ses clés ; si <code>malloc</code> échoue, la table d'origine est intacte ; et <code>taille</code> est remise à 0 car <code>placer</code> la réincrémente pour chaque clé réinsérée. La capacité 2<var>c</var> + 1 reste impaire, mais n'est pas toujours première (2 × 7 + 1 = 15) : les bibliothèques réelles choisissent souvent le nombre premier suivant, ou une puissance de 2 avec une fonction de hachage adaptée.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Rehachage. En haut, une table de capacité 5 contient 0 en case 0, 6 en case 1 et 3 en case 3. Insérer 9 ferait dépasser la charge 3/4 : la table passe à 11 cases. En bas, 0, 3 et 6 sont réinsérées dans les cases 0, 3 et 6, puis 9 est rangée en case 9." viewBox="0 0 400 226" width="100%">
+<text x="22" y="22" font-size="18" fill="currentColor">capacite 5 : 0, 3 et 6</text>
+<text x="45" y="50" text-anchor="middle" font-size="18" fill="var(--_muted)">0</text>
+<text x="97" y="50" text-anchor="middle" font-size="18" fill="var(--_muted)">1</text>
+<text x="149" y="50" text-anchor="middle" font-size="18" fill="var(--_muted)">2</text>
+<text x="201" y="50" text-anchor="middle" font-size="18" fill="var(--_muted)">3</text>
+<text x="253" y="50" text-anchor="middle" font-size="18" fill="var(--_muted)">4</text>
+<rect x="22" y="58" width="46" height="44" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<text x="45" y="87" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">0</text>
+<rect x="74" y="58" width="46" height="44" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<text x="97" y="87" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">6</text>
+<rect x="126" y="58" width="46" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="178" y="58" width="46" height="44" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<text x="201" y="87" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">3</text>
+<rect x="230" y="58" width="46" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<text x="22" y="138" font-size="18" fill="currentColor">capacite 11 : rehachage, puis 9</text>
+<text x="37" y="166" text-anchor="middle" font-size="18" fill="var(--_muted)">0</text>
+<text x="71" y="166" text-anchor="middle" font-size="18" fill="var(--_muted)">1</text>
+<text x="105" y="166" text-anchor="middle" font-size="18" fill="var(--_muted)">2</text>
+<text x="139" y="166" text-anchor="middle" font-size="18" fill="var(--_muted)">3</text>
+<text x="173" y="166" text-anchor="middle" font-size="18" fill="var(--_muted)">4</text>
+<text x="207" y="166" text-anchor="middle" font-size="18" fill="var(--_muted)">5</text>
+<text x="241" y="166" text-anchor="middle" font-size="18" fill="var(--_muted)">6</text>
+<text x="275" y="166" text-anchor="middle" font-size="18" fill="var(--_muted)">7</text>
+<text x="309" y="166" text-anchor="middle" font-size="18" fill="var(--_muted)">8</text>
+<text x="343" y="166" text-anchor="middle" font-size="18" fill="var(--_muted)">9</text>
+<text x="377" y="166" text-anchor="middle" font-size="18" fill="var(--_muted)">10</text>
+<rect x="22" y="174" width="30" height="44" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<text x="37" y="203" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">0</text>
+<rect x="56" y="174" width="30" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="90" y="174" width="30" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="124" y="174" width="30" height="44" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<text x="139" y="203" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">3</text>
+<rect x="158" y="174" width="30" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="192" y="174" width="30" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="226" y="174" width="30" height="44" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<text x="241" y="203" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">6</text>
+<rect x="260" y="174" width="30" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="294" y="174" width="30" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="328" y="174" width="30" height="44" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/>
+<text x="343" y="203" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">9</text>
+<rect x="362" y="174" width="30" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+</svg>
+<figcaption>Avec 3 clés dans 5 cases, insérer 9 donnerait une charge 4/5 &gt; 3/4 : <code>agrandir</code> passe à 2 × 5 + 1 = 11 cases. La clé 6, en case 1 quand <var>m</var> = 5 (6 % 5 = 1), va en case 6 quand <var>m</var> = 11 : les positions changent avec la capacité.</figcaption>
+</figure>
+<h2 class="lx-h2">Combien coûte un rehachage ?</h2>
+<p>Un rehachage coûte Θ(<var>m</var>) : il parcourt l'ancien tableau et réinsère chaque clé. C'est cher, mais rare. Comme la capacité double à peu près à chaque fois, les rehachages successifs coûtent environ <var>m</var><sub>0</sub>, 2<var>m</var><sub>0</sub>, 4<var>m</var><sub>0</sub>… : une somme géométrique, dominée par le dernier terme, qui est proportionnel au nombre de clés. Le coût total des rehachages pour <var>n</var> insertions est donc O(<var>n</var>) : chaque insertion coûte O(1) en <strong>coût amorti</strong>, en plus de son coût moyen sous l'hypothèse de hachage uniforme. Une insertion isolée peut, elle, coûter Θ(<var>n</var>) quand elle déclenche le rehachage.</p>
+<p>Le <code>main</code> de <code>06-redim.c</code> insère 0, 3, 6, …, 39 dans une table de capacité 5. La sortie GCC montre deux agrandissements, à l'insertion de 9 (5 → 11) et de 24 (11 → 23), puis <code>taille 14, capacite 23</code>.</p>
+<p><a href="../code/06-redim.c" download>Télécharger 06-redim.c</a></p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Agrandir avec <code>realloc</code>, ou recopier chaque clé au même indice dans le nouveau tableau. L'indice d'une clé dépend de la capacité : après l'agrandissement, 6 serait toujours en case 1, mais <code>chercher_dyn(&amp;t, 6)</code> commencerait en case 6, trouverait une case libre et conclurait à tort que 6 est absente. Il faut <strong>réinsérer</strong> chaque clé.</p></div></aside>
+<div class="lx-exo" id="exo-redim">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Une <code>TableDyn</code> a une capacité de 11 et contient 8 clés. On appelle <code>inserer_dyn</code> avec une clé absente, et l'allocation réussit. Quelle est la capacité de la table après l'appel ? Répondez par un entier.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Évaluez la condition <code>4 * (t-&gt;taille + 1) &gt; 3 * t-&gt;capacite</code>.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Si la condition est vraie, <code>agrandir</code> passe de <var>c</var> à 2<var>c</var> + 1 cases.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>4 × (8 + 1) = 36 et 3 × 11 = 33 : 36 &gt; 33, la charge après insertion serait 9/11 ≈ 0,82, au-dessus de 3/4. <code>inserer_dyn</code> appelle donc <code>agrandir</code>, qui passe à 2 × 11 + 1 = 23 cases, réinsère les 8 clés, puis la nouvelle clé est placée. La capacité est 23, et la charge 9/23 ≈ 0,39.</p></details>
+</div>
+</section>
+
+<section class="lx-article" id="synthese" data-etape="cours" data-titre="Synthèse" data-min="8">
+<h1 class="lx-h1">Synthèse</h1>
+<p class="lx-lead">Ce qu'il faut retenir des six chapitres, et quand choisir une table de hachage.</p>
+<h2 class="lx-h2">Le fil du cours</h2>
+<ol>
+<li><a href="01-principe.html">Le principe</a> : une fonction de hachage transforme une clé en indice de case ; les collisions sont inévitables.</li>
+<li><a href="02-fonctions.html">La fonction</a> : déterministe, rapide, uniforme ; capacité première pour le hachage par division ; attention au reste négatif en C et au dépassement des <code>int</code>.</li>
+<li><a href="03-chainage.html">Le chaînage</a> : une liste par case, coût moyen Θ(1 + α), mémoire à libérer maillon par maillon.</li>
+<li><a href="04-sondage.html">Le sondage linéaire</a> : tout dans le tableau, la recherche s'arrête sur <code>VIDE</code> grâce à l'invariant ; attention aux agrégats.</li>
+<li><a href="05-suppression.html">La suppression</a> : le marqueur <code>SUPPRIME</code> préserve l'invariant ; une insertion doit finir le sondage avant de réutiliser un marqueur.</li>
+<li>Ce chapitre : garder α borné en agrandissant la table, ce qui coûte O(1) amorti par insertion.</li>
+</ol>
+<h2 class="lx-h2">Comparer avec les autres structures</h2>
+<div class="lx-tableau"><table><thead><tr><th>Structure</th><th>Chercher</th><th>Insérer</th><th>Parcours trié, minimum</th></tr></thead><tbody>
+<tr><td>Tableau trié</td><td>O(log <var>n</var>)</td><td>O(<var>n</var>)</td><td>oui, O(<var>n</var>) et O(1)</td></tr>
+<tr><td>Arbre binaire de recherche équilibré</td><td>O(log <var>n</var>) pire cas</td><td>O(log <var>n</var>) pire cas</td><td>oui, O(<var>n</var>) et O(log <var>n</var>)</td></tr>
+<tr><td>Table de hachage</td><td>O(1) en moyenne, O(<var>n</var>) pire cas</td><td>O(1) en moyenne amortie, O(<var>n</var>) pire cas</td><td>non : les clés sont dispersées</td></tr>
+</tbody></table></div>
+<p>Une table de hachage est le bon choix quand on fait surtout des recherches par égalité de clé : dictionnaires (associer une valeur à une clé, en ajoutant un champ valeur à chaque case ou maillon), détection de doublons, caches, table des symboles d'un compilateur. Elle est mauvaise quand on a besoin de l'ordre des clés : plus petite clé, clés comprises entre deux bornes, parcours trié.</p>
+<h2 class="lx-h2">Chaînage ou adressage ouvert ?</h2>
+<ul>
+<li>Le <strong>chaînage</strong> tolère α &gt; 1, et sa suppression est simple ; mais chaque clé coûte un <code>malloc</code> et un pointeur, et les maillons sont dispersés en mémoire.</li>
+<li>L'<strong>adressage ouvert</strong> n'alloue rien par clé et parcourt des cases voisines, ce qui est rapide en pratique ; mais il exige α &lt; 1, nettement en dessous pour le sondage linéaire, et la suppression demande des marqueurs.</li>
+</ul>
+<aside class="lx-callout lx-callout--key" role="note"><p class="lx-callout-title">À retenir</p><div class="lx-callout-body"><p>Le O(1) d'une table de hachage est un coût <strong>moyen</strong>, sous trois conditions : une fonction de hachage adaptée aux clés, un facteur de charge borné, et (en adressage ouvert) peu de marqueurs <code>SUPPRIME</code>. Le pire cas reste Θ(<var>n</var>).</p></div></aside>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi final : compter les sondages">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi final</p>
+<h1 class="lx-h1 lx-h1--s">Mesurer le coût d'une recherche</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Écrivez <code>int nombre_sondages(Table *t, int cle)</code>, qui renvoie le nombre de cases que <code>chercher(t, cle)</code> examine, pour une clé positive ou nulle : la case qui arrête la recherche compte. Par exemple, dans une table vide, la recherche examine une case, <code>VIDE</code>, donc la fonction renvoie 1. Lisez les cases avec <code>lire_case(t, i)</code>. Votre fonction sera essayée sur cinq tables : vide, avec collisions, avec retour au début du tableau, avec une case <code>SUPPRIME</code>, et pleine.</p></div>
+<pre data-fichier="sondages.c" data-depart><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+#include "hachage.h"
+
+int nombre_sondages(Table *t, int cle)
+{
+    return 1;
+}</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Reprenez la boucle de <code>chercher</code> (ou votre <code>est_present</code> du chapitre 5) et comptez les cases lues.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Incrémentez le compteur <em>avant</em> de tester la case : la case qui contient la clé, ou qui vaut <code>VIDE</code>, est examinée et compte.</p></details>
+<details class="lx-indice"><summary>Indice 3</summary><p>Une case <code>SUPPRIME</code> est examinée sans arrêter la recherche. Sur une table pleine, la réponse pour une clé absente est <code>CAPACITE</code>.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>La variable <code>k</code> compte les cases examinées. On lit la case (<code>depart</code> + <code>k</code>) % <code>CAPACITE</code>, puis on incrémente <code>k</code> : elle vaut alors le nombre de cases lues, y compris celle-ci. Si la case contient la clé ou vaut <code>VIDE</code>, <code>chercher</code> s'arrêterait là : on renvoie <code>k</code>. Une autre clé ou <code>SUPPRIME</code> font continuer. Si la boucle se termine, les <code>CAPACITE</code> cases ont été lues et <code>k</code> vaut <code>CAPACITE</code>. Exemples : avec 10, 17, 24 en cases 3, 4, 5, chercher 31 examine les cases 3, 4, 5 et 6 (<code>VIDE</code>) : 4. Après <code>supprimer(&amp;t, 17)</code>, chercher 17 examine 3, 4 (<code>SUPPRIME</code>), 5 et 6 : 4 aussi.</p>
+<pre data-fichier="sondages.c" data-extrait="../code/06-defi.c"><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+#include "hachage.h"
+
+int nombre_sondages(Table *t, int cle)
+{
+    int depart = hacher(cle);
+    int k = 0;
+    while (k &lt; CAPACITE) {
+        int c = lire_case(t, (depart + k) % CAPACITE);
+        k++;
+        if (c == cle || c == VIDE) {
+            return k;
+        }
+    }
+    return k;
+}</code></pre></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

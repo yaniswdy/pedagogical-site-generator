@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les tables de hachage</title>
+<link rel="stylesheet" href="socle/css/polices.css">
+<link rel="stylesheet" href="socle/css/tokens.css">
+<link rel="stylesheet" href="socle/css/carte.css">
+<link rel="stylesheet" href="socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body>
+<div id="carte"></div>
+<div class="lx lx-page" id="sommaire" data-theme="archipel-clair">
+<main class="lx-main">
+<h1 class="lx-h1">Les tables de hachage</h1>
+<p>Un cours pour les étudiants de deuxième année de licence d'informatique. Prérequis : le langage C (fonctions, boucles, tableaux, structures, pointeurs, <code>malloc</code> et <code>free</code>) et les listes chaînées. Les programmes sont en C11. Certaines activités utilisent une <strong>simulation</strong> qui rejoue un petit sous-ensemble du C : ce n'est pas une compilation. Tous les programmes téléchargeables ont été compilés et exécutés avec GCC.</p>
+<ol class="lx-sommaire">
+<li><a href="chapitres/01-principe.html">Le principe du hachage</a> : savoir calculer la case d'une clé et repérer une collision.</li>
+<li><a href="chapitres/02-fonctions.html">Choisir une fonction de hachage</a> : savoir écrire une fonction de hachage correcte pour des entiers et des chaînes.</li>
+<li><a href="chapitres/03-chainage.html">Collisions : le chaînage</a> : savoir insérer, chercher et supprimer dans une table à listes chaînées.</li>
+<li><a href="chapitres/04-sondage.html">Le sondage linéaire</a> : savoir prévoir la case où le sondage linéaire range une clé.</li>
+<li><a href="chapitres/05-suppression.html">Supprimer une clé</a> : savoir supprimer avec un marqueur et écrire une recherche correcte.</li>
+<li><a href="chapitres/06-bilan.html">Charge et rehachage</a> : savoir évaluer le coût d'une recherche et décider d'agrandir la table.</li>
+</ol>
+</main>
+</div>
+<script src="socle/js/images.js"></script>
+<script src="socle/js/carte.js"></script>
+<script src="site.js"></script>
+<script src="socle/js/parcours.js"></script>
+</body>
+</html>

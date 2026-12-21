@@ -1,0 +1,31 @@
+375px index : largeur 375
+  375 px, figure 01-principe#hachage-1 : 339 px, texte min 15.3 px
+375px clair 01-principe : largeur max 375, hors cadre : LI.is-todo A. SPAN. LI.is-current
+  375 px, figure 02-fonctions#qualites-1 : 339 px, texte min 15.3 px
+375px clair 02-fonctions : largeur max 375, hors cadre : LI.is-todo A. I. LI.is-current SPAN.
+  375 px, figure 03-chainage#idee-1 : 339 px, texte min 15.3 px
+  375 px, figure 03-chainage#operations-1 : 339 px, texte min 15.3 px
+375px clair 03-chainage : largeur max 375, hors cadre : LI.is-todo A. I. LI.is-current
+  375 px, figure 04-sondage#principe-1 : 339 px, texte min 15.3 px
+  375 px, figure 04-sondage#principe-2 : 339 px, texte min 15.3 px
+375px clair 04-sondage : largeur max 375, hors cadre : LI.is-todo A. SPAN. LI.is-current LI.is-done
+  375 px, figure 05-suppression#piege-1 : 339 px, texte min 15.3 px
+  375 px, figure 05-suppression#marqueur-1 : 339 px, texte min 15.3 px
+375px clair 05-suppression : largeur max 375, hors cadre : LI.is-todo A. SPAN. LI.is-current
+  375 px, figure 06-bilan#redim-1 : 339 px, texte min 15.3 px
+375px clair 06-bilan : largeur max 375, hors cadre : LI.is-todo A. I. LI.is-current
+375px sombre 01-principe : largeur max 375, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px sombre 02-fonctions : largeur max 375, hors cadre : LI.is-done A. I. LI.is-current SPAN.
+375px sombre 03-chainage : largeur max 375, hors cadre : LI.is-done A. I. LI.is-current
+375px sombre 04-sondage : largeur max 375, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px sombre 05-suppression : largeur max 375, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px sombre 06-bilan : largeur max 375, hors cadre : LI.is-done A. I. LI.is-current
+erreurs JS (aspect) : []
+sans JS index : {"sections":0,"cachees":0,"svg":"0/0","corrections":0,"liens":6}
+sans JS chapitres/01-principe : {"sections":4,"cachees":0,"svg":"1/1","corrections":2,"liens":1}
+sans JS chapitres/02-fonctions : {"sections":5,"cachees":0,"svg":"1/1","corrections":3,"liens":1}
+sans JS chapitres/03-chainage : {"sections":4,"cachees":0,"svg":"2/2","corrections":3,"liens":1}
+sans JS chapitres/04-sondage : {"sections":6,"cachees":0,"svg":"2/2","corrections":2,"liens":1}
+sans JS chapitres/05-suppression : {"sections":5,"cachees":0,"svg":"2/2","corrections":2,"liens":1}
+sans JS chapitres/06-bilan : {"sections":4,"cachees":0,"svg":"1/1","corrections":2,"liens":6}
+erreurs JS : []

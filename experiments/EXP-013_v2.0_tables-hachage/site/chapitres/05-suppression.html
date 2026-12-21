@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supprimer une clé · Les tables de hachage</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="suppression">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Supprimer une clé</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#piege">Le piège de la case vidée</a></li><li><a href="#marqueur">Le marqueur SUPPRIME</a></li><li><a href="#labo">Manipuler</a></li><li><a href="#code">Modifier le code</a></li><li><a href="#defi">Défi : est_present</a></li></ol></nav>
+
+<section class="lx-article" id="piege" data-etape="cours" data-titre="Le piège de la case vidée" data-min="8">
+<h1 class="lx-h1">Le piège de la case vidée</h1>
+<p class="lx-lead">Avec le chaînage, supprimer revient à retirer un maillon. En adressage ouvert, l'idée naturelle, remettre la case à <code>VIDE</code>, casse la recherche.</p>
+<p>Objectif : savoir supprimer une clé sans perdre les autres, et écrire une recherche qui traite tous les cas. Prérequis : chapitre 4, en particulier l'invariant de recherche.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Suppression naïve en trois étapes. Avant : 10, 17 et 24, toutes d'indice 3, occupent les cases 3, 4 et 5. On efface 17 en remettant la case 4 à VIDE. La recherche de 24 part de la case 3, trouve la case 4 vide et s'arrête : 24, pourtant en case 5, est déclarée absente." viewBox="0 0 400 284" width="100%">
+<text x="45" y="20" text-anchor="middle" font-size="18" fill="var(--_muted)">0</text>
+<text x="97" y="20" text-anchor="middle" font-size="18" fill="var(--_muted)">1</text>
+<text x="149" y="20" text-anchor="middle" font-size="18" fill="var(--_muted)">2</text>
+<text x="201" y="20" text-anchor="middle" font-size="18" fill="var(--_muted)">3</text>
+<text x="253" y="20" text-anchor="middle" font-size="18" fill="var(--_muted)">4</text>
+<text x="305" y="20" text-anchor="middle" font-size="18" fill="var(--_muted)">5</text>
+<text x="357" y="20" text-anchor="middle" font-size="18" fill="var(--_muted)">6</text>
+<text x="22" y="50" font-size="18" fill="currentColor">avant : 10, 17, 24</text>
+<rect x="22" y="60" width="46" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="74" y="60" width="46" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="126" y="60" width="46" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="178" y="60" width="46" height="44" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<text x="201" y="89" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">10</text>
+<rect x="230" y="60" width="46" height="44" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<text x="253" y="89" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">17</text>
+<rect x="282" y="60" width="46" height="44" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<text x="305" y="89" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">24</text>
+<rect x="334" y="60" width="46" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<text x="22" y="136" font-size="18" fill="currentColor">17 effacée : case 4 remise à VIDE</text>
+<rect x="22" y="146" width="46" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="74" y="146" width="46" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="126" y="146" width="46" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="178" y="146" width="46" height="44" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<text x="201" y="175" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">10</text>
+<rect x="230" y="146" width="46" height="44" fill="none" stroke="var(--_danger)" stroke-width="3"/>
+<rect x="282" y="146" width="46" height="44" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<text x="305" y="175" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">24</text>
+<rect x="334" y="146" width="46" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<text x="22" y="222" font-size="18" fill="currentColor">chercher 24 : arrêt en case 4</text>
+<rect x="22" y="232" width="46" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="74" y="232" width="46" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="126" y="232" width="46" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="178" y="232" width="46" height="44" fill="var(--_sunk)" stroke="var(--_danger)" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="201" y="261" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">10</text>
+<rect x="230" y="232" width="46" height="44" fill="none" stroke="var(--_danger)" stroke-width="3"/>
+<rect x="282" y="232" width="46" height="44" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<text x="305" y="261" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">24</text>
+<rect x="334" y="232" width="46" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+</svg>
+<figcaption>Suppression naïve (ce n'est <strong>pas</strong> ce que fait <code>supprimer</code>). La case 4, remise à <code>VIDE</code>, coupe la séquence de sondage de 24 : la recherche s'y arrête et répond « absente », alors que 24 est en case 5.</figcaption>
+</figure>
+<p>L'invariant du chapitre 4 est violé : 24 est rangée en case 5, mais une case <code>VIDE</code> se trouve entre <code>hacher(24)</code> = 3 et 5. La recherche, qui s'appuie sur cet invariant, donne une réponse fausse. Pire : un <code>inserer(&amp;t, 24)</code> ne verrait pas la clé et la rangerait une seconde fois, en case 4.</p>
+
+<div class="lx-exo" id="exo-naif">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Avec la suppression naïve de la figure, que renvoie <code>chercher(&amp;t, 24)</code> après l'effacement de 17 ? Répondez 1 (trouvée) ou 0 (absente).</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Suivez <code>chercher</code> pas à pas : la recherche part de <code>hacher(24)</code> = 3.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Que fait <code>chercher</code> quand elle rencontre une case <code>VIDE</code> ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>La recherche examine la case 3 : elle contient 10, qui n'est pas 24 et n'est pas <code>VIDE</code>, donc on continue. La case 4 vaut <code>VIDE</code> : <code>chercher</code> renvoie 0. La réponse est fausse, car 24 est en case 5. C'est pour cela qu'une suppression ne doit jamais remettre une case à <code>VIDE</code> dans cette version.</p></details>
+</div>
+</section>
+
+<section class="lx-article" id="marqueur" data-etape="cours" data-titre="Le marqueur SUPPRIME" data-min="12">
+<h1 class="lx-h1">Le marqueur SUPPRIME</h1>
+<p class="lx-lead">La solution classique : une case libérée reçoit une troisième valeur, <code>SUPPRIME</code> (une « pierre tombale »). Elle est libre pour une insertion, mais pas vide pour une recherche.</p>
+<p>Une case a donc trois états : une clé, <code>VIDE</code> (jamais occupée) et <code>SUPPRIME</code> (occupée puis libérée). Chaque opération les traite ainsi :</p>
+<div class="lx-tableau"><table><thead><tr><th>Case rencontrée</th><th><code>chercher</code></th><th><code>supprimer</code></th><th><code>inserer</code></th></tr></thead><tbody>
+<tr><td>la clé cherchée</td><td>trouvée</td><td>marquée <code>SUPPRIME</code></td><td>refus : doublon</td></tr>
+<tr><td>une autre clé</td><td>on continue</td><td>on continue</td><td>on continue</td></tr>
+<tr><td><code>SUPPRIME</code></td><td>on continue</td><td>on continue</td><td>retenue si c'est la première, on continue</td></tr>
+<tr><td><code>VIDE</code></td><td>absente</td><td>absente</td><td>arrêt : rangée dans la case retenue, sinon ici</td></tr>
+</tbody></table></div>
+<pre data-fichier="hachage.c" data-extrait="../code/hachage.c"><code class="language-c">bool supprimer(Table *t, int cle)
+{
+    if (cle &lt; 0) {
+        return false;
+    }
+    int depart = hacher(cle);
+    for (int k = 0; k &lt; CAPACITE; k++) {
+        int i = (depart + k) % CAPACITE;
+        if (t-&gt;cles[i] == cle) {
+            t-&gt;cles[i] = SUPPRIME;  /* pas VIDE : le sondage doit pouvoir franchir la case */
+            t-&gt;taille--;
+            return true;
+        }
+        if (t-&gt;cles[i] == VIDE) {
+            return false;
+        }
+    }
+    return false;
+}</code></pre>
+<p><code>supprimer</code> cherche la clé exactement comme <code>chercher</code>, puis remplace la clé par <code>SUPPRIME</code>. <code>taille</code> ne compte que les clés : une case <code>SUPPRIME</code> n'en fait pas partie.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Suppression avec marqueur en trois étapes. supprimer 17 : la case 4 est marquée d'une croix, SUPPRIME. chercher 24 : la recherche franchit la case 4 et trouve 24 en case 5. inserer 31 : 31 a l'indice 3 ; elle est rangée dans la case 4, la première case SUPPRIME de sa séquence, après vérification que 31 est absente." viewBox="0 0 400 284" width="100%">
+<text x="45" y="20" text-anchor="middle" font-size="18" fill="var(--_muted)">0</text>
+<text x="97" y="20" text-anchor="middle" font-size="18" fill="var(--_muted)">1</text>
+<text x="149" y="20" text-anchor="middle" font-size="18" fill="var(--_muted)">2</text>
+<text x="201" y="20" text-anchor="middle" font-size="18" fill="var(--_muted)">3</text>
+<text x="253" y="20" text-anchor="middle" font-size="18" fill="var(--_muted)">4</text>
+<text x="305" y="20" text-anchor="middle" font-size="18" fill="var(--_muted)">5</text>
+<text x="357" y="20" text-anchor="middle" font-size="18" fill="var(--_muted)">6</text>
+<text x="22" y="50" font-size="18" fill="currentColor">supprimer 17 : case 4 marquée ×</text>
+<rect x="22" y="60" width="46" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="74" y="60" width="46" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="126" y="60" width="46" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="178" y="60" width="46" height="44" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<text x="201" y="89" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">10</text>
+<rect x="230" y="60" width="46" height="44" fill="var(--_sunk)" stroke="var(--_acc)" stroke-width="3"/>
+<text x="253" y="89" text-anchor="middle" font-size="22" font-family="var(--_mono)" fill="var(--_muted)">×</text>
+<rect x="282" y="60" width="46" height="44" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<text x="305" y="89" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">24</text>
+<rect x="334" y="60" width="46" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<text x="22" y="136" font-size="18" fill="currentColor">chercher 24 : 4 franchie, trouvée</text>
+<rect x="22" y="146" width="46" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="74" y="146" width="46" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="126" y="146" width="46" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="178" y="146" width="46" height="44" fill="var(--_sunk)" stroke="var(--_danger)" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="201" y="175" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">10</text>
+<rect x="230" y="146" width="46" height="44" fill="var(--_sunk)" stroke="var(--_danger)" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="253" y="175" text-anchor="middle" font-size="22" font-family="var(--_mono)" fill="var(--_muted)">×</text>
+<rect x="282" y="146" width="46" height="44" fill="var(--_raised)" stroke="var(--_ok)" stroke-width="3"/>
+<text x="305" y="175" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">24</text>
+<rect x="334" y="146" width="46" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<text x="22" y="222" font-size="18" fill="currentColor">inserer 31 : réutilise la case 4</text>
+<rect x="22" y="232" width="46" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="74" y="232" width="46" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="126" y="232" width="46" height="44" fill="none" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="178" y="232" width="46" height="44" fill="var(--_sunk)" stroke="var(--_danger)" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="201" y="261" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">10</text>
+<rect x="230" y="232" width="46" height="44" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/>
+<text x="253" y="261" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">31</text>
+<rect x="282" y="232" width="46" height="44" fill="var(--_sunk)" stroke="var(--_danger)" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="305" y="261" text-anchor="middle" font-size="20" font-family="var(--_mono)" fill="currentColor">24</text>
+<rect x="334" y="232" width="46" height="44" fill="none" stroke="var(--_danger)" stroke-width="2" stroke-dasharray="5 3"/>
+</svg>
+<figcaption>La croix × représente <code>SUPPRIME</code>. Pointillés : cases examinées. Pour insérer 31 (indice 3), <code>inserer</code> examine les cases 3, 4, 5 et 6, jusqu'à la case <code>VIDE</code>, pour s'assurer que 31 est absente. Elle range ensuite 31 dans la première case <code>SUPPRIME</code> rencontrée, la case 4.</figcaption>
+</figure>
+<h2 class="lx-h2">Pourquoi inserer continue après un SUPPRIME</h2>
+<p>Relisez la boucle de <code>inserer</code> (chapitre 4). Quand elle rencontre une case <code>SUPPRIME</code>, elle la retient dans <code>libre</code>, mais ne s'arrête pas : la clé à insérer peut être rangée plus loin dans la séquence. Seule une case <code>VIDE</code>, ou le tour complet, prouve qu'elle est absente.</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Ranger la clé dans le premier <code>SUPPRIME</code> rencontré, sans finir le sondage. Avec 10, 17 et 24 en cases 3, 4, 5, puis <code>supprimer(&amp;t, 17)</code> et <code>inserer(&amp;t, 24)</code> : 24 serait rangée en case 4 alors qu'elle est déjà en case 5. La table contiendrait un doublon, et une suppression ultérieure de 24 n'en retirerait qu'un exemplaire.</p></div></aside>
+<h2 class="lx-h2">Le prix des marqueurs</h2>
+<p>Les cases <code>SUPPRIME</code> ne sont jamais redevenues <code>VIDE</code>. Après beaucoup d'insertions et de suppressions, la table peut ne plus contenir aucune case <code>VIDE</code>, même avec peu de clés : chaque recherche infructueuse examine alors les <var>m</var> cases. Le remède est de <strong>reconstruire</strong> la table de temps en temps, en réinsérant seulement les clés présentes : les marqueurs disparaissent. C'est le rehachage du chapitre 6.</p>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>Pour le sondage linéaire seulement, il existe une suppression sans marqueur : après avoir vidé la case, on déplace vers l'arrière les clés suivantes du même agrégat qui en ont besoin. Elle est plus délicate à écrire et n'est pas traitée ici.</p></div></aside>
+<aside class="lx-callout lx-callout--key" role="note"><p class="lx-callout-title">À retenir</p><div class="lx-callout-body"><p><code>VIDE</code> arrête une recherche ; <code>SUPPRIME</code> ne l'arrête pas, mais peut accueillir une insertion. Une insertion ne peut conclure qu'une clé est absente qu'après une case <code>VIDE</code> ou un tour complet.</p></div></aside>
+</section>
+
+<section id="labo" data-etape="labo" data-titre="Manipuler">
+<h1 class="lx-h1 lx-h1--s">Ce que fait chaque opération</h1>
+<p>Le laboratoire part d'une table qui contient déjà 10, 17 et 24, dans les cases 3, 4 et 5. Le bouton <strong>Supprimer</strong> ajoute <code>supprimer(&amp;t, v);</code> : la clé est cherchée le long de sa séquence de sondage et sa case devient <code>SUPPRIME</code>, affichée ×. Le bouton <strong>Chercher</strong> ajoute <code>printf("%d\n", chercher(&amp;t, v));</code> : la recherche franchit les cases <code>SUPPRIME</code> et ne s'arrête que sur la clé, une case <code>VIDE</code> ou après un tour complet. Le bouton <strong>Insérer</strong> ajoute <code>inserer(&amp;t, v);</code> : la clé est rangée dans la première case <code>SUPPRIME</code> de sa séquence, s'il y en a une avant la première case <code>VIDE</code>. Essayez : supprimer 17, chercher 24, insérer 31, puis insérer 24 (refusé, car déjà présente).</p>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>Ce programme reprend la seconde figure. Exécutez-le pas à pas dans la simulation, et regardez la case 4 passer de 17 à <code>SUPPRIME</code> (−2), puis à 31. Ajoutez ensuite <code>supprimer(&amp;t, 10);</code> puis un affichage de <code>chercher(&amp;t, 24)</code> : la recherche franchit-elle deux marqueurs à la suite ?</p>
+<pre data-fichier="05-suppression.c" data-source="../code/05-suppression.c"><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+#include "hachage.h"
+
+int main(void)
+{
+    Table t;
+    initialiser(&amp;t);
+    inserer(&amp;t, 10);    /* case 3 */
+    inserer(&amp;t, 17);    /* case 4 */
+    inserer(&amp;t, 24);    /* case 5 */
+    supprimer(&amp;t, 17);  /* la case 4 devient SUPPRIME, pas VIDE */
+    printf("%d\n", chercher(&amp;t, 24));   /* la recherche franchit la case 4 */
+    printf("%d\n", lire_case(&amp;t, 4));
+    inserer(&amp;t, 31);    /* hacher(31) = 3 : la case 4 est réutilisée */
+    printf("%d\n", lire_case(&amp;t, 4));
+    printf("%d\n", t.taille);
+    return 0;
+}</code></pre>
+<p><a href="../code/05-suppression.c" download>Télécharger 05-suppression.c</a>. Sortie avec GCC : 1, −2, 31 et 3.</p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : est_present">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Réécrire la recherche</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Écrivez <code>bool est_present(Table *t, int cle)</code>, qui renvoie <code>true</code> si la clé (supposée positive ou nulle) est dans la table, <code>false</code> sinon. Vous ne pouvez lire les cases qu'avec <code>lire_case(t, i)</code>, et vous pouvez utiliser <code>hacher</code>, <code>CAPACITE</code>, <code>VIDE</code> et <code>SUPPRIME</code>. Il est interdit d'appeler <code>chercher</code> (vérifié). Votre fonction sera essayée sur cinq tables : clé dans sa case, collisions, case <code>SUPPRIME</code> sur le chemin, retour au début du tableau, et table pleine sans case <code>VIDE</code>. Le code de départ ne regarde que la case <code>hacher(cle)</code>.</p></div>
+<pre data-fichier="est_present.c" data-depart><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+#include "hachage.h"
+
+bool est_present(Table *t, int cle)
+{
+    return lire_case(t, hacher(cle)) == cle;
+}</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Parcourez la séquence de sondage : la <var>k</var>-ième case examinée est <code>(hacher(cle) + k) % CAPACITE</code>.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Deux raisons de s'arrêter en cours de route : la case contient la clé, ou elle vaut <code>VIDE</code>. Une case <code>SUPPRIME</code> ne doit pas arrêter la boucle.</p></details>
+<details class="lx-indice"><summary>Indice 3</summary><p>Bornez la boucle à <code>CAPACITE</code> tours : sur une table pleine, aucune case n'est <code>VIDE</code>.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>On suit la séquence de sondage à partir de <code>hacher(cle)</code>, avec <code>% CAPACITE</code> pour revenir au début. À chaque case, on lit son contenu <code>c</code> une seule fois. Si <code>c</code> est la clé, elle est présente. Si <code>c</code> vaut <code>VIDE</code>, l'invariant garantit que la clé est absente. Sinon (autre clé, ou <code>SUPPRIME</code>), on continue. Après <code>CAPACITE</code> cases, on a fait le tour : la clé est absente. Il n'y a pas besoin de tester <code>SUPPRIME</code> explicitement : c'est le cas « on continue ». Le coût est celui de <code>chercher</code> : O(<code>CAPACITE</code>) dans le pire cas.</p>
+<pre data-fichier="est_present.c" data-extrait="../code/05-defi.c"><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+#include "hachage.h"
+
+bool est_present(Table *t, int cle)
+{
+    int depart = hacher(cle);
+    for (int k = 0; k &lt; CAPACITE; k++) {
+        int c = lire_case(t, (depart + k) % CAPACITE);
+        if (c == cle) {
+            return true;
+        }
+        if (c == VIDE) {
+            return false;
+        }
+    }
+    return false;
+}</code></pre></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

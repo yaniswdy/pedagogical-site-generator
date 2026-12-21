@@ -817,3 +817,38 @@ Aucune régression trouvée ; aucune correction faite pendant la non-régression
 
 - Évaluation, synthèse et journal finalisés ; site, skill et socle non modifiés.
 - EXP-013 : non lancé, en attente de validation.
+
+## 22/12/2026 — EXP-013 : skill V2.0 sur les tables de hachage
+
+### Fait
+
+- Finalisation d'EXP-012 validée par l'étudiant ; commit et push faits par l'étudiant (`be84003`).
+- Skill extrait du tag `skill-v2.0` par `git archive` ; prompt standard du protocole, seule la notion change (« les tables de hachage ») ; mêmes conditions qu'EXP-010 à EXP-012. Pas de référentiel ni de baseline pour cette notion.
+- **Premier lancement coupé par la limite d'utilisation du forfait** (15 min 19 s, 3,91 $), avant la vérification du site et le rapport final. Archivé sans évaluation, comme pour EXP-004, puis relancé à l'identique dans un dossier vierge.
+- Essai évalué : 19 min 09 s, 74 tours, 5,01 $. Skill déclenché seul, premier outil ; `SOCLE OK` au 2ᵉ appel ; 0 refus ; JavaScript du socle consulté par `Grep` ; 3 cycles de vérification (15 erreurs, 15 erreurs, puis 0).
+- Évaluation sur les deux grilles, avec un essai réel de chaque activité dans Edge : 22 opérations de laboratoire, 4 simulateurs pas à pas, 10 modifications de code, 7 questions, 4 défis à composer ou à programmer, parcours sur un profil neuf.
+- Le modèle de la session d'évaluation est passé à Claude Opus 5.6 ; le modèle générateur reste claude-opus-5-5.
+
+### Constaté
+
+- Code C juste (13 programmes, comparaisons à des références indépendantes sans écart) ; aucune erreur scientifique ; 28 blocs, tous en C ; 9 figures justes et lisibles.
+- **Laboratoires exemplaires** (ch. 4 et 5) : chaque opération change les cases de façon visible et cohérente, ou explique son refus. Le défaut d'EXP-010 et EXP-012 ne se reproduit pas.
+- **Défaut bloquant, récidive d'EXP-011** : aucune des 7 questions n'a de champ de réponse. Le défi du ch. 1 étant impossible, le parcours guidé reste bloqué au niveau 01. Le vérificateur V2.0 annonce 0 erreur.
+- Mineurs : vue de table vide dans les simulateurs des ch. 1 et 2 ; titre du ch. 2 sur le bouton de thème à 375 px ; deux consignes de modification imprécises ; message de réussite du défi 5 trop affirmatif.
+
+### Défauts pour la prochaine version du skill (complète la liste d'EXP-010 à EXP-012)
+
+1. Priorité haute (décidée après EXP-011), désormais **récurrente** : vérifier chaque défi dans son interface réelle, de la saisie jusqu'au déverrouillage ; montrer le champ de réponse dans le modèle de chapitre et `references/activites.md`. L'étendre aux exercices interactifs.
+2. Priorité haute (EXP-010, EXP-012), inchangée : rejouer chaque opération de laboratoire et contrôler que la structure change.
+3. Mineurs : contrôler le recouvrement du titre et du bouton de thème à 375 px ; ne pas afficher une vue sans structure ; message si l'on valide sans appel.
+
+### Décision de l'étudiant (22/12/2026)
+
+- Notes proposées retenues : grille v1.2 S 12/12, P 15/15, U 13/15, T 12/12 ; grille complémentaire Q1 = 0, R1 = 1, D2 = 2, D3 = 2, Y2 = 2, Q2 = 2, le reste à 3. **Erreur bloquante validée** (1).
+- Questions sans champ de réponse : **défaut récurrent**, observé dans EXP-011 puis EXP-013.
+- Réserve méthodologique conservée : les notes M d'EXP-013 ont été proposées par Claude Opus 5.6, un autre modèle évaluateur que pour les essais précédents. L'effet de ce changement n'est pas mesuré.
+
+### En attente
+
+- Évaluation, synthèse et journal finalisés ; site, skill et socle non modifiés.
+- V2.1 : non commencée, en attente de validation.

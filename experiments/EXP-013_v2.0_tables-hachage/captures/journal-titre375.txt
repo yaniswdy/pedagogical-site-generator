@@ -1,0 +1,6 @@
+01-principe : fin du titre 297 px, début du bouton de thème 329 px → ok
+02-fonctions : fin du titre 372 px, début du bouton de thème 329 px → RECOUVREMENT de 43 px
+03-chainage : fin du titre 299 px, début du bouton de thème 329 px → ok
+04-sondage : fin du titre 269 px, début du bouton de thème 329 px → ok
+05-suppression : fin du titre 257 px, début du bouton de thème 329 px → ok
+06-bilan : fin du titre 276 px, début du bouton de thème 329 px → ok
