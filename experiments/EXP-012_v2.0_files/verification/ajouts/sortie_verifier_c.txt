@@ -1,0 +1,37 @@
+gcc 16.2.0 ; options : -std=c11 -Wall -Wextra -pedantic -Werror -fsanitize=undefined -fsanitize-trap=all
+OK    01-defi.c : compile sans avertissement, code 0, sortie conforme à 01-defi.attendu
+OK    01-labo.c : compile sans avertissement, code 0, sortie conforme à 01-labo.attendu
+OK    01-premiers-pas.c : compile sans avertissement, code 0, sortie conforme à 01-premiers-pas.attendu
+OK    02-defi.c : compile sans avertissement, code 0, sortie conforme à 02-defi.attendu
+OK    02-labo.c : compile sans avertissement, code 0, sortie conforme à 02-labo.attendu
+OK    03-defi.c : compile sans avertissement, code 0, sortie conforme à 03-defi.attendu
+OK    03-simulation.c : compile sans avertissement, code 0, sortie conforme à 03-simulation.attendu
+OK    03-vider.c : compile sans avertissement, code 0, sortie conforme à 03-vider.attendu
+OK    04-afficher.c : compile sans avertissement, code 0, sortie conforme à 04-afficher.attendu
+OK    04-defi.c : compile sans avertissement, code 0, sortie conforme à 04-defi.attendu
+OK    05-defi.c : compile sans avertissement, code 0, sortie conforme à 05-defi.attendu
+OK    05-labo.c : compile sans avertissement, code 0, sortie conforme à 05-labo.attendu
+OK    05-simulation.c : compile sans avertissement, code 0, sortie conforme à 05-simulation.attendu
+OK    06-defi.c : compile sans avertissement, code 0, sortie conforme à 06-defi.attendu
+OK    06-tourniquet.c : compile sans avertissement, code 0, sortie conforme à 06-tourniquet.attendu
+-- ajouts
+cas_chainee.c : compile ; code 0
+  vide : est_vide=1 fc_defiler=0 retirer_en_tete=0 [taille=0 tete=NULL queue=NULL :]
+  un élément : premier=1 queue==tete=1 [taille=1 tete=M queue=M : 1]
+  retirer_en_tete=1 [taille=0 tete=NULL queue=NULL :]
+  réenfilé 2, 3 : [taille=2 tete=M queue=M : 2 3]
+  10002 éléments défilés : 10002 ; [taille=0 tete=NULL queue=NULL :]
+  fc_vider : [taille=0 tete=NULL queue=NULL :]
+  fc_vider sur file vide : [taille=0 tete=NULL queue=NULL :]
+cas_tableau.c : compile ; code 0
+  vide : est_vide=1 defiler=0 longueur=0 [tete=0 taille=0 :]
+  pleine : est_pleine=1 enfiler(9)=0 [tete=0 taille=8 : 1 2 3 4 5 6 7 8]
+  après 21 défiler/enfiler : premier=113 indice_dernier=4 [tete=5 taille=8 : 113 114 115 116 117 118 119 120]
+  somme=932 ; après somme : [tete=5 taille=8 : 113 114 115 116 117 118 119 120]
+  vidée : somme=0 [tete=5 taille=0 :]
+  un élément négatif : somme=-5 indice_dernier=5 premier=-5
+  survivant : 96 cas (n 1..8, k 1..12), 0 écart(s) avec la récurrence
+temoin_erreurs_texte.c : compile ; code 0
+  avant : tete=3 taille=8 premier=10
+  enfiler_faux(99)=1 : tete=3 taille=9 premier=99 (case 3 = 99)
+  enfiler_par_valeur=1 ; longueur de la file de l'appelant : 0

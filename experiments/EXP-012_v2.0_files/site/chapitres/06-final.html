@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Applications et défi final · Les files</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="final">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Applications et défi final</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#applications">Applications</a></li><li><a href="#synthese">Synthèse</a></li><li><a href="#defi">Défi final : Josèphe</a></li></ol></nav>
+
+<section class="lx-article" id="applications" data-etape="cours" data-titre="Applications" data-min="14">
+<h1 class="lx-h1">À quoi servent les files</h1>
+<p class="lx-lead">Une file s'impose dès qu'il faut servir des demandes dans leur ordre d'arrivée, ou traiter des éléments « par vagues ».</p>
+<h2 class="lx-h2">Objectifs du chapitre</h2>
+<ul>
+<li>Reconnaître une file dans un algorithme : tourniquet, parcours en largeur, tampon.</li>
+<li>Combiner les opérations pour résoudre un problème complet.</li>
+</ul>
+<h2 class="lx-h2">Le tourniquet</h2>
+<p>Un système d'exploitation partage le processeur entre plusieurs tâches. Avec l'ordonnancement en <strong>tourniquet</strong> (<em>round robin</em>), la tâche en tête de file travaille pendant une unité de temps, le <strong>quantum</strong>, puis repasse en queue si elle n'a pas fini. Aucune tâche n'attend indéfiniment : c'est la propriété d'équité que garantit l'ordre FIFO.</p>
+<pre data-fichier="06-tourniquet.c" data-source="../code/06-tourniquet.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "file.h"
+
+/* Ordonnancement en tourniquet : chaque tâche reçoit une unité de temps,
+   puis repasse en queue si elle n'est pas terminée. */
+int main(void)
+{
+    int reste[4] = {0, 3, 1, 2};   /* durée restante des tâches 1, 2 et 3 (case 0 inutilisée) */
+    File f;
+    initialiser(&amp;f);
+    for (int t = 1; t &lt;= 3; t++) {
+        enfiler(&amp;f, t);            /* les tâches arrivent dans l'ordre 1, 2, 3 */
+    }
+    int instant = 0;
+    while (!est_vide(&amp;f)) {
+        int t = premier(&amp;f);
+        defiler(&amp;f);
+        reste[t]--;                /* la tâche t travaille pendant une unité */
+        instant++;
+        if (reste[t] &gt; 0) {
+            enfiler(&amp;f, t);        /* pas finie : elle repasse derrière les autres */
+        } else {
+            printf("tâche %d terminée à l'instant %d\n", t, instant);
+        }
+    }
+    return 0;
+}
+</code></pre>
+<p><a href="../code/06-tourniquet.c" download>Télécharger 06-tourniquet.c</a>. Avec GCC, il affiche que la tâche 2 se termine à l'instant 2, la tâche 3 à l'instant 5 et la tâche 1 à l'instant 6. Ce programme utilise un tableau <code>reste</code> : il n'est pas rejoué par la simulation, qui n'accepte pas les tableaux hors des structures.</p>
+
+<div class="lx-exo" id="exo-tourniquet">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 1</p><p>Reprenez le tourniquet avec des durées 2, 3 et 1 pour les tâches 1, 2 et 3, arrivées dans cet ordre. Dans quel ordre les tâches se terminent-elles, et à quels instants ?</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Écrivez, à chaque instant, la tâche qui travaille et le contenu de la file après son passage.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<div class="lx-tableau"><table><thead><tr><th>Instant</th><th>Tâche servie</th><th>Reste après</th><th>File après</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>1</td><td>2 3 1</td></tr>
+<tr><td>2</td><td>2</td><td>2</td><td>3 1 2</td></tr>
+<tr><td>3</td><td>3</td><td>0 : finie</td><td>1 2</td></tr>
+<tr><td>4</td><td>1</td><td>0 : finie</td><td>2</td></tr>
+<tr><td>5</td><td>2</td><td>1</td><td>2</td></tr>
+<tr><td>6</td><td>2</td><td>0 : finie</td><td>vide</td></tr>
+</tbody></table></div>
+<p>Ordre de fin : tâche 3 à l'instant 3, tâche 1 à l'instant 4, tâche 2 à l'instant 6. La tâche la plus courte finit la première alors qu'elle est arrivée la dernière : le tourniquet ne fait pas attendre les tâches courtes derrière les longues.</p></details>
+</div>
+
+<h2 class="lx-h2">Le parcours en largeur</h2>
+<p>Pour visiter un graphe à partir d'un sommet de départ <strong>par distance croissante</strong>, on utilise une file. On enfile le départ. Tant que la file n'est pas vide, on défile un sommet et on enfile ses voisins pas encore découverts. Les sommets à distance 1 entrent tous avant ceux à distance 2, donc ils sortent aussi avant : c'est exactement la propriété FIFO.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Un graphe de cinq sommets. A est relié à B et à C. B est relié à D. C est relié à D et à E. Depuis A, B et C sont à distance 1, D et E à distance 2." viewBox="0 0 400 176" width="100%">
+<line x1="50" y1="75" x2="180" y2="35" stroke="currentColor" stroke-width="2"/>
+<line x1="50" y1="75" x2="180" y2="120" stroke="currentColor" stroke-width="2"/>
+<line x1="180" y1="35" x2="320" y2="35" stroke="currentColor" stroke-width="2"/>
+<line x1="180" y1="120" x2="320" y2="35" stroke="currentColor" stroke-width="2"/>
+<line x1="180" y1="120" x2="320" y2="120" stroke="currentColor" stroke-width="2"/>
+<circle cx="50" cy="75" r="20" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2.5"/>
+<circle cx="180" cy="35" r="20" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<circle cx="180" cy="120" r="20" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<circle cx="320" cy="35" r="20" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<circle cx="320" cy="120" r="20" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="50" y="81" font-size="17" text-anchor="middle" fill="currentColor">A</text>
+<text x="180" y="41" font-size="17" text-anchor="middle" fill="currentColor">B</text>
+<text x="180" y="126" font-size="17" text-anchor="middle" fill="currentColor">C</text>
+<text x="320" y="41" font-size="17" text-anchor="middle" fill="currentColor">D</text>
+<text x="320" y="126" font-size="17" text-anchor="middle" fill="currentColor">E</text>
+<text x="50" y="166" font-size="14" text-anchor="middle" fill="var(--_muted)">distance 0</text>
+<text x="180" y="166" font-size="14" text-anchor="middle" fill="var(--_muted)">distance 1</text>
+<text x="320" y="166" font-size="14" text-anchor="middle" fill="var(--_muted)">distance 2</text>
+</svg>
+<figcaption>Le parcours en largeur depuis A visite A, puis B et C, puis D et E.</figcaption>
+</figure>
+<div class="lx-tableau"><table><thead><tr><th>Étape</th><th>Sommet défilé</th><th>Voisins nouveaux enfilés</th><th>File après</th></tr></thead><tbody>
+<tr><td>départ</td><td>aucun</td><td>A</td><td>A</td></tr>
+<tr><td>1</td><td>A</td><td>B, C</td><td>B C</td></tr>
+<tr><td>2</td><td>B</td><td>D</td><td>C D</td></tr>
+<tr><td>3</td><td>C</td><td>E (D est déjà découvert)</td><td>D E</td></tr>
+<tr><td>4</td><td>D</td><td>aucun</td><td>E</td></tr>
+<tr><td>5</td><td>E</td><td>aucun</td><td>vide</td></tr>
+</tbody></table></div>
+<p>Avec une <strong>pile</strong> à la place de la file, on obtiendrait un parcours en profondeur, qui ne visite pas les sommets par distance croissante. Le code C du parcours en largeur demande une représentation des graphes, qui dépasse ce cours : on s'en tient ici au rôle de la file.</p>
+<h2 class="lx-h2">Les tampons</h2>
+<p>Quand un <strong>producteur</strong> crée des données plus vite qu'un <strong>consommateur</strong> ne les traite (clavier et programme, réseau et application, carte son), on les range dans une file de capacité fixe : le tampon. C'est souvent un tableau circulaire, exactement celui du chapitre 2. Quand il est plein, il faut choisir : faire attendre le producteur, ou perdre des données.</p>
+</section>
+
+<section class="lx-article" id="synthese" data-etape="cours" data-titre="Synthèse" data-min="6">
+<h1 class="lx-h1">Synthèse</h1>
+<p class="lx-lead">Ce qu'il faut retenir des cinq chapitres précédents, et comment ils s'enchaînent.</p>
+<aside class="lx-callout lx-callout--key" role="note"><p class="lx-callout-title">À retenir</p><div class="lx-callout-body">
+<p><strong>Le type abstrait</strong> (chapitres 1 et 4). Une file rend ses éléments dans leur ordre d'arrivée (FIFO). On enfile en queue, on défile en tête, on ne lit que la tête. Un programme qui n'utilise que les opérations ne dépend pas de la représentation. Pour la parcourir sans la détruire, on la fait tourner de <code>longueur</code> crans.</p>
+<p><strong>Le tableau circulaire</strong> (chapitres 2 et 3). <code>tete</code> et <code>taille</code>, avec les indices pris modulo <code>CAPACITE</code>. Tête : <code>tete</code> ; dernier : <code>(tete + taille - 1) % CAPACITE</code> ; case libre : <code>(tete + taille) % CAPACITE</code>. Toutes les opérations sont en O(1), la capacité est fixe. Garder <code>taille</code> distingue la file vide de la file pleine.</p>
+<p><strong>La file chaînée</strong> (chapitre 5). Un maillon par élément, un pointeur <code>tete</code> pour défiler et un pointeur <code>queue</code> pour enfiler, tous deux en O(1). Invariant : <code>tete</code>, <code>queue</code> sont <code>NULL</code> ensemble. Chaque maillon défilé est libéré ; une file abandonnée est vidée.</p>
+</div></aside>
+<div class="lx-tableau"><table><thead><tr><th>Cas limite</th><th>Tableau circulaire</th><th>File chaînée</th></tr></thead><tbody>
+<tr><td>file vide</td><td><code>taille == 0</code> ; <code>defiler</code> refuse, <code>premier</code> interdit</td><td><code>tete == NULL</code> ; <code>fc_defiler</code> refuse, <code>fc_premier</code> interdit</td></tr>
+<tr><td>dernier élément retiré</td><td>rien de spécial</td><td>remettre <code>queue</code> à <code>NULL</code></td></tr>
+<tr><td>file pleine</td><td><code>taille == CAPACITE</code> ; <code>enfiler</code> refuse</td><td>seulement si <code>malloc</code> échoue</td></tr>
+<tr><td>passage de la fin au début</td><td>modulo</td><td>sans objet</td></tr>
+<tr><td>mémoire</td><td>rien à libérer</td><td>un <code>free</code> par maillon</td></tr>
+</tbody></table></div>
+<p>Pour aller plus loin : la <strong>file à double entrée</strong> (<em>deque</em>) permet d'ajouter et de retirer aux deux bouts ; la <strong>file de priorité</strong> fait sortir le plus prioritaire au lieu du plus ancien, et se réalise par un tas binaire. Ce ne sont plus des files FIFO.</p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi final : Josèphe">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi final</p>
+<h1 class="lx-h1 lx-h1--s">Le problème de Josèphe</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>n personnes, numérotées de 1 à n, sont assises en cercle. En partant de la personne 1, on compte jusqu'à k : la k-ième personne est éliminée, et on recommence à compter à partir de la suivante. Écrivez <code>int survivant(int n, int k)</code>, qui renvoie le numéro de la dernière personne restante, pour <code>1 &lt;= n &lt;= CAPACITE</code> et <code>k &gt;= 1</code>. Contrainte de méthode : simulez le cercle avec une <code>File</code> et ses opérations ; la simulation vérifie que <code>survivant</code> appelle <code>enfiler</code> et <code>defiler</code>. Exemple : avec n = 5 et k = 2, on élimine 2, 4, 1, 5 ; le survivant est 3.</p></div>
+<pre data-fichier="josephe.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+#include "file.h"
+
+int survivant(int n, int k)
+{
+    File f;
+    initialiser(&amp;f);
+    for (int i = 1; i &lt;= n; i++) {
+        enfiler(&amp;f, i);
+    }
+    /* à compléter : éliminer jusqu'à ce qu'il ne reste qu'une personne */
+    return premier(&amp;f);
+}
+</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>La tête de la file est la personne à partir de laquelle on compte. Comment « passer » une personne sans l'éliminer ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Passer une personne, c'est un cran de rotation (chapitre 4). On en fait k - 1, puis on défile la k-ième.</p></details>
+<details class="lx-indice"><summary>Indice 3</summary><p>On recommence tant que la longueur de la file est supérieure à 1. Vérifiez à la main le cas n = 1.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>La file représente le cercle, en commençant par la personne d'où part le compte. Faire passer k - 1 personnes de la tête à la queue ne change pas l'ordre circulaire. Il amène la k-ième en tête : on la défile. La personne suivante est alors en tête, et le compte repart d'elle. Chaque tour de la boucle <code>while</code> élimine une personne : il y a n - 1 tours. Avec n = 1, la boucle ne tourne pas. Avec k = 1, la boucle intérieure ne tourne pas et on élimine dans l'ordre 1, 2, …, n - 1.</p>
+<p>Coût : n - 1 éliminations, chacune précédée de k - 1 crans en O(1), soit O(n × k). La file n'est jamais pleine au moment d'enfiler, puisqu'on vient de défiler.</p>
+<pre data-fichier="solution.c" data-extrait="../code/06-defi.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "file.h"
+
+int survivant(int n, int k)
+{
+    File f;
+    initialiser(&amp;f);
+    for (int i = 1; i &lt;= n; i++) {
+        enfiler(&amp;f, i);                /* le cercle 1, 2, ..., n */
+    }
+    while (longueur(&amp;f) &gt; 1) {
+        for (int j = 1; j &lt; k; j++) {  /* k - 1 personnes passent de la tête à la queue */
+            int p = premier(&amp;f);
+            defiler(&amp;f);
+            enfiler(&amp;f, p);
+        }
+        defiler(&amp;f);                   /* la k-ième est éliminée */
+    }
+    return premier(&amp;f);
+}</code></pre>
+<p>Le programme de test <a href="../code/06-defi.c" download>06-defi.c</a> affiche 3, 4, 1 et 8 pour (5, 2), (7, 3), (1, 4) et (8, 1) avec GCC. Il existe aussi une formule de récurrence qui donne le survivant sans file ; elle n'est pas acceptée ici, car le défi porte sur la simulation par une file.</p></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

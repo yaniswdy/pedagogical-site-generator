@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Premier entré, premier sorti · Les files</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="intuition">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Premier entré, premier sorti</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#intuition">L'intuition</a></li><li><a href="#definition">Définition</a></li><li><a href="#labo">Manipuler</a></li><li><a href="#code">Un premier programme</a></li><li><a href="#defi">Défi : suivre une file</a></li></ol></nav>
+
+<section class="lx-article" id="intuition" data-etape="cours" data-titre="L'intuition" data-min="6">
+<h1 class="lx-h1">Premier entré, premier sorti</h1>
+<p class="lx-lead">Une file range des éléments dans leur ordre d'arrivée et les rend dans ce même ordre.</p>
+<h2 class="lx-h2">Objectifs du chapitre</h2>
+<ul>
+<li>Nommer les deux bouts d'une file, la <strong>tête</strong> et la <strong>queue</strong>, et dire ce qui se passe à chacun.</li>
+<li>Prévoir le contenu d'une file après une suite d'opérations.</li>
+<li>Distinguer une file d'une pile.</li>
+</ul>
+<p>Prérequis : les bases du C. Ce chapitre ne regarde pas encore comment la file est rangée en mémoire : on l'utilise seulement à travers ses opérations.</p>
+<h2 class="lx-h2">L'image de la file d'attente</h2>
+<p>Pensez à la file d'attente d'une boulangerie. Le client qui arrive se place <strong>au bout</strong> de la file. Le client servi est celui qui est <strong>devant</strong>, c'est-à-dire celui qui attend depuis le plus longtemps. On dit que la file suit la règle <strong>FIFO</strong>, de l'anglais <em>First In, First Out</em> : premier entré, premier sorti.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Une file contenant 10, 20, 30, 40 de gauche à droite. 10 est en tête, à gauche, du côté de la sortie : defiler le retire. 40 est en queue, à droite, du côté de l'entrée : enfiler ajoute derrière lui." viewBox="0 0 400 160" width="100%">
+<line x1="104" y1="83" x2="24" y2="83" stroke="var(--_acc)" stroke-width="3"/>
+<polygon points="24,76 12,83 24,90" fill="var(--_acc)"/>
+<line x1="392" y1="83" x2="344" y2="83" stroke="var(--_acc)" stroke-width="3"/>
+<polygon points="344,76 332,83 344,90" fill="var(--_acc)"/>
+<rect x="110" y="60" width="50" height="46" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="166" y="60" width="50" height="46" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="222" y="60" width="50" height="46" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="278" y="60" width="50" height="46" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="135" y="90" font-size="20" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">10</text>
+<text x="191" y="90" font-size="20" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">20</text>
+<text x="247" y="90" font-size="20" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">30</text>
+<text x="303" y="90" font-size="20" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">40</text>
+<text x="135" y="44" font-size="17" text-anchor="middle" fill="var(--_acc)">tête</text>
+<text x="303" y="44" font-size="17" text-anchor="middle" fill="var(--_acc)">queue</text>
+<text x="55" y="126" font-size="16" text-anchor="middle" fill="currentColor">sortie</text>
+<text x="362" y="126" font-size="16" text-anchor="middle" fill="currentColor">entrée</text>
+<text x="55" y="150" font-size="16" text-anchor="middle" fill="var(--_muted)" font-family="var(--_mono)">defiler</text>
+<text x="360" y="150" font-size="16" text-anchor="middle" fill="var(--_muted)" font-family="var(--_mono)">enfiler</text>
+</svg>
+<figcaption>On entre par la queue, on sort par la tête. 10, arrivé le premier, sortira le premier.</figcaption>
+</figure>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>Où l'analogie cesse d'être valable : dans une vraie file d'attente, on voit tout le monde, un client peut partir avant son tour, et un autre peut doubler. Une file informatique interdit tout cela. On ne peut <strong>lire et retirer qu'en tête</strong>, et <strong>ajouter qu'en queue</strong>. Rien d'autre, ni au milieu ni dans l'autre sens. De plus, une file rangée dans un tableau a une capacité fixe : une boulangerie, elle, n'a pas de « file pleine ».</p></div></aside>
+<h2 class="lx-h2">Où rencontre-t-on des files ?</h2>
+<ul>
+<li>Les documents envoyés à une imprimante sont imprimés dans l'ordre d'envoi.</li>
+<li>Les touches frappées au clavier sont lues par le programme dans l'ordre de frappe.</li>
+<li>Un système d'exploitation fait passer tour à tour les programmes prêts à s'exécuter (chapitre 6).</li>
+<li>Le parcours en largeur d'un graphe visite les sommets par distance croissante grâce à une file (chapitre 6).</li>
+</ul>
+<p>Dans tous ces cas, il faut <strong>traiter les demandes dans l'ordre où elles arrivent</strong>. C'est le signe qu'une file convient.</p>
+</section>
+
+<section class="lx-article" id="definition" data-etape="cours" data-titre="Définition" data-min="8">
+<h1 class="lx-h1">Définition et opérations</h1>
+<p class="lx-lead">Une file est une suite finie d'éléments dans laquelle on ajoute à un bout et on retire à l'autre.</p>
+<h2 class="lx-h2">Vocabulaire</h2>
+<ul>
+<li>La <strong>tête</strong> est l'élément le plus ancien : c'est le prochain à sortir.</li>
+<li>La <strong>queue</strong> est l'élément le plus récent : c'est le dernier entré.</li>
+<li><strong>Enfiler</strong>, c'est ajouter un élément derrière la queue. Il devient la nouvelle queue.</li>
+<li><strong>Défiler</strong>, c'est retirer l'élément de tête. Son suivant devient la nouvelle tête.</li>
+<li>La <strong>taille</strong> est le nombre d'éléments. Une file de taille 0 est <strong>vide</strong> : elle n'a ni tête ni queue. Une file d'un seul élément a sa tête égale à sa queue.</li>
+</ul>
+<h2 class="lx-h2">Les opérations de base en C</h2>
+<p>Dans tout le site, la file contient des <code>int</code> et s'appelle <code>File</code>. Le fichier <code>file.h</code> déclare ses opérations. Le chapitre 2 expliquera ce que contient la structure ; pour l'instant, seules les opérations comptent.</p>
+<pre data-fichier="file.h" data-extrait="../code/file.h"><code class="language-c">void initialiser(File *f);
+bool est_vide(File *f);
+bool est_pleine(File *f);
+bool enfiler(File *f, int v);   /* false si la file est pleine */
+bool defiler(File *f);          /* false si la file est vide */
+int premier(File *f);           /* précondition : file non vide */
+int longueur(File *f);          /* nombre d'éléments */</code></pre>
+<div class="lx-tableau"><table><thead><tr><th>Opération</th><th>Effet</th><th>Cas limite</th></tr></thead><tbody>
+<tr><td><code>initialiser(&amp;f)</code></td><td>rend la file vide</td><td>à appeler avant toute autre opération</td></tr>
+<tr><td><code>enfiler(&amp;f, v)</code></td><td>ajoute <code>v</code> en queue, renvoie <code>true</code></td><td>file pleine : renvoie <code>false</code>, rien ne change</td></tr>
+<tr><td><code>defiler(&amp;f)</code></td><td>retire la tête, renvoie <code>true</code></td><td>file vide : renvoie <code>false</code>, rien ne change</td></tr>
+<tr><td><code>premier(&amp;f)</code></td><td>renvoie la tête sans la retirer</td><td>file vide : interdit (précondition)</td></tr>
+<tr><td><code>est_vide(&amp;f)</code>, <code>est_pleine(&amp;f)</code></td><td>testent la taille</td><td>aucun</td></tr>
+<tr><td><code>longueur(&amp;f)</code></td><td>renvoie le nombre d'éléments</td><td>aucun</td></tr>
+</tbody></table></div>
+<p>On a séparé <strong>lire</strong> la tête (<code>premier</code>) et la <strong>retirer</strong> (<code>defiler</code>). Pour récupérer et retirer la tête, on appelle donc <code>premier</code>, puis <code>defiler</code>. Ce choix évite de passer un pointeur vers un résultat.</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Appeler <code>premier</code> sur une file vide. Il n'y a pas de tête à lire. Dans notre code, un <code>assert</code> arrête alors le programme ; sans lui, on lirait une case qui ne fait pas partie de la file. Testez toujours <code>est_vide</code> d'abord, sauf si vous savez que la file contient un élément.</p></div></aside>
+<h2 class="lx-h2">File ou pile ?</h2>
+<p>La <strong>pile</strong> (LIFO, <em>Last In, First Out</em>) ajoute et retire au <strong>même</strong> bout, le sommet. La file ajoute à un bout et retire à l'autre. Avec les mêmes entrées 10, 20, 30, elles ne rendent pas les éléments dans le même ordre.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="À gauche, une pile : 30 au sommet, puis 20, puis 10 au fond ; on ajoute et retire par le sommet. À droite, une file : 10 en tête, 20, puis 30 en queue ; on ajoute en queue et on retire en tête." viewBox="0 0 400 180" width="100%">
+<line x1="196" y1="8" x2="196" y2="174" stroke="var(--_rule)" stroke-width="2"/>
+<line x1="95" y1="34" x2="95" y2="60" stroke="var(--_acc)" stroke-width="3"/>
+<polygon points="88,34 95,24 102,34" fill="var(--_acc)"/>
+<polygon points="88,58 95,66 102,58" fill="var(--_acc)"/>
+<line x1="226" y1="112" x2="212" y2="112" stroke="var(--_acc)" stroke-width="3"/>
+<polygon points="214,105 204,112 214,119" fill="var(--_acc)"/>
+<line x1="396" y1="112" x2="386" y2="112" stroke="var(--_acc)" stroke-width="3"/>
+<polygon points="388,105 378,112 388,119" fill="var(--_acc)"/>
+<rect x="65" y="70" width="60" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="65" y="104" width="60" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="65" y="138" width="60" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="95" y="93" font-size="18" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">30</text>
+<text x="95" y="127" font-size="18" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">20</text>
+<text x="95" y="161" font-size="18" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">10</text>
+<text x="20" y="20" font-size="17" fill="currentColor">Pile</text>
+<text x="132" y="92" font-size="15" fill="var(--_acc)">sommet</text>
+<rect x="232" y="92" width="44" height="40" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="281" y="92" width="44" height="40" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="330" y="92" width="44" height="40" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="254" y="118" font-size="18" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">10</text>
+<text x="303" y="118" font-size="18" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">20</text>
+<text x="352" y="118" font-size="18" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">30</text>
+<text x="212" y="20" font-size="17" fill="currentColor">File</text>
+<text x="254" y="80" font-size="15" text-anchor="middle" fill="var(--_acc)">tête</text>
+<text x="352" y="80" font-size="15" text-anchor="middle" fill="var(--_acc)">queue</text>
+</svg>
+<figcaption>On a ajouté 10, puis 20, puis 30. La pile rend d'abord 30, le dernier arrivé ; la file rend d'abord 10, le premier arrivé.</figcaption>
+</figure>
+
+<div class="lx-exo" id="exo-pile-ou-file">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 1</p><p>Pour chaque situation, dites s'il faut une pile ou une file, et pourquoi. (a) Le bouton « Annuler » d'un éditeur de texte. (b) Les requêtes reçues par un serveur web, à traiter dans l'ordre. (c) Le retour aux appels de fonctions en cours lors de l'exécution d'un programme. (d) Les morceaux d'une liste de lecture jouée dans l'ordre d'ajout.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Demandez-vous quel élément doit être traité en premier : le plus ancien ou le plus récent ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>« Annuler » défait d'abord la dernière modification faite.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>(a) <strong>Pile</strong> : on annule d'abord la modification la plus récente, donc le dernier entré sort le premier. (b) <strong>File</strong> : la première requête arrivée doit être servie la première, sinon une requête ancienne pourrait attendre indéfiniment. (c) <strong>Pile</strong> : la fonction appelée en dernier se termine en premier ; c'est la « pile d'appels ». (d) <strong>File</strong> : le premier morceau ajouté est joué le premier.</p>
+<p>La règle : si l'élément à traiter est le plus <em>ancien</em>, c'est une file ; si c'est le plus <em>récent</em>, c'est une pile.</p></details>
+</div>
+</section>
+
+<section id="labo" data-etape="labo" data-titre="Manipuler">
+<h1 class="lx-h1 lx-h1--s">Manipuler une file</h1>
+<p>Le laboratoire part d'une file déclarée par <code>File f;</code>, initialisée par <code>initialiser(&amp;f);</code>, dans laquelle on a enfilé 3 puis 8 : 3 est en tête, 8 en queue. Chaque bouton ajoute une instruction au programme, que la simulation rejoue pas à pas. La vue montre la file de la tête, à gauche, à la queue, à droite.</p>
+<ul>
+<li><strong>Enfiler</strong> ajoute <code>enfiler(&amp;f, v);</code> : la valeur choisie se place à droite, en queue. Si la file contient déjà 8 éléments, l'appel est refusé et renvoie <code>false</code>.</li>
+<li><strong>Défiler</strong> ajoute <code>defiler(&amp;f);</code> : l'élément de gauche, la tête, disparaît. Sur une file vide, l'appel renvoie <code>false</code> et rien ne change.</li>
+<li><strong>Lire le premier</strong> ajoute <code>printf("%d\n", premier(&amp;f));</code> : la tête s'affiche sans être retirée. Sur une file vide, la simulation s'arrête, car la précondition est violée.</li>
+<li><strong>Est vide ?</strong> affiche 1 si la file est vide, 0 sinon.</li>
+</ul>
+<p>Essayez : enfilez 1, puis défilez trois fois en lisant le premier à chaque fois. Les valeurs sortent dans l'ordre 3, 8, 1 : l'ordre d'arrivée. Un quatrième « Lire le premier » arrête la simulation, car la file est alors vide.</p>
+</section>
+
+<section id="code" data-etape="code" data-titre="Un premier programme">
+<h1 class="lx-h1 lx-h1--s">Un premier programme</h1>
+<p>Ce programme remplit une file, lit sa tête, puis la vide en affichant chaque élément. Sa sortie, obtenue avec GCC, est 10, 20, 20, 30, 40, une valeur par ligne. Dans la simulation, avancez pas à pas, puis essayez de modifier le programme : enfilez 9 valeurs à la suite, ou appelez <code>premier</code> après la boucle, et lisez le message.</p>
+<pre data-fichier="main.c" data-source="../code/01-premiers-pas.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "file.h"
+
+int main(void)
+{
+    File f;
+    initialiser(&amp;f);              /* file vide */
+    enfiler(&amp;f, 10);              /* 10 entre en premier... */
+    enfiler(&amp;f, 20);
+    enfiler(&amp;f, 30);              /* ... 30 en dernier */
+    printf("%d\n", premier(&amp;f));  /* 10 : le plus ancien */
+    defiler(&amp;f);                  /* 10 sort */
+    printf("%d\n", premier(&amp;f));  /* 20 */
+    enfiler(&amp;f, 40);              /* 40 se place derrière 30 */
+    while (!est_vide(&amp;f)) {       /* on vide la file dans l'ordre d'arrivée */
+        printf("%d\n", premier(&amp;f));
+        defiler(&amp;f);
+    }
+    return 0;
+}
+</code></pre>
+<p><a href="../code/01-premiers-pas.c" download>Télécharger 01-premiers-pas.c</a> · <a href="../code/file.h" download>file.h</a> · <a href="../code/file.c" download>file.c</a>. Compilation : <code>gcc -std=c11 -Wall -Wextra 01-premiers-pas.c file.c</code>.</p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : suivre une file">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Suivre une file</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>On exécute, à partir d'une file vide : <code>enfiler(&amp;f, 4); enfiler(&amp;f, 7); enfiler(&amp;f, 1); defiler(&amp;f); enfiler(&amp;f, 9); defiler(&amp;f);</code>. Quelle valeur renvoie ensuite <code>premier(&amp;f)</code> ? Répondez par un seul entier.</p></div>
+<p><label>Réponse : <input name="r" type="text" inputmode="numeric" autocomplete="off"></label></p>
+<details class="lx-indice"><summary>Indice 1</summary><p>Écrivez le contenu de la file après chaque opération, de la tête à la queue.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Chaque <code>defiler</code> retire l'élément le plus ancien encore présent, pas le dernier ajouté.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>On suit le contenu, tête à gauche : 4 ; puis 4 7 ; puis 4 7 1 ; <code>defiler</code> retire 4, il reste 7 1 ; on enfile 9 : 7 1 9 ; <code>defiler</code> retire 7 : il reste 1 9. La tête est <strong>1</strong>.</p>
+<p>Avec une pile, on aurait retiré 1 puis 9, et le sommet serait 7 : c'est l'erreur la plus courante. Voici le programme complet, vérifié avec GCC (il affiche 1) :</p>
+<pre data-fichier="01-defi.c" data-source="../code/01-defi.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "file.h"
+
+int main(void)
+{
+    File f;
+    initialiser(&amp;f);
+    enfiler(&amp;f, 4);
+    enfiler(&amp;f, 7);
+    enfiler(&amp;f, 1);
+    defiler(&amp;f);
+    enfiler(&amp;f, 9);
+    defiler(&amp;f);
+    printf("%d\n", premier(&amp;f));
+    return 0;
+}
+</code></pre></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

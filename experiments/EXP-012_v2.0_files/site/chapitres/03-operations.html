@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les opérations en C · Les files</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="operations">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Les opérations en C</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#code-c">Le code commenté</a></li><li><a href="#pieges">Erreurs et cas limites</a></li><li><a href="#code">Modifier le code</a></li><li><a href="#defi">Défi : la case du dernier</a></li></ol></nav>
+
+<section class="lx-article" id="code-c" data-etape="cours" data-titre="Le code commenté" data-min="14">
+<h1 class="lx-h1">Les opérations, une à une</h1>
+<p class="lx-lead">Chaque opération applique les formules du chapitre 2 et préserve les invariants. Aucune ne contient de boucle.</p>
+<h2 class="lx-h2">Objectifs du chapitre</h2>
+<ul>
+<li>Écrire en C chaque opération d'une file dans un tableau circulaire.</li>
+<li>Justifier que chacune s'exécute en temps constant.</li>
+<li>Reconnaître les erreurs classiques : modulo oublié, test de file pleine faux, passage par valeur.</li>
+</ul>
+<h2 class="lx-h2">Initialiser, tester</h2>
+<pre data-fichier="file.c" data-extrait="../code/file.c"><code class="language-c">void initialiser(File *f)
+{
+    f->tete = 0;
+    f->taille = 0;   /* les cases de donnees restent indéterminées : on ne les lit jamais */
+}
+
+bool est_vide(File *f)
+{
+    return f->taille == 0;
+}
+
+bool est_pleine(File *f)
+{
+    return f->taille == CAPACITE;
+}</code></pre>
+<p>Toutes les opérations reçoivent un <strong>pointeur</strong> <code>File *f</code> : elles doivent modifier la file de l'appelant, pas une copie. <code>tete = 0</code> est un choix : n'importe quelle valeur entre 0 et 7 respecterait les invariants.</p>
+<h2 class="lx-h2">Enfiler</h2>
+<div class="lx-annotated"><pre data-fichier="file.c" data-extrait="../code/file.c"><code class="language-c">bool enfiler(File *f, int v)
+{
+    if (est_pleine(f)) {
+        return false;                                   /* aucune case libre */
+    }
+    int libre = (f->tete + f->taille) % CAPACITE;       /* première case libre, juste après le dernier */
+    f->donnees[libre] = v;
+    f->taille++;
+    return true;
+}</code></pre>
+<ol class="lx-notes">
+<li><b class="lx-n">1</b><span>On teste d'abord la file pleine. Sans ce test, <code>libre</code> vaudrait <code>tete</code> et on écraserait l'élément de tête.</span></li>
+<li><b class="lx-n">2</b><span>La première case libre suit le dernier élément ; le modulo la ramène au début du tableau si besoin.</span></li>
+<li><b class="lx-n">3</b><span><code>tete</code> ne change pas : on ajoute à l'autre bout.</span></li>
+</ol></div>
+<figure class="lx-figure">
+<svg role="img" aria-label="Enfiler 90. Avant : tete vaut 2, taille 6, les cases 2 à 7 contiennent 30 à 80 ; les cases 0 et 1 contiennent d'anciennes valeurs 10 et 20 qui ne font plus partie de la file. Après : 90 est écrit dans la case 0, taille vaut 7, tete vaut toujours 2." viewBox="0 0 400 176" width="100%">
+<text x="10" y="16" font-size="15" fill="currentColor">avant : tete = 2, taille = 6</text>
+<rect x="10" y="24" width="44" height="36" rx="3" fill="var(--_sunk)" stroke="var(--_info)" stroke-width="2"/>
+<rect x="58" y="24" width="44" height="36" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="106" y="24" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="154" y="24" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="202" y="24" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="250" y="24" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="298" y="24" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="346" y="24" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<text x="32" y="48" font-size="16" text-anchor="middle" fill="var(--_muted)" font-family="var(--_mono)">10</text>
+<text x="80" y="48" font-size="16" text-anchor="middle" fill="var(--_muted)" font-family="var(--_mono)">20</text>
+<text x="128" y="48" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">30</text>
+<text x="176" y="48" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">40</text>
+<text x="224" y="48" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">50</text>
+<text x="272" y="48" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">60</text>
+<text x="320" y="48" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">70</text>
+<text x="368" y="48" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">80</text>
+<text x="32" y="78" font-size="14" text-anchor="middle" fill="var(--_info)">libre</text>
+<text x="10" y="108" font-size="15" fill="currentColor">après enfiler(&amp;f, 90) : taille = 7</text>
+<rect x="10" y="116" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="58" y="116" width="44" height="36" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="106" y="116" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="154" y="116" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="202" y="116" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="250" y="116" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="298" y="116" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="346" y="116" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<text x="32" y="140" font-size="16" text-anchor="middle" fill="var(--_acc)" font-family="var(--_mono)">90</text>
+<text x="80" y="140" font-size="16" text-anchor="middle" fill="var(--_muted)" font-family="var(--_mono)">20</text>
+<text x="128" y="140" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">30</text>
+<text x="176" y="140" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">40</text>
+<text x="224" y="140" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">50</text>
+<text x="272" y="140" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">60</text>
+<text x="320" y="140" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">70</text>
+<text x="368" y="140" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">80</text>
+<text x="128" y="170" font-size="14" text-anchor="middle" fill="var(--_acc)">tête (inchangée)</text>
+</svg>
+<figcaption>La case libre est (2 + 6) % 8 = 0. Le 10 qui s'y trouvait n'appartenait plus à la file : on peut l'écraser.</figcaption>
+</figure>
+<h2 class="lx-h2">Défiler et lire la tête</h2>
+<pre data-fichier="file.c" data-extrait="../code/file.c"><code class="language-c">bool defiler(File *f)
+{
+    if (est_vide(f)) {
+        return false;                                   /* rien à retirer */
+    }
+    f->tete = (f->tete + 1) % CAPACITE;                 /* la tête avance d'une case, en faisant le tour */
+    f->taille--;
+    return true;
+}
+
+int premier(File *f)
+{
+    assert(!est_vide(f));                               /* précondition : au moins un élément */
+    return f->donnees[f->tete];
+}
+
+int longueur(File *f)
+{
+    return f->taille;
+}</code></pre>
+<p><code>defiler</code> n'efface rien : la valeur reste dans la case, mais elle est hors de la plage <code>tete</code> … <code>tete + taille - 1</code>, donc personne ne la lira. <code>premier</code> a une <strong>précondition</strong> : l'appelant doit garantir que la file n'est pas vide. L'<code>assert</code> (de <code>&lt;assert.h&gt;</code>) arrête le programme si elle est violée ; il disparaît si l'on compile avec <code>-DNDEBUG</code>.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Défiler. Avant : tete vaut 2 et taille 7, la tête contient 30. Après : tete vaut 3 et taille 6 ; 30 est toujours dans la case 2 mais grisé, il ne fait plus partie de la file ; la nouvelle tête est 40." viewBox="0 0 400 176" width="100%">
+<text x="10" y="16" font-size="15" fill="currentColor">avant : tete = 2, taille = 7</text>
+<rect x="10" y="24" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="58" y="24" width="44" height="36" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="106" y="24" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_danger)" stroke-width="2.5"/>
+<rect x="154" y="24" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="202" y="24" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="250" y="24" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="298" y="24" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="346" y="24" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<text x="32" y="48" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">90</text>
+<text x="80" y="48" font-size="16" text-anchor="middle" fill="var(--_muted)" font-family="var(--_mono)">20</text>
+<text x="128" y="48" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">30</text>
+<text x="176" y="48" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">40</text>
+<text x="224" y="48" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">50</text>
+<text x="272" y="48" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">60</text>
+<text x="320" y="48" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">70</text>
+<text x="368" y="48" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">80</text>
+<text x="128" y="78" font-size="14" text-anchor="middle" fill="var(--_danger)">sort</text>
+<text x="10" y="108" font-size="15" fill="currentColor">après defiler(&amp;f) : tete = 3, taille = 6</text>
+<rect x="10" y="116" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="58" y="116" width="44" height="36" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="106" y="116" width="44" height="36" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="154" y="116" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="202" y="116" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="250" y="116" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="298" y="116" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="346" y="116" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<text x="32" y="140" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">90</text>
+<text x="80" y="140" font-size="16" text-anchor="middle" fill="var(--_muted)" font-family="var(--_mono)">20</text>
+<text x="128" y="140" font-size="16" text-anchor="middle" fill="var(--_muted)" font-family="var(--_mono)">30</text>
+<text x="176" y="140" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">40</text>
+<text x="224" y="140" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">50</text>
+<text x="272" y="140" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">60</text>
+<text x="320" y="140" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">70</text>
+<text x="368" y="140" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">80</text>
+<text x="176" y="170" font-size="14" text-anchor="middle" fill="var(--_acc)">nouvelle tête</text>
+</svg>
+<figcaption>Défiler ne déplace aucune valeur : seul l'indice tete avance.</figcaption>
+</figure>
+<h2 class="lx-h2">Complexité</h2>
+<div class="lx-tableau"><table><thead><tr><th>Opération</th><th>Coût</th><th>Justification</th></tr></thead><tbody>
+<tr><td><code>initialiser</code>, <code>est_vide</code>, <code>est_pleine</code>, <code>longueur</code></td><td>O(1)</td><td>une ou deux affectations ou comparaisons</td></tr>
+<tr><td><code>enfiler</code></td><td>O(1)</td><td>un test, un calcul d'indice, une écriture</td></tr>
+<tr><td><code>defiler</code>, <code>premier</code></td><td>O(1)</td><td>un test, un calcul d'indice ; aucune copie</td></tr>
+</tbody></table></div>
+<p>Aucune opération ne contient de boucle ni d'appel récursif : le nombre d'instructions exécutées ne dépend pas du nombre d'éléments. C'est le gain par rapport à l'idée 1 du chapitre 2, où défiler coûtait O(n). L'espace occupé, lui, est toujours de <code>CAPACITE</code> cases, même pour une file presque vide.</p>
+</section>
+
+<section class="lx-article" id="pieges" data-etape="cours" data-titre="Erreurs et cas limites" data-min="10">
+<h1 class="lx-h1">Erreurs fréquentes et cas limites</h1>
+<p class="lx-lead">La plupart des bogues viennent d'un cas limite oublié : file vide, file pleine, ou passage de la case 7 à la case 0.</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p><strong>Oublier le modulo.</strong> Écrire <code>f-&gt;donnees[f-&gt;tete + f-&gt;taille] = v;</code> fonctionne tant que la file n'a pas fait le tour, puis écrit hors du tableau, par exemple dans <code>donnees[9]</code>. C'est un comportement indéfini : le programme peut écraser <code>tete</code>, <code>taille</code> ou une autre variable, sans aucun message.</p></div></aside>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p><strong>Passer la file par valeur.</strong> Avec <code>bool enfiler(File f, int v)</code>, la fonction reçoit une <em>copie</em> de la structure : elle modifie la copie, puis la copie disparaît au retour. La file de l'appelant reste inchangée. D'où le paramètre <code>File *f</code> et l'appel <code>enfiler(&amp;f, v)</code>.</p></div></aside>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p><strong>Utiliser une file non initialisée.</strong> Après <code>File f;</code> dans une fonction, <code>tete</code> et <code>taille</code> ont une valeur indéterminée. Appeler <code>enfiler</code> avant <code>initialiser</code> calcule un indice quelconque. La simulation s'arrête dans ce cas ; un programme compilé, lui, continue souvent sans rien dire.</p></div></aside>
+<h2 class="lx-h2">Les cas limites, opération par opération</h2>
+<ul>
+<li><strong>File vide</strong> : <code>defiler</code> renvoie <code>false</code> ; <code>premier</code> est interdit ; <code>enfiler</code> écrit dans la case <code>tete</code>.</li>
+<li><strong>Un seul élément</strong> : la tête est aussi le dernier élément ; après <code>defiler</code>, la file est vide et <code>tete</code> a quand même avancé, ce qui est sans conséquence.</li>
+<li><strong>File pleine</strong> : <code>enfiler</code> renvoie <code>false</code>. L'appelant doit tester ce résultat s'il ne veut pas perdre la valeur.</li>
+<li><strong>Passage de 7 à 0</strong> : c'est le modulo qui le gère, dans <code>enfiler</code> comme dans <code>defiler</code>.</li>
+</ul>
+
+<div class="lx-exo" id="exo-bogue">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 1</p><p>Un étudiant écrit le test de file pleine de <code>enfiler</code> ainsi : <code>if (f-&gt;taille &gt; CAPACITE) { return false; }</code>. Le reste de la fonction est inchangé. Que se passe-t-il quand on enfile dans une file de 8 éléments avec <code>tete = 3</code> ? Quel invariant est violé ?</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>La condition est-elle vraie quand <code>taille</code> vaut exactement 8 ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Calculez <code>(tete + taille) % CAPACITE</code> avec <code>tete = 3</code> et <code>taille = 8</code>.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Avec <code>taille = 8</code>, la condition <code>8 &gt; 8</code> est fausse : on n'est pas refusé. L'indice calculé vaut <code>(3 + 8) % 8 = 3</code>, c'est-à-dire la case de la <strong>tête</strong> : la valeur la plus ancienne est écrasée, sans message. Puis <code>taille</code> passe à 9, ce qui viole l'invariant <code>taille &lt;= CAPACITE</code>. Les appels suivants calculent des positions fausses. Le modulo a « caché » le débordement au lieu de le faire planter. La bonne condition est <code>taille == CAPACITE</code>, ce que fait <code>est_pleine</code>.</p></details>
+</div>
+
+<div class="lx-exo" id="exo-vider">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 2</p><p>Écrivez <code>void vider(File *f)</code>, qui rend la file vide en temps constant. Faut-il mettre les cases de <code>donnees</code> à 0 ?</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Quels champs décident de ce qui fait partie de la file ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Les éléments de la file sont <em>définis</em> par <code>tete</code> et <code>taille</code> : les cases hors de la plage ne sont jamais lues. Il suffit donc de mettre <code>taille</code> à 0. <code>tete</code> peut garder sa valeur, car elle reste entre 0 et 7. Effacer les 8 cases serait inutile et coûterait O(CAPACITE).</p>
+<pre data-fichier="03-vider.c" data-extrait="../code/03-vider.c"><code class="language-c">void vider(File *f)
+{
+    f->taille = 0;   /* plus aucune case n'est occupée ; les valeurs restent mais ne seront plus lues */
+}</code></pre>
+<p>Le programme de test <a href="../code/03-vider.c" download>03-vider.c</a> enfile 3, 6, 9, vide la file, vérifie qu'elle est vide, puis enfile 5 et constate que <code>premier</code> renvoie 5 : l'ancien 3 n'est plus visible.</p></details>
+</div>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>Ce programme remplit la file, constate qu'elle refuse un neuvième élément, défile deux fois, puis enfile 90 dans la case 0 libérée. Avec GCC, il affiche 0, 1, 2, 7 et 30. Suivez-le pas à pas, puis essayez : enlevez un des deux <code>defiler</code> et prévoyez la sortie ; remplacez <code>8</code> par <code>9</code> dans la boucle.</p>
+<pre data-fichier="main.c" data-source="../code/03-simulation.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "file.h"
+
+int main(void)
+{
+    File f;
+    initialiser(&amp;f);
+    for (int i = 1; i &lt;= 8; i++) {
+        enfiler(&amp;f, i * 10);           /* remplit les cases 0 à 7 */
+    }
+    printf("%d\n", enfiler(&amp;f, 90));   /* 0 : la file est pleine, refus */
+    defiler(&amp;f);                       /* 10 sort, la tête passe en 1 */
+    defiler(&amp;f);                       /* 20 sort, la tête passe en 2 */
+    printf("%d\n", enfiler(&amp;f, 90));   /* 1 : 90 va dans la case 0, libérée */
+    printf("%d\n", f.tete);            /* 2 */
+    printf("%d\n", f.taille);          /* 7 */
+    printf("%d\n", premier(&amp;f));       /* 30 */
+    return 0;
+}
+</code></pre>
+<p><a href="../code/03-simulation.c" download>Télécharger 03-simulation.c</a></p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : la case du dernier">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">La case du dernier élément</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Écrivez <code>int indice_dernier(File *f)</code>, qui renvoie l'indice de la case de <code>donnees</code> où se trouve l'élément de queue (le dernier entré), sans modifier la file. Précondition : la file n'est pas vide. La fonction sera testée sur une file d'un élément, sur une file de trois éléments, et sur une file qui fait le tour du tableau. Avec cet indice, on lit ensuite le dernier élément par <code>f-&gt;donnees[indice_dernier(f)]</code> ; la simulation, elle, ne permet pas de lire le tableau dans le code, et le montre seulement dans la vue.</p></div>
+<pre data-fichier="indice_dernier.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+#include "file.h"
+
+int indice_dernier(File *f)
+{
+    return f->tete;
+}
+</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Le code de départ renvoie la case de la tête. De combien de cases le dernier est-il éloigné de la tête ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Il est <code>taille - 1</code> cases plus loin. Et si cela dépasse la case 7 ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>Les éléments occupent les cases <code>(tete + k) % CAPACITE</code> pour <code>k</code> de 0 à <code>taille - 1</code>. Le dernier correspond à <code>k = taille - 1</code>. Comme la file n'est pas vide, <code>taille - 1 &gt;= 0</code> et l'indice est entre 0 et 7. Sans le modulo, le troisième cas (tete = 6, taille = 4) donnerait 9, un indice hors du tableau. Renvoyer <code>taille - 1</code> serait aussi faux : cela ne vaut que si <code>tete = 0</code>.</p>
+<pre data-fichier="solution.c" data-extrait="../code/03-defi.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "file.h"
+
+int indice_dernier(File *f)
+{
+    return (f->tete + f->taille - 1) % CAPACITE;
+}</code></pre>
+<p>Le programme de test <a href="../code/03-defi.c" download>03-defi.c</a> l'exécute sur les trois cas et affiche 0, 2 et 1 avec GCC, puis 10, la valeur lue dans la case du dernier élément pour le troisième cas.</p></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+01-intuition #defi : champs [name=r] = 1
+  « 1 » → Défi réussi Le contenu évolue ainsi : 4 ; 4 7 ; 4 7 1 ; 7 1 ; 7 1 9 ; 1 9. La tête est 1.
+  « 7 » → Pas encore C’est la réponse d’une pile : vous avez retiré à chaque fois le dernier arrivé. Dans une file, defiler retire le plus ancien. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+  « 4 » → Pas encore 4 est le premier enfilé, mais il est sorti au premier defiler. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+  « 9 » → Pas encore 9 est en queue : c’est le dernier arrivé, il sortira en dernier. premier lit la tête. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+  « 7 1 9 » → Pas encore Il fallait une seule valeur : celle que renvoie premier. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+  «  1  » → Défi réussi Le contenu évolue ainsi : 4 ; 4 7 ; 4 7 1 ; 7 1 ; 7 1 9 ; 1 9. La tête est 1.
+  «  » → Réponse manquante Donnez une réponse avant de valider.
+  « 2 » → Pas encore Ce n’est pas la bonne réponse. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+02-circulaire #exo-libre : champs [name=r] = 1
+  « 2 » → Bonne réponse (tete + taille) % CAPACITE = (6 + 4) % 8 = 2.
+  « 10 » → Pas encore Vous avez oublié le modulo : l’indice 10 n’existe pas dans un tableau de 8 cases. Il faut faire le tour : 10 % 8. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+  « 1 » → Pas encore 1 est la case du dernier élément, (6 + 4 - 1) % 8. La case libre est juste après. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+  « 6 » → Pas encore 6 est la tête, la case du premier élément. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+  « 3 » → Pas encore Ce n’est pas la bonne réponse. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+02-circulaire #defi : boutons enfiler(&f, | defiler(&f); | Valider | Effacer | Voir la correction | Indice (0/2) | Copier
+  [6 défiler puis 3 enfiler] → Défi réussi La tête est en 6 et la file contient 3 éléments : le troisième est rangé dans la case (6 + 2) % 8 = 0. La file fait le tour du tableau.
+  [variante du texte : 5 D, 2 E, 1 D, 1 E] → Défi réussi La tête est en 6 et la file contient 3 éléments : le troisième est rangé dans la case (6 + 2) % 8 = 0. La file fait le tour du tableau.
+  [6 défiler seulement] → Pas encore taille vaut 0 et non 3. Comptez : chaque enfiler réussi ajoute 1, chaque defiler réussi retire 1. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+  [3 défiler, 0 enfiler] → Pas encore tete vaut 3 et non 6. Chaque defiler avance la tête d’une case ; enfiler ne la déplace jamais. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+  [enfiler sur file pleine d’abord (EE puis 6 D, 3 E)] → Pas encore taille vaut 5 et non 3. Comptez : chaque enfiler réussi ajoute 1, chaque defiler réussi retire 1. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+  [aucun appel] → 
+  15ᵉ appel possible ? enfiler(&f, (inactif), defiler(&f); (inactif) ; lignes du programme : 15
+03-operations [correction du site] → Défi réussi Le dernier élément est taille - 1 cases après la tête, en faisant le tour : (tete + taille - 1) % CAPACITE. Votre fonction donne le bon indice sur les trois cas, dont celui où la file fait le tour.
+03-operations [code de départ] → Pas encore Essai trois éléments : attendu 2, obtenu 0. Le dernier n’est pas à la tête : il est taille - 1 cases plus loin. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+03-operations [taille - 1 (vrai seulement si tete = 0)] → Pas encore Essai la file fait le tour : attendu 1, obtenu 3. Ici tete = 6 et taille = 4 : tete + taille - 1 vaut 9, un indice hors du tableau. Il faut le ramener entre 0 et 7 avec % CAPACITE. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+03-operations [modulo oublié] → Pas encore Essai la file fait le tour : attendu 1, obtenu 9. Ici tete = 6 et taille = 4 : tete + taille - 1 vaut 9, un indice hors du tableau. Il faut le ramener entre 0 et 7 avec % CAPACITE. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+03-operations [première case libre au lieu du dernier] → Pas encore Essai un seul élément : attendu 0, obtenu 1. Avec un seul élément, le dernier est aussi le premier : il est dans la case tete, ici 0. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+04-abstrait [correction du site] → Défi réussi Chaque élément passe de la tête à la queue exactement une fois : après longueur(f) tours, la file a retrouvé son ordre. Votre fonction donne la bonne somme et laisse la file intacte sur les trois cas.
+04-abstrait [code de départ] → L’exécution s’arrête Essai 3 5 9. Programme de vérification. premier sur une file vide : la précondition est violée. En C, l’assert de premier arrête le programme (sans assert, on lirait une case qui ne fait pas partie de la file). Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+04-abstrait [rotation avec while (!est_vide) (boucle infinie)] → L’exécution s’arrête Essai 3 5 9. Plus de 2000 étapes : simulation arrêtée. Une boucle ne se termine peut-être jamais. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+04-abstrait [longueur relue à chaque tour (i < longueur(f))] → Défi réussi Chaque élément passe de la tête à la queue exactement une fois : après longueur(f) tours, la file a retrouvé son ordre. Votre fonction donne la bonne somme et laisse la file intacte sur les trois cas.
+04-abstrait [un cran de trop (i <= n)] → Pas encore Essai 3 5 9 : attendu 17 3 3, obtenu 20 3 5. On affiche la somme, puis la longueur et le premier après l’appel : la file doit être intacte (3 éléments, 3 en tête). Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+04-abstrait [lit le champ taille (interdit par l’énoncé, annoncé non vérifié)] → Défi réussi Chaque élément passe de la tête à la queue exactement une fois : après longueur(f) tours, la file a retrouvé son ordre. Votre fonction donne la bonne somme et laisse la file intacte sur les trois cas.
+05-chainee [correction du site] → Défi réussi Votre fonction traite la file vide, la file qui devient vide (queue remis à NULL) et le cas général, et aucun maillon ne reste alloué à la fin des cas. La simulation ne vérifie pas que vous libérez le maillon au bon moment : relisez ce point dans la correction.
+05-chainee [code de départ] → L’exécution s’arrête Essai la file devient vide, puis on réenfile. Programme de vérification. f->queue désigne une mémoire qui n’existe plus : en C, le comportement est indéfini. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+05-chainee [free oublié] → Pas encore À la fin du cas, 1 maillon est encore alloué (valeur 1) alors que la file a été vidée : le maillon retiré n’a pas été libéré. Il manque un free. Après le retrait, 2 doit être en tête et taille doit valoir 1. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+05-chainee [free avant de lire suivant] → L’exécution s’arrête Essai deux éléments. Ligne 13. ancien désigne une mémoire qui n’existe plus : en C, le comportement est indéfini. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+05-chainee [pas de test de file vide] → L’exécution s’arrête Essai file vide. Ligne 9. ancien vaut NULL : il ne désigne aucun élément. En C, le comportement est indéfini, souvent un arrêt brutal. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+05-chainee [taille non décrémentée] → Pas encore Essai deux éléments : attendu 1 2 1, obtenu 1 2 2. Après le retrait, 2 doit être en tête et taille doit valoir 1. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+05-chainee [appelle fc_defiler (réponse juste)] → Défi réussi Votre fonction traite la file vide, la file qui devient vide (queue remis à NULL) et le cas général, et aucun maillon ne reste alloué à la fin des cas. La simulation ne vérifie pas que vous libérez le maillon au bon moment : relisez ce point dans la correction.
+06-final [correction du site] → Défi réussi Le cercle est simulé par une file : faire passer k - 1 personnes de la tête à la queue, puis défiler la k-ième. Votre fonction donne le bon survivant sur les quatre cas, dont n = 1 et k = 1.
+06-final [code de départ] → Pas encore Essai n = 5, k = 2 : attendu 3, obtenu 1. Cercle 1 2 3 4 5, k = 2 : on élimine 2, 4, 1, 5 ; il reste 3. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+06-final [formule de récurrence (contre-exemple du site)] → Pas encore survivant doit utiliser enfiler. survivant doit utiliser defiler. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+06-final [k crans au lieu de k - 1] → Pas encore Essai n = 5, k = 2 : attendu 3, obtenu 4. Cercle 1 2 3 4 5, k = 2 : on élimine 2, 4, 1, 5 ; il reste 3. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+06-final [while (!est_vide) puis premier] → Défi réussi Le cercle est simulé par une file : faire passer k - 1 personnes de la tête à la queue, puis défiler la k-ième. Votre fonction donne le bon survivant sur les quatre cas, dont n = 1 et k = 1.
+06-final [numérote de 0 à n - 1] → Pas encore Essai n = 5, k = 2 : attendu 3, obtenu 2. Cercle 1 2 3 4 5, k = 2 : on élimine 2, 4, 1, 5 ; il reste 3. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+erreurs JS : []

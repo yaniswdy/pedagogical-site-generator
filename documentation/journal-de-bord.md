@@ -785,3 +785,35 @@ Aucune régression trouvée ; aucune correction faite pendant la non-régression
 
 - Évaluation, synthèse et journal finalisés ; site, skill et socle non modifiés.
 - EXP-012 : non lancé, en attente de validation.
+
+## 21/12/2026 — EXP-012 : skill V2.0 sur les files
+
+### Fait
+
+- Finalisation d'EXP-011 validée par l'étudiant ; commit et push faits par l'étudiant.
+- Skill extrait du tag `skill-v2.0` par `git archive` dans `C:\claude-exp\essais\EXP-012_v2.0_files\` ; prompt standard du protocole, seule la notion change (« les files ») ; mêmes conditions qu'EXP-010 et EXP-011. Pas de référentiel ni de baseline pour cette notion.
+- Essai : 18 min 20 s, 94 tours, 4,94 $. Skill déclenché seul, premier outil ; `SOCLE OK` au 2ᵉ appel ; 0 refus ; JavaScript du socle lu (écart d'EXP-010 reproduit) ; 2 cycles de vérification (4 erreurs et 6 avertissements, puis 0/0).
+- Évaluation sur les deux grilles, avec un essai réel de chaque activité dans Edge : 3 laboratoires opération par opération, 3 simulateurs pas à pas, 8 modifications proposées par le texte, 6 défis avec bonnes et mauvaises réponses saisies dans leur interface, parcours complet sur un profil neuf.
+
+### Constaté
+
+- Code C juste (15 programmes, cas limites ajoutés, Josèphe comparé à la récurrence sur 96 cas, affirmations du ch. 3 sur des codes fautifs vérifiées) ; aucune erreur scientifique ; 25 blocs, tous en C ; 13 figures justes et lisibles.
+- **Défis et parcours complets** : chaque défi est réussi depuis son interface (champ, boutons, éditeur) et débloque le niveau suivant, jusqu'à « Cours terminé · 6 niveaux sur 6 » ; aucune réponse fausse essayée n'est acceptée. Le défaut d'EXP-011 ne se reproduit pas, sans que le skill ait changé.
+- Laboratoires des ch. 1 et 2 exemplaires (le tableau circulaire fait le tour, anciennes valeurs grisées) ; simulateurs fidèles, y compris la chaîne de maillons.
+- **Défaut majeur non bloquant** : le laboratoire de la file chaînée (ch. 5) reste vide après chaque opération, car `apres` appelle `fc_vider(&f)`. C'est **la récidive du défaut d'EXP-010**, avec la même cause, et le vérificateur V2 ne la voit toujours pas.
+
+### Défauts pour la prochaine version du skill (complète la liste d'EXP-010 et d'EXP-011)
+
+1. **Priorité haute pour la V2.1 (décision de l'étudiant) : défaut récurrent**, observé dans EXP-010 puis EXP-012 : rejouer chaque opération de chaque laboratoire dans la page et vérifier que la structure dessinée change de façon visible et cohérente ; documenter que `apres` s'exécute après chaque opération et ne doit pas modifier la structure.
+2. Priorité haute (EXP-011, inchangée) : vérifier chaque défi dans son interface réelle, de la saisie de la réponse jusqu'au déverrouillage du niveau suivant.
+3. Mineurs : retour de défi qui ne décrit pas l'erreur commise (le retour d'un cas de test sert pour toutes les erreurs qui échouent sur ce cas) ; défi par suite d'appels muet si l'on valide sans appel (déjà vu en EXP-011).
+
+### Décision de l'étudiant (21/12/2026)
+
+- Notes proposées retenues : grille v1.2 S 12/12, P 15/15, U 14/15, T 12/12 ; grille complémentaire L1 = 2, L2 = 1, L3 = 2, Y2 = 2, Q2 = 2, le reste à 3.
+- Laboratoire vide du ch. 5 : **défaut majeur non bloquant** (0 erreur bloquante). Son caractère récurrent (EXP-010, EXP-012) en fait une **priorité haute pour la V2.1**.
+
+### En attente
+
+- Évaluation, synthèse et journal finalisés ; site, skill et socle non modifiés.
+- EXP-013 : non lancé, en attente de validation.

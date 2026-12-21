@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La file comme type abstrait · Les files</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="abstrait">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">La file comme type abstrait</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#interface">Interface et implémentation</a></li><li><a href="#rotation">La rotation</a></li><li><a href="#defi">Défi : somme sans détruire</a></li></ol></nav>
+
+<section class="lx-article" id="interface" data-etape="cours" data-titre="Interface et implémentation" data-min="8">
+<h1 class="lx-h1">Interface et implémentation</h1>
+<p class="lx-lead">Celui qui utilise une file n'a pas besoin de savoir comment elle est rangée : il lui suffit de connaître ses opérations.</p>
+<h2 class="lx-h2">Objectifs du chapitre</h2>
+<ul>
+<li>Distinguer le code qui <em>implémente</em> la file de celui qui l'<em>utilise</em>.</li>
+<li>Parcourir une file sans la détruire, avec ses seules opérations.</li>
+</ul>
+<h2 class="lx-h2">Deux points de vue</h2>
+<p>Un <strong>type abstrait</strong> est défini par ses opérations et leur comportement, pas par sa représentation. Pour la file, ce comportement tient en une phrase : les éléments sortent dans l'ordre où ils sont entrés.</p>
+<ul>
+<li>L'<strong>interface</strong>, c'est <code>file.h</code> : le nom du type et les prototypes des opérations, avec leurs préconditions.</li>
+<li>L'<strong>implémentation</strong>, c'est <code>file.c</code> : le tableau circulaire, le modulo, les invariants.</li>
+</ul>
+<p>Un programme qui n'utilise que les opérations continue de fonctionner si l'on change l'implémentation. C'est exactement ce que fera le chapitre 5, avec une file chaînée. À l'inverse, un programme qui lit <code>f.donnees</code> ou <code>f.tete</code> dépend du tableau : il faudra le réécrire.</p>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>En C, rien n'empêche un utilisateur de lire les champs d'une structure définie dans un en-tête. Pour l'interdire, on peut ne déclarer dans <code>file.h</code> que <code>typedef struct File File;</code> (un <strong>type incomplet</strong>) et définir la structure dans <code>file.c</code>. L'utilisateur ne peut alors manipuler que des pointeurs <code>File *</code>, obtenus par une fonction de création qui alloue la file. Ce site garde la structure visible pour pouvoir la montrer.</p></div></aside>
+
+<div class="lx-exo" id="exo-afficher">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 1 (côté implémentation)</p><p>Écrivez, dans <code>file.c</code>, une fonction <code>void afficher(File *f)</code> qui affiche les éléments de la tête à la queue, séparés par des espaces, puis un retour à la ligne. Elle a le droit de lire les champs, mais ne doit pas modifier la file.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Parcourez <code>k</code> de 0 à <code>taille - 1</code>.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>L'élément de rang <code>k</code> est dans la case <code>(tete + k) % CAPACITE</code>.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>On applique la formule des invariants : la boucle parcourt les rangs, et le modulo traduit chaque rang en indice de case. Une boucle de <code>0</code> à <code>CAPACITE - 1</code> serait fausse : elle afficherait aussi les cases libres, et dans l'ordre des cases au lieu de l'ordre de la file. Sur une file vide, la boucle ne tourne pas et seule la ligne vide s'affiche. Le coût est O(n), avec n la taille.</p>
+<pre data-fichier="04-afficher.c" data-extrait="../code/04-afficher.c"><code class="language-c">void afficher(File *f)
+{
+    for (int i = 0; i &lt; f->taille; i++) {
+        printf("%d ", f->donnees[(f->tete + i) % CAPACITE]);
+    }
+    printf("\n");
+}</code></pre>
+<p>Le programme <a href="../code/04-afficher.c" download>04-afficher.c</a> l'essaie sur une file vide, puis sur la file 6 7 8 9 10 rangée dans les cases 5, 6, 7, 0 et 1.</p></details>
+</div>
+</section>
+
+<section class="lx-article" id="rotation" data-etape="cours" data-titre="La rotation" data-min="10">
+<h1 class="lx-h1">Parcourir sans détruire : la rotation</h1>
+<p class="lx-lead">De l'extérieur, on ne voit que la tête. Pour examiner tous les éléments, on les fait passer un à un de la tête à la queue.</p>
+<h2 class="lx-h2">Le parcours destructif</h2>
+<p>La façon la plus simple de voir tous les éléments est de les défiler : <code>while (!est_vide(f)) { … premier(f) … defiler(f); }</code>. Elle convient si l'on veut vider la file. Mais si l'appelant compte retrouver sa file intacte, c'est une erreur.</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Écrire une fonction « de consultation » (somme, maximum, recherche) qui vide la file. Le résultat est juste, mais l'appelant retrouve une file vide. Le défaut ne se voit qu'au prochain appel à <code>premier</code>, souvent loin de la fonction fautive.</p></div></aside>
+<h2 class="lx-h2">Un cran de rotation</h2>
+<p>Un <strong>cran de rotation</strong>, c'est trois opérations : lire la tête, la défiler, puis l'enfiler à nouveau. L'élément passe de la tête à la queue ; l'ordre circulaire des éléments ne change pas.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Trois crans de rotation sur la file 3, 5, 9. Après le premier : 5, 9, 3. Après le deuxième : 9, 3, 5. Après le troisième : 3, 5, 9, la file d'origine." viewBox="0 0 400 214" width="100%">
+<text x="10" y="40" font-size="15" fill="currentColor">départ</text>
+<text x="10" y="92" font-size="15" fill="currentColor">1 cran</text>
+<text x="10" y="144" font-size="15" fill="currentColor">2 crans</text>
+<text x="10" y="196" font-size="15" fill="currentColor">3 crans</text>
+<rect x="100" y="16" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2.5"/>
+<rect x="148" y="16" width="44" height="36" rx="3" fill="var(--_raised)" stroke="currentColor" stroke-width="1.5"/>
+<rect x="196" y="16" width="44" height="36" rx="3" fill="var(--_raised)" stroke="currentColor" stroke-width="1.5"/>
+<text x="122" y="40" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">3</text>
+<text x="170" y="40" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">5</text>
+<text x="218" y="40" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">9</text>
+<rect x="100" y="68" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2.5"/>
+<rect x="148" y="68" width="44" height="36" rx="3" fill="var(--_raised)" stroke="currentColor" stroke-width="1.5"/>
+<rect x="196" y="68" width="44" height="36" rx="3" fill="var(--_raised)" stroke="currentColor" stroke-width="1.5"/>
+<text x="122" y="92" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">5</text>
+<text x="170" y="92" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">9</text>
+<text x="218" y="92" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">3</text>
+<rect x="100" y="120" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2.5"/>
+<rect x="148" y="120" width="44" height="36" rx="3" fill="var(--_raised)" stroke="currentColor" stroke-width="1.5"/>
+<rect x="196" y="120" width="44" height="36" rx="3" fill="var(--_raised)" stroke="currentColor" stroke-width="1.5"/>
+<text x="122" y="144" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">9</text>
+<text x="170" y="144" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">3</text>
+<text x="218" y="144" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">5</text>
+<rect x="100" y="172" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2.5"/>
+<rect x="148" y="172" width="44" height="36" rx="3" fill="var(--_raised)" stroke="currentColor" stroke-width="1.5"/>
+<rect x="196" y="172" width="44" height="36" rx="3" fill="var(--_raised)" stroke="currentColor" stroke-width="1.5"/>
+<text x="122" y="196" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">3</text>
+<text x="170" y="196" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">5</text>
+<text x="218" y="196" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">9</text>
+<text x="256" y="40" font-size="14" fill="var(--_muted)">somme : 0</text>
+<text x="256" y="92" font-size="14" fill="var(--_muted)">somme : 3</text>
+<text x="256" y="144" font-size="14" fill="var(--_muted)">somme : 8</text>
+<text x="256" y="196" font-size="14" fill="var(--_muted)">somme : 17</text>
+</svg>
+<figcaption>La tête est encadrée. Après autant de crans que d'éléments, chacun a fait un tour complet : la file est revenue à son état de départ.</figcaption>
+</figure>
+<p>Pour parcourir une file de n éléments, on fait <strong>exactement n crans</strong>. Il faut donc lire n <em>avant</em> la boucle : pendant la rotation, la longueur reste n, et la file n'est jamais vide en cours de route. Le coût est O(n), puisque chaque cran est en O(1).</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Écrire <code>while (!est_vide(f))</code> pour une rotation : la file ne se vide jamais, la boucle est infinie. Et avec une file pleine, l'élément défilé peut toujours être réenfilé, puisque <code>defiler</code> vient de libérer une case.</p></div></aside>
+
+<div class="lx-exo" id="exo-max">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 2</p><p>Combien d'appels à <code>enfiler</code>, <code>defiler</code> et <code>premier</code> faut-il au total pour calculer, par rotation, le maximum d'une file de 5 éléments sans la modifier ? Et pour une file vide ?</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Comptez les opérations d'un cran, puis le nombre de crans.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Un cran fait un <code>premier</code>, un <code>defiler</code> et un <code>enfiler</code> : 3 appels. Il faut 5 crans, donc 15 appels, plus l'appel à <code>longueur</code> qui donne 5. Pour une file vide, il n'y a aucun cran ; mais le maximum d'une suite vide n'existe pas : la fonction doit avoir une précondition « file non vide », ou renvoyer un indicateur d'échec. C'est une différence avec la somme, qui vaut naturellement 0 sur une file vide.</p></details>
+</div>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : somme sans détruire">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">La somme sans détruire</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Écrivez <code>int somme(File *f)</code>, qui renvoie la somme des éléments de la file (0 pour une file vide). Au retour, la file doit être <strong>exactement</strong> dans son état de départ : mêmes éléments, même ordre. Contrainte de méthode : n'utilisez que les opérations de la file (<code>premier</code>, <code>defiler</code>, <code>enfiler</code>, <code>longueur</code>, <code>est_vide</code>), sans lire les champs. La simulation ne permet pas de lire le tableau <code>donnees</code>, ce qui oblige à passer par les opérations ; la lecture de <code>f-&gt;tete</code> ou <code>f-&gt;taille</code>, en revanche, n'est pas vérifiée par la simulation.</p></div>
+<pre data-fichier="somme.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+#include "file.h"
+
+int somme(File *f)
+{
+    int s = 0;
+    while (!est_vide(f)) {
+        s += premier(f);
+        defiler(f);
+    }
+    return s;
+}
+</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Le code de départ calcule la bonne somme, mais que reste-t-il dans la file au retour ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Après avoir défilé un élément, remettez-le en queue.</p></details>
+<details class="lx-indice"><summary>Indice 3</summary><p>Avec une rotation, la file ne se vide jamais : la boucle doit compter les crans, à partir de la longueur lue avant de commencer.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>On fait <code>n = longueur(f)</code> crans de rotation, en ajoutant chaque tête à la somme. Chaque élément passe une fois de la tête à la queue ; après n crans, chacun a retrouvé son rang, et la file est inchangée. Sur une file vide, <code>n = 0</code> : la boucle ne tourne pas, on renvoie 0 sans appeler <code>premier</code>. La file n'est jamais pleine au moment d'enfiler, puisqu'on vient de défiler : l'appel à <code>enfiler</code> ne peut pas échouer.</p>
+<pre data-fichier="solution.c" data-extrait="../code/04-defi.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "file.h"
+
+int somme(File *f)
+{
+    int s = 0;
+    int n = longueur(f);           /* la longueur ne change pas pendant la rotation */
+    for (int i = 0; i &lt; n; i++) {
+        int v = premier(f);
+        s += v;
+        defiler(f);
+        enfiler(f, v);             /* v repasse en queue : la file tourne d'un cran */
+    }
+    return s;                      /* après n crans, chaque élément a retrouvé sa place */
+}</code></pre>
+<p>Le programme de test <a href="../code/04-defi.c" download>04-defi.c</a> affiche, pour chaque cas, la somme, puis la longueur et le premier après l'appel : <code>17 3 3</code>, <code>0 0</code> et <code>24 3 7</code> avec GCC.</p></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

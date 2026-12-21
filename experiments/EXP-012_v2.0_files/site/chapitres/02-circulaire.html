@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le tableau circulaire · Les files</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="circulaire">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Le tableau circulaire</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#naif">Deux idées naïves</a></li><li><a href="#circulaire">Faire le tour</a></li><li><a href="#labo">Manipuler</a></li><li><a href="#defi">Défi : faire le tour</a></li></ol></nav>
+
+<section class="lx-article" id="naif" data-etape="cours" data-titre="Deux idées naïves" data-min="8">
+<h1 class="lx-h1">Ranger une file dans un tableau</h1>
+<p class="lx-lead">Un tableau de taille fixe semble suffire. Deux idées simples échouent pourtant ; comprendre pourquoi mène à la bonne solution.</p>
+<h2 class="lx-h2">Objectifs du chapitre</h2>
+<ul>
+<li>Expliquer pourquoi une file dans un tableau doit « faire le tour ».</li>
+<li>Calculer avec le modulo la case de la tête, du dernier élément et de la première case libre.</li>
+<li>Énoncer les invariants de la représentation.</li>
+</ul>
+<p>On dispose d'un tableau de <code>CAPACITE</code> cases, ici 8. On veut que <code>enfiler</code> et <code>defiler</code> prennent un temps qui ne dépend pas du nombre d'éléments.</p>
+<h2 class="lx-h2">Idée 1 : la tête toujours dans la case 0</h2>
+<p>On range la tête dans la case 0, le suivant dans la case 1, et ainsi de suite. Enfiler est facile : on écrit dans la case <code>taille</code>. Mais défiler oblige à <strong>décaler</strong> tous les éléments restants d'une case vers la gauche.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Avant defiler, les cases 0 à 3 contiennent 10, 20, 30, 40. Après, 10 est perdu et 20, 30, 40 ont chacun reculé d'une case, dans les cases 0 à 2." viewBox="0 0 400 176" width="100%">
+<line x1="80" y1="68" x2="36" y2="96" stroke="var(--_muted)" stroke-width="2"/>
+<line x1="128" y1="68" x2="84" y2="96" stroke="var(--_muted)" stroke-width="2"/>
+<line x1="176" y1="68" x2="132" y2="96" stroke="var(--_muted)" stroke-width="2"/>
+<rect x="10" y="30" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_danger)" stroke-width="2.5"/>
+<rect x="58" y="30" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="106" y="30" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="154" y="30" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="202" y="30" width="44" height="36" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="250" y="30" width="44" height="36" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="298" y="30" width="44" height="36" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="346" y="30" width="44" height="36" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<text x="32" y="55" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">10</text>
+<text x="80" y="55" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">20</text>
+<text x="128" y="55" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">30</text>
+<text x="176" y="55" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">40</text>
+<text x="10" y="20" font-size="15" fill="currentColor">avant defiler : 10 doit sortir</text>
+<rect x="10" y="100" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="58" y="100" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="106" y="100" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="154" y="100" width="44" height="36" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="202" y="100" width="44" height="36" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="250" y="100" width="44" height="36" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="298" y="100" width="44" height="36" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="346" y="100" width="44" height="36" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<text x="32" y="125" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">20</text>
+<text x="80" y="125" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">30</text>
+<text x="128" y="125" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">40</text>
+<text x="10" y="162" font-size="15" fill="currentColor">après : chaque élément a reculé d'une case</text>
+</svg>
+<figcaption>Défiler une file de n éléments demande n - 1 copies : le coût est en O(n).</figcaption>
+</figure>
+<h2 class="lx-h2">Idée 2 : la tête avance</h2>
+<p>Pour éviter les copies, on garde l'indice <code>tete</code> de la case du premier élément, et défiler se contente d'avancer <code>tete</code> d'une case. C'est en O(1). Mais la file <strong>glisse</strong> vers la droite : après quelques passages, elle bute sur la case 7 alors que les cases de gauche sont libres.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Tableau de 8 cases : la tête est dans la case 5, les cases 5, 6 et 7 contiennent 60, 70, 80. Les cases 0 à 4 sont libres, mais il n'y a plus de case après la 7 pour enfiler." viewBox="0 0 400 112" width="100%">
+<rect x="10" y="30" width="44" height="36" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="58" y="30" width="44" height="36" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="106" y="30" width="44" height="36" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="154" y="30" width="44" height="36" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="202" y="30" width="44" height="36" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="250" y="30" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="298" y="30" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="346" y="30" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<text x="272" y="55" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">60</text>
+<text x="320" y="55" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">70</text>
+<text x="368" y="55" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">80</text>
+<text x="272" y="20" font-size="15" text-anchor="middle" fill="var(--_acc)">tête</text>
+<text x="128" y="94" font-size="15" text-anchor="middle" fill="var(--_muted)">cases 0 à 4 libres</text>
+<text x="320" y="94" font-size="15" text-anchor="middle" fill="var(--_danger)">plus de place à droite</text>
+</svg>
+<figcaption>Avec seulement 3 éléments, on ne peut plus enfiler : la place libre est du mauvais côté.</figcaption>
+</figure>
+</section>
+
+<section class="lx-article" id="circulaire" data-etape="cours" data-titre="Faire le tour" data-min="12">
+<h1 class="lx-h1">Faire le tour du tableau</h1>
+<p class="lx-lead">La solution : quand on dépasse la dernière case, on repart à la case 0. Le tableau devient un anneau.</p>
+<h2 class="lx-h2">Le modulo</h2>
+<p>L'indice qui suit la case <code>i</code> est <code>(i + 1) % CAPACITE</code> : pour <code>i = 7</code>, on obtient <code>8 % 8 = 0</code>. Plus généralement, l'élément situé <code>k</code> cases après la tête est dans la case <code>(tete + k) % CAPACITE</code>. Comme <code>tete</code> et <code>k</code> sont positifs, le reste est toujours entre 0 et <code>CAPACITE - 1</code>.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Tableau de 8 cases avec tete égal à 6 et taille égal à 4. Les éléments 50 et 60 sont dans les cases 6 et 7, puis la file repart au début : 70 et 80 sont dans les cases 0 et 1. Le dernier élément est dans la case 1, la première case libre est la case 2. Une flèche relie la fin du tableau à son début." viewBox="0 0 400 142" width="100%">
+<path d="M390,48 H397 V132 H3 V48 H6" fill="none" stroke="var(--_muted)" stroke-width="2"/>
+<polygon points="2,42 9,48 2,54" fill="var(--_muted)"/>
+<rect x="10" y="30" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="58" y="30" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="106" y="30" width="44" height="36" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="154" y="30" width="44" height="36" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="202" y="30" width="44" height="36" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="250" y="30" width="44" height="36" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="298" y="30" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="346" y="30" width="44" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<text x="32" y="55" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">70</text>
+<text x="80" y="55" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">80</text>
+<text x="320" y="55" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">50</text>
+<text x="368" y="55" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">60</text>
+<text x="32" y="88" font-size="14" text-anchor="middle" fill="var(--_muted)">0</text>
+<text x="80" y="88" font-size="14" text-anchor="middle" fill="var(--_muted)">1</text>
+<text x="128" y="88" font-size="14" text-anchor="middle" fill="var(--_muted)">2</text>
+<text x="176" y="88" font-size="14" text-anchor="middle" fill="var(--_muted)">3</text>
+<text x="224" y="88" font-size="14" text-anchor="middle" fill="var(--_muted)">4</text>
+<text x="272" y="88" font-size="14" text-anchor="middle" fill="var(--_muted)">5</text>
+<text x="320" y="88" font-size="14" text-anchor="middle" fill="var(--_muted)">6</text>
+<text x="368" y="88" font-size="14" text-anchor="middle" fill="var(--_muted)">7</text>
+<text x="320" y="20" font-size="15" text-anchor="middle" fill="var(--_acc)">tête</text>
+<text x="80" y="20" font-size="15" text-anchor="middle" fill="var(--_acc)">dernier</text>
+<text x="128" y="114" font-size="15" text-anchor="middle" fill="var(--_info)">libre</text>
+</svg>
+<figcaption>tete = 6, taille = 4. Dernier élément : case (6 + 4 - 1) % 8 = 1. Première case libre : (6 + 4) % 8 = 2.</figcaption>
+</figure>
+<h2 class="lx-h2">La structure en C</h2>
+<p>On garde dans la structure le tableau, l'indice de la tête et le nombre d'éléments :</p>
+<pre data-fichier="file.h" data-extrait="../code/file.h"><code class="language-c">#define CAPACITE 8
+
+/* File dans un tableau circulaire de CAPACITE cases.
+   Invariants : 0 &lt;= tete &lt; CAPACITE et 0 &lt;= taille &lt;= CAPACITE.
+   Les éléments occupent les cases tete, tete + 1, ..., tete + taille - 1,
+   chaque indice étant pris modulo CAPACITE. */
+typedef struct {
+    int donnees[CAPACITE];
+    int tete;    /* indice du premier élément (le prochain à sortir) */
+    int taille;  /* nombre d'éléments présents */
+} File;</code></pre>
+<aside class="lx-callout lx-callout--key" role="note"><p class="lx-callout-title">À retenir</p><div class="lx-callout-body">
+<p>Invariants, vrais avant et après chaque opération : <code>0 &lt;= tete &lt; CAPACITE</code> et <code>0 &lt;= taille &lt;= CAPACITE</code>. Les éléments, de la tête à la queue, sont dans les cases <code>(tete + k) % CAPACITE</code> pour <code>k</code> de 0 à <code>taille - 1</code>.</p>
+<p>Trois formules : la tête est dans la case <code>tete</code> ; le dernier élément (si <code>taille &gt; 0</code>) dans <code>(tete + taille - 1) % CAPACITE</code> ; la première case libre (si <code>taille &lt; CAPACITE</code>) est <code>(tete + taille) % CAPACITE</code>.</p>
+</div></aside>
+<h2 class="lx-h2">Pourquoi garder la taille ?</h2>
+<p>On pourrait garder, au lieu de <code>taille</code>, l'indice <code>fin</code> de la première case libre. Mais alors une file vide et une file pleine ont le même aspect : <code>tete == fin</code> dans les deux cas.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Deux tableaux de 8 cases. En haut, une file vide : aucune case occupée, tete et fin valent 3. En bas, une file pleine : les 8 cases sont occupées, et tete et fin valent aussi 3. Les deux indices ne permettent pas de les distinguer." viewBox="0 0 400 160" width="100%">
+<text x="10" y="18" font-size="15" fill="currentColor">file vide : tete = 3, fin = 3</text>
+<rect x="10" y="26" width="44" height="34" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="58" y="26" width="44" height="34" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="106" y="26" width="44" height="34" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="154" y="26" width="44" height="34" rx="3" fill="var(--_sunk)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="202" y="26" width="44" height="34" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="250" y="26" width="44" height="34" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="298" y="26" width="44" height="34" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="346" y="26" width="44" height="34" rx="3" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="1.5"/>
+<text x="10" y="98" font-size="15" fill="currentColor">file pleine : tete = 3, fin = 3</text>
+<rect x="10" y="106" width="44" height="34" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="58" y="106" width="44" height="34" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="106" y="106" width="44" height="34" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="154" y="106" width="44" height="34" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="202" y="106" width="44" height="34" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="250" y="106" width="44" height="34" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="298" y="106" width="44" height="34" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="346" y="106" width="44" height="34" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<text x="32" y="129" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">6</text>
+<text x="80" y="129" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">7</text>
+<text x="128" y="129" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">8</text>
+<text x="176" y="129" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">1</text>
+<text x="224" y="129" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">2</text>
+<text x="272" y="129" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">3</text>
+<text x="320" y="129" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">4</text>
+<text x="368" y="129" font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">5</text>
+</svg>
+<figcaption>Avec seulement tete et fin, vide et pleine sont indiscernables. Garder taille lève l'ambiguïté : 0 ou 8.</figcaption>
+</figure>
+<p>D'autres cours gardent <code>tete</code> et <code>fin</code> et laissent toujours une case vide, ce qui limite la file à <code>CAPACITE - 1</code> éléments. Les deux choix sont corrects ; nous gardons <code>taille</code>, plus simple à lire.</p>
+
+<div class="lx-exo" id="exo-libre">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 1</p><p>Une file a <code>CAPACITE = 8</code>, <code>tete = 6</code> et <code>taille = 4</code>. Dans quelle case <code>enfiler</code> va-t-il ranger la prochaine valeur ? Répondez par un indice.</p></div>
+<p><label>Indice de la case : <input name="r" type="text" inputmode="numeric" autocomplete="off"></label></p>
+<details class="lx-indice"><summary>Indice 1</summary><p>La première case libre est juste après le dernier élément.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Les éléments occupent les cases 6, 7, 0 et 1. La première case libre est <code>(tete + taille) % CAPACITE = (6 + 4) % 8 = 2</code>. Sans le modulo, on obtiendrait 10, un indice hors du tableau : écrire dans <code>donnees[10]</code> serait un comportement indéfini.</p></details>
+</div>
+
+<div class="lx-exo" id="exo-tete">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 2</p><p>À partir d'une file vide (<code>tete = 0</code>), on enfile 8 valeurs, puis on alterne 20 fois « défiler, enfiler ». Que valent <code>tete</code> et <code>taille</code> à la fin ? Justifiez sans tout dérouler.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Chaque <code>defiler</code> réussi avance <code>tete</code> d'une case ; <code>enfiler</code> ne la change pas.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>La file contient 8 éléments avant chaque défilement : aucun défilement ni enfilement n'est refusé.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Après les 8 premiers enfilements, la file est pleine : <code>tete = 0</code>, <code>taille = 8</code>. Chaque paire « défiler, enfiler » retire un élément (la file passe à 7, donc l'enfilement suivant réussit) puis en ajoute un : <code>taille</code> revient à 8. Chaque défilement avance <code>tete</code> d'une case modulo 8 : après 20 défilements, <code>tete = 20 % 8 = 4</code>. Résultat : <code>tete = 4</code>, <code>taille = 8</code>. Les éléments ont fait deux tours et demi du tableau sans jamais être décalés.</p></details>
+</div>
+</section>
+
+<section id="labo" data-etape="labo" data-titre="Manipuler">
+<h1 class="lx-h1 lx-h1--s">Voir le tableau tourner</h1>
+<p>Le laboratoire part d'une file qui contient 5, 8 et 2 dans les cases 0, 1 et 2 : <code>tete</code> vaut 0 et <code>taille</code> vaut 3. La vue montre les 8 cases de <code>donnees</code> avec leurs indices. Les cases encadrées en couleur forment la file ; une valeur grisée est une ancienne valeur, encore en mémoire, mais qui ne fait plus partie de la file.</p>
+<ul>
+<li><strong>Enfiler</strong> écrit la valeur dans la case <code>(tete + taille) % 8</code>, marquée « libre », puis augmente <code>taille</code> de 1. Si <code>taille</code> vaut déjà 8, l'appel est refusé.</li>
+<li><strong>Défiler</strong> avance <code>tete</code> d'une case, modulo 8, et diminue <code>taille</code> de 1. La valeur n'est pas effacée : elle devient grisée. Sur une file vide, l'appel est refusé.</li>
+</ul>
+<p>Défilez trois fois, puis enfilez six valeurs : la sixième va dans la case 0, et la file occupe les cases 3 à 7 puis 0.</p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : faire le tour">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Faire le tour du tableau</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>La file contient 1, 2, 3, 4, 5, 6 dans les cases 0 à 5 (<code>tete = 0</code>, <code>taille = 6</code>). Avec au plus 14 appels à <code>enfiler</code> et <code>defiler</code>, amenez-la dans l'état <code>tete = 6</code> et <code>taille = 3</code> : ses éléments occupent alors les cases 6, 7 et 0.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Une seule des deux opérations fait bouger <code>tete</code>. Combien de fois faut-il l'appeler ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Six <code>defiler</code> amènent <code>tete</code> en 6 et vident la file. Il reste à régler <code>taille</code>.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>Seul <code>defiler</code> déplace la tête, d'une case modulo 8 à chaque appel réussi. Pour passer de 0 à 6, le nombre de défilements doit valoir 6 modulo 8 ; avec 14 appels au plus, c'est 6. Après eux, la file est vide avec <code>tete = 6</code>. Trois <code>enfiler</code> rangent ensuite les valeurs dans les cases (6 + 0) % 8 = 6, (6 + 1) % 8 = 7 et (6 + 2) % 8 = 0. On obtient <code>tete = 6</code>, <code>taille = 3</code>, en 9 appels. D'autres ordres conviennent, par exemple : défiler 5 fois, enfiler 2 fois, défiler une fois, enfiler une fois.</p>
+<pre data-fichier="solution.c" data-extrait="../code/02-defi.c"><code class="language-c">defiler(&amp;f);
+defiler(&amp;f);
+defiler(&amp;f);
+defiler(&amp;f);
+defiler(&amp;f);
+defiler(&amp;f);
+enfiler(&amp;f, 7);
+enfiler(&amp;f, 8);
+enfiler(&amp;f, 9);</code></pre>
+<p>Le programme complet <a href="../code/02-defi.c" download>02-defi.c</a> affiche <code>6 3</code> avec GCC.</p></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

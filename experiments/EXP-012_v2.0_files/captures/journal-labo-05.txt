@@ -1,0 +1,36 @@
+LABORATOIRE
+
+Une file chaînée
+
+Chaque maillon est alloué sur le tas par fc_enfiler et libéré par fc_defiler. Le programme se termine par fc_vider, qui libère ce qui reste.
+
+Valeur (entier)
+Enfiler
+fc_enfiler(&f, v);
+Défiler
+fc_defiler(&f);
+Lire le premier
+printf("%d\n", fc_premier(&f));
+Réinitialiser
+TAILLE
+0
+TETE
+NULL
+QUEUE
+NULL
+
+f : taille = 0
+
+tete = queue = NULL
+
+Enfiler
+
+3 maillons sont libérés un par un, depuis la tête. La file est vide.
+
+PROGRAMME EXÉCUTÉ
+
+fc_enfiler(&f, 9);
+f.tete = NULL, f.queue = NULL, f.taille = 0, n° 2 libéré, n° 3 libéré, n° 4 libéré
+fc_enfiler(&f, 7);
+f.tete = NULL, f.queue = NULL, f.taille = 0, n° 2 libéré, n° 3 libéré
+Modifier ce programme

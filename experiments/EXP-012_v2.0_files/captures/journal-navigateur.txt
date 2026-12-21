@@ -1,0 +1,31 @@
+1280px index : largeur 1280
+1280px clair 01-intuition : thème archipel-clair, largeur max 1280
+1280px clair 02-circulaire : thème archipel-clair, largeur max 1280
+1280px clair 03-operations : thème archipel-clair, largeur max 1265
+1280px clair 04-abstrait : thème archipel-clair, largeur max 1265
+1280px clair 05-chainee : thème archipel-clair, largeur max 1280
+1280px clair 06-final : thème archipel-clair, largeur max 1265
+1280px sombre 01-intuition : thème archipel, largeur max 1280
+1280px sombre 02-circulaire : thème archipel, largeur max 1280
+1280px sombre 03-operations : thème archipel, largeur max 1265
+1280px sombre 04-abstrait : thème archipel, largeur max 1265
+1280px sombre 05-chainee : thème archipel, largeur max 1280
+1280px sombre 06-final : thème archipel, largeur max 1265
+375px index : largeur 375
+375px clair 01-intuition : thème archipel-clair, largeur max 375
+375px clair 02-circulaire : thème archipel-clair, largeur max 375
+375px clair 03-operations : thème archipel-clair, largeur max 375, hors cadre : LI.is-done A. LI.is-current
+375px clair 04-abstrait : thème archipel-clair, largeur max 375
+375px clair 05-chainee : thème archipel-clair, largeur max 375
+375px clair 06-final : thème archipel-clair, largeur max 375
+375px sombre 01-intuition : thème archipel, largeur max 375
+375px sombre 02-circulaire : thème archipel, largeur max 375
+375px sombre 03-operations : thème archipel, largeur max 375, hors cadre : LI.is-done A. LI.is-current
+375px sombre 04-abstrait : thème archipel, largeur max 375
+375px sombre 05-chainee : thème archipel, largeur max 375
+375px sombre 06-final : thème archipel, largeur max 375
+erreurs JS (aspect) : []
+sans JS index : {"sections":0,"cachees":0,"svg":"0/0","corrections":0,"liens":6}
+sans JS chapitres/01-intuition : {"sections":5,"cachees":0,"svg":"2/2","corrections":2,"liens":1}
+sans JS chapitres/02-circulaire : {"sections":4,"cachees":0,"svg":"4/4","corrections":3,"liens":1}
+sans JS chapitres/05-chainee : {"sections":5,"cachees":0,"svg":"3/3","corrections":3,"liens":1}

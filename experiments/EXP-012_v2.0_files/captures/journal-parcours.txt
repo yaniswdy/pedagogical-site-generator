@@ -1,0 +1,26 @@
+profil neuf : 01:en cours 02:verrouillé 03:verrouillé 04:verrouillé 05:verrouillé 06:verrouillé
+02-circulaire ouvert par son adresse avant le défi 01-intuition : « Carte 02 LES FILES · NIVEAU 02 Le tableau circulaire 1 Cours 2 Laboratoire Défi (verrouillé) 25 % Thème sombre DANS CE CHAPITRE 1 Deux idées naïves 8 min 2 Fair »
+01-intuition : onglets Carte | 1 Cours | 2 Laboratoire | 3 Code | Défi (verrouillé) | Thème sombre | 1 L'intuition 6 min | 2 Définition 8 min | Manipuler | Un premier programme | Défi : suivre une file (verrouillé) | Suivant Définition
+  verdict : Défi réussi Le contenu évolue ainsi : 4 ; 4 7 ; 4 7 1 ; 7 1 ; 7 1 9 ;  | écran :  | boutons : Retour à la carte | Revoir le chapitre
+  carte : 01:terminé 02:disponible 03:verrouillé 04:verrouillé 05:verrouillé 06:verrouillé
+03-operations ouvert par son adresse avant le défi 02-circulaire : « Carte 03 LES FILES · NIVEAU 03 Les opérations en C 1 Cours 2 Code Défi (verrouillé) 25 % Thème sombre DANS CE CHAPITRE 1 Le code commenté 14 min 2 Erreurs et ca »
+02-circulaire : onglets Carte | 1 Cours | 2 Laboratoire | Défi (verrouillé) | Thème sombre | 1 Deux idées naïves 8 min | 2 Faire le tour 12 min | Manipuler | Défi : faire le tour (verrouillé) | Suivant Faire le tour
+  verdict : Défi réussi La tête est en 6 et la file contient 3 éléments : le trois | écran :  | boutons : Retour à la carte | Revoir le chapitre
+  carte : 01:terminé 02:terminé 03:disponible 04:verrouillé 05:verrouillé 06:verrouillé
+04-abstrait ouvert par son adresse avant le défi 03-operations : « Carte 04 LES FILES · NIVEAU 04 La file comme type abstrait 1 Cours Défi (verrouillé) 33 % Thème sombre DANS CE CHAPITRE 1 Interface et implémentation 8 min 2 La »
+03-operations : onglets Carte | 1 Cours | 2 Code | Défi (verrouillé) | Thème sombre | 1 Le code commenté 14 min | 2 Erreurs et cas limites 10 min | Modifier le code | Défi : la case du dernier (verrouillé) | Suivant Erreurs et cas limites
+  verdict : Défi réussi Le dernier élément est taille - 1 cases après la tête, en  | écran :  | boutons : Retour à la carte | Revoir le chapitre
+  carte : 01:terminé 02:terminé 03:terminé 04:disponible 05:verrouillé 06:verrouillé
+05-chainee ouvert par son adresse avant le défi 04-abstrait : « Carte 05 LES FILES · NIVEAU 05 La file chaînée 1 Cours 2 Laboratoire 3 Code Défi (verrouillé) 20 % Thème sombre DANS CE CHAPITRE 1 Maillons et pointeurs 10 min  »
+04-abstrait : onglets Carte | 1 Cours | Défi (verrouillé) | Thème sombre | 1 Interface et implémentation 8 min | 2 La rotation 10 min | Défi : somme sans détruire (verrouillé) | Suivant La rotation
+  verdict : Défi réussi Chaque élément passe de la tête à la queue exactement une  | écran :  | boutons : Retour à la carte | Revoir le chapitre
+  carte : 01:terminé 02:terminé 03:terminé 04:terminé 05:disponible 06:verrouillé
+06-final ouvert par son adresse avant le défi 05-chainee : « Carte 06 LES FILES · NIVEAU 06 Applications et défi final 1 Cours Défi (verrouillé) 33 % Thème sombre DANS CE CHAPITRE 1 Applications 14 min 2 Synthèse 6 min EN »
+05-chainee : onglets Carte | 1 Cours | 2 Laboratoire | 3 Code | Défi (verrouillé) | Thème sombre | 1 Maillons et pointeurs 10 min | 2 Enfiler et défiler 14 min | Manipuler | Modifier le code | Défi : retirer en tête (verrouillé) | Suivant Enfiler et défiler
+  verdict : Défi réussi Votre fonction traite la file vide, la file qui devient vi | écran :  | boutons : Retour à la carte | Revoir le chapitre
+  carte : 01:terminé 02:terminé 03:terminé 04:terminé 05:terminé 06:disponible
+06-final : onglets Carte | 1 Cours | Défi (verrouillé) | Thème sombre | 1 Applications 14 min | 2 Synthèse 6 min | Défi final : Josèphe (verrouillé) | Suivant Synthèse
+  verdict : Défi réussi Le cercle est simulé par une file : faire passer k - 1 per | écran :  | boutons : Retour à la carte | Revoir le chapitre
+  carte : 01:terminé 02:terminé 03:terminé 04:terminé 05:terminé 06:terminé
+après fermeture et réouverture : 01:terminé 02:terminé 03:terminé 04:terminé 05:terminé 06:terminé
+erreurs JS : []

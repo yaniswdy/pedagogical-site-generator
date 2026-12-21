@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La file chaînée · Les files</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="chainee">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">La file chaînée</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#maillons">Maillons et pointeurs</a></li><li><a href="#operations-chainees">Enfiler et défiler</a></li><li><a href="#labo">Manipuler</a></li><li><a href="#code">Modifier le code</a></li><li><a href="#defi">Défi : retirer en tête</a></li></ol></nav>
+
+<section class="lx-article" id="maillons" data-etape="cours" data-titre="Maillons et pointeurs" data-min="10">
+<h1 class="lx-h1">Une file sans capacité fixe</h1>
+<p class="lx-lead">Le tableau circulaire impose une capacité. Une file chaînée alloue un maillon par élément : elle grandit tant qu'il reste de la mémoire.</p>
+<h2 class="lx-h2">Objectifs du chapitre</h2>
+<ul>
+<li>Représenter une file par une chaîne de maillons, avec un pointeur de tête et un pointeur de queue.</li>
+<li>Enfiler et défiler en O(1), en traitant les cas de la file vide et de la file qui devient vide.</li>
+<li>Libérer chaque maillon une fois, et une seule.</li>
+</ul>
+<p>Prérequis : pointeurs, <code>malloc</code>, <code>free</code>, et les listes chaînées simples.</p>
+<h2 class="lx-h2">La représentation</h2>
+<p>Chaque élément est rangé dans un <strong>maillon</strong> alloué sur le tas, qui contient la valeur et l'adresse du maillon suivant. La structure <code>FileChainee</code> garde deux pointeurs : <code>tete</code> vers le premier maillon, <code>queue</code> vers le dernier.</p>
+<pre data-fichier="file.h" data-extrait="../code/file.h"><code class="language-c">typedef struct Maillon {
+    int valeur;
+    struct Maillon *suivant;
+} Maillon;
+
+/* Invariants : tete == NULL si et seulement si queue == NULL si et seulement si taille == 0.
+   Sinon, queue désigne le dernier maillon et queue->suivant == NULL. */
+typedef struct {
+    Maillon *tete;   /* premier maillon (le prochain à sortir) */
+    Maillon *queue;  /* dernier maillon (le dernier entré) */
+    int taille;
+} FileChainee;</code></pre>
+<figure class="lx-figure">
+<svg role="img" aria-label="La variable f contient trois champs : tete, queue et taille égal à 3. tete pointe vers le maillon 7, qui pointe vers le maillon 3, qui pointe vers le maillon 5, dont le suivant est NULL. queue pointe vers le maillon 5." viewBox="0 0 400 186" width="100%">
+<path d="M100,36 H150 V124" fill="none" stroke="currentColor" stroke-width="2"/>
+<polygon points="145,122 150,130 155,122" fill="currentColor"/>
+<path d="M100,68 H310 V124" fill="none" stroke="currentColor" stroke-width="2"/>
+<polygon points="305,122 310,130 315,122" fill="currentColor"/>
+<line x1="174" y1="150" x2="192" y2="150" stroke="currentColor" stroke-width="2"/>
+<polygon points="191,145 199,150 191,155" fill="currentColor"/>
+<line x1="254" y1="150" x2="272" y2="150" stroke="currentColor" stroke-width="2"/>
+<polygon points="271,145 279,150 271,155" fill="currentColor"/>
+<line x1="334" y1="150" x2="346" y2="150" stroke="currentColor" stroke-width="2"/>
+<polygon points="345,145 353,150 345,155" fill="currentColor"/>
+<rect x="10" y="20" width="90" height="96" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<line x1="10" y1="52" x2="100" y2="52" stroke="var(--_rule)" stroke-width="1.5"/>
+<line x1="10" y1="84" x2="100" y2="84" stroke="var(--_rule)" stroke-width="1.5"/>
+<text x="18" y="42" font-size="15" fill="currentColor" font-family="var(--_mono)">tete</text>
+<text x="18" y="74" font-size="15" fill="currentColor" font-family="var(--_mono)">queue</text>
+<text x="18" y="106" font-size="15" fill="currentColor" font-family="var(--_mono)">taille 3</text>
+<text x="10" y="14" font-size="14" fill="var(--_muted)">f</text>
+<rect x="120" y="132" width="60" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<line x1="154" y1="132" x2="154" y2="168" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="200" y="132" width="60" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<line x1="234" y1="132" x2="234" y2="168" stroke="var(--_rule)" stroke-width="1.5"/>
+<rect x="280" y="132" width="60" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<line x1="314" y1="132" x2="314" y2="168" stroke="var(--_rule)" stroke-width="1.5"/>
+<circle cx="167" cy="150" r="3" fill="currentColor"/>
+<circle cx="247" cy="150" r="3" fill="currentColor"/>
+<circle cx="327" cy="150" r="3" fill="currentColor"/>
+<text x="137" y="156" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">7</text>
+<text x="217" y="156" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">3</text>
+<text x="297" y="156" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">5</text>
+<text x="356" y="155" font-size="14" fill="var(--_muted)" font-family="var(--_mono)">NULL</text>
+</svg>
+<figcaption>Chaque maillon a deux parties : la valeur, à gauche, et le pointeur suivant, à droite. La tête est le maillon 7, la queue le maillon 5.</figcaption>
+</figure>
+<h2 class="lx-h2">Pourquoi deux pointeurs, et dans ce sens ?</h2>
+<p>Dans une chaîne simple, on retire facilement le <strong>premier</strong> maillon : son suivant devient le premier. Retirer le dernier, en revanche, demande de trouver l'avant-dernier pour mettre son <code>suivant</code> à <code>NULL</code>, donc de parcourir toute la chaîne : O(n). On retire donc en tête de chaîne, et on ajoute à la fin.</p>
+<p>Ajouter à la fin est en O(1) <strong>si l'on connaît le dernier maillon</strong> : c'est le rôle de <code>queue</code>. Sans lui, il faudrait parcourir la chaîne à chaque <code>fc_enfiler</code>.</p>
+
+<div class="lx-exo" id="exo-sens">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 1</p><p>Un étudiant propose d'enfiler en tête de chaîne et de défiler en fin de chaîne, en gardant les mêmes pointeurs <code>tete</code> et <code>queue</code>. Quel est le coût de chaque opération ? Sa file respecte-t-elle l'ordre FIFO ?</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Pour retirer le dernier maillon, que faut-il modifier dans l'avant-dernier ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>L'ordre FIFO est respecté : on ajoute à un bout et on retire à l'autre. Mais les coûts changent. Enfiler en tête est en O(1). Défiler en fin demande de remettre à <code>NULL</code> le <code>suivant</code> de l'avant-dernier, et de mettre à jour <code>queue</code> vers lui. Or une chaîne simple ne permet pas de revenir en arrière : il faut parcourir la chaîne depuis la tête, en O(n). Le choix « enfiler à la fin, défiler en tête » met les deux opérations en O(1).</p></details>
+</div>
+</section>
+
+<section class="lx-article" id="operations-chainees" data-etape="cours" data-titre="Enfiler et défiler" data-min="14">
+<h1 class="lx-h1">Enfiler et défiler</h1>
+<p class="lx-lead">Les deux opérations ont chacune un cas particulier : la file vide pour <code>fc_enfiler</code>, la file qui devient vide pour <code>fc_defiler</code>.</p>
+<p>Dans les figures suivantes, comme dans la vue de la simulation, l'étiquette <code>tête</code> est posée au-dessus du maillon désigné par <code>tete</code>, et l'étiquette <code>queue</code> sous celui désigné par <code>queue</code>.</p>
+<h2 class="lx-h2">Enfiler</h2>
+<div class="lx-annotated"><pre data-fichier="file.c" data-extrait="../code/file.c"><code class="language-c">bool fc_enfiler(FileChainee *f, int v)
+{
+    Maillon *m = malloc(sizeof(Maillon));
+    if (m == NULL) {
+        return false;                                   /* plus de mémoire : la file est inchangée */
+    }
+    m->valeur = v;
+    m->suivant = NULL;                                  /* le nouveau maillon sera le dernier */
+    if (f->queue == NULL) {
+        f->tete = m;                                    /* file vide : il est aussi le premier */
+    } else {
+        f->queue->suivant = m;                          /* on l'accroche après l'ancien dernier */
+    }
+    f->queue = m;
+    f->taille++;
+    return true;
+}</code></pre>
+<ol class="lx-notes">
+<li><b class="lx-n">1</b><span><code>malloc</code> peut échouer : on le teste avant d'écrire dans <code>m</code>. La file a donc une limite, la mémoire disponible, mais pas de capacité fixée d'avance.</span></li>
+<li><b class="lx-n">2</b><span>File vide : il n'y a pas d'ancien dernier, <code>f-&gt;queue-&gt;suivant</code> déréférencerait <code>NULL</code>. Le nouveau maillon devient aussi la tête.</span></li>
+<li><b class="lx-n">3</b><span>Dans tous les cas, le nouveau maillon devient la queue.</span></li>
+</ol></div>
+<figure class="lx-figure">
+<svg role="img" aria-label="Enfiler 5. Avant : la chaîne est 7 puis 3 puis NULL, tête sur 7, queue sur 3. Après : le maillon 5 est accroché après 3, son suivant est NULL ; la tête reste sur 7, la queue passe sur 5." viewBox="0 0 400 212" width="100%">
+<line x1="140" y1="60" x2="160" y2="60" stroke="currentColor" stroke-width="2"/>
+<polygon points="159,55 167,60 159,65" fill="currentColor"/>
+<line x1="220" y1="60" x2="236" y2="60" stroke="currentColor" stroke-width="2"/>
+<polygon points="235,55 243,60 235,65" fill="currentColor"/>
+<text x="10" y="66" font-size="15" fill="currentColor">avant</text>
+<rect x="90" y="42" width="50" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="170" y="42" width="50" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<text x="115" y="66" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">7</text>
+<text x="195" y="66" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">3</text>
+<text x="248" y="65" font-size="14" fill="var(--_muted)" font-family="var(--_mono)">NULL</text>
+<text x="115" y="34" font-size="15" text-anchor="middle" fill="var(--_acc)">tête</text>
+<text x="195" y="96" font-size="15" text-anchor="middle" fill="var(--_acc)">queue</text>
+<line x1="140" y1="164" x2="160" y2="164" stroke="currentColor" stroke-width="2"/>
+<polygon points="159,159 167,164 159,169" fill="currentColor"/>
+<line x1="220" y1="164" x2="240" y2="164" stroke="var(--_acc)" stroke-width="3"/>
+<polygon points="239,158 248,164 239,170" fill="var(--_acc)"/>
+<line x1="300" y1="164" x2="316" y2="164" stroke="currentColor" stroke-width="2"/>
+<polygon points="315,159 323,164 315,169" fill="currentColor"/>
+<text x="10" y="170" font-size="15" fill="currentColor">après</text>
+<rect x="90" y="146" width="50" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="170" y="146" width="50" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="250" y="146" width="50" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/>
+<text x="115" y="170" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">7</text>
+<text x="195" y="170" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">3</text>
+<text x="275" y="170" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">5</text>
+<text x="328" y="169" font-size="14" fill="var(--_muted)" font-family="var(--_mono)">NULL</text>
+<text x="115" y="138" font-size="15" text-anchor="middle" fill="var(--_acc)">tête</text>
+<text x="275" y="200" font-size="15" text-anchor="middle" fill="var(--_acc)">queue</text>
+</svg>
+<figcaption>Deux pointeurs changent : f-&gt;queue-&gt;suivant (la flèche épaisse), puis f-&gt;queue. La tête ne bouge pas.</figcaption>
+</figure>
+<h2 class="lx-h2">Défiler</h2>
+<pre data-fichier="file.c" data-extrait="../code/file.c"><code class="language-c">bool fc_defiler(FileChainee *f)
+{
+    if (f->tete == NULL) {
+        return false;
+    }
+    Maillon *ancien = f->tete;
+    f->tete = ancien->suivant;
+    if (f->tete == NULL) {
+        f->queue = NULL;                                /* la file devient vide : queue ne doit pas pendre */
+    }
+    free(ancien);
+    f->taille--;
+    return true;
+}</code></pre>
+<p>L'ordre compte : on garde l'adresse du maillon de tête dans <code>ancien</code>, on fait avancer <code>tete</code>, et seulement ensuite on libère. Libérer d'abord, puis lire <code>ancien-&gt;suivant</code>, serait lire une mémoire libérée : comportement indéfini.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Défiler. Avant : 7 puis 3 puis 5, tête sur 7, queue sur 5. Après : le maillon 7 est libéré et n'est plus relié ; la tête est sur 3, la queue toujours sur 5." viewBox="0 0 400 212" width="100%">
+<line x1="140" y1="60" x2="160" y2="60" stroke="currentColor" stroke-width="2"/>
+<polygon points="159,55 167,60 159,65" fill="currentColor"/>
+<line x1="220" y1="60" x2="240" y2="60" stroke="currentColor" stroke-width="2"/>
+<polygon points="239,55 247,60 239,65" fill="currentColor"/>
+<line x1="300" y1="60" x2="316" y2="60" stroke="currentColor" stroke-width="2"/>
+<polygon points="315,55 323,60 315,65" fill="currentColor"/>
+<text x="10" y="66" font-size="15" fill="currentColor">avant</text>
+<rect x="90" y="42" width="50" height="36" rx="3" fill="var(--_raised)" stroke="var(--_danger)" stroke-width="2.5"/>
+<rect x="170" y="42" width="50" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="250" y="42" width="50" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<text x="115" y="66" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">7</text>
+<text x="195" y="66" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">3</text>
+<text x="275" y="66" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">5</text>
+<text x="328" y="65" font-size="14" fill="var(--_muted)" font-family="var(--_mono)">NULL</text>
+<text x="115" y="34" font-size="15" text-anchor="middle" fill="var(--_acc)">tête</text>
+<text x="275" y="96" font-size="15" text-anchor="middle" fill="var(--_acc)">queue</text>
+<line x1="220" y1="164" x2="240" y2="164" stroke="currentColor" stroke-width="2"/>
+<polygon points="239,159 247,164 239,169" fill="currentColor"/>
+<line x1="300" y1="164" x2="316" y2="164" stroke="currentColor" stroke-width="2"/>
+<polygon points="315,159 323,164 315,169" fill="currentColor"/>
+<text x="10" y="170" font-size="15" fill="currentColor">après</text>
+<rect x="90" y="146" width="50" height="36" rx="3" fill="var(--_sunk)" stroke="var(--_muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+<rect x="170" y="146" width="50" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="250" y="146" width="50" height="36" rx="3" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<text x="115" y="170" font-size="17" text-anchor="middle" fill="var(--_muted)" font-family="var(--_mono)">7</text>
+<text x="195" y="170" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">3</text>
+<text x="275" y="170" font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">5</text>
+<text x="328" y="169" font-size="14" fill="var(--_muted)" font-family="var(--_mono)">NULL</text>
+<text x="115" y="200" font-size="14" text-anchor="middle" fill="var(--_muted)">libéré</text>
+<text x="195" y="138" font-size="15" text-anchor="middle" fill="var(--_acc)">tête</text>
+<text x="275" y="200" font-size="15" text-anchor="middle" fill="var(--_acc)">queue</text>
+</svg>
+<figcaption>Le maillon 7, en pointillés, a été rendu par free : on ne doit plus y accéder.</figcaption>
+</figure>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p><strong>Le pointeur de queue pendant.</strong> Si l'on défile le dernier élément sans remettre <code>queue</code> à <code>NULL</code>, <code>tete</code> vaut <code>NULL</code> mais <code>queue</code> désigne encore le maillon libéré. Au <code>fc_enfiler</code> suivant, le test <code>f-&gt;queue == NULL</code> est faux et l'on écrit dans <code>f-&gt;queue-&gt;suivant</code>, une mémoire libérée : comportement indéfini. Le défi de ce chapitre teste ce cas.</p></div></aside>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p><strong>Oublier <code>free</code>.</strong> Le maillon détaché n'est plus accessible par aucun pointeur, mais il occupe toujours la mémoire : c'est une <strong>fuite</strong>. Dans un programme qui tourne longtemps, comme un serveur qui enfile et défile des requêtes, la mémoire occupée grossit sans fin. De même, une file qu'on n'utilise plus doit être vidée par <code>fc_vider</code>.</p></div></aside>
+<pre data-fichier="file.c" data-extrait="../code/file.c"><code class="language-c">void fc_vider(FileChainee *f)
+{
+    while (fc_defiler(f)) {
+        /* chaque appel libère un maillon */
+    }
+}</code></pre>
+<h2 class="lx-h2">Tableau circulaire ou chaîne ?</h2>
+<div class="lx-tableau"><table><thead><tr><th></th><th>Tableau circulaire</th><th>File chaînée</th></tr></thead><tbody>
+<tr><td>enfiler, défiler, premier</td><td>O(1)</td><td>O(1)</td></tr>
+<tr><td>vider</td><td>O(1)</td><td>O(n) : un <code>free</code> par maillon</td></tr>
+<tr><td>capacité</td><td>fixée à la compilation</td><td>limitée par la mémoire</td></tr>
+<tr><td>mémoire par élément</td><td>un <code>int</code>, mais toutes les cases sont réservées</td><td>un <code>int</code> et un pointeur, plus le coût de <code>malloc</code></td></tr>
+<tr><td>échec possible</td><td>file pleine</td><td><code>malloc</code> renvoie <code>NULL</code></td></tr>
+</tbody></table></div>
+<p>Les deux réalisent le même type abstrait : un programme qui n'utilise que les opérations peut passer de l'une à l'autre en changeant seulement les noms appelés.</p>
+
+<div class="lx-exo" id="exo-fuite">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 2</p><p>On exécute <code>fc_initialiser(&amp;f); fc_enfiler(&amp;f, 1); fc_enfiler(&amp;f, 2); fc_initialiser(&amp;f);</code>. Que deviennent les deux maillons ? Comment corriger ?</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Que fait <code>fc_initialiser</code> aux pointeurs <code>tete</code> et <code>queue</code> ? Libère-t-il quelque chose ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Le second <code>fc_initialiser</code> met <code>tete</code> et <code>queue</code> à <code>NULL</code> sans rien libérer. Les deux maillons existent toujours sur le tas, mais plus aucun pointeur ne les désigne : on ne pourra jamais les libérer. C'est une fuite de deux maillons. Il faut appeler <code>fc_vider(&amp;f)</code>, qui libère chaque maillon, au lieu du second <code>fc_initialiser</code> ; après <code>fc_vider</code>, la file est vide et réutilisable. La vue du laboratoire signale ces maillons inaccessibles.</p></details>
+</div>
+</section>
+
+<section id="labo" data-etape="labo" data-titre="Manipuler">
+<h1 class="lx-h1 lx-h1--s">Manipuler une file chaînée</h1>
+<p>Le laboratoire part d'une file chaînée qui contient un seul maillon, de valeur 4, enfilé par <code>fc_enfiler(&amp;f, 4);</code> : <code>tete</code> et <code>queue</code> le désignent tous les deux. Le programme construit se termine toujours par <code>fc_vider(&amp;f);</code>, qui libère les maillons restants. La vue montre les maillons de la tête à la queue, avec les étiquettes <code>tête</code> et <code>queue</code>.</p>
+<ul>
+<li><strong>Enfiler</strong> ajoute <code>fc_enfiler(&amp;f, v);</code> : un maillon est alloué, rempli, puis accroché après la queue. Sur une file vide, <code>tete</code> et <code>queue</code> désignent tous deux ce maillon.</li>
+<li><strong>Défiler</strong> ajoute <code>fc_defiler(&amp;f);</code> : le maillon de tête est détaché, puis libéré. Quand le dernier maillon part, <code>queue</code> repasse à <code>NULL</code>. Sur une file vide, l'appel renvoie <code>false</code>.</li>
+<li><strong>Lire le premier</strong> affiche la valeur du maillon de tête ; sur une file vide, la simulation s'arrête.</li>
+</ul>
+<p>Essayez : défilez le maillon 4, puis enfilez une autre valeur. Observez <code>queue</code> à chaque étape : il repasse à <code>NULL</code> quand la file se vide.</p>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>Ce programme enfile 7, 3 et 5, défile une fois, puis vide la file. Avec GCC, il affiche 3, 2 puis 1. Essayez de supprimer l'appel à <code>fc_vider</code> : la vue signale alors des maillons jamais libérés. Essayez aussi d'appeler <code>fc_premier</code> après <code>fc_vider</code>.</p>
+<pre data-fichier="main.c" data-source="../code/05-simulation.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "file.h"
+
+int main(void)
+{
+    FileChainee f;
+    fc_initialiser(&amp;f);            /* tete = queue = NULL */
+    fc_enfiler(&amp;f, 7);             /* un seul maillon : tete et queue le désignent */
+    fc_enfiler(&amp;f, 3);
+    fc_enfiler(&amp;f, 5);             /* 7 -> 3 -> 5 */
+    fc_defiler(&amp;f);                /* le maillon de 7 est libéré */
+    printf("%d\n", fc_premier(&amp;f));    /* 3 */
+    printf("%d\n", f.taille);          /* 2 */
+    fc_vider(&amp;f);                  /* libère les maillons restants */
+    printf("%d\n", fc_est_vide(&amp;f));   /* 1 */
+    return 0;
+}
+</code></pre>
+<p><a href="../code/05-simulation.c" download>Télécharger 05-simulation.c</a></p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : retirer en tête">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Retirer en tête, proprement</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Écrivez <code>bool retirer_en_tete(FileChainee *f)</code>, qui fait la même chose que <code>fc_defiler</code> : sur une file vide, renvoyer <code>false</code> sans rien changer ; sinon, détacher le maillon de tête, le libérer avec <code>free</code>, mettre à jour <code>tete</code>, <code>queue</code> et <code>taille</code>, et renvoyer <code>true</code>. Les cas testés : une file de deux éléments, une file d'un élément sur laquelle on réenfile après le retrait, et une file vide. Chaque cas qui enfile se termine par <code>fc_vider</code> : la simulation vérifie qu'ensuite aucun maillon n'est resté alloué, ce qui détecte un <code>free</code> oublié. Elle ne vérifie pas que la libération a lieu au bon moment.</p></div>
+<pre data-fichier="retirer.c" data-depart><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include "file.h"
+
+bool retirer_en_tete(FileChainee *f)
+{
+    if (f->tete == NULL) {
+        return false;
+    }
+    Maillon *ancien = f->tete;
+    f->tete = ancien->suivant;
+    free(ancien);
+    f->taille--;
+    return true;
+}
+</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Le code de départ réussit le cas général. Dessinez une file d'un seul maillon : que désigne <code>queue</code> après le retrait ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Quand <code>tete</code> devient <code>NULL</code>, l'invariant exige que <code>queue</code> le devienne aussi.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>Trois cas. File vide : <code>f-&gt;tete</code> vaut <code>NULL</code>, on renvoie <code>false</code> avant tout déréférencement. Cas général : on mémorise le maillon de tête, on avance <code>tete</code>, on libère l'ancien maillon, on décrémente <code>taille</code>. File qui devient vide : <code>tete</code> vaut maintenant <code>NULL</code>, et <code>queue</code> désigne encore le maillon qu'on va libérer ; il faut le remettre à <code>NULL</code>, sinon le prochain <code>fc_enfiler</code> écrirait dans la mémoire libérée. L'ordre « avancer, puis libérer » évite de lire <code>ancien-&gt;suivant</code> après <code>free</code>.</p>
+<pre data-fichier="solution.c" data-extrait="../code/05-defi.c"><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include "file.h"
+
+bool retirer_en_tete(FileChainee *f)
+{
+    if (f->tete == NULL) {
+        return false;
+    }
+    Maillon *ancien = f->tete;
+    f->tete = ancien->suivant;
+    if (f->tete == NULL) {
+        f->queue = NULL;
+    }
+    free(ancien);
+    f->taille--;
+    return true;
+}</code></pre>
+<p>Le programme de test <a href="../code/05-defi.c" download>05-defi.c</a> affiche <code>1 2 1</code>, <code>1 6 1</code> et <code>0 0</code> avec GCC.</p></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>
