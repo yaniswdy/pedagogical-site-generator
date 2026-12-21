@@ -1,0 +1,12 @@
+import { ouvrir } from 'file:///C:/Users/merab/OneDrive/Desktop/Projet-S3/pedagogical-site-generator/tests/socle/navigateur.mjs';
+import { writeFileSync } from 'fs';
+const [,, B, OUT] = process.argv; const p = (ms) => new Promise(r => setTimeout(r, ms));
+const n = await ouvrir(); await n.taille(1280, 900);
+const tab = async (k, c, v) => { await n.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code: c, windowsVirtualKeyCode: v }); if (k === 'Enter') await n.cdp('Input.dispatchKeyEvent', { type: 'char', text: '\r' }); await n.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code: c, windowsVirtualKeyCode: v }); await p(250); };
+await n.aller(B + 'index.html'); await p(1500); await n.js(`document.querySelector('[data-a=libre]').click()`); await p(300);
+for (let i = 0; i < 6; i++) await tab('Tab', 'Tab', 9);
+console.log('focus : ' + await n.js(`document.activeElement.getAttribute('aria-label')`) + ' ; carte affiche : ' + await n.js(`document.querySelector('.ar-card, [class*=card]')?.innerText.replace(/\\s+/g,' ').slice(0,80)`));
+writeFileSync(`${OUT}/n2-carte-focus-niveau02.png`, await n.image());
+await tab('Enter', 'Enter', 13); await p(800); console.log('après Entrée : ' + await n.js('location.href.split("/").slice(-2).join("/")'));
+await tab('Enter', 'Enter', 13); await p(1500); console.log('après 2e Entrée : ' + await n.js('location.href.split("/").slice(-2).join("/")'));
+await n.fermer();

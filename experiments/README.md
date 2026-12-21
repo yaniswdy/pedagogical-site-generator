@@ -26,9 +26,12 @@ Notes de 0 à 3 par critère (voir la grille). Aucune ligne n'est remplie tant q
 | [EXP-004](EXP-004_v0_abr/) | 18/12/2026 | v0 | arbres binaires de recherche | sans objet | 3 | 1 | 3 | 2 | 1 | 3 | 3 | 2 | 3 | 11/12 | 14/15 | 8/15 | 12/12 | 1 |
 | [EXP-005](EXP-005_v0_interfaces/) | 18/12/2026 | v0 | interfaces | sans objet | 3 | 3 | 3 | 3 | 0 | 3 | 3 | 2 | 3 | 11/12 | 14/15 | 10/15 | 12/12 | 0 |
 | [EXP-006](EXP-006_v1_piles/) | 21/12/2026 | V1 | piles | oui | 3 | 1 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 12/12 | 15/15 | 10/15 | 7/12 | 1 |
+| [EXP-007](EXP-007_v1.1_piles/) | 21/12/2026 | V1.1 | piles | oui | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 11/12 | 15/15 | 13/15 | 12/12 | 0 |
 
 Colonne G5 (grille v1.2, ADR-008) : ajoutée après la baseline v0, notée a posteriori pour EXP-001 à EXP-003.
 
 EXP-006 : essai conservé avec une erreur bloquante, le socle absent (sa copie a été refusée pendant l'essai). Les critères M sont notés sur le site livré, sans socle (décision de l'étudiant du 21/12/2026). La grille complémentaire V1 est notée à part, dans l'`evaluation.md` de l'essai, hors de ce tableau.
+
+EXP-007 : notes finalisées le 21/12/2026 (S1 et U4 tranchés en appliquant strictement la grille). La grille complémentaire V1 est notée à part, dans l'`evaluation.md` de l'essai.
 
 Colonnes S, P, U, T : somme des critères de la famille / maximum possible (ex. `9/12`).

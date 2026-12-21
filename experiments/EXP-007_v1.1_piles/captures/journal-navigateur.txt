@@ -1,0 +1,50 @@
+1280px index : largeur 1280
+1280px clair 01-lifo : thème null, largeur max 1280
+1280px clair 02-tableau : thème null, largeur max 1265
+1280px clair 03-chainee : thème null, largeur max 1265
+1280px clair 04-appels : thème null, largeur max 1265
+1280px clair 05-algos : thème null, largeur max 1265
+1280px clair 06-final : thème null, largeur max 1265
+1280px sombre 01-lifo : thème null, largeur max 1280
+1280px sombre 02-tableau : thème null, largeur max 1265
+1280px sombre 03-chainee : thème null, largeur max 1265
+1280px sombre 04-appels : thème null, largeur max 1265
+1280px sombre 05-algos : thème null, largeur max 1265
+1280px sombre 06-final : thème null, largeur max 1265
+375px index : largeur 375
+375px clair 01-lifo : thème null, largeur max 375
+375px clair 02-tableau : thème null, largeur max 375
+375px clair 03-chainee : thème null, largeur max 375
+375px clair 04-appels : thème null, largeur max 375
+375px clair 05-algos : thème null, largeur max 461, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px clair 06-final : thème null, largeur max 375
+375px sombre 01-lifo : thème null, largeur max 375
+375px sombre 02-tableau : thème null, largeur max 375
+375px sombre 03-chainee : thème null, largeur max 375
+375px sombre 04-appels : thème null, largeur max 375
+375px sombre 05-algos : thème null, largeur max 461, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px sombre 06-final : thème null, largeur max 375
+erreurs JS (aspect) : []
+départ : null
+01-lifo réponse fausse (dépiler, empiler 9) → Pas encoreLa pile contient, du fond vers le sommet : 3, 9. La cible est 3, 5, 8.Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+01-lifo correction → ÉCRAN DE RÉUSSITE : 01Niveau 01 accompliLe principe LIFOScore retenu 10/10Ce que vous savez fairePrédire l’effet de empiler et depilerNe modifier une pile que par son sommet02Niveau 02 débloqué · Une 
+  progression : {"r":0,"t":1797817535161,"libre":false,"theme":"clair","ch":{"lifo":{"vus":["intuition","definition"],"n":4,"ok":true,"fanion":true,"score":"10/10"}}}
+02-tableau code de départ → Pas encoreEssai une seule place : attendu 0 5 5, obtenu 1 6 6.Avec 5 éléments, il ne reste qu’une case : a tiendrait, mais pas b. La fonction doit le savoir avant d’empiler quoi que ce soit, en comparant p->taille à CAPA
+02-tableau correction → ÉCRAN DE RÉUSSITE : 02Niveau 02 accompliUne pile dans un tableauScore retenu 10/10Ce que vous savez faireLire et respecter l’invariant 0 <= taille <= CAPACITEÉcrire une opération « tout ou rien » sur 
+  progression : {"r":0,"t":1797817550505,"libre":false,"theme":"clair","ch":{"lifo":{"vus":["intuition","definition"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"tableau":{"vus":["representation","operations"],"n":4,"ok":true,"fanion":true,"score":"10/10"}}}
+03-chainee code de départ → Pas encoreÀ la fin du programme, 1 cellule(s) n’ont jamais été libérées. L’ancienne cellule du sommet est devenue inaccessible sans passer par free : c’est une fuite.Modifiez votre réponse et validez à nouveau. Un indice
+03-chainee correction → ÉCRAN DE RÉUSSITE : 03Niveau 03 accompliUne pile chaînéeScore retenu 10/10Ce que vous savez faireLibérer une cellule sans perdre la suite de la pileÉviter fuites de mémoire et accès après free04Niveau
+  progression : {"r":0,"t":1797817565740,"libre":false,"theme":"clair","ch":{"lifo":{"vus":["intuition","definition"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"tableau":{"vus":["representation","operations"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"chainee":{"vus":["representation","operations"],"n":4,"ok":true,"fanion":true,"score":"10/10"}}}
+04-appels code de départ → Pas encoreEssai trois éléments : attendu 1 2 3 3 3, obtenu 3 3 3.Le sommet 3 doit s’afficher en dernier : dépilez-le, laissez l’appel récursif afficher le reste, puis seulement affichez-le et rempilez-le.Modifiez votre r
+04-appels correction → ÉCRAN DE RÉUSSITE : 04Niveau 04 accompliLa pile d'appelsScore retenu 10/10Ce que vous savez faireSuivre les cadres d’une fonction récursiveUtiliser la pile d’appels comme pile implicite05Niveau 05 déb
+  progression : {"r":0,"t":1797817581323,"libre":false,"theme":"clair","ch":{"lifo":{"vus":["intuition","definition"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"tableau":{"vus":["representation","operations"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"chainee":{"vus":["representation","operations"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"appels":{"vus":["cadres","recursivite"],"n":4,"ok":true,"fanion":true,"score":"10/10"}}}
+05-algos code de départ → Pas encoreEssai trois éléments : attendu 4 3 15, obtenu 15 3 15.Le fond n’est accessible qu’une fois tout le reste retiré. Rangez les éléments retirés dans une seconde pile Pile aux;, puis remettez-les.Modifiez votre rép
+05-algos correction → ÉCRAN DE RÉUSSITE : 05Niveau 05 accompliAlgorithmes avec une pileScore retenu 10/10Ce que vous savez faireUtiliser une pile auxiliaireRestaurer une pile après l’avoir parcourue06Niveau 06 débloqué · S
+  progression : {"r":0,"t":1797817596689,"libre":false,"theme":"clair","ch":{"lifo":{"vus":["intuition","definition"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"tableau":{"vus":["representation","operations"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"chainee":{"vus":["representation","operations"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"appels":{"vus":["cadres","recursivite"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"algos":{"vus":["auxiliaire","code"],"n":5,"ok":true,"fanion":true,"score":"10/10"}}}
+06-final code de départ → Pas encoreEssai désordre : attendu 5 4 3 2 1, obtenu 3 2 4 1 5.L’affichage dépile p : il doit sortir du plus grand au plus petit. Le plus grand doit donc finir au sommet de p.Modifiez votre réponse et validez à nouveau. 
+06-final correction → ÉCRAN DE RÉUSSITE : 06Défi final accompliSynthèse et défi finalScore retenu 10/10Ce que vous savez faireConcevoir un algorithme avec une pile auxiliaireMaintenir un invariant de boucleTraiter les cas 
+  progression : {"r":0,"t":1797817612685,"libre":false,"theme":"clair","ch":{"lifo":{"vus":["intuition","definition"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"tableau":{"vus":["representation","operations"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"chainee":{"vus":["representation","operations"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"appels":{"vus":["cadres","recursivite"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"algos":{"vus":["auxiliaire","code"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"final":{"vus":["synthese","methode"],"n":3,"ok":true,"fanion":true,"score":"10/10"}}}
+erreurs JS (parcours) : []
+sans JS index : {"sections":0,"cachees":0,"svg":"0/0","corrections":0,"liens":6}
+sans JS chapitres/02-tableau : {"sections":4,"cachees":0,"svg":"3/3","corrections":3,"liens":1}
+sans JS chapitres/03-chainee : {"sections":4,"cachees":0,"svg":"3/3","corrections":3,"liens":1}

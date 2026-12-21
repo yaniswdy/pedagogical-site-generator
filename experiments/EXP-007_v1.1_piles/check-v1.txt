@@ -1,0 +1,37 @@
+# check-v1.txt — EXP-007, sorties brutes des scripts du skill (tag skill-v1.1), lancés par l'évaluateur sur experiments/EXP-007_v1.1_piles/site (copie non modifiée), 2026-12-21T01:42:17Z
+
+$ python -X utf8 verifier_c.py site
+ok     01-defi.c
+ok     01-exercice.c
+ok     01-labo.c
+ok     02-afficher.c
+ok     02-defi.c
+ok     02-exercice.c
+ok     02-remplir.c
+ok     03-defi.c
+ok     03-fuite.c
+ok     03-labo.c
+ok     04-defi.c
+ok     04-factorielle.c
+ok     05-defi.c
+ok     05-parentheses.c
+ok     05-postfixe.c
+ok     05-transvaser.c
+ok     06-defi.c
+
+17 programme(s), 1 fichier(s) de bibliothèque (pile.c), options : gcc -std=c11 -Wall -Wextra -Werror -pedantic. 0 échec(s).
+Rappel : ces essais montrent que les programmes donnent la sortie attendue sur ces cas, pas que l'algorithme est correct en général.
+
+$ python -X utf8 verifier_site.py site
+NOTE           chapitres/01-lifo.html : simulateurs 0, laboratoires 1, defis 2, figures 2, erreurs JavaScript 0
+NOTE           chapitres/02-tableau.html : simulateurs 1, laboratoires 0, defis 2, figures 3, erreurs JavaScript 0
+NOTE           chapitres/03-chainee.html : simulateurs 0, laboratoires 1, defis 2, figures 3, erreurs JavaScript 0
+NOTE           chapitres/04-appels.html : simulateurs 1, laboratoires 0, defis 2, figures 2, erreurs JavaScript 0
+NOTE           chapitres/05-algos.html : simulateurs 1, laboratoires 0, defis 2, figures 3, erreurs JavaScript 0
+NOTE           chapitres/06-final.html : simulateurs 0, laboratoires 0, defis 1, figures 1, erreurs JavaScript 0
+NOTE           index.html : carte montée, erreurs JavaScript 0
+NOTE           Navigateur utilisé : C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe
+
+7 page(s), 0 erreur(s), 0 avertissement(s).
+
+D1 : diff -r --strip-trailing-cr -x README.md <dépôt, tag skill-v1.1>/assets/socle site/socle → identique

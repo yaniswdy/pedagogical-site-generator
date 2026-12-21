@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La pile d'appels · Les piles</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="appels">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">La pile d'appels</p></header>
+<main class="lx-main">
+
+<section class="lx-article" id="cadres" data-etape="cours" data-titre="Cadres d'appel" data-min="8">
+<h1 class="lx-h1">Chaque programme C utilise déjà une pile</h1>
+<p class="lx-lead">Quand une fonction en appelle une autre, elle attend son résultat. La dernière fonction appelée est la première à se terminer : c'est exactement l'ordre d'une pile.</p>
+<h2 class="lx-h2">Objectifs du chapitre</h2>
+<ul>
+<li>Expliquer ce que contient un cadre d'appel et quand il est créé ou détruit.</li>
+<li>Suivre la pile d'appels d'une fonction récursive.</li>
+<li>Utiliser la récursivité comme une pile implicite.</li>
+</ul>
+<p>Prérequis : les fonctions et la récursivité de première année, les chapitres 1 et 2.</p>
+<h2 class="lx-h2">Le cadre d'appel</h2>
+<p>À chaque appel de fonction, le programme réserve une zone mémoire appelée <strong>cadre d'appel</strong> (en anglais <em>stack frame</em>). Elle contient notamment :</p>
+<ul>
+<li>les paramètres, qui sont des copies des arguments ;</li>
+<li>les variables locales ;</li>
+<li>de quoi reprendre l'appelant au bon endroit : l'adresse de retour.</li>
+</ul>
+<p>Le cadre est empilé au moment de l'appel et dépilé au <code>return</code>. Les cadres forment la <strong>pile d'appels</strong>. Seul le cadre du sommet correspond à la fonction en cours d'exécution ; ceux du dessous attendent.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Trois états de la pile d'appels. D'abord, seul le cadre de main. Ensuite, main a appelé f : le cadre de f est empilé au-dessus de main et f s'exécute. Enfin, f a appelé g : le cadre de g est au sommet ; quand g se termine, son cadre est retiré et f reprend." viewBox="0 0 460 220" width="100%">
+<g font-size="15" text-anchor="middle" fill="currentColor"><text x="75" y="24">début</text><text x="230" y="24">main appelle f</text><text x="385" y="24">f appelle g</text></g>
+<g stroke="currentColor" stroke-width="1.5" fill="var(--_raised)">
+<rect x="20" y="150" width="110" height="38" stroke="var(--_acc)" stroke-width="3"/>
+<rect x="175" y="150" width="110" height="38"/><rect x="175" y="112" width="110" height="38" stroke="var(--_acc)" stroke-width="3"/>
+<rect x="330" y="150" width="110" height="38"/><rect x="330" y="112" width="110" height="38"/><rect x="330" y="74" width="110" height="38" stroke="var(--_acc)" stroke-width="3"/>
+</g>
+<g font-size="16" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">
+<text x="75" y="175">main</text>
+<text x="230" y="175">main</text><text x="230" y="137">f</text>
+<text x="385" y="175">main</text><text x="385" y="137">f</text><text x="385" y="99">g</text>
+</g>
+<text x="230" y="212" font-size="15" text-anchor="middle" fill="var(--_muted)">encadré : fonction en cours</text>
+</svg>
+<figcaption>Quand <code>g</code> exécute <code>return</code>, son cadre disparaît et <code>f</code> reprend là où elle s'était arrêtée.</figcaption>
+</figure>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>La pile d'appels respecte l'ordre LIFO, mais ce n'est pas tout à fait notre type abstrait : une fonction peut lire et modifier une variable d'un cadre inférieur si on lui en a passé l'adresse. C'est ce que fait <code>empiler(&amp;p, 5)</code> : la variable <code>p</code> appartient au cadre de <code>main</code>, et <code>empiler</code> la modifie depuis le cadre du dessus. Seuls l'ajout et le retrait des cadres se font obligatoirement au sommet.</p></div></aside>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Renvoyer l'adresse d'une variable locale, par exemple <code>return &amp;x;</code> où <code>x</code> est locale. Au <code>return</code>, le cadre est dépilé : l'adresse renvoyée désigne une mémoire qui sera réutilisée par les appels suivants. L'utiliser est un comportement indéfini. GCC le signale par un avertissement.</p></div></aside>
+</section>
+
+<section class="lx-article" id="recursivite" data-etape="cours" data-titre="Récursivité" data-min="10">
+<h1 class="lx-h1">Récursivité et pile d'appels</h1>
+<p class="lx-lead">Une fonction récursive s'appelle elle-même : chaque appel a son propre cadre, donc ses propres paramètres.</p>
+<pre data-fichier="04-factorielle.c" data-extrait="../code/04-factorielle.c"><code class="language-c">int factorielle(int n)
+{
+    if (n &lt;= 1) {
+        return 1;                       /* cas d'arrêt : aucun nouvel appel */
+    }
+    return n * factorielle(n - 1);      /* ce cadre attend le résultat du suivant */
+}</code></pre>
+<p>Pendant <code>factorielle(4)</code>, les cadres s'empilent jusqu'au cas d'arrêt, puis se dépilent un à un, chacun utilisant le résultat de celui du dessus.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Pile d'appels au moment le plus profond de factorielle(4). De bas en haut : main, factorielle avec n égal 4, n égal 3, n égal 2, puis n égal 1 au sommet. À droite, les résultats redescendent : factorielle(1) renvoie 1, factorielle(2) renvoie 2, factorielle(3) renvoie 6, factorielle(4) renvoie 24 à main." viewBox="0 0 460 270" width="100%">
+<defs><marker id="f4a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="1.5" fill="var(--_raised)">
+<rect x="20" y="210" width="220" height="38"/><rect x="20" y="172" width="220" height="38"/><rect x="20" y="134" width="220" height="38"/><rect x="20" y="96" width="220" height="38"/><rect x="20" y="58" width="220" height="38" stroke="var(--_acc)" stroke-width="3"/>
+</g>
+<g font-size="16" fill="currentColor" font-family="var(--_mono)">
+<text x="32" y="235">main</text><text x="32" y="197">factorielle  n = 4</text><text x="32" y="159">factorielle  n = 3</text><text x="32" y="121">factorielle  n = 2</text><text x="32" y="83">factorielle  n = 1</text>
+</g>
+<g stroke="var(--_acc)" stroke-width="2" fill="none" color="var(--_acc)">
+<path d="M248 77 C290 77 290 115 248 115" marker-end="url(#f4a)"/><path d="M248 115 C290 115 290 153 248 153" marker-end="url(#f4a)"/><path d="M248 153 C290 153 290 191 248 191" marker-end="url(#f4a)"/><path d="M248 191 C290 191 290 229 248 229" marker-end="url(#f4a)"/>
+</g>
+<g font-size="15" fill="currentColor" font-family="var(--_mono)"><text x="296" y="100">renvoie 1</text><text x="296" y="138">renvoie 2 × 1 = 2</text><text x="296" y="176">renvoie 3 × 2 = 6</text><text x="296" y="214">renvoie 4 × 6 = 24</text></g>
+<text x="130" y="40" font-size="15" text-anchor="middle" fill="var(--_muted)">sommet : cas d'arrêt</text>
+</svg>
+<figcaption>Quatre cadres de <code>factorielle</code> sont empilés au plus fort de l'exécution. Les multiplications se font au retour, dans l'ordre inverse des appels.</figcaption>
+</figure>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Oublier le cas d'arrêt, ou ne jamais l'atteindre (par exemple <code>factorielle(-1)</code> avec un test <code>n == 1</code>). Les cadres s'empilent sans fin. La zone réservée à la pile d'appels est limitée, souvent à quelques mégaoctets : elle finit par déborder (<em>stack overflow</em>) et le programme s'arrête brutalement, en général par une erreur de segmentation. Une récursion très profonde, même correcte, peut déborder de la même façon.</p></div></aside>
+<p>Le coût en mémoire d'une fonction récursive se mesure donc aussi par sa <strong>profondeur</strong> : <code>factorielle(n)</code> empile n cadres, soit O(n) de mémoire, là où une boucle n'utiliserait qu'un cadre.</p>
+
+<div class="lx-exo" id="exo-cadres">
+<div class="lx-goal"><p class="lx-goal-t">Exercice : profondeur maximale</p><p>Pendant l'exécution de <code>factorielle(4)</code> appelée depuis <code>main</code>, combien de cadres de <code>factorielle</code>, au maximum, sont présents en même temps dans la pile d'appels ? (Ne comptez pas celui de <code>main</code>.)</p>
+<p><label>Nombre maximal de cadres de <code>factorielle</code> : <input name="r" type="text" inputmode="numeric" size="6"></label></p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Un cadre n'est retiré qu'au <code>return</code> de son appel. Lequel des appels se termine en premier ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Listez les valeurs de <code>n</code> des appels en cours au moment où le cas d'arrêt est atteint.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>Aucun appel ne se termine avant que <code>factorielle(1)</code> ait atteint le cas d'arrêt : <code>factorielle(4)</code> attend <code>factorielle(3)</code>, qui attend <code>factorielle(2)</code>, qui attend <code>factorielle(1)</code>. À cet instant, les cadres de n = 4, 3, 2 et 1 sont tous présents : <strong>4</strong> cadres, 5 avec celui de <code>main</code>. Plus généralement, <code>factorielle(n)</code> atteint une profondeur de n cadres pour n ≥ 1. Rejouez la simulation pour voir les cadres apparaître puis disparaître.</p>
+</details>
+</div>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Observer la pile d'appels</h1>
+<p>Exécutez ce programme pas à pas et regardez la pile d'appels : un cadre s'ajoute à chaque appel, puis les valeurs renvoyées redescendent. Essayez ensuite de remplacer <code>n &lt;= 1</code> par <code>n == 0</code> et d'appeler <code>factorielle(-1)</code> : le cas d'arrêt n'est jamais atteint, et la simulation s'arrête au-delà de cent appels imbriqués, là où un vrai programme finirait par déborder sa pile.</p>
+<pre data-fichier="main.c" data-source="../code/04-factorielle.c"><code class="language-c">#include &lt;stdio.h&gt;
+
+int factorielle(int n)
+{
+    if (n &lt;= 1) {
+        return 1;                       /* cas d'arrêt : aucun nouvel appel */
+    }
+    return n * factorielle(n - 1);      /* ce cadre attend le résultat du suivant */
+}
+
+int main(void)
+{
+    printf("%d\n", factorielle(4));
+    return 0;
+}
+</code></pre>
+<p><a href="../code/04-factorielle.c" download>Télécharger 04-factorielle.c</a></p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : du fond au sommet">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Afficher une pile du fond vers le sommet</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Écrivez <code>void afficher_fond_d_abord(Pile *p)</code>, qui affiche les éléments de la pile, un par ligne, <strong>du fond vers le sommet</strong>, en n'utilisant que les opérations de la pile (pas d'accès à <code>donnees</code>). À la fin, la pile doit être <strong>exactement</strong> dans son état de départ. Utilisez la récursivité : chaque appel garde un élément dans son cadre. Essais : la pile 1, 2, 3 (3 au sommet) doit afficher 1, 2, 3 ; une pile d'un élément ; une pile vide, qui n'affiche rien.</p></div>
+<pre data-fichier="defi.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+#include "pile.h"
+
+/* Affiche la pile du fond vers le sommet et la laisse inchangée. */
+void afficher_fond_d_abord(Pile *p)
+{
+    if (est_vide(p)) {
+        return;
+    }
+    printf("%d\n", sommet(p));   /* n'affiche que le sommet : à compléter */
+}
+</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Le sommet doit s'afficher en dernier. Retirez-le, et confiez le reste de la pile à un appel récursif.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Après le retour de l'appel récursif, tout ce qui était dessous est affiché : il ne reste qu'à afficher la valeur retirée, puis à la rempiler.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>Cas d'arrêt : une pile vide n'affiche rien. Sinon, on dépile le sommet <code>v</code>, qui reste rangé dans le cadre de l'appel en cours. L'appel récursif affiche, par hypothèse, tout le reste du fond vers le sommet, et le laisse inchangé. On affiche alors <code>v</code>, qui vient bien après les éléments du dessous, puis on le rempile : la pile retrouve son état initial. Pour une pile de n éléments, il y a n + 1 appels imbriqués : la pile d'appels joue le rôle d'une pile auxiliaire, et coûte O(n) en mémoire.</p>
+<pre data-fichier="solution.c" data-extrait="../code/04-defi.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "pile.h"
+
+/* Affiche la pile du fond vers le sommet et la laisse inchangée. */
+void afficher_fond_d_abord(Pile *p)
+{
+    if (est_vide(p)) {
+        return;                       /* cas d'arrêt : rien à afficher */
+    }
+    int v = depiler(p);               /* v reste dans le cadre de cet appel */
+    afficher_fond_d_abord(p);         /* affiche d'abord tout ce qui est dessous */
+    printf("%d\n", v);
+    empiler(p, v);                    /* remet v à sa place */
+}</code></pre>
+<p>Le programme de test <a href="../code/04-defi.c" download>04-defi.c</a> exécute les trois essais avec GCC.</p>
+</details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

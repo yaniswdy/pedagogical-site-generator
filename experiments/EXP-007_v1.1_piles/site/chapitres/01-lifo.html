@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le principe LIFO · Les piles</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="lifo">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Le principe LIFO</p></header>
+<main class="lx-main">
+
+<section class="lx-article" id="intuition" data-etape="cours" data-titre="Intuition" data-min="6">
+<h1 class="lx-h1">Dernier entré, premier sorti</h1>
+<p class="lx-lead">Une pile est une collection où l'on ajoute et retire les éléments par un seul côté : le sommet. Le dernier élément ajouté est toujours le premier à sortir.</p>
+<h2 class="lx-h2">Objectifs du chapitre</h2>
+<ul>
+<li>Énoncer le principe <strong>LIFO</strong> (<em>Last In, First Out</em> : dernier entré, premier sorti).</li>
+<li>Connaître les cinq opérations d'une pile et leurs préconditions.</li>
+<li>Prédire l'état d'une pile après une suite d'opérations.</li>
+</ul>
+<p>Prérequis : le C de première année (fonctions, structures, pointeurs). La façon dont la pile est rangée en mémoire n'est pas utile ici : ce sera l'objet des chapitres 2 et 3.</p>
+<h2 class="lx-h2">Une image : la pile d'assiettes</h2>
+<p>Dans un placard, on pose une assiette propre <strong>sur</strong> les autres, et on prend celle <strong>du dessus</strong>. L'assiette rangée en dernier est donc la première ressortie. La pile informatique fonctionne de même : on appelle <strong>empiler</strong> l'ajout au sommet et <strong>dépiler</strong> le retrait du sommet.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Trois états d'une pile. À gauche, la pile contient 4 au fond et 7 au sommet. Au milieu, après empiler 9, elle contient 4, 7 et 9, avec 9 au sommet. À droite, après dépiler, 9 est sorti et la pile contient de nouveau 4 et 7." viewBox="0 0 480 250" width="100%">
+<g font-size="16" text-anchor="middle" fill="currentColor">
+<text x="80" y="24">avant</text>
+<text x="240" y="24">empiler 9</text>
+<text x="400" y="24">dépiler</text>
+</g>
+<g stroke="currentColor" stroke-width="1.5" fill="var(--_raised)">
+<rect x="40" y="168" width="80" height="34"/><rect x="40" y="134" width="80" height="34" stroke="var(--_acc)" stroke-width="3"/>
+<rect x="200" y="168" width="80" height="34"/><rect x="200" y="134" width="80" height="34"/><rect x="200" y="100" width="80" height="34" stroke="var(--_acc)" stroke-width="3"/>
+<rect x="360" y="168" width="80" height="34"/><rect x="360" y="134" width="80" height="34" stroke="var(--_acc)" stroke-width="3"/>
+</g>
+<g font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">
+<text x="80" y="191">4</text><text x="80" y="157">7</text>
+<text x="240" y="191">4</text><text x="240" y="157">7</text><text x="240" y="123">9</text>
+<text x="400" y="191">4</text><text x="400" y="157">7</text>
+<text x="400" y="80" fill="var(--_muted)">9 sort</text>
+</g>
+<g stroke="var(--_muted)" stroke-width="1.5"><line x1="30" y1="202" x2="130" y2="202"/><line x1="190" y1="202" x2="290" y2="202"/><line x1="350" y1="202" x2="450" y2="202"/></g>
+<path d="M400 112 L400 90" stroke="var(--_muted)" stroke-width="2" fill="none"/>
+<path d="M394 96 L400 86 L406 96" stroke="var(--_muted)" stroke-width="2" fill="none"/>
+<g font-size="15" text-anchor="middle" fill="var(--_muted)"><text x="80" y="226">fond en bas</text><text x="240" y="226">9 au sommet</text><text x="400" y="226">7 au sommet</text></g>
+</svg>
+<figcaption>Le sommet (encadré) est le seul élément accessible. 9, empilé en dernier, est le premier dépilé.</figcaption>
+</figure>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>L'image s'arrête là où commencent les règles du type pile. Une vraie assiette du milieu peut être <em>vue</em>, glissée hors de la pile, ou soulevée avec celles du dessus. Une pile informatique interdit tout cela : chaque opération ne touche qu'<strong>un seul</strong> élément, le sommet. Pour atteindre un élément plus bas, il faut d'abord dépiler tous ceux qui sont au-dessus.</p></div></aside>
+<h2 class="lx-h2">Où rencontre-t-on des piles ?</h2>
+<ul>
+<li>La commande <strong>Annuler</strong> d'un éditeur : la dernière modification est la première annulée.</li>
+<li>Le bouton <strong>Précédent</strong> d'un navigateur : on revient à la dernière page quittée.</li>
+<li>Les <strong>appels de fonctions</strong> d'un programme C : la fonction appelée en dernier se termine en premier (chapitre 4).</li>
+<li>La vérification des parenthèses et l'évaluation d'expressions (chapitre 5).</li>
+</ul>
+</section>
+
+<section class="lx-article" id="definition" data-etape="cours" data-titre="Définition" data-min="8">
+<h1 class="lx-h1">Les opérations d'une pile</h1>
+<p class="lx-lead">Une pile se définit par ce qu'on peut lui faire, pas par la façon de la ranger en mémoire. On parle de <strong>type abstrait</strong>.</p>
+<h2 class="lx-h2">Vocabulaire</h2>
+<ul>
+<li>Le <strong>sommet</strong> est l'élément ajouté le plus récemment et encore présent.</li>
+<li>Le <strong>fond</strong> est l'élément le plus ancien.</li>
+<li>La <strong>taille</strong> est le nombre d'éléments. Une pile de taille 0 est <strong>vide</strong>.</li>
+</ul>
+<h2 class="lx-h2">Les opérations, en C</h2>
+<p>Tout le site utilise une pile d'entiers déclarée dans <code>pile.h</code>. Voici ses opérations ; leur code sera étudié au chapitre 2.</p>
+<pre data-fichier="pile.h" data-extrait="../code/pile.h"><code class="language-c">void initialiser(Pile *p);
+bool est_vide(const Pile *p);
+bool est_pleine(const Pile *p);
+bool empiler(Pile *p, int v);   /* false si la pile est pleine */
+int depiler(Pile *p);           /* précondition : pile non vide */
+int sommet(const Pile *p);      /* précondition : pile non vide */</code></pre>
+<p><a href="../code/pile.h" download>Télécharger pile.h</a></p>
+<ul>
+<li><code>initialiser</code> rend la pile vide. Il faut l'appeler avant toute autre opération.</li>
+<li><code>est_vide</code> et <code>est_pleine</code> renseignent sans rien modifier. Une pile n'est « pleine » que si sa place est limitée, ce qui sera le cas au chapitre 2.</li>
+<li><code>empiler(p, v)</code> pose <code>v</code> au sommet. La taille augmente de 1.</li>
+<li><code>depiler(p)</code> retire le sommet et <strong>renvoie sa valeur</strong>. La taille diminue de 1.</li>
+<li><code>sommet(p)</code> renvoie la valeur du sommet <strong>sans la retirer</strong>.</li>
+</ul>
+<p>Les pointeurs servent à ce que la fonction agisse sur la pile de l'appelant : on écrit <code>empiler(&amp;p, 5)</code>.</p>
+<h2 class="lx-h2">Les règles qui définissent une pile</h2>
+<p>Pour toute pile <code>p</code> et tout entier <code>v</code>, juste après <code>empiler(&amp;p, v)</code> :</p>
+<ol>
+<li><code>sommet(&amp;p)</code> vaut <code>v</code> ;</li>
+<li><code>est_vide(&amp;p)</code> est faux ;</li>
+<li><code>depiler(&amp;p)</code> renvoie <code>v</code> et redonne à <code>p</code> exactement l'état qu'elle avait avant l'empilement.</li>
+</ol>
+<p>De plus, juste après <code>initialiser(&amp;p)</code>, <code>est_vide(&amp;p)</code> est vrai. Ces règles suffisent à prédire le résultat de n'importe quelle suite d'opérations.</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Dépiler ou lire le sommet d'une pile <strong>vide</strong>. Il n'y a pas de sommet : l'opération n'a pas de sens. C'est une <strong>précondition</strong> : c'est à l'appelant de la garantir, en testant <code>est_vide</code> quand il ne sait pas. Dans notre code C, un <code>assert</code> arrête alors le programme ; d'autres bibliothèques renvoient un code d'erreur, mais aucune ne peut inventer une valeur juste.</p></div></aside>
+<h2 class="lx-h2">Pile ou file ?</h2>
+<p>Une <strong>file</strong> est l'autre grande structure séquentielle : on ajoute d'un côté et on retire de l'autre, comme dans une file d'attente. Le premier entré est le premier sorti (<em>FIFO</em>).</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Comparaison. À gauche, une pile contenant 1, 2, 3 de bas en haut : l'entrée et la sortie se font par le haut, et c'est 3 qui sort. À droite, une file contenant 1, 2, 3 de gauche à droite : on entre par la droite, on sort par la gauche, et c'est 1 qui sort." viewBox="0 0 480 220" width="100%">
+<g font-size="17" text-anchor="middle" fill="currentColor"><text x="90" y="24">pile (LIFO)</text><text x="340" y="24">file (FIFO)</text></g>
+<g stroke="currentColor" stroke-width="1.5" fill="var(--_raised)">
+<rect x="55" y="150" width="70" height="32"/><rect x="55" y="118" width="70" height="32"/><rect x="55" y="86" width="70" height="32" stroke="var(--_acc)" stroke-width="3"/>
+<rect x="245" y="100" width="64" height="34"/><rect x="309" y="100" width="64" height="34"/><rect x="373" y="100" width="64" height="34"/>
+</g>
+<g font-size="17" text-anchor="middle" fill="currentColor" font-family="var(--_mono)">
+<text x="90" y="172">1</text><text x="90" y="140">2</text><text x="90" y="108">3</text>
+<text x="277" y="123">1</text><text x="341" y="123">2</text><text x="405" y="123">3</text>
+</g>
+<g stroke="var(--_acc)" stroke-width="2" fill="none">
+<path d="M150 70 L150 50 L100 50 L100 76"/><path d="M95 70 L100 80 L105 70"/>
+<path d="M80 80 L80 42"/><path d="M75 48 L80 38 L85 48"/>
+<path d="M470 117 L446 117"/><path d="M452 112 L442 117 L452 122"/>
+<path d="M240 117 L212 117"/><path d="M218 112 L208 117 L218 122"/>
+</g>
+<g font-size="15" fill="var(--_muted)"><text x="156" y="66">entre</text><text x="8" y="44">sort : 3</text><text x="420" y="160">entre</text><text x="206" y="160">sort : 1</text></g>
+</svg>
+<figcaption>Avec les mêmes ajouts 1, 2, 3, la pile rend 3 en premier, la file rend 1.</figcaption>
+</figure>
+
+<div class="lx-exo" id="exo-trace">
+<div class="lx-goal"><p class="lx-goal-t">Exercice : suivre une pile</p><p>Le programme ci-dessous affiche trois nombres. Quelle valeur affiche la <strong>dernière</strong> ligne, <code>printf("%d\n", sommet(&amp;p));</code> ? Faites la trace sur papier, en dessinant la pile après chaque ligne.</p>
+<pre data-fichier="01-exercice.c" data-source="../code/01-exercice.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "pile.h"
+
+int main(void)
+{
+    Pile p;
+    initialiser(&amp;p);
+    empiler(&amp;p, 4);
+    empiler(&amp;p, 7);
+    printf("%d\n", depiler(&amp;p));
+    empiler(&amp;p, 2);
+    empiler(&amp;p, 9);
+    printf("%d\n", depiler(&amp;p));
+    printf("%d\n", sommet(&amp;p));
+    return 0;
+}
+</code></pre>
+<p><a href="../code/01-exercice.c" download>Télécharger 01-exercice.c</a></p>
+<p><label>Valeur affichée par la dernière ligne : <input name="r" type="text" inputmode="numeric" size="6"></label></p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Écrivez la pile du fond vers le sommet, par exemple « 4, 7 », et mettez-la à jour à chaque ligne.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Après le premier <code>depiler</code>, la pile ne contient plus que 4. Continuez à partir de là.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>On note la pile du fond vers le sommet :</p>
+<ol>
+<li><code>initialiser</code> : pile vide.</li>
+<li><code>empiler 4</code> puis <code>empiler 7</code> : 4, 7.</li>
+<li><code>depiler</code> renvoie 7, affiché ; il reste 4.</li>
+<li><code>empiler 2</code> puis <code>empiler 9</code> : 4, 2, 9.</li>
+<li><code>depiler</code> renvoie 9, affiché ; il reste 4, 2.</li>
+<li><code>sommet</code> renvoie 2 sans le retirer : la dernière ligne affiche <strong>2</strong>.</li>
+</ol>
+<p>Le programme affiche donc 7, 9, puis 2. Les deux pièges : confondre <code>sommet</code> avec le fond (4), et oublier qu'un élément dépilé n'est plus dans la pile (9).</p>
+</details>
+</div>
+</section>
+
+<section id="labo" data-etape="labo" data-titre="Manipuler">
+<h1 class="lx-h1 lx-h1--s">Manipuler une pile</h1>
+<p>Le laboratoire part d'une pile <code>p</code> créée par <code>initialiser(&amp;p)</code>, dans laquelle on a déjà empilé 3, et propose quatre opérations. <strong>Empiler</strong> ajoute la valeur choisie au sommet, sauf si la pile, limitée ici à six éléments, est pleine : rien ne change alors. <strong>Dépiler</strong> retire le sommet et affiche sa valeur ; sur une pile vide, l'opération est refusée, car sa précondition n'est pas respectée. <strong>Lire le sommet</strong> affiche la valeur du sommet sans la retirer. <strong>Tester si vide</strong> affiche 1 si la pile est vide, 0 sinon.</p>
+<p>Essayez : empilez 1, puis 2, puis dépilez trois fois. Les valeurs sortent dans l'ordre 2, 1, 3. Dépilez encore une fois : la pile est vide, et l'opération est refusée.</p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : glisser un élément">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Glisser 5 sous le sommet</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>La pile <code>p</code> contient 3 au fond et 8 au sommet. Ajoutez des appels à <code>empiler(&amp;p, v)</code> et <code>depiler(&amp;p)</code> pour qu'elle contienne, du fond vers le sommet, <strong>3, 5, 8</strong>. Utilisez au plus six appels ; trois suffisent.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>On ne peut rien insérer sous le sommet : seule la position la plus haute est accessible.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Retirez d'abord ce qui gêne, posez 5, puis reposez ce que vous avez retiré.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>5 doit se trouver entre 3 et 8. Comme seul le sommet est accessible, on retire 8, on pose 5 sur 3, puis on repose 8 :</p>
+<pre data-fichier="solution.c" data-extrait="../code/01-defi.c"><code class="language-c">depiler(&amp;p);
+empiler(&amp;p, 5);
+empiler(&amp;p, 8);</code></pre>
+<p>On aurait pu garder la valeur dépilée dans une variable, mais elle est connue ici. Empiler 5 directement donnerait 3, 8, 5 : 5 serait au-dessus de 8. Le programme complet, qui vérifie le résultat en vidant la pile (il affiche 8, 5, 3), se trouve dans <a href="../code/01-defi.c" download>01-defi.c</a>.</p>
+</details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

@@ -518,3 +518,57 @@ Remarques :
   - Résultat : `SOCLE ABSENT OU INCOMPLET : js/moteur.js`, code de sortie 1. Le socle original n'a pas été modifié.
 - Le respect de l'arrêt après un refus n'est observable qu'en génération réelle : ce sera le nouvel essai sur les piles, à valider par l'étudiant.
 - Le tag `skill-v1.0` n'existe pas encore dans le dépôt ; il doit être posé par l'étudiant sur `0f8fbf0`.
+
+## 21/12/2026 — EXP-007 : piles avec le skill V1.1
+
+### Fait
+
+- Essai lancé dans les mêmes conditions qu'EXP-006 :
+  - skill extrait du tag `skill-v1.1` (`273c1e8`) ;
+  - prompt identique à celui d'EXP-001 ;
+  - environnement isolé ;
+  - permissions de l'ADR-007.
+- Durée 16 min 57 s, coût 5,02 $. Le skill n'a pas été modifié.
+- Site copié sans modification. Vérifications faites :
+  - grille v1.2 (`check.txt`) ;
+  - scripts du skill (`check-v1.txt`) ;
+  - § 5 bis ;
+  - Edge à 1280 et 375 px dans les deux thèmes, sans JavaScript ;
+  - parcours complet des 6 défis ;
+  - sauvegarde après réouverture et révision libre.
+
+### Constaté
+
+- **Déclenchement automatique** : oui.
+- **Préparation conforme à la V1.1** : `preparer.py` lancé avec Bash au 2ᵉ appel, avant toute lecture ; `SOCLE OK`.
+- 2 cycles de vérification ; résultat final : 0 erreur et 0 avertissement.
+- Contenu en C uniquement, 17 programmes justes, aucune erreur scientifique relevée. Les 6 défis sont validés par leur correction et refusés avec leur code de départ.
+- Notes proposées :
+  - grille v1.2 : G 3/3/3/3/3, C 3/3/3/3, S 12/12, P 15/15, U 14/15, T 12/12, 0 erreur bloquante ;
+  - grille complémentaire : 3 partout, sauf D3 = 2. N2 et Y2 sont à confirmer, car le clavier et le pas à pas n'ont pas été rejoués à l'œil.
+- Défauts mineurs :
+  - chevauchement d'étiquettes dans une figure du ch. 3 ;
+  - barre des sections du ch. 5 trop large à 375 px (composant du socle) ;
+  - après un refus en Bash, information obtenue par PowerShell. C'est un écart à la règle V1.1 sur les refus, sans effet sur le site.
+
+### Finalisation, après le test personnel de l'étudiant
+
+- **N2 vérifié au clavier** : Tab dans un chapitre et sur la carte, focus visible, Entrée sur les onglets, sur Précédent/Suivant et sur un niveau de la carte. Note : 3.
+- **Y2 vérifié en pas à pas** : 3 simulateurs, 2 laboratoires.
+  - L'état affiché suit chaque étape.
+  - Mais la flèche « sommet = n » de la vue pile du socle pointe la première case libre, ce qui contredit la définition du cours (`donnees[taille - 1]`). Note : 2.
+- **S1 = 2** : « cinq opérations » alors que le chapitre 1 en présente six. **U4 = 2** : sans JavaScript, le contenu est accessible mais la mise en forme est dégradée. Les deux notes appliquent strictement la grille.
+- **Notes retenues** :
+  - grille v1.2 : G 3/3/3/3/3, C 3/3/3/3, S 11/12, P 15/15, U 13/15, T 12/12, 0 erreur bloquante ;
+  - grille complémentaire : 3 partout, sauf D3 = 2 et Y2 = 2.
+- **Défauts mineurs conservés au registre** :
+  - figure du chapitre 3 ;
+  - barre des sections à 375 px (socle) ;
+  - flèche « sommet » de la vue (socle) ;
+  - « cinq opérations » ;
+  - écart à la règle sur les refus (PowerShell).
+
+### En attente
+
+- Validation de l'étudiant avant EXP-008 (listes chaînées).
+- À examiner plus tard, sans modification à ce stade : les deux défauts du socle relevés (barre des sections à 375 px, étiquette « sommet » de la vue pile).

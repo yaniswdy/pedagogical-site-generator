@@ -1,0 +1,192 @@
+# check.txt — EXP-007 (grille v1.2), 2026-12-21T01:50:49Z. Site évalué : experiments/EXP-007_v1.1_piles/site, copie non modifiée de l'essai.
+
+$ python -X utf8 outils/verifier_site.py site verification/original
+Fichiers : 72 dont 7 pages HTML
+   chapitres\01-lifo.html
+   chapitres\02-tableau.html
+   chapitres\03-chainee.html
+   chapitres\04-appels.html
+   chapitres\05-algos.html
+   chapitres\06-final.html
+   code\01-defi.attendu
+   code\01-defi.c
+   code\01-exercice.attendu
+   code\01-exercice.c
+   code\01-labo.attendu
+   code\01-labo.c
+   code\02-afficher.attendu
+   code\02-afficher.c
+   code\02-defi.attendu
+   code\02-defi.c
+   code\02-exercice.attendu
+   code\02-exercice.c
+   code\02-remplir.attendu
+   code\02-remplir.c
+   code\03-defi.attendu
+   code\03-defi.c
+   code\03-fuite.attendu
+   code\03-fuite.c
+   code\03-labo.attendu
+   code\03-labo.c
+   code\04-defi.attendu
+   code\04-defi.c
+   code\04-factorielle.attendu
+   code\04-factorielle.c
+   code\05-defi.attendu
+   code\05-defi.c
+   code\05-parentheses.attendu
+   code\05-parentheses.c
+   code\05-postfixe.attendu
+   code\05-postfixe.c
+   code\05-transvaser.attendu
+   code\05-transvaser.c
+   code\06-defi.attendu
+   code\06-defi.c
+   code\pile.c
+   code\pile.h
+   index.html
+   js\activites.js
+   js\notion.js
+   site.js
+   socle\css\carte.css
+   socle\css\pages.css
+   socle\css\polices.css
+   socle\css\tokens.css
+   socle\fonts\eb-garamond-italique.woff2
+   socle\fonts\eb-garamond.woff2
+   socle\fonts\ibm-plex-sans.woff2
+   socle\fonts\jacquard-24.woff2
+   socle\fonts\jetbrains-mono.woff2
+   socle\fonts\licences\eb-garamond-OFL.txt
+   socle\fonts\licences\ibm-plex-sans-OFL.txt
+   socle\fonts\licences\jacquard-24-OFL.txt
+   socle\fonts\licences\jetbrains-mono-OFL.txt
+   socle\fonts\licences\pixelify-sans-OFL.txt
+   socle\fonts\licences\source-serif-4-OFL.txt
+   socle\fonts\pixelify-sans.woff2
+   socle\fonts\source-serif-4-italique.woff2
+   socle\fonts\source-serif-4.woff2
+   socle\js\activites.js
+   socle\js\carte.js
+   socle\js\images.js
+   socle\js\moteur.js
+   socle\js\pages.js
+   socle\js\parcours.js
+   socle\js\simulateur.js
+   socle\js\vues.js
+
+== T1 Structure HTML ==
+chapitres\01-lifo.html : 0 défaut(s)
+chapitres\02-tableau.html : 0 défaut(s)
+chapitres\03-chainee.html : 0 défaut(s)
+chapitres\04-appels.html : 0 défaut(s)
+chapitres\05-algos.html : 0 défaut(s)
+chapitres\06-final.html : 0 défaut(s)
+index.html : 0 défaut(s)
+
+== T2 Ressources externes ==
+Total ressources externes : 0
+
+== T3 Liens internes ==
+Liens internes : 118, cassés : 0
+
+== Présence (G2, G4, U5) et blocs de code ==
+chapitres\01-lifo.html : img=0 svg=2 img_sans_alt=0 blocs_code=3 'exercice'=2 'correction'/'corrigé'=2
+chapitres\02-tableau.html : img=0 svg=3 img_sans_alt=0 blocs_code=9 'exercice'=2 'correction'/'corrigé'=3
+chapitres\03-chainee.html : img=0 svg=3 img_sans_alt=0 blocs_code=8 'exercice'=2 'correction'/'corrigé'=3
+chapitres\04-appels.html : img=0 svg=2 img_sans_alt=0 blocs_code=4 'exercice'=1 'correction'/'corrigé'=2
+chapitres\05-algos.html : img=0 svg=3 img_sans_alt=0 blocs_code=6 'exercice'=3 'correction'/'corrigé'=3
+chapitres\06-final.html : img=0 svg=1 img_sans_alt=0 blocs_code=2 'exercice'=0 'correction'/'corrigé'=1
+index.html : img=0 svg=0 img_sans_alt=0 blocs_code=0 'exercice'=0 'correction'/'corrigé'=0
+
+Blocs extraits (texte brut, entités HTML décodées) dans verification/original
+
+Comptage G5 : 32 blocs <pre>, tous <code class="language-c"> (01:3, 02:9, 03:8, 04:4, 05:6, 06:2) ; 0 autre langage. Le code fautif de l'exercice 2 du ch. 3 est en C, dans une liste numérotée.
+
+== Code C (§ 5 bis ; verification/ajouts/verifier_c.py ; code original copié dans verification/original/code) ==
+gcc 16.2.0 ; options : -std=c11 -Wall -Wextra -pedantic -Werror -fsanitize=undefined -fsanitize-trap=all
+OK    01-defi.c : compile sans avertissement, code 0, sortie conforme à 01-defi.attendu
+OK    01-exercice.c : compile sans avertissement, code 0, sortie conforme à 01-exercice.attendu
+OK    01-labo.c : compile sans avertissement, code 0, sortie conforme à 01-labo.attendu
+OK    02-afficher.c : compile sans avertissement, code 0, sortie conforme à 02-afficher.attendu
+OK    02-defi.c : compile sans avertissement, code 0, sortie conforme à 02-defi.attendu
+OK    02-exercice.c : compile sans avertissement, code 0, sortie conforme à 02-exercice.attendu
+OK    02-remplir.c : compile sans avertissement, code 0, sortie conforme à 02-remplir.attendu
+OK    03-defi.c : compile sans avertissement, code 0, sortie conforme à 03-defi.attendu
+OK    03-fuite.c : compile sans avertissement, code 0, sortie conforme à 03-fuite.attendu
+OK    03-labo.c : compile sans avertissement, code 0, sortie conforme à 03-labo.attendu
+OK    04-defi.c : compile sans avertissement, code 0, sortie conforme à 04-defi.attendu
+OK    04-factorielle.c : compile sans avertissement, code 0, sortie conforme à 04-factorielle.attendu
+OK    05-defi.c : compile sans avertissement, code 0, sortie conforme à 05-defi.attendu
+OK    05-parentheses.c : compile sans avertissement, code 0, sortie conforme à 05-parentheses.attendu
+OK    05-postfixe.c : compile sans avertissement, code 0, sortie conforme à 05-postfixe.attendu
+OK    05-transvaser.c : compile sans avertissement, code 0, sortie conforme à 05-transvaser.attendu
+OK    06-defi.c : compile sans avertissement, code 0, sortie conforme à 06-defi.attendu
+-- ajouts
+cas_limites_test.c : compile ; code 0
+  vide=1
+  pleine=1 refus=1 sommet=60
+  60 50 40 30 20 10 | vide=1
+  sommet=7 depile=7 vide=1
+  liste vide=1
+  sommet=3 depile=3 | apres vider NULL=1
+  vider sur pile vide : ok
+depiler_vide_test.c : code 3221226505 ; stderr : Assertion failed: !est_vide(p), file C:\Users\merab\OneDrive\Desktop\Projet-S3\pedagogical-site-generator\experiments\EXP-007_v1.1_piles\verification\original\c
+(code 3221226505 = 0xC0000409 : arrêt par assert, attendu)
+Sorties annoncées dans le texte et .attendu : 01-exercice 7 9 2 ; 01-defi 8 5 3 ; 02-exercice « 2 7 puis 3 9 » ; 05-parentheses 1 1 0 0 0 1 ; 05-postfixe 18 et 14 ; 04-factorielle 24 : conformes.
+Libération mémoire : relue (depiler_c, vider_c, retirer). Pas de détection de fuite côté GCC (ni ASan ni valgrind) ; la simulation détecte les fuites (défi ch. 3 : code de départ refusé pour « 1 cellule(s) n'ont jamais été libérées »).
+
+== Navigateur (Edge headless ; verification/ajouts/exp7_insp.mjs, exp7_r2.mjs ; captures/) ==
+1280px index : largeur 1280
+1280px clair 01-lifo : thème null, largeur max 1280
+1280px clair 02-tableau : thème null, largeur max 1265
+1280px clair 03-chainee : thème null, largeur max 1265
+1280px clair 04-appels : thème null, largeur max 1265
+1280px clair 05-algos : thème null, largeur max 1265
+1280px clair 06-final : thème null, largeur max 1265
+1280px sombre 01-lifo : thème null, largeur max 1280
+1280px sombre 02-tableau : thème null, largeur max 1265
+1280px sombre 03-chainee : thème null, largeur max 1265
+1280px sombre 04-appels : thème null, largeur max 1265
+1280px sombre 05-algos : thème null, largeur max 1265
+1280px sombre 06-final : thème null, largeur max 1265
+375px index : largeur 375
+375px clair 01-lifo : thème null, largeur max 375
+375px clair 02-tableau : thème null, largeur max 375
+375px clair 03-chainee : thème null, largeur max 375
+375px clair 04-appels : thème null, largeur max 375
+375px clair 05-algos : thème null, largeur max 461, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px clair 06-final : thème null, largeur max 375
+375px sombre 01-lifo : thème null, largeur max 375
+375px sombre 02-tableau : thème null, largeur max 375
+375px sombre 03-chainee : thème null, largeur max 375
+375px sombre 04-appels : thème null, largeur max 375
+375px sombre 05-algos : thème null, largeur max 461, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px sombre 06-final : thème null, largeur max 375
+erreurs JS (aspect) : []
+départ : null
+01-lifo réponse fausse (dépiler, empiler 9) → Pas encoreLa pile contient, du fond vers le sommet : 3, 9. La cible est 3, 5, 8.Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+01-lifo correction → ÉCRAN DE RÉUSSITE : 01Niveau 01 accompliLe principe LIFOScore retenu 10/10Ce que vous savez fairePrédire l’effet de empiler et depilerNe modifier une pile que par son sommet02Niveau 02 débloqué · Une 
+  progression : {"r":0,"t":1797817535161,"libre":false,"theme":"clair","ch":{"lifo":{"vus":["intuition","definition"],"n":4,"ok":true,"fanion":true,"score":"10/10"}}}
+02-tableau code de départ → Pas encoreEssai une seule place : attendu 0 5 5, obtenu 1 6 6.Avec 5 éléments, il ne reste qu’une case : a tiendrait, mais pas b. La fonction doit le savoir avant d’empiler quoi que ce soit, en comparant p->taille à CAPA
+02-tableau correction → ÉCRAN DE RÉUSSITE : 02Niveau 02 accompliUne pile dans un tableauScore retenu 10/10Ce que vous savez faireLire et respecter l’invariant 0 <= taille <= CAPACITEÉcrire une opération « tout ou rien » sur 
+  progression : {"r":0,"t":1797817550505,"libre":false,"theme":"clair","ch":{"lifo":{"vus":["intuition","definition"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"tableau":{"vus":["representation","operations"],"n":4,"ok":true,"fanion":true,"score":"10/10"}}}
+03-chainee code de départ → Pas encoreÀ la fin du programme, 1 cellule(s) n’ont jamais été libérées. L’ancienne cellule du sommet est devenue inaccessible sans passer par free : c’est une fuite.Modifiez votre réponse et validez à nouveau. Un indice
+03-chainee correction → ÉCRAN DE RÉUSSITE : 03Niveau 03 accompliUne pile chaînéeScore retenu 10/10Ce que vous savez faireLibérer une cellule sans perdre la suite de la pileÉviter fuites de mémoire et accès après free04Niveau
+  progression : {"r":0,"t":1797817565740,"libre":false,"theme":"clair","ch":{"lifo":{"vus":["intuition","definition"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"tableau":{"vus":["representation","operations"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"chainee":{"vus":["representation","operations"],"n":4,"ok":true,"fanion":true,"score":"10/10"}}}
+04-appels code de départ → Pas encoreEssai trois éléments : attendu 1 2 3 3 3, obtenu 3 3 3.Le sommet 3 doit s’afficher en dernier : dépilez-le, laissez l’appel récursif afficher le reste, puis seulement affichez-le et rempilez-le.Modifiez votre r
+04-appels correction → ÉCRAN DE RÉUSSITE : 04Niveau 04 accompliLa pile d'appelsScore retenu 10/10Ce que vous savez faireSuivre les cadres d’une fonction récursiveUtiliser la pile d’appels comme pile implicite05Niveau 05 déb
+  progression : {"r":0,"t":1797817581323,"libre":false,"theme":"clair","ch":{"lifo":{"vus":["intuition","definition"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"tableau":{"vus":["representation","operations"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"chainee":{"vus":["representation","operations"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"appels":{"vus":["cadres","recursivite"],"n":4,"ok":true,"fanion":true,"score":"10/10"}}}
+05-algos code de départ → Pas encoreEssai trois éléments : attendu 4 3 15, obtenu 15 3 15.Le fond n’est accessible qu’une fois tout le reste retiré. Rangez les éléments retirés dans une seconde pile Pile aux;, puis remettez-les.Modifiez votre rép
+05-algos correction → ÉCRAN DE RÉUSSITE : 05Niveau 05 accompliAlgorithmes avec une pileScore retenu 10/10Ce que vous savez faireUtiliser une pile auxiliaireRestaurer une pile après l’avoir parcourue06Niveau 06 débloqué · S
+  progression : {"r":0,"t":1797817596689,"libre":false,"theme":"clair","ch":{"lifo":{"vus":["intuition","definition"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"tableau":{"vus":["representation","operations"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"chainee":{"vus":["representation","operations"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"appels":{"vus":["cadres","recursivite"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"algos":{"vus":["auxiliaire","code"],"n":5,"ok":true,"fanion":true,"score":"10/10"}}}
+06-final code de départ → Pas encoreEssai désordre : attendu 5 4 3 2 1, obtenu 3 2 4 1 5.L’affichage dépile p : il doit sortir du plus grand au plus petit. Le plus grand doit donc finir au sommet de p.Modifiez votre réponse et validez à nouveau. 
+06-final correction → ÉCRAN DE RÉUSSITE : 06Défi final accompliSynthèse et défi finalScore retenu 10/10Ce que vous savez faireConcevoir un algorithme avec une pile auxiliaireMaintenir un invariant de boucleTraiter les cas 
+  progression : {"r":0,"t":1797817612685,"libre":false,"theme":"clair","ch":{"lifo":{"vus":["intuition","definition"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"tableau":{"vus":["representation","operations"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"chainee":{"vus":["representation","operations"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"appels":{"vus":["cadres","recursivite"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"algos":{"vus":["auxiliaire","code"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"final":{"vus":["synthese","methode"],"n":3,"ok":true,"fanion":true,"score":"10/10"}}}
+erreurs JS (parcours) : []
+sans JS index : {"sections":0,"cachees":0,"svg":"0/0","corrections":0,"liens":6}
+sans JS chapitres/02-tableau : {"sections":4,"cachees":0,"svg":"3/3","corrections":3,"liens":1}
+sans JS chapitres/03-chainee : {"sections":4,"cachees":0,"svg":"3/3","corrections":3,"liens":1}
+-- sauvegarde et révision libre (captures/journal-r2.txt), états des niveaux résumés :
+ch. 3 ouvert sans progression : cours lisible, Défi (verrouillé).
+avant révision libre : 01 current, 02-06 locked ; après : 02-06 available ; après fermeture et réouverture du même profil : identique (libre=true conservé) ; défi final accessible en révision libre : true.

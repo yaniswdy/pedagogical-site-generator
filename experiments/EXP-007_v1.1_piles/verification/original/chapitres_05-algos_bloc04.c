@@ -1,0 +1,1 @@
+    printf("%d\n", evaluer_postfixe("5 1 2 + 4 * + 3 -"));

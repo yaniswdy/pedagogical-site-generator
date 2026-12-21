@@ -1,0 +1,16 @@
+import { ouvrir } from 'file:///C:/Users/merab/OneDrive/Desktop/Projet-S3/pedagogical-site-generator/tests/socle/navigateur.mjs';
+import { mkdtempSync, writeFileSync } from 'fs'; import { join } from 'path'; import { tmpdir } from 'os';
+const [,, BASE, OUT] = process.argv; const prof = mkdtempSync(join(tmpdir(), 'exp7-r2-')); const p = (ms) => new Promise(r => setTimeout(r, ms));
+const verrous = (n) => n.js(`JSON.stringify(Socle.Parcours.niveaux ? Socle.Parcours.niveaux() : null) + ' | stockage=' + localStorage.getItem(Socle.Parcours.cle)`);
+let n = await ouvrir(prof); await n.taille(1280, 900);
+await n.aller(BASE + 'chapitres/03-chainee.html'); await p(900);
+console.log('ch3 sans progression : ' + (await n.js(`document.body.innerText.slice(0, 300)`)).replace(/\s+/g, ' '));
+writeFileSync(`${OUT}/r2-ch3-verrouille.png`, await n.image());
+await n.aller(BASE + 'index.html'); await p(1500); console.log('avant libre : ' + await verrous(n));
+await n.js(`document.querySelector('[data-a=libre]').click()`); await p(500); console.log('après libre : ' + await verrous(n));
+await n.fermer(true);
+n = await ouvrir(prof); await n.taille(1280, 900); await n.aller(BASE + 'index.html'); await p(1500);
+console.log('après fermeture et réouverture : ' + await verrous(n));
+await n.aller(BASE + 'chapitres/06-final.html'); await p(900); await n.js(`location.hash='#defi'`); await p(500);
+console.log('défi final accessible en révision libre : ' + await n.js(`!!document.querySelector('#defi [data-a=check]')`));
+await n.fermer();
