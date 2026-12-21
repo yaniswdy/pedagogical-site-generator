@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terminaison et correction · La récursivité</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="terminaison">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Terminaison et correction</p></header>
+<main class="lx-main">
+
+<section class="lx-article" id="terminaison" data-etape="cours" data-titre="Terminaison" data-min="12">
+<h1 class="lx-h1">Prouver qu'une fonction récursive s'arrête</h1>
+<p class="lx-lead">Une fonction récursive ne s'arrête que si chaque suite d'appels atteint un cas de base. On le prouve avec une <strong>mesure</strong> qui décroît.</p>
+<h2 class="lx-h2">Objectifs du chapitre</h2>
+<ul>
+<li>Trouver une mesure qui garantit la terminaison d'une fonction récursive.</li>
+<li>Prouver par récurrence qu'une fonction récursive calcule le bon résultat.</li>
+<li>Repérer la précondition d'une fonction et les valeurs qui la violent.</li>
+</ul>
+<h2 class="lx-h2">La mesure</h2>
+<p>Une <strong>mesure</strong> (on dit aussi <em>variant</em>) est une quantité entière, calculée à partir des paramètres, qui vérifie deux propriétés pour toutes les valeurs autorisées :</p>
+<ol>
+<li>elle est toujours positive ou nulle ;</li>
+<li>elle diminue strictement à chaque appel récursif.</li>
+</ol>
+<p>Une suite d'entiers positifs strictement décroissante est forcément finie. Donc la suite des appels est finie, et un cas de base est atteint. Pour <code>factorielle(n)</code> avec n ≥ 0, la mesure est n elle-même : elle passe de n à n − 1. Pour <code>somme_chiffres(n)</code>, c'est encore n, qui devient <code>n / 10</code>, strictement plus petit dès que n ≥ 10.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Deux suites d'appels sur une droite graduée de moins 3 à 4. En haut, est_pair de 4 appelle est_pair de 2 puis de 0, et s'arrête sur le cas de base 0. En bas, est_pair de 3 appelle est_pair de 1, puis de moins 1, puis de moins 3 : elle saute par-dessus 0 et ne s'arrête jamais." viewBox="0 0 480 230" width="100%">
+<line x1="20" y1="110" x2="460" y2="110" stroke="var(--_rule)" stroke-width="2"/>
+<g font-family="var(--_mono)" font-size="16" fill="currentColor" text-anchor="middle">
+<text x="40" y="136">-3</text><text x="100" y="136">-2</text><text x="160" y="136">-1</text><text x="220" y="136" fill="var(--_acc)">0</text><text x="280" y="136">1</text><text x="340" y="136">2</text><text x="400" y="136">3</text><text x="460" y="136">4</text>
+</g>
+<g fill="currentColor"><circle cx="40" cy="110" r="3"/><circle cx="100" cy="110" r="3"/><circle cx="160" cy="110" r="3"/><circle cx="280" cy="110" r="3"/><circle cx="340" cy="110" r="3"/><circle cx="400" cy="110" r="3"/><circle cx="460" cy="110" r="3"/></g>
+<circle cx="220" cy="110" r="7" fill="var(--_acc)"/>
+<path d="M460 100 Q400 50 340 100" fill="none" stroke="var(--_ok)" stroke-width="2"/>
+<path d="M340 100 Q280 50 220 100" fill="none" stroke="var(--_ok)" stroke-width="2"/>
+<text x="300" y="40" font-size="16" fill="var(--_ok)" text-anchor="middle">est_pair(4) : 4, 2, 0 s'arrête</text>
+<path d="M400 120 Q340 175 280 120" fill="none" stroke="var(--_danger)" stroke-width="2"/>
+<path d="M280 120 Q220 175 160 120" fill="none" stroke="var(--_danger)" stroke-width="2"/>
+<path d="M160 120 Q100 175 40 120" fill="none" stroke="var(--_danger)" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="240" y="210" font-size="16" fill="var(--_danger)" text-anchor="middle">est_pair(3) : 3, 1, -1, -3… saute 0</text>
+</svg>
+<figcaption>Avec un pas de 2, la valeur n peut passer par-dessus le cas de base 0. La mesure n n'est plus positive pour tous les appels : la preuve de terminaison échoue, et le programme aussi.</figcaption>
+</figure>
+
+<div class="lx-exo" id="exo-parite">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>La fonction suivante doit dire si un entier n ≥ 0 est pair. Elle se termine pour n = 4 mais pas pour n = 3. Expliquer pourquoi avec la notion de mesure, puis la corriger sans changer son principe (retirer 2 à chaque appel).</p>
+<pre data-fichier="03-parite-fausse.c" data-source="../code/03-parite-fausse.c"><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+
+/* VERSION FAUSSE : pour n impair, n - 2 saute par-dessus 0 (1, -1, -3...)
+   et le cas de base n'est jamais atteint. */
+bool est_pair(int n)
+{
+    if (n == 0)
+        return true;
+    return est_pair(n - 2);
+}
+
+int main(void)
+{
+    printf("%d\n", est_pair(4));    /* 4, 2, 0 : se termine et affiche 1 */
+    /* est_pair(3) ne se terminerait pas : 3, 1, -1, -3... */
+    return 0;
+}</code></pre></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Suivez les valeurs de n pour <code>est_pair(3)</code>. Quelle propriété de la mesure est violée ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>En retirant 2, un nombre impair finit sur 1, jamais sur 0. Il manque un cas de base.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>La quantité n décroît bien de 2 à chaque appel, mais pour n impair elle devient négative (1, puis −1) sans passer par 0 : elle n'est pas positive ou nulle pour tous les appels, ce n'est donc pas une mesure valable. On ajoute le cas de base n = 1, qui renvoie <code>false</code>. Désormais, pour n ≥ 2, l'appel se fait sur n − 2 ≥ 0 : n reste positif ou nul et diminue strictement, la fonction se termine. En pratique, sans correction, <code>est_pair(3)</code> provoquerait un débordement de pile.</p>
+<pre data-fichier="03-parite.c" data-extrait="../code/03-parite.c"><code class="language-c">bool est_pair(int n)
+{
+    if (n == 0)
+        return true;
+    if (n == 1)
+        return false;
+    return est_pair(n - 2);
+}</code></pre>
+<p>Programme de test sur 0, 1, 10 et 7 : <a href="../code/03-parite.c" download>03-parite.c</a>.</p>
+</details>
+</div>
+</section>
+
+<section class="lx-article" id="correction" data-etape="cours" data-titre="Correction" data-min="10">
+<h1 class="lx-h1">Prouver qu'elle calcule le bon résultat</h1>
+<p class="lx-lead">Une fonction récursive se prouve par récurrence, en suivant sa propre structure : le cas de base pour l'initialisation, l'appel récursif pour l'hérédité.</p>
+<pre data-fichier="03-puissance.c" data-extrait="../code/03-puissance.c"><code class="language-c">/* Renvoie x puissance n, pour n &gt;= 0 (le résultat doit tenir dans un int).
+   Mesure qui décroît : n. Elle diminue de 1 à chaque appel et reste &gt;= 0,
+   donc le cas de base n == 0 est atteint après exactement n appels. */
+int puissance(int x, int n)
+{
+    if (n == 0)                       /* x^0 = 1, même pour x = 0 par convention */
+        return 1;
+    return x * puissance(x, n - 1);   /* x^n = x * x^(n-1) */
+}</code></pre>
+<p>On montre, pour tout entier n ≥ 0, la propriété P(n) : « <code>puissance(x, n)</code> renvoie x<sup>n</sup> » (en supposant que le résultat tient dans un <code>int</code>).</p>
+<ul>
+<li><strong>Initialisation</strong> : pour n = 0, la fonction renvoie 1, et x<sup>0</sup> = 1. P(0) est vraie.</li>
+<li><strong>Hérédité</strong> : soit n ≥ 1 tel que P(n − 1) soit vraie. La fonction renvoie <code>x * puissance(x, n - 1)</code>, c'est-à-dire, par hypothèse, x × x<sup>n−1</sup> = x<sup>n</sup>. P(n) est vraie.</li>
+</ul>
+<figure class="lx-figure">
+<svg role="img" aria-label="Chaîne de la récurrence : P de 0 est vraie grâce au cas de base ; l'appel récursif montre que P de 0 entraîne P de 1, qui entraîne P de 2, et ainsi de suite jusqu'à P de n." viewBox="0 0 480 130" width="100%">
+<g font-family="var(--_mono)" font-size="18" fill="currentColor" text-anchor="middle">
+<rect x="10" y="40" width="70" height="44" rx="6" fill="var(--_sunk)" stroke="var(--_acc)" stroke-width="3"/><text x="45" y="68">P(0)</text>
+<rect x="130" y="40" width="70" height="44" rx="6" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="165" y="68">P(1)</text>
+<rect x="250" y="40" width="70" height="44" rx="6" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="285" y="68">P(2)</text>
+<text x="360" y="68">…</text>
+<rect x="400" y="40" width="70" height="44" rx="6" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="435" y="68">P(n)</text>
+</g>
+<g stroke="currentColor" stroke-width="2"><line x1="82" y1="62" x2="122" y2="62"/><line x1="202" y1="62" x2="242" y2="62"/><line x1="322" y1="62" x2="342" y2="62"/><line x1="376" y1="62" x2="392" y2="62"/></g>
+<g fill="currentColor"><polygon points="122,56 122,68 130,62"/><polygon points="242,56 242,68 250,62"/><polygon points="392,56 392,68 400,62"/></g>
+<text x="45" y="110" font-size="15" fill="var(--_acc)" text-anchor="middle">cas de base</text>
+<text x="225" y="26" font-size="15" fill="var(--_muted)" text-anchor="middle">appel récursif : P(n−1) entraîne P(n)</text>
+</svg>
+<figcaption>La structure de la preuve est celle de la fonction : le cas de base initialise, l'appel récursif fait passer d'un rang au suivant.</figcaption>
+</figure>
+<p>Terminaison et correction se complètent : la récurrence montre que <em>si</em> la fonction renvoie une valeur, c'est la bonne ; la mesure montre qu'elle en renvoie bien une. Coût : n + 1 appels et n multiplications, soit O(n).</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p><strong>Oublier la précondition.</strong> La preuve ne vaut que pour n ≥ 0. <code>puissance(2, -1)</code> appelle <code>puissance(2, -2)</code>, et ainsi de suite : la mesure n'est plus positive, il n'y a pas de terminaison. On écrit la précondition en commentaire ; on peut aussi la vérifier avec <code>assert(n &gt;= 0)</code> de <code>&lt;assert.h&gt;</code> pendant la mise au point.</p><p><strong>Confondre essais et preuve.</strong> Que <code>puissance(2, 10)</code> affiche 1024 montre que ce cas marche, pas que tous marchent.</p></div></aside>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>Programme rejoué par une simulation pédagogique (sous-ensemble du C, pas un compilateur). Essayez <code>puissance(2, 30)</code>, puis <code>puissance(2, 31)</code> : 2<sup>31</sup> dépasse le plus grand <code>int</code>, et la simulation s'arrête en signalant le comportement indéfini. Essayez ensuite <code>puissance(2, -1)</code>, qui viole la précondition.</p>
+<pre data-fichier="main.c" data-source="../code/03-puissance.c"><code class="language-c">#include &lt;stdio.h&gt;
+
+/* Renvoie x puissance n, pour n &gt;= 0 (le résultat doit tenir dans un int).
+   Mesure qui décroît : n. Elle diminue de 1 à chaque appel et reste &gt;= 0,
+   donc le cas de base n == 0 est atteint après exactement n appels. */
+int puissance(int x, int n)
+{
+    if (n == 0)                       /* x^0 = 1, même pour x = 0 par convention */
+        return 1;
+    return x * puissance(x, n - 1);   /* x^n = x * x^(n-1) */
+}
+
+int main(void)
+{
+    printf("%d\n", puissance(2, 10));
+    printf("%d\n", puissance(3, 0));
+    printf("%d\n", puissance(-2, 3));
+    return 0;
+}</code></pre>
+<p><a href="../code/03-puissance.c" download>Télécharger 03-puissance.c</a></p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : le PGCD">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">L'algorithme d'Euclide</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Compléter <code>int pgcd(int a, int b)</code>, pour a ≥ 0 et b ≥ 0 non tous deux nuls, en utilisant deux propriétés : pgcd(a, 0) = a, et, pour b &gt; 0, pgcd(a, b) = pgcd(b, a % b). Essais : pgcd(48, 18) = 6, pgcd(7, 0) = 7, pgcd(0, 5) = 5, pgcd(17, 5) = 1. Sans boucle.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>La première propriété donne le cas de base, la seconde l'appel récursif.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Testez <code>b == 0</code> en premier : <code>a % b</code> avec b = 0 est une division par zéro, un comportement indéfini.</p></details>
+<details class="lx-indice"><summary>Indice 3</summary><p>Attention à l'ordre des arguments de l'appel récursif : c'est b qui passe en premier.</p></details>
+<pre data-fichier="pgcd.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+
+int pgcd(int a, int b)
+{
+    /* À compléter, sans boucle */
+    return a;
+}</code></pre>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>Cas de base : si b vaut 0, on renvoie a (tout entier divise 0). Sinon on appelle <code>pgcd(b, a % b)</code>. Le test sur b précède le calcul de <code>a % b</code>, ce qui évite la division par zéro. <strong>Terminaison</strong> : la mesure est b ; pour b &gt; 0, on a 0 ≤ a % b &lt; b, donc le second argument reste positif et décroît strictement. <strong>Correction</strong> : par récurrence sur b, avec l'égalité pgcd(a, b) = pgcd(b, a % b). Pour pgcd(0, 5), le premier appel donne pgcd(5, 0) = 5. Le nombre d'appels est logarithmique en min(a, b) (théorème de Lamé), bien moins que b.</p>
+<pre data-fichier="pgcd.c" data-extrait="../code/03-pgcd-test.c"><code class="language-c">#include &lt;stdio.h&gt;
+
+int pgcd(int a, int b)
+{
+    if (b == 0)
+        return a;
+    return pgcd(b, a % b);
+}</code></pre>
+<p>Programme de test : <a href="../code/03-pgcd-test.c" download>03-pgcd-test.c</a>.</p>
+</details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

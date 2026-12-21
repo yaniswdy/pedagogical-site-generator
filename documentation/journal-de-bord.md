@@ -632,3 +632,41 @@ Relevés sur EXP-007 et EXP-008. Rien n'est modifié à ce stade.
 ### En attente
 
 - Validation de l'étudiant avant EXP-009.
+
+## 21/12/2026 — EXP-009 : récursivité avec le skill V1.1
+
+### Fait
+
+- Essai lancé avec le skill extrait du tag `skill-v1.1`, le prompt d'EXP-003 (identique octet pour octet) et les mêmes conditions qu'EXP-007 et EXP-008 ; skill et socle non modifiés.
+- Vérifications : scripts (`check.txt`, `check-v1.txt`) ; 21 programmes recompilés avec UBSan, plus 9 programmes de cas limites ; navigateur (aspect, 375 px, sans JavaScript, clavier, pas à pas, laboratoire, défis, parcours complet sur un profil neuf).
+- `meta.md` et `evaluation.md` rédigés ; preuves dans `captures/` et `verification/`.
+
+### Constaté
+
+- Même comportement que les deux essais V1.1 précédents :
+  - skill déclenché seul, préparation conforme (`SOCLE OK`) ;
+  - 1 cycle de vérification, 0 erreur et 0 avertissement dès le premier passage ;
+  - 13 min 19 s, 3,93 $.
+- Aucune erreur de code C ni aucune erreur scientifique trouvée ; 21/21 programmes conformes.
+- Défauts déjà connus : débordement à 375 px (3 sections, jusqu'à 577 px), étiquettes recouvertes dans 4 figures, « (perdu) » du simulateur, autre forme après un refus.
+- Nouveau défaut : le défi du ch. 5 accepte une solution juste mais non terminale, alors que l'énoncé exige un appel terminal. Le rapport final le signale, la page non.
+- Notes proposées :
+  - grille v1.2 : S 12/12, P 15/15, U 12/15 (U2 = 1), T 12/12 ;
+  - EXP-003, avec le même prompt : G5 1, P 14/15, U 9/15.
+
+### Défaut à ajouter pour la prochaine version du skill
+
+- Une contrainte de forme imposée par un défi (appel terminal, absence de boucle, etc.) doit être vérifiée par le défi : une solution qui ne la respecte pas ne doit pas être acceptée.
+- Les défauts communs aux trois essais V1.1 (EXP-007 à EXP-009) restent ceux de l'entrée EXP-008 : débordement à 375 px, étiquettes recouvertes dans les figures, libellés du simulateur, autre forme après un refus.
+
+### Finalisation
+
+- Notes validées par l'étudiant le 21/12/2026 : les notes proposées sont retenues (U2 = 1, D3 = 1, Y2 = 2), sauf Q1 = 1 au lieu de 3.
+- Q1 : application stricte du descripteur « réponse fausse acceptée ». Une solution non terminale est acceptée au défi du ch. 5.
+- Totaux grille v1.2 : S 12/12, P 15/15, U 12/15, T 12/12, 0 erreur bloquante ; tableau de synthèse mis à jour.
+- Site, skill et socle non modifiés.
+
+### En attente
+
+- La V2 du skill n'est pas commencée : elle attend la validation de l'étudiant.
+- Aucune nouvelle expérimentation sans validation.

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penser récursivement · La récursivité</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="principe">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Penser récursivement</p></header>
+<main class="lx-main">
+
+<section class="lx-article" id="intuition" data-etape="cours" data-titre="Intuition" data-min="7">
+<h1 class="lx-h1">Résoudre un problème grâce à une version plus petite de lui-même</h1>
+<p class="lx-lead">Une fonction récursive est une fonction qui s'appelle elle-même. Ce n'est pas une astuce de langage : c'est une manière de décomposer un problème.</p>
+<h2 class="lx-h2">Objectifs du chapitre</h2>
+<ul>
+<li>Reconnaître le <strong>cas de base</strong> et l'<strong>appel récursif</strong> d'une fonction.</li>
+<li>Écrire en C une fonction récursive simple sur les entiers, comme la factorielle.</li>
+<li>Évaluer à la main un appel récursif par substitutions successives.</li>
+</ul>
+<p>Prérequis : savoir écrire, appeler et faire renvoyer une valeur à une fonction en C.</p>
+<h2 class="lx-h2">Une image : des boîtes emboîtées</h2>
+<p>Pour calculer 3! (factorielle de 3, soit 3 × 2 × 1), on peut raisonner ainsi : « 3! vaut 3 fois 2!, et je saurai calculer 2! de la même manière ». Le problème se ramène au même problème, en plus petit, jusqu'à un problème si petit que la réponse est immédiate : 0! vaut 1 par définition.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Quatre boîtes emboîtées. La plus grande calcule factorielle de 3 comme 3 fois factorielle de 2 ; elle contient la boîte de factorielle de 2, qui contient celle de factorielle de 1, qui contient celle de factorielle de 0, la plus petite, qui renvoie directement 1." viewBox="0 0 480 280" width="100%">
+<rect x="8" y="8" width="464" height="264" rx="10" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="24" y="38" font-size="18" font-family="var(--_mono)" fill="currentColor">factorielle(3) = 3 * factorielle(2)</text>
+<rect x="40" y="56" width="416" height="200" rx="10" fill="var(--_sunk)" stroke="currentColor" stroke-width="2"/>
+<text x="56" y="86" font-size="18" font-family="var(--_mono)" fill="currentColor">factorielle(2) = 2 * factorielle(1)</text>
+<rect x="72" y="104" width="368" height="136" rx="10" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="88" y="134" font-size="18" font-family="var(--_mono)" fill="currentColor">factorielle(1) = 1 * factorielle(0)</text>
+<rect x="104" y="152" width="320" height="72" rx="10" fill="var(--_sunk)" stroke="var(--_acc)" stroke-width="3"/>
+<text x="120" y="184" font-size="18" font-family="var(--_mono)" fill="currentColor">factorielle(0) = 1</text>
+<text x="120" y="210" font-size="16" fill="var(--_acc)">cas de base : réponse immédiate</text>
+</svg>
+<figcaption>Chaque boîte délègue un problème plus petit à la boîte qu'elle contient. La plus petite répond sans rien déléguer.</figcaption>
+</figure>
+<h2 class="lx-h2">Où l'image cesse d'être valable</h2>
+<p>Des poupées gigognes existent toutes à la fois et sont rangées une fois pour toutes. Les appels récursifs, eux, sont créés <strong>pendant l'exécution</strong>, l'un après l'autre, et chacun disparaît quand il a renvoyé son résultat. Surtout, l'image cache l'essentiel du calcul : la multiplication <code>3 * …</code> ne peut se faire qu'<strong>après</strong> le retour de la boîte intérieure. On ouvre les boîtes à l'aller, mais on calcule au retour. Le chapitre 2 rend ce mouvement visible avec la pile d'appels.</p>
+</section>
+
+<section class="lx-article" id="definition" data-etape="cours" data-titre="Définition et factorielle" data-min="10">
+<h1 class="lx-h1">Les trois ingrédients d'une fonction récursive</h1>
+<p class="lx-lead">Une fonction est <strong>récursive</strong> lorsque son corps contient un appel à elle-même. Pour qu'elle soit correcte, il lui faut trois ingrédients.</p>
+<ol>
+<li><strong>Un ou plusieurs cas de base</strong> : des valeurs des paramètres pour lesquelles la fonction répond sans s'appeler.</li>
+<li><strong>Un ou plusieurs appels récursifs</strong> : la fonction s'appelle sur des paramètres qui décrivent un problème plus petit.</li>
+<li><strong>Une progression vers un cas de base</strong> : en partant de n'importe quelle valeur autorisée, la suite des appels atteint un cas de base en un nombre fini d'étapes.</li>
+</ol>
+<p>On parle de récursivité <strong>directe</strong> quand <code>f</code> appelle <code>f</code>, et de récursivité <strong>croisée</strong> (ou mutuelle) quand <code>f</code> appelle <code>g</code> qui appelle <code>f</code>. Ce cours traite surtout la première.</p>
+<h2 class="lx-h2">La factorielle</h2>
+<p>La définition mathématique est déjà récursive : 0! = 1, et n! = n × (n − 1)! pour n ≥ 1. Le code C la recopie presque mot pour mot.</p>
+<pre data-fichier="01-factorielle.c" data-source="../code/01-factorielle.c"><code class="language-c">#include &lt;stdio.h&gt;
+
+/* Renvoie n! pour 0 &lt;= n &lt;= 12 (13! dépasse un int de 32 bits). */
+int factorielle(int n)
+{
+    if (n == 0)                      /* cas de base : 0! = 1, sans appel */
+        return 1;
+    return n * factorielle(n - 1);   /* appel récursif sur n - 1, plus petit */
+}
+
+int main(void)
+{
+    printf("%d\n", factorielle(0));
+    printf("%d\n", factorielle(5));
+    return 0;
+}</code></pre>
+<p><a href="../code/01-factorielle.c" download>Télécharger 01-factorielle.c</a> · Sortie : <code>1</code> puis <code>120</code>.</p>
+<h2 class="lx-h2">Évaluer par substitutions</h2>
+<p>Pour comprendre ce que calcule un appel, on remplace chaque appel par le corps de la fonction, jusqu'au cas de base, puis on effectue les calculs restés en attente.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Évaluation de factorielle de 3 par substitutions : 3 fois factorielle de 2, puis 3 fois 2 fois factorielle de 1, puis 3 fois 2 fois 1 fois factorielle de 0, qui vaut 1 par le cas de base ; les multiplications en attente donnent alors 6." viewBox="0 0 480 270" width="100%">
+<g font-family="var(--_mono)" font-size="17" fill="currentColor">
+<text x="70" y="34">factorielle(3)</text>
+<text x="70" y="70">= 3 * factorielle(2)</text>
+<text x="70" y="106">= 3 * (2 * factorielle(1))</text>
+<text x="70" y="142">= 3 * (2 * (1 * factorielle(0)))</text>
+<text x="70" y="178" fill="var(--_acc)">= 3 * (2 * (1 * 1))</text>
+<text x="70" y="214">= 3 * (2 * 1)  = 3 * 2</text>
+<text x="70" y="250">= 6</text>
+</g>
+<line x1="30" y1="24" x2="30" y2="140" stroke="currentColor" stroke-width="2"/>
+<polygon points="24,136 36,136 30,150" fill="currentColor"/>
+<text x="16" y="90" font-size="15" fill="var(--_muted)" transform="rotate(-90 16 90)" text-anchor="middle">descente</text>
+<line x1="30" y1="254" x2="30" y2="176" stroke="var(--_acc)" stroke-width="2"/>
+<polygon points="24,180 36,180 30,166" fill="var(--_acc)"/>
+<text x="16" y="215" font-size="15" fill="var(--_acc)" transform="rotate(-90 16 215)" text-anchor="middle">remontée</text>
+</svg>
+<figcaption>À la descente, les multiplications s'accumulent sans être faites ; elles sont effectuées à la remontée, une fois le cas de base atteint.</figcaption>
+</figure>
+<p>L'appel <code>factorielle(n)</code> déclenche n + 1 appels en tout et n multiplications : son coût en temps est proportionnel à n, on le note O(n).</p>
+<aside class="lx-callout lx-callout--key" role="note"><p class="lx-callout-title">À retenir</p><div class="lx-callout-body"><p>Pour écrire une fonction récursive, on <strong>suppose</strong> que l'appel sur le problème plus petit renvoie le bon résultat, et on se demande seulement comment s'en servir. C'est le même raisonnement qu'une preuve par récurrence (chapitre 3).</p></div></aside>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p><strong>Un cas de base qui ne couvre pas toutes les valeurs.</strong> Avec <code>if (n == 1) return 1;</code> comme seul cas de base, <code>factorielle(0)</code> appelle <code>factorielle(-1)</code>, puis <code>factorielle(-2)</code>… sans jamais s'arrêter. Il en va de même pour tout n négatif avec la version ci-dessus : la fonction a une <strong>précondition</strong>, n ≥ 0, que l'appelant doit respecter et que le commentaire doit indiquer.</p><p><strong>Le dépassement de capacité.</strong> 13! = 6 227 020 800 dépasse la plus grande valeur d'un <code>int</code> de 32 bits (2 147 483 647). En C, le dépassement d'un entier signé est un comportement indéfini : le résultat affiché, s'il y en a un, n'a aucun sens.</p></div></aside>
+
+<div class="lx-exo" id="exo-chiffres">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Écrire une fonction récursive <code>int somme_chiffres(int n)</code> qui renvoie la somme des chiffres décimaux de n, pour n ≥ 0. Exemples : <code>somme_chiffres(1234)</code> vaut 10, <code>somme_chiffres(7)</code> vaut 7, <code>somme_chiffres(0)</code> vaut 0. Pas de boucle.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Quel est le plus petit problème, celui dont la réponse est immédiate ? Pensez aux nombres qui n'ont qu'un chiffre.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p><code>n % 10</code> donne le dernier chiffre de n, et <code>n / 10</code> le nombre privé de ce dernier chiffre.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p><strong>Cas de base</strong> : si n &lt; 10, n n'a qu'un chiffre, et la somme vaut n. Ce cas couvre aussi n = 0. <strong>Appel récursif</strong> : sinon, la somme des chiffres de n est son dernier chiffre <code>n % 10</code> plus la somme des chiffres de <code>n / 10</code>. <strong>Progression</strong> : pour n ≥ 10, <code>n / 10</code> est strictement plus petit que n et reste positif ; on finit donc par passer sous 10.</p>
+<pre data-fichier="01-somme-chiffres.c" data-extrait="../code/01-somme-chiffres.c"><code class="language-c">int somme_chiffres(int n)
+{
+    if (n &lt; 10)                               /* un seul chiffre : c'est la somme */
+        return n;
+    return n % 10 + somme_chiffres(n / 10);   /* dernier chiffre + somme des autres */
+}</code></pre>
+<p>Pour 1234 : 4 + somme_chiffres(123) = 4 + 3 + somme_chiffres(12) = 4 + 3 + 2 + somme_chiffres(1) = 4 + 3 + 2 + 1 = 10. Le programme complet, testé sur 0, 7, 1234 et 9999 : <a href="../code/01-somme-chiffres.c" download>01-somme-chiffres.c</a>.</p>
+</details>
+</div>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>Ce programme est rejoué pas à pas par une simulation pédagogique, qui ne connaît qu'un petit sous-ensemble du C ; ce n'est pas une compilation. Essayez : <code>factorielle(12)</code>, puis <code>factorielle(13)</code>, que la simulation arrête au dépassement de capacité ; puis remplacez le cas de base par <code>n == 1</code> et appelez <code>factorielle(0)</code> pour voir la simulation s'arrêter au bout de 100 appels imbriqués.</p>
+<pre data-fichier="main.c" data-source="../code/01-factorielle.c"><code class="language-c">#include &lt;stdio.h&gt;
+
+/* Renvoie n! pour 0 &lt;= n &lt;= 12 (13! dépasse un int de 32 bits). */
+int factorielle(int n)
+{
+    if (n == 0)                      /* cas de base : 0! = 1, sans appel */
+        return 1;
+    return n * factorielle(n - 1);   /* appel récursif sur n - 1, plus petit */
+}
+
+int main(void)
+{
+    printf("%d\n", factorielle(0));
+    printf("%d\n", factorielle(5));
+    return 0;
+}</code></pre>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : la somme">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">La somme des entiers, sans boucle</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Compléter la fonction <code>int somme(int n)</code> pour qu'elle renvoie 1 + 2 + … + n, pour n ≥ 0, avec la convention <code>somme(0) == 0</code>. Interdit : les boucles (la simulation les refuse ici). Votre fonction sera essayée sur 10, 0, 1 et 50.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Quelle valeur de n donne une réponse immédiate ? L'énoncé la donne.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Si vous connaissez <code>somme(n - 1)</code>, que faut-il lui ajouter pour obtenir <code>somme(n)</code> ?</p></details>
+<details class="lx-indice"><summary>Indice 3</summary><p>La structure est exactement celle de <code>factorielle</code>, avec une addition à la place de la multiplication et un autre résultat pour le cas de base.</p></details>
+<pre data-fichier="somme.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+
+int somme(int n)
+{
+    /* À compléter, sans boucle */
+    return 0;
+}</code></pre>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>Cas de base : <code>somme(0)</code> vaut 0 (somme vide). Appel récursif : 1 + … + n = (1 + … + (n − 1)) + n, donc <code>somme(n) = somme(n - 1) + n</code>. Progression : n diminue de 1 à chaque appel et atteint 0 pour tout n ≥ 0. Il y a n + 1 appels : coût O(n). Une formule directe existe, n(n + 1)/2, mais le but est ici de pratiquer la décomposition récursive.</p>
+<pre data-fichier="somme.c" data-extrait="../code/01-somme-test.c"><code class="language-c">#include &lt;stdio.h&gt;
+
+int somme(int n)
+{
+    if (n == 0)
+        return 0;
+    return n + somme(n - 1);
+}</code></pre>
+<p>Programme de test : <a href="../code/01-somme-test.c" download>01-somme-test.c</a>.</p>
+</details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

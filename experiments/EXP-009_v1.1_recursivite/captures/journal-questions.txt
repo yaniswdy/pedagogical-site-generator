@@ -1,0 +1,13 @@
+02-pile « 3210 » → Pas encore Vous n’avez suivi que la descente. Après le retour de mystere(n - 1), chaque appel reprend là où il s’était arrêté et exécute encore son second printf. Modifiez votre réponse et validez à nouveau. Un indice est disponib
+02-pile « 3210321 » → Pas encore À la remontée, les cadres se retirent du plus récent au plus ancien : mystere(1) termine en premier, puis mystere(2), puis mystere(3). Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+02-pile « 42 » → Pas encore Ce n’est pas la bonne réponse. Modifiez votre réponse et validez à nouveau. Un indice est disponible. La correction est disponible.
+02-pile « 3210123 » → Défi réussi Descente : 3, 2, 1, puis le cas de base affiche 0. Remontée : chaque cadre reprend après son appel et affiche à nouveau son n, du plus récent au plus ancien : 1, 2, 3.
+04-multiple « 8 » → Pas encore 8 = F(6) : c’est le nombre de feuilles de l’arbre (les appels sur 0 ou 1). Il faut ajouter les nœuds internes. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+04-multiple « 14 » → Pas encore Presque : n’oubliez pas de compter l’appel initial fibonacci(5). Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+04-multiple « 15 » → Défi réussi A(n) = 1 + A(n - 1) + A(n - 2), avec A(0) = A(1) = 1 : A(2) = 3, A(3) = 5, A(4) = 9, A(5) = 15.
+01-principe [boucle] départ commence par la signature : true
+  → Non pris en charge par la simulation Essai somme(10). Ligne 6. for n’est pas pris en charge dans cette activité. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+05-terminale [non terminale (résultat juste)] départ commence par la signature : true
+  → Défi réussi Le résultat partiel voyage dans acc ; l’appel récursif est la dernière opération, donc la fonction est récursive terminale.
+06-listes [sans free] départ commence par la signature : true
+  → Pas encore À la fin du programme, 2 maillons restent alloués. Les outils de test libèrent la liste renvoyée : un maillon retiré de la liste sans free est donc une fuite de mémoire. Toutes les occurrences doivent disparaître, y compris la première et la dernière. Chaque maillon retiré doit être libér

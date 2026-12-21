@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La pile d'appels · La récursivité</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="pile">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">La pile d'appels</p></header>
+<main class="lx-main">
+
+<section class="lx-article" id="cadres" data-etape="cours" data-titre="Cadres d'appel" data-min="10">
+<h1 class="lx-h1">Chaque appel a son propre espace</h1>
+<p class="lx-lead">Comment une fonction peut-elle s'appeler elle-même sans mélanger ses variables ? Parce que chaque appel reçoit son propre <strong>cadre</strong> sur la <strong>pile d'appels</strong>.</p>
+<h2 class="lx-h2">Objectifs du chapitre</h2>
+<ul>
+<li>Décrire l'état de la pile d'appels à un instant donné de l'exécution.</li>
+<li>Prévoir ce qu'une fonction récursive exécute à la descente et à la remontée.</li>
+<li>Expliquer le débordement de pile et ses causes.</li>
+</ul>
+<h2 class="lx-h2">Le cadre d'appel</h2>
+<p>À chaque appel de fonction, le programme réserve un <strong>cadre d'appel</strong> (en anglais <em>stack frame</em>). Il contient les paramètres de cet appel, ses variables locales et de quoi reprendre l'exécution de l'appelant au bon endroit. Les cadres s'empilent : le dernier créé est au sommet, et c'est le seul actif. Quand une fonction exécute <code>return</code>, son cadre est retiré et l'appelant reprend juste après l'appel, avec la valeur renvoyée.</p>
+<p>Ainsi, pendant <code>factorielle(3)</code>, il existe jusqu'à quatre variables <code>n</code> différentes, une par cadre, qui valent 3, 2, 1 et 0. Elles portent le même nom mais n'ont rien en commun.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="La pile d'appels au moment le plus profond de factorielle de 3. De bas en haut : main, factorielle avec n égal 3 en attente de 3 fois le résultat, factorielle avec n égal 2 en attente, factorielle avec n égal 1 en attente, et au sommet factorielle avec n égal 0, actif, qui renvoie 1." viewBox="0 0 480 300" width="100%">
+<g font-size="17">
+<rect x="90" y="16" width="300" height="50" rx="6" fill="var(--_sunk)" stroke="var(--_acc)" stroke-width="3"/>
+<text x="104" y="40" font-family="var(--_mono)" fill="currentColor">factorielle(0)   n = 0</text>
+<text x="104" y="59" font-size="15" fill="var(--_acc)">actif : renvoie 1</text>
+<rect x="90" y="74" width="300" height="50" rx="6" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="104" y="98" font-family="var(--_mono)" fill="currentColor">factorielle(1)   n = 1</text>
+<text x="104" y="117" font-size="15" fill="var(--_muted)">attend : 1 * ?</text>
+<rect x="90" y="132" width="300" height="50" rx="6" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="104" y="156" font-family="var(--_mono)" fill="currentColor">factorielle(2)   n = 2</text>
+<text x="104" y="175" font-size="15" fill="var(--_muted)">attend : 2 * ?</text>
+<rect x="90" y="190" width="300" height="50" rx="6" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="104" y="214" font-family="var(--_mono)" fill="currentColor">factorielle(3)   n = 3</text>
+<text x="104" y="233" font-size="15" fill="var(--_muted)">attend : 3 * ?</text>
+<rect x="90" y="248" width="300" height="40" rx="6" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="104" y="274" font-family="var(--_mono)" fill="currentColor">main</text>
+<text x="404" y="44" fill="currentColor">sommet</text>
+<text x="404" y="274" fill="var(--_muted)">base</text>
+</g>
+</svg>
+<figcaption>Au moment le plus profond, cinq cadres coexistent. Seul celui du sommet s'exécute ; les autres attendent la valeur de l'appel qu'ils ont lancé.</figcaption>
+</figure>
+<h2 class="lx-h2">Descente et remontée</h2>
+<p>L'exécution d'une fonction récursive se fait donc en deux mouvements. À la <strong>descente</strong>, les appels s'empilent jusqu'au cas de base. À la <strong>remontée</strong>, les cadres se retirent un à un, du plus récent au plus ancien, et chacun termine son calcul avec la valeur reçue.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Déroulement dans le temps de factorielle de 3. Les appels descendent : factorielle de 3, de 2, de 1, puis de 0. Puis les retours remontent : factorielle de 0 renvoie 1, factorielle de 1 renvoie 1, factorielle de 2 renvoie 2, factorielle de 3 renvoie 6." viewBox="0 0 480 250" width="100%">
+<g font-family="var(--_mono)" font-size="16" fill="currentColor">
+<text x="10" y="34">f(3)</text>
+<text x="70" y="84">f(2)</text>
+<text x="130" y="134">f(1)</text>
+<text x="190" y="184">f(0)</text>
+<text x="250" y="184" fill="var(--_acc)">renvoie 1</text>
+<text x="300" y="134" fill="var(--_acc)">renvoie 1</text>
+<text x="350" y="84" fill="var(--_acc)">renvoie 2</text>
+<text x="390" y="34" fill="var(--_acc)">renvoie 6</text>
+</g>
+<polyline points="30,42 85,70 145,120 205,170" fill="none" stroke="currentColor" stroke-width="2"/>
+<polyline points="285,168 335,120 385,70 425,42" fill="none" stroke="var(--_acc)" stroke-width="2"/>
+<line x1="10" y1="225" x2="470" y2="225" stroke="var(--_rule)" stroke-width="2"/>
+<polygon points="470,219 470,231 480,225" fill="var(--_muted)"/>
+<text x="10" y="246" font-size="15" fill="var(--_muted)">temps (f = factorielle)</text>
+<text x="70" y="210" font-size="15" fill="var(--_muted)">descente</text>
+<text x="330" y="210" font-size="15" fill="var(--_acc)">remontée</text>
+</svg>
+<figcaption>La profondeur de la pile augmente à la descente et diminue à la remontée. Les valeurs sont produites dans l'ordre inverse des appels.</figcaption>
+</figure>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>La norme du C ne parle pas de « pile » : c'est la manière dont les compilateurs courants réalisent les appels. La taille réservée à la pile est limitée, souvent quelques mégaoctets selon le système. Une récursion de profondeur de quelques milliers d'appels passe en général sans problème ; une profondeur de plusieurs millions, presque jamais.</p></div></aside>
+</section>
+
+<section class="lx-article" id="ordre" data-etape="cours" data-titre="Avant ou après l'appel" data-min="10">
+<h1 class="lx-h1">Avant ou après l'appel : l'ordre change tout</h1>
+<p class="lx-lead">Une instruction placée avant l'appel récursif s'exécute à la descente ; placée après, elle s'exécute à la remontée, donc dans l'ordre inverse.</p>
+<p>La fonction suivante affiche à la descente. Pour <code>descendre(3)</code>, elle affiche <code>3 2 1</code>.</p>
+<pre data-fichier="02-ordre.c" data-extrait="../code/02-ordre.c"><code class="language-c">/* Affiche n, n-1, ..., 1 : l'affichage a lieu AVANT l'appel, à la descente. */
+void descendre(int n)
+{
+    if (n == 0)
+        return;
+    printf("%d ", n);
+    descendre(n - 1);
+}</code></pre>
+<p>Le cas de base, ici, ne renvoie rien : une fonction <code>void</code> peut avoir un cas de base qui se contente de <code>return;</code>.</p>
+
+<div class="lx-exo" id="exo-monter">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Écrire une fonction récursive <code>void monter(int n)</code> qui affiche <code>1 2 … n</code> (chaque nombre suivi d'une espace), pour n ≥ 0, sans boucle et sans ajouter de paramètre. <code>monter(0)</code> n'affiche rien.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Partez de <code>descendre</code> : il suffit de déplacer une seule ligne.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Pour afficher n en dernier, l'affichage doit attendre que l'appel sur n − 1 ait tout affiché.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>On échange l'affichage et l'appel récursif. <code>monter(n)</code> commence par afficher <code>1 … n-1</code> grâce à <code>monter(n - 1)</code>, puis affiche n : c'est exactement la suite voulue. L'affichage se fait à la remontée. Le cas de base n = 0 n'affiche rien, ce qui traite aussi le cas limite <code>monter(0)</code>.</p>
+<pre data-fichier="02-ordre.c" data-extrait="../code/02-ordre.c"><code class="language-c">void monter(int n)
+{
+    if (n == 0)
+        return;
+    monter(n - 1);
+    printf("%d ", n);
+}</code></pre>
+<p>Programme complet, avec <code>descendre(3)</code>, <code>monter(3)</code> et <code>monter(0)</code> : <a href="../code/02-ordre.c" download>02-ordre.c</a>.</p>
+</details>
+</div>
+
+<h2 class="lx-h2">Le débordement de pile</h2>
+<p>Si le cas de base n'est jamais atteint, les cadres s'empilent sans fin, jusqu'à épuiser la place réservée à la pile : c'est le <strong>débordement de pile</strong> (<em>stack overflow</em>). Le C ne le détecte pas proprement : en pratique, le système arrête le programme brutalement, souvent avec le message <code>Segmentation fault</code>.</p>
+<pre data-fichier="02-sans-fin.c" data-source="../code/02-sans-fin.c"><code class="language-c">#include &lt;stdio.h&gt;
+
+/* ERREUR VOLONTAIRE : la valeur 0 n'est jamais atteinte si n est négatif.
+   compte(-1) appelle compte(-2), puis compte(-3)... sans fin : la pile
+   d'appels déborde et le programme s'arrête brutalement. */
+void compte(int n)
+{
+    if (n == 0)
+        return;
+    printf("%d\n", n);
+    compte(n - 1);
+}
+
+int main(void)
+{
+    compte(2);          /* correct : 2 puis 1 */
+    /* compte(-1);         débordement de pile : ne pas décommenter */
+    return 0;
+}</code></pre>
+<p><a href="../code/02-sans-fin.c" download>Télécharger 02-sans-fin.c</a></p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Tester <code>n == 0</code> alors que n peut sauter 0 ou être négatif. Un test <code>n &lt;= 0</code> rend la fonction robuste à une valeur négative ; il ne dispense pas de vérifier que chaque appel rapproche vraiment du cas de base. Une récursion très profonde mais finie peut aussi déborder : une fonction correcte n'est pas forcément utilisable pour de grandes valeurs.</p></div></aside>
+</section>
+
+<section id="labo" data-etape="labo" data-titre="Observer la pile">
+<h1 class="lx-h1 lx-h1--s">Ce que fait chaque opération</h1>
+<p>Le laboratoire part d'un programme qui définit <code>factorielle</code> et <code>fibonacci</code>, avec un <code>main</code> vide. Le bouton <strong>Factorielle</strong> ajoute à <code>main</code> l'instruction <code>printf("%d\n", factorielle(n));</code> pour la valeur de n choisie entre 0 et 12. En avançant étape par étape, on voit un cadre s'ajouter à la pile pour chaque appel, de n jusqu'à 0, puis chaque cadre se retirer en renvoyant sa valeur : 1, 1, 2, 6… Le bouton <strong>Fibonacci</strong> ajoute <code>printf("%d\n", fibonacci(m));</code> pour m entre 0 et 8 : la pile monte et descend plusieurs fois, car chaque appel en lance deux autres, l'un après l'autre. La pile ne contient jamais deux appels « frères » en même temps. La simulation est pédagogique : elle rejoue ces quelques instructions, elle ne compile pas le programme.</p>
+<p>Programme de départ : <a href="../code/02-labo.c" download>02-labo.c</a>.</p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : le mystère">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Que va-t-il s'afficher ?</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Le programme appelle <code>mystere(3)</code> puis passe à la ligne. Quels caractères affiche-t-il sur cette ligne ? Écrivez-les à la suite, sans espace.</p>
+<pre data-fichier="02-mystere.c" data-extrait="../code/02-mystere.c"><code class="language-c">void mystere(int n)
+{
+    if (n == 0) {
+        printf("0");
+        return;
+    }
+    printf("%d", n);
+    mystere(n - 1);
+    printf("%d", n);
+}</code></pre>
+<p><label class="lx-field"><span>Affichage</span><input type="text" name="r" autocomplete="off" spellcheck="false"></label></p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Chaque appel avec n ≥ 1 affiche deux fois son n : une fois avant l'appel récursif, une fois après.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Écrivez la descente (3, puis 2, puis 1, puis le cas de base), puis la remontée : quel cadre termine en premier ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>Descente : <code>mystere(3)</code> affiche 3 et appelle <code>mystere(2)</code>, qui affiche 2 et appelle <code>mystere(1)</code>, qui affiche 1 et appelle <code>mystere(0)</code>. Le cas de base affiche 0 et fait <code>return</code>, sans second affichage. Remontée : <code>mystere(1)</code> reprend après son appel et affiche 1, puis <code>mystere(2)</code> affiche 2, puis <code>mystere(3)</code> affiche 3. Résultat : <code>3210123</code>, un affichage symétrique autour du cas de base.</p>
+<pre data-fichier="02-mystere.c" data-source="../code/02-mystere.c"><code class="language-c">#include &lt;stdio.h&gt;
+
+void mystere(int n)
+{
+    if (n == 0) {
+        printf("0");
+        return;
+    }
+    printf("%d", n);
+    mystere(n - 1);
+    printf("%d", n);
+}
+
+int main(void)
+{
+    mystere(3);
+    printf("\n");
+    return 0;
+}</code></pre>
+</details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

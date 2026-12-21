@@ -1,0 +1,51 @@
+1280px index : largeur 1280
+1280px clair 01-principe : thème archipel-clair, largeur max 1265
+1280px clair 02-pile : thème archipel-clair, largeur max 1280
+1280px clair 03-terminaison : thème archipel-clair, largeur max 1265
+1280px clair 04-multiple : thème archipel-clair, largeur max 1280
+1280px clair 05-terminale : thème archipel-clair, largeur max 1265
+1280px clair 06-listes : thème archipel-clair, largeur max 1265
+1280px sombre 01-principe : thème archipel, largeur max 1265
+1280px sombre 02-pile : thème archipel, largeur max 1280
+1280px sombre 03-terminaison : thème archipel, largeur max 1265
+1280px sombre 04-multiple : thème archipel, largeur max 1280
+1280px sombre 05-terminale : thème archipel, largeur max 1265
+1280px sombre 06-listes : thème archipel, largeur max 1265
+375px index : largeur 375
+375px clair 01-principe : thème archipel-clair, largeur max 375
+375px clair 02-pile : thème archipel-clair, largeur max 375
+375px clair 03-terminaison : thème archipel-clair, largeur max 375
+375px clair 04-multiple : thème archipel-clair, largeur max 577, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px clair 05-terminale : thème archipel-clair, largeur max 375
+375px clair 06-listes : thème archipel-clair, largeur max 499, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px sombre 01-principe : thème archipel, largeur max 375
+375px sombre 02-pile : thème archipel, largeur max 375
+375px sombre 03-terminaison : thème archipel, largeur max 375
+375px sombre 04-multiple : thème archipel, largeur max 577, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px sombre 05-terminale : thème archipel, largeur max 375
+375px sombre 06-listes : thème archipel, largeur max 499, hors cadre : LI.is-done A. SPAN. LI.is-current
+erreurs JS (aspect) : []
+départ : null
+01-principe code de départ → Pas encoreEssai somme(10) : attendu 55, obtenu 0.Vérifiez que l’appel récursif ajoute bien n au résultat de somme(n - 1).Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+01-principe correction → ÉCRAN DE RÉUSSITE : 01Niveau 01 accompliPenser récursivementScore retenu 10/10Ce que vous savez faireidentifier un cas de baseécrire un appel récursif sur un problème plus petitremplacer une boucle si
+  progression : {"r":0,"t":1797822058412,"libre":false,"theme":"clair","ch":{"principe":{"vus":["intuition","definition"],"n":4,"ok":true,"fanion":true,"score":"10/10"}}}
+02-pile réponse fausse « 3210321 » → Pas encoreCe n’est pas la bonne réponse.Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+02-pile correction → pas de réussite : Pas encoreCe n’est pas la bonne réponse.Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+  progression : {"r":0,"t":1797822061640,"libre":false,"theme":"clair","ch":{"principe":{"vus":["intuition","definition"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"pile":{"vus":["cadres","ordre"],"n":4,"ok":false,"fanion":false,"score":""}}}
+03-terminaison code de départ → Pas encoreEssai pgcd(48, 18) : attendu 6, obtenu 48.Suivez à la main : (48, 18), (18, 12), (12, 6), (6, 0). Le second argument de l’appel récursif est-il bien a % b ?Modifiez votre réponse et validez à nouveau. Un indice
+03-terminaison correction → ÉCRAN DE RÉUSSITE : 03Niveau 03 accompliTerminaison et correctionScore retenu 10/10Ce que vous savez fairetraduire une relation mathématique en fonction récursivejustifier la terminaison par une mesur
+  progression : {"r":0,"t":1797822097008,"libre":false,"theme":"clair","ch":{"principe":{"vus":["intuition","definition"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"pile":{"vus":["cadres","ordre"],"n":4,"ok":false,"fanion":false,"score":""},"terminaison":{"vus":["terminaison","correction"],"n":4,"ok":true,"fanion":true,"score":"10/10"}}}
+04-multiple réponse fausse « 14 » → Pas encoreCe n’est pas la bonne réponse.Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+04-multiple correction → pas de réussite : Pas encoreCe n’est pas la bonne réponse.Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+  progression : {"r":0,"t":1797822100280,"libre":false,"theme":"clair","ch":{"principe":{"vus":["intuition","definition"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"pile":{"vus":["cadres","ordre"],"n":4,"ok":false,"fanion":false,"score":""},"terminaison":{"vus":["terminaison","correction"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"multiple":{"vus":["fibonacci","cout"],"n":5,"ok":false,"fanion":false,"score":""}}}
+05-terminale code de départ → Pas encoreEssai inverser(1234, 0) : attendu 4321, obtenu 0.À chaque appel, le dernier chiffre n % 10 passe à la fin de acc : acc * 10 + n % 10.Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+05-terminale correction → ÉCRAN DE RÉUSSITE : 05Niveau 05 accompliRécursivité terminaleScore retenu 10/10Ce que vous savez faireutiliser un accumulateurécrire une fonction récursive terminale05Niveau 05 débloqué · Récursivité 
+  progression : {"r":0,"t":1797822135609,"libre":false,"theme":"clair","ch":{"principe":{"vus":["intuition","definition"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"pile":{"vus":["cadres","ordre"],"n":4,"ok":false,"fanion":false,"score":""},"terminaison":{"vus":["terminaison","correction"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"multiple":{"vus":["fibonacci","cout"],"n":5,"ok":false,"fanion":false,"score":""},"terminale":{"vus":["accumulateur","iteratif"],"n":4,"ok":true,"fanion":true,"score":"10/10"}}}
+06-listes code de départ → Pas encoreEssai 2 4 1 4, supprimer 4 : attendu liste : 2 1, obtenu liste : 2 4 1 4.Toutes les occurrences doivent disparaître, y compris la première et la dernière. Chaque maillon retiré doit être libéré.Modifiez votre r
+06-listes correction → ÉCRAN DE RÉUSSITE : 06Défi final accompliListes chaînées et défi finalScore retenu 10/10Ce que vous savez faireraisonner sur une structure récursiverenvoyer la nouvelle tête d’une listelibérer la mémo
+  progression : {"r":0,"t":1797822152050,"libre":false,"theme":"clair","ch":{"principe":{"vus":["intuition","definition"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"pile":{"vus":["cadres","ordre"],"n":4,"ok":false,"fanion":false,"score":""},"terminaison":{"vus":["terminaison","correction"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"multiple":{"vus":["fibonacci","cout"],"n":5,"ok":false,"fanion":false,"score":""},"terminale":{"vus":["accumulateur","iteratif"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"listes":{"vus":["structure","parcours"],"n":5,"ok":true,"fanion":true,"score":"10/10"}}}
+erreurs JS (parcours) : []
+sans JS index : {"sections":0,"cachees":0,"svg":"0/0","corrections":0,"liens":6}
+sans JS chapitres/02-pile : {"sections":4,"cachees":0,"svg":"2/2","corrections":2,"liens":1}
+sans JS chapitres/04-multiple : {"sections":5,"cachees":0,"svg":"2/2","corrections":2,"liens":1}
+sans JS chapitres/06-listes : {"sections":5,"cachees":0,"svg":"2/2","corrections":2,"liens":1}

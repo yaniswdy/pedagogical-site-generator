@@ -1,0 +1,45 @@
+gcc 16.2.0 ; options : -std=c11 -Wall -Wextra -pedantic -Werror -fsanitize=undefined -fsanitize-trap=all
+OK    01-factorielle.c : compile sans avertissement, code 0, sortie conforme à 01-factorielle.attendu
+OK    01-somme-chiffres.c : compile sans avertissement, code 0, sortie conforme à 01-somme-chiffres.attendu
+OK    01-somme-test.c : compile sans avertissement, code 0, sortie conforme à 01-somme-test.attendu
+OK    02-labo.c : compile sans avertissement, code 0, sortie conforme à 02-labo.attendu
+OK    02-mystere.c : compile sans avertissement, code 0, sortie conforme à 02-mystere.attendu
+OK    02-ordre.c : compile sans avertissement, code 0, sortie conforme à 02-ordre.attendu
+OK    02-sans-fin.c : compile sans avertissement, code 0, sortie conforme à 02-sans-fin.attendu
+OK    03-parite-fausse.c : compile sans avertissement, code 0, sortie conforme à 03-parite-fausse.attendu
+OK    03-parite.c : compile sans avertissement, code 0, sortie conforme à 03-parite.attendu
+OK    03-pgcd-test.c : compile sans avertissement, code 0, sortie conforme à 03-pgcd-test.attendu
+OK    03-puissance.c : compile sans avertissement, code 0, sortie conforme à 03-puissance.attendu
+OK    04-fib5.c : compile sans avertissement, code 0, sortie conforme à 04-fib5.attendu
+OK    04-fibonacci.c : compile sans avertissement, code 0, sortie conforme à 04-fibonacci.attendu
+OK    04-hanoi.c : compile sans avertissement, code 0, sortie conforme à 04-hanoi.attendu
+OK    04-puissance-rapide.c : compile sans avertissement, code 0, sortie conforme à 04-puissance-rapide.attendu
+OK    05-inverser-test.c : compile sans avertissement, code 0, sortie conforme à 05-inverser-test.attendu
+OK    05-somme-iter.c : compile sans avertissement, code 0, sortie conforme à 05-somme-iter.attendu
+OK    05-terminale.c : compile sans avertissement, code 0, sortie conforme à 05-terminale.attendu
+OK    06-compter.c : compile sans avertissement, code 0, sortie conforme à 06-compter.attendu
+OK    06-liste.c : compile sans avertissement, code 0, sortie conforme à 06-liste.attendu
+OK    06-supprimer-test.c : compile sans avertissement, code 0, sortie conforme à 06-supprimer-test.attendu
+-- ajouts
+cas_01.c : compile ; code 0
+  somme_chiffres(0)=0 (9)=9 (1000)=1
+cas_03a.c : compile ; code 0
+  pgcd(5,0)=5 pgcd(0,5)=5 pgcd(1,1)=1 pgcd(12,18)=6
+cas_03b.c : compile ; code 0
+  puissance(0,0)=1 (5,0)=1 (-1,3)=-1
+cas_04a.c : compile ; code 0
+  fib(0)=0 fib(1)=1 fib(2)=1 nb_appels(0)=1 nb_appels(1)=1 nb_appels(5)=15
+cas_04b.c : compile ; code 0
+  pr(2,0)=1 pr(2,1)=2 pr(-2,3)=-8 pr(3,5)=243
+cas_04c.c : compile ; code 0
+  disque 1 : 1 -> 3
+  --
+  fin hanoi(0)
+cas_05a.c : compile ; code 0
+  inverser(0,0)=0 (100,0)=1 (5,0)=5
+cas_05b.c : compile ; code 0
+  fact_acc(0,1)=1 fact_iter(0)=1 fact_iter(1)=1 fact_iter(10)=3628800
+cas_06.c : compile ; code 0
+  vide : 1
+  unique : 1
+  5 6 5 5 sans 5 : 6 1

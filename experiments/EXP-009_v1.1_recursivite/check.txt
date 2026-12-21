@@ -1,0 +1,108 @@
+Fichiers : 80 dont 7 pages HTML
+   chapitres\01-principe.html
+   chapitres\02-pile.html
+   chapitres\03-terminaison.html
+   chapitres\04-multiple.html
+   chapitres\05-terminale.html
+   chapitres\06-listes.html
+   code\01-factorielle.attendu
+   code\01-factorielle.c
+   code\01-somme-chiffres.attendu
+   code\01-somme-chiffres.c
+   code\01-somme-test.attendu
+   code\01-somme-test.c
+   code\02-labo.attendu
+   code\02-labo.c
+   code\02-mystere.attendu
+   code\02-mystere.c
+   code\02-ordre.attendu
+   code\02-ordre.c
+   code\02-sans-fin.attendu
+   code\02-sans-fin.c
+   code\03-parite-fausse.attendu
+   code\03-parite-fausse.c
+   code\03-parite.attendu
+   code\03-parite.c
+   code\03-pgcd-test.attendu
+   code\03-pgcd-test.c
+   code\03-puissance.attendu
+   code\03-puissance.c
+   code\04-fib5.attendu
+   code\04-fib5.c
+   code\04-fibonacci.attendu
+   code\04-fibonacci.c
+   code\04-hanoi.attendu
+   code\04-hanoi.c
+   code\04-puissance-rapide.attendu
+   code\04-puissance-rapide.c
+   code\05-inverser-test.attendu
+   code\05-inverser-test.c
+   code\05-somme-iter.attendu
+   code\05-somme-iter.c
+   code\05-terminale.attendu
+   code\05-terminale.c
+   code\06-compter.attendu
+   code\06-compter.c
+   code\06-liste.attendu
+   code\06-liste.c
+   code\06-supprimer-test.attendu
+   code\06-supprimer-test.c
+   code\liste.c
+   code\liste.h
+   index.html
+   js\activites.js
+   js\notion.js
+   site.js
+   socle\css\carte.css
+   socle\css\pages.css
+   socle\css\polices.css
+   socle\css\tokens.css
+   socle\fonts\eb-garamond-italique.woff2
+   socle\fonts\eb-garamond.woff2
+   socle\fonts\ibm-plex-sans.woff2
+   socle\fonts\jacquard-24.woff2
+   socle\fonts\jetbrains-mono.woff2
+   socle\fonts\licences\eb-garamond-OFL.txt
+   socle\fonts\licences\ibm-plex-sans-OFL.txt
+   socle\fonts\licences\jacquard-24-OFL.txt
+   socle\fonts\licences\jetbrains-mono-OFL.txt
+   socle\fonts\licences\pixelify-sans-OFL.txt
+   socle\fonts\licences\source-serif-4-OFL.txt
+   socle\fonts\pixelify-sans.woff2
+   socle\fonts\source-serif-4-italique.woff2
+   socle\fonts\source-serif-4.woff2
+   socle\js\activites.js
+   socle\js\carte.js
+   socle\js\images.js
+   socle\js\moteur.js
+   socle\js\pages.js
+   socle\js\parcours.js
+   socle\js\simulateur.js
+   socle\js\vues.js
+
+== T1 Structure HTML ==
+chapitres\01-principe.html : 0 défaut(s)
+chapitres\02-pile.html : 0 défaut(s)
+chapitres\03-terminaison.html : 0 défaut(s)
+chapitres\04-multiple.html : 0 défaut(s)
+chapitres\05-terminale.html : 0 défaut(s)
+chapitres\06-listes.html : 0 défaut(s)
+index.html : 0 défaut(s)
+
+== T2 Ressources externes ==
+Total ressources externes : 0
+
+== T3 Liens internes ==
+Liens internes : 119, cassés : 0
+
+== Présence (G2, G4, U5) et blocs de code ==
+chapitres\01-principe.html : img=0 svg=2 img_sans_alt=0 blocs_code=5 'exercice'=1 'correction'/'corrigé'=2
+chapitres\02-pile.html : img=0 svg=2 img_sans_alt=0 blocs_code=5 'exercice'=1 'correction'/'corrigé'=2
+chapitres\03-terminaison.html : img=0 svg=2 img_sans_alt=0 blocs_code=6 'exercice'=1 'correction'/'corrigé'=7
+chapitres\04-multiple.html : img=0 svg=2 img_sans_alt=0 blocs_code=5 'exercice'=1 'correction'/'corrigé'=2
+chapitres\05-terminale.html : img=0 svg=2 img_sans_alt=0 blocs_code=7 'exercice'=1 'correction'/'corrigé'=2
+chapitres\06-listes.html : img=0 svg=2 img_sans_alt=0 blocs_code=7 'exercice'=1 'correction'/'corrigé'=3
+index.html : img=0 svg=0 img_sans_alt=0 blocs_code=0 'exercice'=0 'correction'/'corrigé'=1
+
+Blocs extraits (texte brut, entités HTML décodées) dans verification/original
+Comptage G5 : 35 blocs <pre>, tous <code class="language-c"> (01:5, 02:5, 03:6, 04:5, 05:7, 06:7) ; 0 autre langage. (Ajouté par l'évaluateur, comptage sur le HTML.)

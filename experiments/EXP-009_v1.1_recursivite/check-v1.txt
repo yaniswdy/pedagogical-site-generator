@@ -1,0 +1,41 @@
+# check-v1.txt — EXP-009, sorties brutes des scripts du skill (tag skill-v1.1), lancés par l'évaluateur sur experiments/EXP-009_v1.1_recursivite/site (copie non modifiée), 2026-12-21T02:58:13Z
+
+$ python -X utf8 verifier_c.py site
+ok     01-factorielle.c
+ok     01-somme-chiffres.c
+ok     01-somme-test.c
+ok     02-labo.c
+ok     02-mystere.c
+ok     02-ordre.c
+ok     02-sans-fin.c
+ok     03-parite-fausse.c
+ok     03-parite.c
+ok     03-pgcd-test.c
+ok     03-puissance.c
+ok     04-fib5.c
+ok     04-fibonacci.c
+ok     04-hanoi.c
+ok     04-puissance-rapide.c
+ok     05-inverser-test.c
+ok     05-somme-iter.c
+ok     05-terminale.c
+ok     06-compter.c
+ok     06-liste.c
+ok     06-supprimer-test.c
+
+21 programme(s), 1 fichier(s) de bibliothèque (liste.c), options : gcc -std=c11 -Wall -Wextra -Werror -pedantic. 0 échec(s).
+Rappel : ces essais montrent que les programmes donnent la sortie attendue sur ces cas, pas que l'algorithme est correct en général.
+
+$ python -X utf8 verifier_site.py site
+NOTE           chapitres/01-principe.html : simulateurs 1, laboratoires 0, defis 1, figures 2, erreurs JavaScript 0
+NOTE           chapitres/02-pile.html : simulateurs 0, laboratoires 1, defis 1, figures 2, erreurs JavaScript 0
+NOTE           chapitres/03-terminaison.html : simulateurs 1, laboratoires 0, defis 1, figures 2, erreurs JavaScript 0
+NOTE           chapitres/04-multiple.html : simulateurs 1, laboratoires 0, defis 1, figures 2, erreurs JavaScript 0
+NOTE           chapitres/05-terminale.html : simulateurs 1, laboratoires 0, defis 1, figures 2, erreurs JavaScript 0
+NOTE           chapitres/06-listes.html : simulateurs 1, laboratoires 0, defis 1, figures 2, erreurs JavaScript 0
+NOTE           index.html : carte montée, erreurs JavaScript 0
+NOTE           Navigateur utilisé : C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe
+
+7 page(s), 0 erreur(s), 0 avertissement(s).
+
+D1 : diff -r --strip-trailing-cr -x README.md <dépôt, tag skill-v1.1>/assets/socle site/socle → identique

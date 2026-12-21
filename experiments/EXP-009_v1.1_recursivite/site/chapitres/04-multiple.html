@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Récursivité multiple et coût · La récursivité</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="multiple">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Récursivité multiple et coût</p></header>
+<main class="lx-main">
+
+<section class="lx-article" id="fibonacci" data-etape="cours" data-titre="Fibonacci et l'arbre d'appels" data-min="12">
+<h1 class="lx-h1">Quand une fonction s'appelle plusieurs fois</h1>
+<p class="lx-lead">Avec deux appels récursifs par appel, la pile ne suffit plus à représenter l'exécution : on dessine l'<strong>arbre des appels</strong>.</p>
+<h2 class="lx-h2">Objectifs du chapitre</h2>
+<ul>
+<li>Dessiner l'arbre des appels d'une fonction à récursivité multiple.</li>
+<li>Écrire et résoudre simplement une équation de coût.</li>
+<li>Réduire le coût en évitant les appels redondants.</li>
+</ul>
+<h2 class="lx-h2">La suite de Fibonacci</h2>
+<p>F(0) = 0, F(1) = 1 et F(n) = F(n − 1) + F(n − 2) pour n ≥ 2. La traduction directe en C comporte deux cas de base et deux appels récursifs.</p>
+<pre data-fichier="04-fibonacci.c" data-source="../code/04-fibonacci.c"><code class="language-c">#include &lt;stdio.h&gt;
+
+/* Suite de Fibonacci : F(0) = 0, F(1) = 1, F(n) = F(n-1) + F(n-2).
+   Deux appels récursifs par appel : le nombre total d'appels croît
+   exponentiellement avec n. */
+int fibonacci(int n)
+{
+    if (n &lt; 2)                                     /* deux cas de base : 0 et 1 */
+        return n;
+    return fibonacci(n - 1) + fibonacci(n - 2);
+}
+
+/* Nombre d'appels à fibonacci déclenchés par fibonacci(n), l'appel lui-même compris. */
+int nb_appels(int n)
+{
+    if (n &lt; 2)
+        return 1;
+    return 1 + nb_appels(n - 1) + nb_appels(n - 2);
+}
+
+int main(void)
+{
+    printf("%d\n", fibonacci(0));
+    printf("%d\n", fibonacci(5));
+    printf("%d\n", fibonacci(20));
+    printf("%d\n", nb_appels(5));
+    printf("%d\n", nb_appels(20));
+    return 0;
+}</code></pre>
+<p><a href="../code/04-fibonacci.c" download>Télécharger 04-fibonacci.c</a> · Sortie : 0, 5, 6765, 15, 21891.</p>
+<h2 class="lx-h2">L'arbre des appels</h2>
+<p>Chaque nœud est un appel ; ses enfants sont les appels qu'il lance, de gauche à droite dans l'ordre d'exécution. Les feuilles sont les cas de base. À un instant donné, la pile d'appels contient exactement un chemin de la racine vers un nœud.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Arbre des appels de fibonacci de 4 : la racine f de 4 a pour enfants f de 3 et f de 2 ; f de 3 a pour enfants f de 2 et f de 1 ; chaque f de 2 a pour enfants f de 1 et f de 0. Il y a 9 appels, et f de 2 est calculé deux fois." viewBox="0 0 480 250" width="100%">
+<g stroke="currentColor" stroke-width="2">
+<line x1="240" y1="40" x2="140" y2="100"/><line x1="240" y1="40" x2="360" y2="100"/>
+<line x1="140" y1="100" x2="80" y2="160"/><line x1="140" y1="100" x2="200" y2="160"/>
+<line x1="360" y1="100" x2="310" y2="160"/><line x1="360" y1="100" x2="410" y2="160"/>
+<line x1="80" y1="160" x2="40" y2="220"/><line x1="80" y1="160" x2="120" y2="220"/>
+</g>
+<g font-family="var(--_mono)" font-size="17" text-anchor="middle">
+<rect x="210" y="24" width="60" height="32" rx="6" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="240" y="46" fill="currentColor">f(4)</text>
+<rect x="110" y="84" width="60" height="32" rx="6" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="140" y="106" fill="currentColor">f(3)</text>
+<rect x="330" y="84" width="60" height="32" rx="6" fill="var(--_sunk)" stroke="var(--_acc)" stroke-width="3"/><text x="360" y="106" fill="currentColor">f(2)</text>
+<rect x="50" y="144" width="60" height="32" rx="6" fill="var(--_sunk)" stroke="var(--_acc)" stroke-width="3"/><text x="80" y="166" fill="currentColor">f(2)</text>
+<rect x="170" y="144" width="60" height="32" rx="6" fill="var(--_raised)" stroke="var(--_muted)" stroke-width="2"/><text x="200" y="166" fill="currentColor">f(1)</text>
+<rect x="280" y="144" width="60" height="32" rx="6" fill="var(--_raised)" stroke="var(--_muted)" stroke-width="2"/><text x="310" y="166" fill="currentColor">f(1)</text>
+<rect x="380" y="144" width="60" height="32" rx="6" fill="var(--_raised)" stroke="var(--_muted)" stroke-width="2"/><text x="410" y="166" fill="currentColor">f(0)</text>
+<rect x="10" y="204" width="60" height="32" rx="6" fill="var(--_raised)" stroke="var(--_muted)" stroke-width="2"/><text x="40" y="226" fill="currentColor">f(1)</text>
+<rect x="90" y="204" width="60" height="32" rx="6" fill="var(--_raised)" stroke="var(--_muted)" stroke-width="2"/><text x="120" y="226" fill="currentColor">f(0)</text>
+</g>
+<text x="300" y="228" font-size="15" fill="var(--_acc)">f(2) calculé deux fois</text>
+</svg>
+<figcaption>fibonacci(4) déclenche 9 appels. Le même sous-problème, f(2), est résolu deux fois ; pour f(5), f(2) l'est trois fois et f(3) deux fois.</figcaption>
+</figure>
+<h2 class="lx-h2">Un coût exponentiel</h2>
+<p>Notons A(n) le nombre d'appels déclenchés par <code>fibonacci(n)</code>. Il vérifie A(0) = A(1) = 1 et A(n) = 1 + A(n − 1) + A(n − 2). On montre par récurrence que A(n) = 2F(n + 1) − 1. Or F(n) croît comme φ<sup>n</sup>, avec φ = (1 + √5)/2 ≈ 1,618 : le coût est <strong>exponentiel</strong>. <code>fibonacci(20)</code> fait déjà 21 891 appels, et <code>fibonacci(40)</code> en ferait plus de 300 millions. La cause est la redondance : les deux appels recalculent les mêmes valeurs.</p>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>La profondeur de la pile, elle, ne dépasse pas n : elle correspond à la plus longue branche de l'arbre, pas à son nombre de nœuds. On peut supprimer la redondance en mémorisant les valeurs déjà calculées (mémoïsation, avec un tableau) ou en calculant F(0), F(1), F(2)… dans l'ordre avec une boucle : le coût devient O(n).</p></div></aside>
+</section>
+
+<section class="lx-article" id="cout" data-etape="cours" data-titre="Estimer le coût" data-min="10">
+<h1 class="lx-h1">Estimer le coût d'une fonction récursive</h1>
+<p class="lx-lead">Coût total = somme, sur tous les nœuds de l'arbre des appels, du travail fait dans chaque appel hors appels récursifs.</p>
+<p>On note T(n) le coût pour une donnée de taille n et l'on écrit une <strong>équation de récurrence</strong> en lisant le code. Quelques équations reviennent sans cesse :</p>
+<table>
+<thead><tr><th>Équation</th><th>Coût</th><th>Exemple</th></tr></thead>
+<tbody>
+<tr><td>T(n) = T(n − 1) + O(1)</td><td>O(n)</td><td>factorielle, puissance (chapitre 3)</td></tr>
+<tr><td>T(n) = T(n / 2) + O(1)</td><td>O(log n)</td><td>puissance rapide (ci-dessous)</td></tr>
+<tr><td>T(n) = 2 T(n − 1) + O(1)</td><td>O(2<sup>n</sup>)</td><td>tours de Hanoï</td></tr>
+<tr><td>T(n) = T(n − 1) + T(n − 2) + O(1)</td><td>O(φ<sup>n</sup>)</td><td>Fibonacci naïf</td></tr>
+</tbody>
+</table>
+<p>Pour la première : n niveaux d'un seul appel, chacun de coût constant. Pour la deuxième : n est divisé par 2 à chaque niveau, il y a donc environ log<sub>2</sub> n niveaux. Pour la troisième : le nombre d'appels double à chaque niveau, 1 + 2 + 4 + … + 2<sup>n−1</sup> = 2<sup>n</sup> − 1.</p>
+
+<div class="lx-exo" id="exo-rapide">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Écrire <code>int puissance_rapide(int x, int n)</code>, pour n ≥ 0, qui calcule x<sup>n</sup> en O(log n) multiplications, en utilisant x<sup>n</sup> = (x<sup>n/2</sup>)<sup>2</sup> si n est pair et x<sup>n</sup> = x × (x<sup>n/2</sup>)<sup>2</sup> si n est impair (n/2 est la division entière). Exemples : (2, 10) donne 1024, (3, 5) donne 243, (5, 0) donne 1.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Le cas de base est le même que pour <code>puissance</code>.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Ne faites qu'un seul appel récursif sur n / 2 et rangez son résultat dans une variable locale.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>On calcule une seule fois <code>moitie = puissance_rapide(x, n / 2)</code>, puis on renvoie <code>moitie * moitie</code> ou <code>x * moitie * moitie</code> selon la parité. Mesure : n, qui devient n / 2 &lt; n pour n ≥ 1. Coût : T(n) = T(n / 2) + O(1), soit O(log n) ; pour n = 30, seulement 6 appels au lieu de 31.</p>
+<pre data-fichier="04-puissance-rapide.c" data-extrait="../code/04-puissance-rapide.c"><code class="language-c">int puissance_rapide(int x, int n)
+{
+    int moitie;
+    if (n == 0)
+        return 1;
+    moitie = puissance_rapide(x, n / 2);   /* UN seul appel, dont on réutilise le résultat */
+    if (n % 2 == 0)
+        return moitie * moitie;
+    return x * moitie * moitie;
+}</code></pre>
+<p>Programme de test : <a href="../code/04-puissance-rapide.c" download>04-puissance-rapide.c</a>.</p>
+</details>
+</div>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Écrire <code>return puissance_rapide(x, n / 2) * puissance_rapide(x, n / 2);</code>. Le résultat est juste, mais il y a deux appels identiques : T(n) = 2 T(n / 2) + O(1), soit O(n). Tout le gain disparaît.</p></div></aside>
+</section>
+
+<section class="lx-article" id="hanoi" data-etape="cours" data-titre="Les tours de Hanoï" data-min="8">
+<h1 class="lx-h1">Les tours de Hanoï</h1>
+<p class="lx-lead">Un problème difficile à résoudre avec des boucles devient court à écrire en récursif.</p>
+<p>On dispose de trois piquets et de n disques de tailles différentes, empilés sur le piquet 1 du plus grand au plus petit. Il faut les amener sur le piquet 3, en déplaçant un seul disque à la fois et sans jamais poser un disque sur un plus petit. L'idée récursive : pour déplacer n disques de 1 vers 3, on déplace les n − 1 du dessus de 1 vers 2, puis le plus grand de 1 vers 3, puis les n − 1 de 2 vers 3.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Quatre états des tours de Hanoï avec 3 disques. Au départ, les trois disques sont sur le piquet 1. Après l'étape 1, les deux petits disques sont sur le piquet 2 et le grand reste sur le piquet 1. Après l'étape 2, le grand disque est sur le piquet 3. Après l'étape 3, les trois disques sont sur le piquet 3." viewBox="0 0 480 420" width="100%">
+<g font-size="15" fill="currentColor">
+<text x="20" y="24">Départ : 3 disques sur le piquet 1</text>
+<text x="20" y="126">1. hanoi(2, 1, 2, 3) : 2 disques vers le piquet 2</text>
+<text x="20" y="228">2. disque 3 : 1 -&gt; 3</text>
+<text x="20" y="330">3. hanoi(2, 2, 3, 1) : 2 disques vers le piquet 3</text>
+</g>
+<g stroke="var(--_muted)" stroke-width="3">
+<line x1="20" y1="100" x2="460" y2="100"/><line x1="110" y1="40" x2="110" y2="100"/><line x1="250" y1="40" x2="250" y2="100"/><line x1="390" y1="40" x2="390" y2="100"/>
+<line x1="20" y1="202" x2="460" y2="202"/><line x1="110" y1="142" x2="110" y2="202"/><line x1="250" y1="142" x2="250" y2="202"/><line x1="390" y1="142" x2="390" y2="202"/>
+<line x1="20" y1="304" x2="460" y2="304"/><line x1="110" y1="244" x2="110" y2="304"/><line x1="250" y1="244" x2="250" y2="304"/><line x1="390" y1="244" x2="390" y2="304"/>
+<line x1="20" y1="406" x2="460" y2="406"/><line x1="110" y1="346" x2="110" y2="406"/><line x1="250" y1="346" x2="250" y2="406"/><line x1="390" y1="346" x2="390" y2="406"/>
+</g>
+<g stroke="currentColor" stroke-width="2">
+<rect x="60" y="84" width="100" height="16" rx="4" fill="var(--_acc)"/><rect x="75" y="68" width="70" height="16" rx="4" fill="var(--_raised)"/><rect x="90" y="52" width="40" height="16" rx="4" fill="var(--_sunk)"/>
+<rect x="60" y="186" width="100" height="16" rx="4" fill="var(--_acc)"/><rect x="215" y="186" width="70" height="16" rx="4" fill="var(--_raised)"/><rect x="230" y="170" width="40" height="16" rx="4" fill="var(--_sunk)"/>
+<rect x="340" y="288" width="100" height="16" rx="4" fill="var(--_acc)"/><rect x="215" y="288" width="70" height="16" rx="4" fill="var(--_raised)"/><rect x="230" y="272" width="40" height="16" rx="4" fill="var(--_sunk)"/>
+<rect x="340" y="390" width="100" height="16" rx="4" fill="var(--_acc)"/><rect x="355" y="374" width="70" height="16" rx="4" fill="var(--_raised)"/><rect x="370" y="358" width="40" height="16" rx="4" fill="var(--_sunk)"/>
+</g>
+</svg>
+<figcaption>Les étapes 1 et 3 sont deux appels récursifs sur n − 1 disques ; seule l'étape 2 déplace réellement un disque à ce niveau.</figcaption>
+</figure>
+<p>Le nombre de déplacements M(n) vérifie M(0) = 0 et M(n) = 2 M(n − 1) + 1, d'où M(n) = 2<sup>n</sup> − 1 (par récurrence : 2(2<sup>n−1</sup> − 1) + 1 = 2<sup>n</sup> − 1). Avec 3 disques : 7 déplacements ; avec 64 disques, plus de 18 milliards de milliards. Ce coût n'est pas un défaut de l'algorithme : on peut prouver qu'aucune solution ne fait moins de 2<sup>n</sup> − 1 déplacements.</p>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>Programme rejoué par une simulation pédagogique (sous-ensemble du C, pas un compilateur). Suivez la pile d'appels pendant <code>hanoi(3, 1, 3, 2)</code>, puis essayez avec 1, 2 et 4 disques et comptez les lignes affichées : 1, 3, 15. Vers 8 disques, la simulation atteint sa limite de 2000 étapes, alors que le programme compilé par GCC traiterait 20 disques en un instant.</p>
+<pre data-fichier="main.c" data-source="../code/04-hanoi.c"><code class="language-c">#include &lt;stdio.h&gt;
+
+/* Déplace n disques du piquet depart au piquet arrivee, en s'aidant du
+   troisième piquet. Affiche chaque déplacement : il y en a 2^n - 1. */
+void hanoi(int n, int depart, int arrivee, int intermediaire)
+{
+    if (n == 0)                                    /* rien à déplacer */
+        return;
+    hanoi(n - 1, depart, intermediaire, arrivee);  /* dégager les n-1 disques du dessus */
+    printf("disque %d : %d -&gt; %d\n", n, depart, arrivee);
+    hanoi(n - 1, intermediaire, arrivee, depart);  /* les reposer sur le grand disque */
+}
+
+int main(void)
+{
+    hanoi(3, 1, 3, 2);
+    return 0;
+}</code></pre>
+<p><a href="../code/04-hanoi.c" download>Télécharger 04-hanoi.c</a></p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : compter les appels">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Combien d'appels pour fibonacci(5) ?</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Avec la fonction <code>fibonacci</code> de ce chapitre, combien d'appels à <code>fibonacci</code> l'appel <code>fibonacci(5)</code> déclenche-t-il au total, lui-même compris ? Donnez un entier.</p>
+<p><label class="lx-field"><span>Nombre d'appels</span><input type="text" name="r" inputmode="numeric" autocomplete="off"></label></p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>L'arbre de fibonacci(4) dessiné plus haut compte 9 nœuds. Combien en compte celui de fibonacci(3) ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>L'arbre de fibonacci(5) est formé de sa racine, de l'arbre de fibonacci(4) et de l'arbre de fibonacci(3).</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>Avec A(n) = 1 + A(n − 1) + A(n − 2) et A(0) = A(1) = 1 : A(2) = 3, A(3) = 5, A(4) = 9, A(5) = 1 + 9 + 5 = <strong>15</strong>. On vérifie la formule A(n) = 2F(n + 1) − 1 : F(6) = 8, et 2 × 8 − 1 = 15. Après la bonne réponse, la simulation rejoue ce programme : comptez les appels qui s'empilent.</p>
+<pre data-fichier="04-fib5.c" data-source="../code/04-fib5.c"><code class="language-c">#include &lt;stdio.h&gt;
+
+int fibonacci(int n)
+{
+    if (n &lt; 2)
+        return n;
+    return fibonacci(n - 1) + fibonacci(n - 2);
+}
+
+int main(void)
+{
+    printf("%d\n", fibonacci(5));
+    return 0;
+}</code></pre>
+<p>La fonction qui calcule ce nombre suit la même récurrence que l'arbre (programme vérifié : <a href="../code/04-fibonacci.c" download>04-fibonacci.c</a>, qui affiche 15 pour n = 5) :</p>
+<pre data-fichier="04-fibonacci.c" data-extrait="../code/04-fibonacci.c"><code class="language-c">int nb_appels(int n)
+{
+    if (n &lt; 2)
+        return 1;
+    return 1 + nb_appels(n - 1) + nb_appels(n - 2);
+}</code></pre>
+</details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

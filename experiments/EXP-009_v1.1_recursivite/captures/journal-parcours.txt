@@ -1,0 +1,15 @@
+profil neuf : 01:en cours 02:verrouillé 03:verrouillé 04:verrouillé 05:verrouillé 06:verrouillé
+01-principe : Défi réussi Le cas de base n == 0 arrête |  | Niveau 02 débloqué · La pile d'appels
+  carte : 01:terminé 02:disponible 03:verrouillé 04:verrouillé 05:verrouillé 06:verrouillé
+02-pile : Défi réussi Descente : 3, 2, 1, puis le  |  | Niveau 03 débloqué · Terminaison et correction
+  carte : 01:terminé 02:terminé 03:disponible 04:verrouillé 05:verrouillé 06:verrouillé
+03-terminaison : Défi réussi Le second argument décroît s |  | Niveau 04 débloqué · Récursivité multiple et coût
+  carte : 01:terminé 02:terminé 03:terminé 04:disponible 05:verrouillé 06:verrouillé
+04-multiple : Défi réussi A(n) = 1 + A(n - 1) + A(n -  |  | Niveau 05 débloqué · Récursivité terminale
+  carte : 01:terminé 02:terminé 03:terminé 04:terminé 05:disponible 06:verrouillé
+05-terminale : Défi réussi Le résultat partiel voyage d |  | Niveau 06 débloqué · Listes chaînées et défi final
+  carte : 01:terminé 02:terminé 03:terminé 04:terminé 05:terminé 06:disponible
+06-listes : Défi réussi La fonction nettoie d’abord  |  | 
+  carte : 01:terminé 02:terminé 03:terminé 04:terminé 05:terminé 06:terminé
+après fermeture et réouverture : 01:terminé 02:terminé 03:terminé 04:terminé 05:terminé 06:terminé
+erreurs JS : []

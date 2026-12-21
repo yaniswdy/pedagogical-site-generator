@@ -1,0 +1,4 @@
+fib(4) fin : PILE D’APPELS main() en cours Fibonacci · étape 28 sur 28 printf affiche le texte dans la console. PROGRAMME EXÉCUTÉ printf("%d\n", fibonacci(4)); affiche 3
+n = 13 (hors bornes) : PILE D’APPELS main() en cours Valeur invalide Saisissez un entier entre 0 et 12. PROGRAMME EXÉCUTÉ printf("%d\n", fibonacci(4)); affiche 3
+n = -1 : PILE D’APPELS main() en cours Valeur invalide Saisissez un entier entre 0 et 12. PROGRAMME EXÉCUTÉ printf("%d\n", fibonacci(4)); affiche 3
+erreurs : []

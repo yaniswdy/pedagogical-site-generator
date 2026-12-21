@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Récursivité terminale · La récursivité</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="terminale">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Récursivité terminale</p></header>
+<main class="lx-main">
+
+<section class="lx-article" id="accumulateur" data-etape="cours" data-titre="L'accumulateur" data-min="12">
+<h1 class="lx-h1">Faire le calcul à la descente</h1>
+<p class="lx-lead">Dans <code>factorielle</code>, chaque appel doit attendre le résultat du suivant pour faire sa multiplication. En transportant le résultat partiel dans un paramètre, on supprime cette attente.</p>
+<h2 class="lx-h2">Objectifs du chapitre</h2>
+<ul>
+<li>Reconnaître un appel terminal.</li>
+<li>Écrire une fonction récursive terminale à l'aide d'un accumulateur.</li>
+<li>Traduire mécaniquement une fonction récursive terminale en boucle.</li>
+</ul>
+<h2 class="lx-h2">Appel terminal</h2>
+<p>Un appel récursif est <strong>terminal</strong> quand c'est la toute dernière action de la fonction : sa valeur est renvoyée telle quelle, sans calcul après. Une fonction dont tous les appels récursifs sont terminaux est dite <strong>récursive terminale</strong>. Dans <code>return n * factorielle(n - 1);</code>, l'appel n'est pas terminal : il reste une multiplication à faire au retour.</p>
+<p>L'astuce consiste à ajouter un paramètre, l'<strong>accumulateur</strong>, qui contient le résultat déjà calculé. Pour la factorielle, l'invariant est : <code>factorielle_acc(n, acc)</code> renvoie acc × n!. L'appel initial est donc <code>factorielle_acc(n, 1)</code>.</p>
+<pre data-fichier="05-terminale.c" data-extrait="../code/05-terminale.c"><code class="language-c">/* Version récursive terminale : acc contient le produit déjà calculé.
+   Appel initial : factorielle_acc(n, 1). */
+int factorielle_acc(int n, int acc)
+{
+    if (n == 0)
+        return acc;                          /* tout est déjà dans acc */
+    return factorielle_acc(n - 1, n * acc);  /* appel terminal : plus rien à faire après */
+}</code></pre>
+<figure class="lx-figure">
+<svg role="img" aria-label="Comparaison de deux évaluations de factorielle de 3. À gauche, la version non terminale : l'expression grandit, 3 fois f de 2, puis 3 fois 2 fois f de 1, avec des multiplications en attente. À droite, la version terminale g : g de 3 et 1, puis g de 2 et 3, puis g de 1 et 6, puis g de 0 et 6, qui renvoie 6 ; rien n'est en attente." viewBox="0 0 480 240" width="100%">
+<text x="20" y="24" font-size="16" fill="var(--_muted)">non terminale : f</text>
+<text x="270" y="24" font-size="16" fill="var(--_acc)">terminale : g = factorielle_acc</text>
+<line x1="250" y1="10" x2="250" y2="230" stroke="var(--_rule)" stroke-width="2"/>
+<g font-family="var(--_mono)" font-size="16" fill="currentColor">
+<text x="20" y="60">f(3)</text>
+<text x="20" y="92">3 * f(2)</text>
+<text x="20" y="124">3 * (2 * f(1))</text>
+<text x="20" y="156">3 * (2 * (1 * f(0)))</text>
+<text x="20" y="188">3 * (2 * (1 * 1))</text>
+<text x="20" y="220">6</text>
+<text x="270" y="60">g(3, 1)</text>
+<text x="270" y="92">g(2, 3)</text>
+<text x="270" y="124">g(1, 6)</text>
+<text x="270" y="156">g(0, 6)</text>
+<text x="270" y="188" fill="var(--_acc)">6</text>
+</g>
+</svg>
+<figcaption>À gauche, les multiplications en attente s'accumulent dans la pile. À droite, chaque appel a déjà fait son travail : il ne reste rien à faire au retour.</figcaption>
+</figure>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>Puisqu'il n'y a rien à faire après un appel terminal, un compilateur peut réutiliser le cadre courant au lieu d'en empiler un nouveau : c'est l'<strong>optimisation des appels terminaux</strong>. GCC la pratique souvent avec <code>-O2</code>, mais la norme du C ne l'exige pas, et sans optimisation (<code>-O0</code>) chaque appel empile un cadre. En C, une récursion terminale très profonde peut donc encore déborder : pour une garantie, on écrit la boucle.</p></div></aside>
+</section>
+
+<section class="lx-article" id="iteratif" data-etape="cours" data-titre="Vers une boucle" data-min="10">
+<h1 class="lx-h1">De la récursivité terminale à la boucle</h1>
+<p class="lx-lead">Une fonction récursive terminale se traduit en boucle sans réfléchir : il suffit de suivre une recette.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Correspondance entre fonction récursive terminale et boucle : les paramètres deviennent des variables, la négation du cas de base devient la condition du while, l'appel récursif devient la mise à jour des variables, et la valeur renvoyée par le cas de base devient la valeur renvoyée après la boucle." viewBox="0 0 480 220" width="100%">
+<g font-size="16" fill="currentColor">
+<text x="20" y="26" fill="var(--_muted)">récursif terminal</text>
+<text x="280" y="26" fill="var(--_muted)">itératif</text>
+<text x="20" y="66">paramètres (n, acc)</text><text x="280" y="66">variables locales</text>
+<text x="20" y="112">cas de base n == 0</text><text x="280" y="112">while (n != 0)</text>
+<text x="20" y="158">appel f(n - 1, n * acc)</text><text x="280" y="158">acc = n * acc ; n = n - 1</text>
+<text x="20" y="204">return acc (cas de base)</text><text x="280" y="204">return acc après la boucle</text>
+</g>
+<g stroke="var(--_acc)" stroke-width="2"><line x1="214" y1="60" x2="266" y2="60"/><line x1="214" y1="106" x2="266" y2="106"/><line x1="214" y1="152" x2="266" y2="152"/><line x1="214" y1="198" x2="266" y2="198"/></g>
+<g fill="var(--_acc)"><polygon points="266,54 266,66 274,60"/><polygon points="266,100 266,112 274,106"/><polygon points="266,146 266,158 274,152"/><polygon points="266,192 266,204 274,198"/></g>
+</svg>
+<figcaption>Chaque élément de la version récursive terminale a son équivalent dans la boucle.</figcaption>
+</figure>
+<pre data-fichier="05-terminale.c" data-extrait="../code/05-terminale.c"><code class="language-c">/* Même calcul, écrit avec une boucle : les paramètres deviennent des variables. */
+int factorielle_iter(int n)
+{
+    int acc = 1;
+    while (n &gt; 0) {
+        acc = n * acc;
+        n = n - 1;
+    }
+    return acc;
+}</code></pre>
+<p>La boucle utilise une mémoire constante, O(1), alors que la récursion non optimisée utilise O(n) cadres. Le nombre d'opérations, lui, reste O(n) dans les deux cas.</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p><strong>Mettre à jour les variables dans le mauvais ordre.</strong> L'appel <code>f(n - 1, n * acc)</code> calcule les deux nouveaux arguments à partir des <em>anciennes</em> valeurs. Dans la boucle, écrire <code>n = n - 1;</code> avant <code>acc = n * acc;</code> utiliserait le nouveau n : 5! donnerait 4 × 3 × 2 × 1 × 0 = 0. Si les deux mises à jour dépendent l'une de l'autre, passez par une variable temporaire.</p></div></aside>
+
+<div class="lx-exo" id="exo-iter">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Traduire en boucle la fonction récursive terminale suivante, qui renvoie 1 + 2 + … + n quand on l'appelle avec <code>somme_acc(n, 0)</code>. La fonction obtenue, <code>int somme_iter(int n)</code>, ne prend que n.</p>
+<pre data-fichier="05-somme-iter.c" data-extrait="../code/05-somme-iter.c"><code class="language-c">int somme_acc(int n, int acc)
+{
+    if (n == 0)
+        return acc;
+    return somme_acc(n - 1, acc + n);
+}</code></pre></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Quelle valeur initiale donner à la variable <code>acc</code> ? Regardez l'appel initial.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>La condition de la boucle est la négation du cas de base ; le corps reproduit le passage de (n, acc) à (n − 1, acc + n).</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>Paramètre <code>acc</code> → variable initialisée à 0, comme dans l'appel initial. Cas de base <code>n == 0</code> → boucle <code>while (n != 0)</code>. Appel → mise à jour de acc <em>puis</em> de n, pour que <code>acc + n</code> utilise l'ancien n. Après la boucle, on renvoie acc. Cas limite : pour n = 0, la boucle ne s'exécute pas et la fonction renvoie 0.</p>
+<pre data-fichier="05-somme-iter.c" data-extrait="../code/05-somme-iter.c"><code class="language-c">int somme_iter(int n)
+{
+    int acc = 0;
+    while (n != 0) {
+        acc = acc + n;      /* utilise l'ancienne valeur de n */
+        n = n - 1;
+    }
+    return acc;
+}</code></pre>
+<p>Programme de test : <a href="../code/05-somme-iter.c" download>05-somme-iter.c</a>.</p>
+</details>
+</div>
+<h2 class="lx-h2">Récursif ou itératif ?</h2>
+<p>Toute fonction récursive peut s'écrire avec une boucle, au besoin en gérant soi-même une pile. La récursivité est préférable quand la donnée ou le problème est lui-même récursif : listes et arbres, « diviser pour régner », exploration de possibilités. Pour un simple parcours d'entiers, la boucle est plus économe en mémoire et ne risque pas le débordement de pile.</p>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>Programme rejoué par une simulation pédagogique (sous-ensemble du C, pas un compilateur). Comparez la pile d'appels de <code>factorielle_acc</code>, qui grandit dans la simulation comme sans optimisation, avec la version à boucle, qui n'ajoute aucun cadre. Puis inversez les deux lignes du corps de la boucle et observez le résultat.</p>
+<pre data-fichier="main.c" data-source="../code/05-terminale.c"><code class="language-c">#include &lt;stdio.h&gt;
+
+/* Version récursive terminale : acc contient le produit déjà calculé.
+   Appel initial : factorielle_acc(n, 1). */
+int factorielle_acc(int n, int acc)
+{
+    if (n == 0)
+        return acc;                          /* tout est déjà dans acc */
+    return factorielle_acc(n - 1, n * acc);  /* appel terminal : plus rien à faire après */
+}
+
+/* Même calcul, écrit avec une boucle : les paramètres deviennent des variables. */
+int factorielle_iter(int n)
+{
+    int acc = 1;
+    while (n &gt; 0) {
+        acc = n * acc;
+        n = n - 1;
+    }
+    return acc;
+}
+
+int main(void)
+{
+    printf("%d\n", factorielle_acc(5, 1));
+    printf("%d\n", factorielle_iter(5));
+    printf("%d\n", factorielle_acc(0, 1));
+    return 0;
+}</code></pre>
+<p><a href="../code/05-terminale.c" download>Télécharger 05-terminale.c</a></p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : inverser un nombre">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Inverser les chiffres d'un nombre</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Compléter la fonction récursive terminale <code>int inverser(int n, int acc)</code> telle que <code>inverser(n, 0)</code> renvoie le nombre formé par les chiffres de n (n ≥ 0) lus de droite à gauche. Essais : <code>inverser(1234, 0)</code> = 4321, <code>inverser(7, 0)</code> = 7, <code>inverser(0, 0)</code> = 0, <code>inverser(1200, 0)</code> = 21. Sans boucle, et l'appel récursif doit être terminal.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Quand n vaut 0, il n'y a plus de chiffre à déplacer : que contient alors <code>acc</code> ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>À chaque appel, on retire le dernier chiffre de n (<code>n % 10</code>, puis <code>n / 10</code>) et on l'ajoute à droite de acc.</p></details>
+<details class="lx-indice"><summary>Indice 3</summary><p>Ajouter un chiffre c à droite d'un nombre a, c'est calculer <code>a * 10 + c</code>.</p></details>
+<pre data-fichier="inverser.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+
+int inverser(int n, int acc)
+{
+    /* À compléter, sans boucle, avec un appel terminal */
+    return acc;
+}</code></pre>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>Invariant : <code>inverser(n, acc)</code> renvoie acc suivi des chiffres de n à l'envers. Cas de base : si n vaut 0, le résultat est acc. Sinon, on fait passer le dernier chiffre de n à droite de acc : <code>inverser(n / 10, acc * 10 + n % 10)</code>. Cet appel est terminal. Pour 1234 : (1234, 0), (123, 4), (12, 43), (1, 432), (0, 4321). Pour 1200 : (1200, 0), (120, 0), (12, 0), (1, 2), (0, 21) ; les zéros de tête disparaissent. Mesure : n, divisé par 10. Limite : l'inverse doit tenir dans un <code>int</code> (inverser 2 000 000 009 déborderait).</p>
+<pre data-fichier="inverser.c" data-extrait="../code/05-inverser-test.c"><code class="language-c">#include &lt;stdio.h&gt;
+
+int inverser(int n, int acc)
+{
+    if (n == 0)
+        return acc;
+    return inverser(n / 10, acc * 10 + n % 10);
+}</code></pre>
+<p>Programme de test : <a href="../code/05-inverser-test.c" download>05-inverser-test.c</a>.</p>
+</details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

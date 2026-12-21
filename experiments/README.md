@@ -28,6 +28,7 @@ Notes de 0 à 3 par critère (voir la grille). Aucune ligne n'est remplie tant q
 | [EXP-006](EXP-006_v1_piles/) | 21/12/2026 | V1 | piles | oui | 3 | 1 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 12/12 | 15/15 | 10/15 | 7/12 | 1 |
 | [EXP-007](EXP-007_v1.1_piles/) | 21/12/2026 | V1.1 | piles | oui | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 11/12 | 15/15 | 13/15 | 12/12 | 0 |
 | [EXP-008](EXP-008_v1.1_listes-chainees/) | 21/12/2026 | V1.1 | listes chaînées | oui | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 12/12 | 15/15 | 12/15 | 12/12 | 0 |
+| [EXP-009](EXP-009_v1.1_recursivite/) | 21/12/2026 | V1.1 | récursivité | oui | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 12/12 | 15/15 | 12/15 | 12/12 | 0 |
 
 Colonne G5 (grille v1.2, ADR-008) : ajoutée après la baseline v0, notée a posteriori pour EXP-001 à EXP-003.
 
@@ -36,5 +37,7 @@ EXP-006 : essai conservé avec une erreur bloquante, le socle absent (sa copie a
 EXP-007 : notes finalisées le 21/12/2026 (S1 et U4 tranchés en appliquant strictement la grille). La grille complémentaire V1 est notée à part, dans l'`evaluation.md` de l'essai.
 
 EXP-008 : notes finalisées le 21/12/2026 (U2 = 1, comme EXP-002). La grille complémentaire V1 est notée à part, dans l'`evaluation.md` de l'essai.
+
+EXP-009 : notes finalisées le 21/12/2026 (U2 = 1, comme EXP-008). Grille complémentaire : D3 = 1, Y2 = 2 et Q1 = 1 (une solution non terminale est acceptée au défi du ch. 5). La grille complémentaire V1 est notée à part, dans l'`evaluation.md` de l'essai.
 
 Colonnes S, P, U, T : somme des critères de la famille / maximum possible (ex. `9/12`).

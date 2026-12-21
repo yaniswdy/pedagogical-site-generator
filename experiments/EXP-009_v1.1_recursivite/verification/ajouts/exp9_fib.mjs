@@ -1,0 +1,10 @@
+import { ouvrir } from 'file:///C:/Users/merab/OneDrive/Desktop/Projet-S3/pedagogical-site-generator/tests/socle/navigateur.mjs';
+const [,, B] = process.argv; const p = (ms) => new Promise(r => setTimeout(r, ms));
+const n = await ouvrir(); await n.taille(1280, 900); await n.aller(B + 'index.html'); await p(1000); await n.js(`document.querySelector('[data-a=libre]').click()`); await p(300);
+await n.aller(B + 'chapitres/02-pile.html'); await p(1000); await n.js(`location.hash = '#labo'`); await p(800);
+const clic = (t) => n.js(`[...document.querySelectorAll('#labo button')].find(b => b.innerText.trim().startsWith('${t}') && !b.disabled)?.click()`);
+const txt = async () => (await n.js(`document.querySelector('#labo').innerText.replace(/\\s+/g,' ')`)).replace(/^.*?PILE/, 'PILE').slice(0, 300);
+await clic('Fibonacci'); await p(600); await clic('Aller à la fin'); await p(1500); console.log('fib(4) fin : ' + await txt());
+await n.js(`(() => { const i = document.querySelector('#labo [data-v=n]'); i.value = 13; i.dispatchEvent(new Event('input', { bubbles: true })); })()`); await clic('Factorielle'); await p(1200); console.log('n = 13 (hors bornes) : ' + await txt());
+await n.js(`(() => { const i = document.querySelector('#labo [data-v=n]'); i.value = -1; i.dispatchEvent(new Event('input', { bubbles: true })); })()`); await clic('Factorielle'); await p(1200); console.log('n = -1 : ' + await txt());
+console.log('erreurs : ' + JSON.stringify(n.erreurs)); await n.fermer();
