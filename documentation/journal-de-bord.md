@@ -572,3 +572,63 @@ Remarques :
 
 - Validation de l'étudiant avant EXP-008 (listes chaînées).
 - À examiner plus tard, sans modification à ce stade : les deux défauts du socle relevés (barre des sections à 375 px, étiquette « sommet » de la vue pile).
+
+## 21/12/2026 — EXP-008 : listes chaînées avec le skill V1.1
+
+### Fait
+
+- Essai lancé dans les mêmes conditions qu'EXP-007 :
+  - skill extrait du tag `skill-v1.1` (`273c1e8`) ;
+  - prompt identique, octet pour octet, à celui d'EXP-002 ;
+  - environnement isolé ;
+  - permissions de l'ADR-007.
+- Durée 12 min 36 s, coût 3,94 $. Ni le skill ni le socle n'ont été modifiés.
+- Site copié sans modification. Vérifications faites :
+  - grille v1.2 (`check.txt`) ;
+  - scripts du skill (`check-v1.txt`) ;
+  - § 5 bis, avec un test des cas limites de `liste.c` ;
+  - Edge à 1280 et 375 px dans les deux thèmes (chaque section à 375 px), sans JavaScript ;
+  - les 13 figures regardées ;
+  - pas à pas des 4 simulateurs, les 2 laboratoires, clavier dans un chapitre ;
+  - parcours complet sur un profil neuf, puis réouverture du navigateur.
+
+### Constaté
+
+- **Déclenchement automatique** : oui.
+- **Préparation conforme à la V1.1** : `preparer.py` lancé avec Bash au 2ᵉ appel, avant toute lecture ; `SOCLE OK`.
+- 1 seul cycle de vérification : 0 erreur et 0 avertissement dès le premier passage.
+- Contenu en C uniquement, 16 programmes justes, aucune erreur scientifique relevée. Les 6 défis sont validés par leur bonne réponse ; les codes de départ et les réponses fausses plausibles sont refusés.
+- Notes proposées :
+  - grille v1.2 : G 3/3/3/3/3, C 3/3/3/3, S 12/12, P 15/15, U 12/15, T 12/12, 0 erreur bloquante ;
+  - grille complémentaire : 3 partout, sauf D3 = 1 et Y2 = 2.
+- Défauts relevés :
+  - **à 375 px, 7 sections sur 28 élargissent la page** (jusqu'à 589 px) : longs `<code>` dans le texte, rendus insécables par le socle, et deux tableaux larges. D'où U2 = 1, comme EXP-002 ;
+  - pointes de flèche sur des étiquettes dans 4 figures ;
+  - « → (perdu) » dans la table des variables du simulateur pour un pointeur pendant, et « un Cellule » (socle) ;
+  - refus de permission suivis d'une autre forme (`wc` seul, `Glob`/`Grep`/`Read`, `Edit`), sans PowerShell. C'est encore un écart à la lettre de la règle V1.1 sur les refus.
+
+### Finalisation
+
+- **Décision de l'étudiant (21/12/2026)** : notes proposées retenues, notamment U2 = 1, D3 = 1 et Y2 = 2.
+- **Notes retenues** :
+  - grille v1.2 : G 3/3/3/3/3, C 3/3/3/3, S 12/12, P 15/15, U 12/15, T 12/12, 0 erreur bloquante ;
+  - grille complémentaire : 3 partout, sauf D3 = 1 et Y2 = 2.
+
+### Défauts conservés pour la prochaine version du skill
+
+Relevés sur EXP-007 et EXP-008. Rien n'est modifié à ce stade.
+
+- **Débordement à 375 px** (EXP-008, U2 = 1 et D3 = 1) :
+  - longs `<code>` dans le texte, rendus insécables par le socle (`.lx-article p > code { white-space: nowrap; }`) ;
+  - tableaux larges, sans style ni conteneur défilant dans le socle.
+
+  Piste : consigne dans le skill (couper ou passer en bloc les longs `<code>`, limiter les colonnes des tableaux), et un contrôle à 375 px section par section dans `verifier_site.py`. Une correction du socle serait une décision à part.
+- **Libellés du simulateur** (socle) : « → (perdu) » pour un pointeur pendant (EXP-008, Y2 = 2) ; « un Cellule », « du Cellule » ; flèche « sommet = n » sur la case libre (EXP-007, Y2 = 2).
+- **Barre des sections trop large à 375 px** avec des titres longs (EXP-007, socle).
+- **Figures** : pointes de flèche ou courbes posées sur des étiquettes (EXP-007 ch. 3, EXP-008 ch. 1, 3, 5, 6). Le modèle ne regarde pas ses figures, car la capture d'écran est refusée par les permissions.
+- **Refus de permission** : après un refus, la même action est refaite sous une autre forme (PowerShell dans EXP-007 ; `wc` seul, `Glob`/`Grep`/`Read`, `Edit` dans EXP-008). La règle V1.1 est à préciser : soit interdire toute nouvelle forme, soit autoriser explicitement les outils dédiés de lecture et d'écriture dans `site/`.
+- **Imprécision de dénombrement** (EXP-007, S1 = 2) : « cinq opérations » pour six fonctions.
+
+### En attente
+
+- Validation de l'étudiant avant EXP-009.

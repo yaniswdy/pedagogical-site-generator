@@ -1,0 +1,50 @@
+1280px index : largeur 1280
+1280px clair 01-cellule : thème archipel-clair, largeur max 1265
+1280px clair 02-parcours : thème archipel-clair, largeur max 1265
+1280px clair 03-insertion : thème archipel-clair, largeur max 1265
+1280px clair 04-suppression : thème archipel-clair, largeur max 1265
+1280px clair 05-variantes : thème archipel-clair, largeur max 1280
+1280px clair 06-final : thème archipel-clair, largeur max 1265
+1280px sombre 01-cellule : thème archipel, largeur max 1265
+1280px sombre 02-parcours : thème archipel, largeur max 1265
+1280px sombre 03-insertion : thème archipel, largeur max 1265
+1280px sombre 04-suppression : thème archipel, largeur max 1265
+1280px sombre 05-variantes : thème archipel, largeur max 1280
+1280px sombre 06-final : thème archipel, largeur max 1265
+375px index : largeur 375
+375px clair 01-cellule : thème archipel-clair, largeur max 375
+375px clair 02-parcours : thème archipel-clair, largeur max 379, hors cadre : H1.lx-h1 P.lx-lead P.
+375px clair 03-insertion : thème archipel-clair, largeur max 472, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px clair 04-suppression : thème archipel-clair, largeur max 572, hors cadre : LI.is-done A. I. LI.is-current DIV.lx-liens-plan DIV.lx-noeud SPAN.lx-noms
+375px clair 05-variantes : thème archipel-clair, largeur max 759, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px clair 06-final : thème archipel-clair, largeur max 427, hors cadre : H1.lx-h1 P.lx-lead OL.
+375px sombre 01-cellule : thème archipel, largeur max 375
+375px sombre 02-parcours : thème archipel, largeur max 379, hors cadre : H1.lx-h1 P.lx-lead P.
+375px sombre 03-insertion : thème archipel, largeur max 472, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px sombre 04-suppression : thème archipel, largeur max 572, hors cadre : LI.is-done A. I. LI.is-current DIV.lx-liens-plan DIV.lx-noeud SPAN.lx-noms
+375px sombre 05-variantes : thème archipel, largeur max 759, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px sombre 06-final : thème archipel, largeur max 427, hors cadre : H1.lx-h1 P.lx-lead OL.
+erreurs JS (aspect) : []
+départ : null
+01-cellule réponse fausse « 1 2 3 » → Réponse manquanteDonnez une réponse avant de valider.
+01-cellule correction → pas de réussite : Réponse manquanteDonnez une réponse avant de valider.
+  progression : {"r":0,"t":1797819667096,"libre":false,"theme":"clair","ch":{"cellule":{"vus":["pourquoi","definition"],"n":4,"ok":false,"fanion":false,"score":""}}}
+02-parcours code de départ → Pas encoreEssai 4 -> -2 -> 7 : attendu 9, obtenu 0.Chaque cellule doit être visitée une fois : un curseur part de la tête et avance par p = p->suivant tant que p != NULL. Obtenir 2 révèle que la dernière cellule (7) a ét
+02-parcours correction → ÉCRAN DE RÉUSSITE : 02Niveau 02 accompliParcourir une listeScore retenu 10/10Ce que vous savez faireParcourir une liste avec un curseurChoisir la bonne condition d’arrêt (p != NULL)02Niveau 02 débloqu
+  progression : {"r":0,"t":1797819704979,"libre":false,"theme":"clair","ch":{"cellule":{"vus":["pourquoi","definition"],"n":4,"ok":false,"fanion":false,"score":""},"parcours":{"vus":["curseur","recursif"],"n":4,"ok":true,"fanion":true,"score":"10/10"}}}
+03-insertion code de départ → Pas encoreEssai liste vide : attendu 7 -> NULL, obtenu NULL.Si la liste est vide, il n’y a pas de dernière cellule à modifier : la nouvelle cellule devient la tête, et c’est elle qu’il faut renvoyer.Modifiez votre répons
+03-insertion correction → ÉCRAN DE RÉUSSITE : 03Niveau 03 accompliInsérer une celluleScore retenu 10/10Ce que vous savez faireInsérer en tête et en queueTraiter à part le cas de la liste videJustifier O(1) en tête et O(n) en q
+  progression : {"r":0,"t":1797819720157,"libre":false,"theme":"clair","ch":{"cellule":{"vus":["pourquoi","definition"],"n":4,"ok":false,"fanion":false,"score":""},"parcours":{"vus":["curseur","recursif"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"insertion":{"vus":["tete","double"],"n":6,"ok":true,"fanion":true,"score":"10/10"}}}
+04-suppression code de départ → Pas encoreEssai 3 -> 3 -> 1 -> 3 -> 4, v = 3 : attendu 1 -> 4 -> NULL, obtenu 3 -> 3 -> 1 -> 3 -> 4 -> NULL.Deux 3 de suite en tête : après avoir retiré le premier, la nouvelle tête vaut encore 3. Au milieu, n’avancez pr
+04-suppression correction → ÉCRAN DE RÉUSSITE : 04Niveau 04 accompliSupprimer et libérerScore retenu 10/10Ce que vous savez faireSupprimer en tête et au milieu sans perdre la chaîneLibérer chaque cellule retiréeTraiter la liste 
+  progression : {"r":0,"t":1797819735493,"libre":false,"theme":"clair","ch":{"cellule":{"vus":["pourquoi","definition"],"n":4,"ok":false,"fanion":false,"score":""},"parcours":{"vus":["curseur","recursif"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"insertion":{"vus":["tete","double"],"n":6,"ok":true,"fanion":true,"score":"10/10"},"suppression":{"vus":["tete","milieu"],"n":6,"ok":true,"fanion":true,"score":"10/10"}}}
+05-variantes réponse fausse « a » → Réponse manquanteDonnez une réponse avant de valider.
+05-variantes correction → pas de réussite : Réponse manquanteDonnez une réponse avant de valider.
+  progression : {"r":0,"t":1797819738571,"libre":false,"theme":"clair","ch":{"cellule":{"vus":["pourquoi","definition"],"n":4,"ok":false,"fanion":false,"score":""},"parcours":{"vus":["curseur","recursif"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"insertion":{"vus":["tete","double"],"n":6,"ok":true,"fanion":true,"score":"10/10"},"suppression":{"vus":["tete","milieu"],"n":6,"ok":true,"fanion":true,"score":"10/10"},"variantes":{"vus":["queue","doublement"],"n":5,"ok":false,"fanion":false,"score":""}}}
+06-final code de départ → Pas encoreEssai 1 -> 2 -> 3 -> 4 : attendu 4 -> 3 -> 2 -> 1 -> NULL, obtenu 1 -> 2 -> 3 -> 4 -> NULL.À chaque tour, trois pointeurs : prec (déjà inversé), courant, et la suite, à mémoriser AVANT de modifier courant->suiv
+06-final correction → ÉCRAN DE RÉUSSITE : 06Défi final accompliSynthèse et défi finalScore retenu 10/10Ce que vous savez faireModifier les liens d’une liste en placeRaisonner avec plusieurs curseursTraiter les cas vide et 
+  progression : {"r":0,"t":1797819776458,"libre":false,"theme":"clair","ch":{"cellule":{"vus":["pourquoi","definition"],"n":4,"ok":false,"fanion":false,"score":""},"parcours":{"vus":["curseur","recursif"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"insertion":{"vus":["tete","double"],"n":6,"ok":true,"fanion":true,"score":"10/10"},"suppression":{"vus":["tete","milieu"],"n":6,"ok":true,"fanion":true,"score":"10/10"},"variantes":{"vus":["queue","doublement"],"n":5,"ok":false,"fanion":false,"score":""},"final":{"vus":["synthese","inversion"],"n":3,"ok":true,"fanion":true,"score":"10/10"}}}
+erreurs JS (parcours) : []
+sans JS index : {"sections":0,"cachees":0,"svg":"0/0","corrections":0,"liens":6}
+sans JS chapitres/03-insertion : {"sections":6,"cachees":0,"svg":"4/4","corrections":2,"liens":1}
+sans JS chapitres/04-suppression : {"sections":6,"cachees":0,"svg":"3/3","corrections":2,"liens":1}

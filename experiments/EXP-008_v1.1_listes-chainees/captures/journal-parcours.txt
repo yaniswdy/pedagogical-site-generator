@@ -1,0 +1,15 @@
+profil neuf : 01:en cours 02:verrouillé 03:verrouillé 04:verrouillé 05:verrouillé 06:verrouillé
+01-cellule : Défi réussi La liste suit les liens : x  |  | Niveau 02 débloqué · Parcourir une liste
+  carte : 01:terminé 02:disponible 03:verrouillé 04:verrouillé 05:verrouillé 06:verrouillé
+02-parcours : Défi réussi Un parcours visite chaque ce |  | Niveau 03 débloqué · Insérer une cellule
+  carte : 01:terminé 02:terminé 03:disponible 04:verrouillé 05:verrouillé 06:verrouillé
+03-insertion : Défi réussi Deux cas : liste vide (la no |  | Niveau 04 débloqué · Supprimer et libérer
+  carte : 01:terminé 02:terminé 03:terminé 04:disponible 05:verrouillé 06:verrouillé
+04-suppression : Défi réussi La tête se traite à part (el |  | Niveau 05 débloqué · Variantes et comparaison
+  carte : 01:terminé 02:terminé 03:terminé 04:terminé 05:disponible 06:verrouillé
+05-variantes : Défi réussi Pour retirer la dernière cel |  | Niveau 06 débloqué · Synthèse et défi final
+  carte : 01:terminé 02:terminé 03:terminé 04:terminé 05:terminé 06:disponible
+06-final : Défi réussi Un seul parcours, trois poin |  | 
+  carte : 01:terminé 02:terminé 03:terminé 04:terminé 05:terminé 06:terminé
+après fermeture et réouverture : 01:terminé 02:terminé 03:terminé 04:terminé 05:terminé 06:terminé
+erreurs JS : []

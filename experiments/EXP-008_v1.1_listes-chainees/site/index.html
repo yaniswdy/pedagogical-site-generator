@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les listes chaînées</title>
+<link rel="stylesheet" href="socle/css/polices.css">
+<link rel="stylesheet" href="socle/css/tokens.css">
+<link rel="stylesheet" href="socle/css/carte.css">
+<link rel="stylesheet" href="socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body>
+<div id="carte"></div>
+<div class="lx lx-page" id="sommaire" data-theme="archipel-clair">
+<main class="lx-main">
+<h1 class="lx-h1">Les listes chaînées</h1>
+<p>Cours pour la deuxième année de licence d'informatique. Il s'agit ici des listes <strong>simplement chaînées</strong> d'entiers, écrites en C ; les listes doublement chaînées et circulaires sont présentées au chapitre 5. Prérequis : les structures (<code>struct</code>, <code>typedef</code>), les pointeurs et l'opérateur <code>-&gt;</code>, l'allocation dynamique avec <code>malloc</code> et <code>free</code>, la notion de complexité O(n). Chaque chapitre se termine par un défi qui ouvre le suivant. Les programmes complets se téléchargent et ont été compilés avec GCC ; les activités interactives les rejouent dans une simulation d'un petit sous-ensemble du C, qui n'est pas une exécution réelle.</p>
+<ol class="lx-sommaire">
+<li><a href="chapitres/01-cellule.html">Du tableau à la cellule</a> : Savoir représenter une liste chaînée en C et la lire en suivant ses liens.</li>
+<li><a href="chapitres/02-parcours.html">Parcourir une liste</a> : Savoir écrire un parcours itératif ou récursif et en donner le coût.</li>
+<li><a href="chapitres/03-insertion.html">Insérer une cellule</a> : Savoir insérer en tête et en queue, et modifier la tête depuis une fonction.</li>
+<li><a href="chapitres/04-suppression.html">Supprimer et libérer</a> : Savoir retirer des cellules sans perdre la chaîne ni la mémoire.</li>
+<li><a href="chapitres/05-variantes.html">Variantes et comparaison</a> : Savoir choisir entre tableau, liste simple, liste double ou circulaire.</li>
+<li><a href="chapitres/06-final.html">Synthèse et défi final</a> : Savoir combiner parcours et modification des liens pour inverser une liste en place.</li>
+</ol>
+<p>Bibliothèque de référence utilisée dans tout le cours : <a href="code/liste.h" download>liste.h</a> et <a href="code/liste.c" download>liste.c</a>.</p>
+</main>
+</div>
+<script src="socle/js/images.js"></script>
+<script src="socle/js/carte.js"></script>
+<script src="site.js"></script>
+<script src="socle/js/parcours.js"></script>
+</body>
+</html>

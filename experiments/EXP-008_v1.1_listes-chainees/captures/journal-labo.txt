@@ -1,0 +1,21 @@
+== 03-insertion : boutons Insérer en tête
+inserer_tete(&liste, v); | Insérer en queue
+inserer_queue(&liste, v); | Insérer en tête, pas à pas
+inserer_tete(&liste, v); | Afficher
+afficher(liste); | Réinitialiser | Étape suivante | Aller à la fin | Modifier ce programme ; champs number=5
+  Insérer en tête (cliqué) → CELLULES liste 5 NULL n° 1 Insérer en tête Une cellule 5 est créée ; son suivant reçoit l’ancienne tête, puis liste pointe vers elle. Aucun parcours : O(1). PROGRAMME EXÉCUTÉ inserer_tete(&liste, 5); liste = n° 1, n° 1 créé, n° 1.valeur = 5, n° 1.suivant = NULL Modifier ce programme
+  Insérer en queue (cliqué) → CELLULES liste 5 • n° 1 5 NULL n° 2 Insérer en queue On parcourt 1 cellule jusqu’à la dernière, puis son suivant reçoit la nouvelle cellule 5. Coût proportionnel à la longueur : O(n). PROGRAMME EXÉCUTÉ inserer_queue(&liste, 5); n° 1.suivant = n° 2, n° 2 créé, n° 2.valeur = 5, n° 2.suivant = NULL inserer_tete(&liste, 5); liste = 
+  Insérer en tête (cliqué) → CELLULES 5 • n° 1 5 NULL n° 2 liste 5 • n° 3 Insérer en tête Une cellule 5 est créée ; son suivant reçoit l’ancienne tête, puis liste pointe vers elle. Aucun parcours : O(1). PROGRAMME EXÉCUTÉ inserer_tete(&liste, 5); liste = n° 3, n° 3 créé, n° 3.valeur = 5, n° 3.suivant = n° 1 inserer_queue(&liste, 5); n° 1.suivant = n° 2, n° 
+  Afficher (cliqué) → CELLULES 5 • n° 1 5 NULL n° 2 liste 5 • n° 3 Afficher afficher parcourt la liste sans la modifier. PROGRAMME EXÉCUTÉ afficher(liste); affiche 5 -> 5 -> 5 -> NULL inserer_tete(&liste, 5); liste = n° 3, n° 3 créé, n° 3.valeur = 5, n° 3.suivant = n° 1 inserer_queue(&liste, 5); n° 1.suivant = n° 2, n° 2 créé, n° 2.valeur = 5, n° 2.s
+== 04-suppression : boutons Supprimer la tête
+supprimer_tete(&liste); | Supprimer la valeur
+supprimer(&liste, v); | Insérer en tête
+inserer_tete(&liste, v); | Tout libérer
+liberer(&liste); | Réinitialiser | Étape suivante | Aller à la fin | Modifier ce programme ; champs number=5
+  Supprimer la valeur (cliqué) → CELLULES 5 NULL n° 1 8 • n° 2 liste 3 • n° 4 Supprimer la valeur La cellule précédente (3) contourne la cellule 5, qui est ensuite libérée. PROGRAMME EXÉCUTÉ supprimer(&liste, 5); n° 3 libéré, n° 4.suivant = n° 2 Modifier ce programme
+  Supprimer la tête (cliqué) → CELLULES 5 NULL n° 1 liste 8 • n° 2 Supprimer la tête liste passe à la cellule suivante, puis l’ancienne tête (3) est libérée. O(1). PROGRAMME EXÉCUTÉ supprimer_tete(&liste); liste = n° 2, n° 4 libéré supprimer(&liste, 5); n° 3 libéré, n° 4.suivant = n° 2 Modifier ce programme
+  Supprimer la tête (cliqué) → CELLULES liste 5 NULL n° 1 Supprimer la tête liste passe à la cellule suivante, puis l’ancienne tête (8) est libérée. O(1). PROGRAMME EXÉCUTÉ supprimer_tete(&liste); liste = n° 1, n° 2 libéré supprimer_tete(&liste); liste = n° 2, n° 4 libéré supprimer(&liste, 5); n° 3 libéré, n° 4.suivant = n° 2 Modifier ce programme
+  Supprimer la tête (cliqué) → CELLULES liste = NULL Supprimer la tête liste passe à la cellule suivante, puis l’ancienne tête (5) est libérée. O(1). PROGRAMME EXÉCUTÉ supprimer_tete(&liste); liste = NULL, n° 1 libéré supprimer_tete(&liste); liste = n° 1, n° 2 libéré supprimer_tete(&liste); liste = n° 2, n° 4 libéré supprimer(&liste, 5); n° 3 libéré, n° 4.sui
+  Supprimer la tête (cliqué) → CELLULES liste = NULL Supprimer la tête La liste est vide : rien à supprimer, la fonction renvoie false. PROGRAMME EXÉCUTÉ supprimer_tete(&liste); aucun changement supprimer_tete(&liste); liste = NULL, n° 1 libéré supprimer_tete(&liste); liste = n° 1, n° 2 libéré supprimer_tete(&liste); liste = n° 2, n° 4 libéré supprimer(&liste
+  Tout libérer (cliqué) → CELLULES liste = NULL Tout libérer 0 cellule libérée, une à une, en lisant chaque suivant avant le free ; liste vaut ensuite NULL. PROGRAMME EXÉCUTÉ liberer(&liste); aucun changement supprimer_tete(&liste); aucun changement supprimer_tete(&liste); liste = NULL, n° 1 libéré supprimer_tete(&liste); liste = n° 1, n° 2 libéré suppri
+erreurs JS : []

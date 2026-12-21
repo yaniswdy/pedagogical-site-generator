@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synthèse et défi final · Les listes chaînées</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="final">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Synthèse et défi final</p></header>
+<main class="lx-main">
+
+<section class="lx-article" id="synthese" data-etape="cours" data-titre="Ce qu'il faut retenir" data-min="8">
+<h1 class="lx-h1">Ce qu'il faut retenir</h1>
+<p class="lx-lead">Les opérations sur les listes reposent toutes sur quelques gestes, que les chapitres précédents ont introduits un à un.</p>
+<ol>
+<li><strong>Représentation</strong> (<a href="01-cellule.html">chapitre 1</a>) : une cellule contient une valeur et l'adresse de la suivante ; la liste est l'adresse de sa tête ; <code>NULL</code> marque la fin, et la liste vide est <code>NULL</code>.</li>
+<li><strong>Parcours</strong> (<a href="02-parcours.html">chapitre 2</a>) : un curseur part de la tête et avance par <code>p = p-&gt;suivant</code> tant que <code>p != NULL</code>. Coût O(n), sans cas particulier pour la liste vide. Pour s'arrêter <em>sur</em> la dernière cellule, la condition devient <code>p-&gt;suivant != NULL</code>, valable seulement si <code>p</code> n'est pas <code>NULL</code>.</li>
+<li><strong>Insertion</strong> (<a href="03-insertion.html">chapitre 3</a>) : on accroche d'abord la nouvelle cellule à la suite, puis on redirige le pointeur qui doit la désigner. En tête : O(1) ; en queue : O(n). Une fonction qui peut changer la tête reçoit un <code>Cellule **</code> ou renvoie la nouvelle tête.</li>
+<li><strong>Suppression</strong> (<a href="04-suppression.html">chapitre 4</a>) : on modifie la cellule <em>précédente</em>, on lit ce dont on a besoin, puis on libère. Chaque <code>malloc</code> a exactement un <code>free</code> ; rien n'est lu après un <code>free</code>.</li>
+<li><strong>Choix</strong> (<a href="05-variantes.html">chapitre 5</a>) : pointeur de queue, double chaînage, circularité ou sentinelle améliorent certaines opérations au prix de liens supplémentaires à maintenir ; un tableau reste préférable pour l'accès par indice.</li>
+</ol>
+<aside class="lx-callout lx-callout--key" role="note"><p class="lx-callout-title">À retenir</p><div class="lx-callout-body"><p>Pour toute opération, vérifiez systématiquement cinq cas : la liste vide, une seule cellule, la tête, la queue, et le cas général. Dessinez les cellules et les flèches avant d'écrire le code : chaque affectation de pointeur correspond à une flèche déplacée.</p></div></aside>
+
+<div class="lx-exo" id="exo-trie">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Écrivez <code>Cellule *inserer_trie(Cellule *liste, int v)</code>, qui insère <code>v</code> dans une liste triée par ordre croissant, de sorte qu'elle reste triée, et renvoie la tête. En partant de la liste vide et en insérant successivement 5, 2, 9, 7 et 5, on doit obtenir <code>2 -&gt; 5 -&gt; 5 -&gt; 7 -&gt; 9 -&gt; NULL</code>.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Quand la nouvelle cellule devient-elle la tête ? Traitez ce cas d'abord.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Sinon, cherchez la dernière cellule dont la valeur est strictement inférieure à <code>v</code>, comme dans <code>supprimer</code> : un curseur <code>prec</code> qui regarde <code>prec-&gt;suivant</code>.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>La nouvelle cellule devient la tête si la liste est vide ou si <code>v</code> ne dépasse pas la première valeur ; grâce à l'évaluation paresseuse de <code>||</code>, <code>liste-&gt;valeur</code> n'est lu que si <code>liste</code> n'est pas <code>NULL</code>. Sinon, <code>prec</code> avance tant que la cellule suivante existe et reste plus petite que <code>v</code> ; on insère alors après <code>prec</code>, en accrochant d'abord la suite. L'insertion en queue (9) correspond à <code>prec-&gt;suivant == NULL</code>. Coût O(n) dans le pire cas.</p>
+<pre data-fichier="06-trie.c" data-extrait="../code/06-trie.c"><code class="language-c">Cellule *inserer_trie(Cellule *liste, int v)
+{
+    Cellule *c = malloc(sizeof(Cellule));
+    if (c == NULL) {
+        return liste;
+    }
+    c-&gt;valeur = v;
+    /* Cas 1 : liste vide, ou v plus petit que la tête : insertion en tête. */
+    if (liste == NULL || v &lt;= liste-&gt;valeur) {
+        c-&gt;suivant = liste;
+        return c;
+    }
+    /* Cas 2 : chercher la dernière cellule dont la valeur est &lt; v. */
+    Cellule *prec = liste;
+    while (prec-&gt;suivant != NULL &amp;&amp; prec-&gt;suivant-&gt;valeur &lt; v) {
+        prec = prec-&gt;suivant;
+    }
+    c-&gt;suivant = prec-&gt;suivant;
+    prec-&gt;suivant = c;
+    return liste;
+}</code></pre>
+<p>Programme de test : <a href="../code/06-trie.c" download>06-trie.c</a>.</p></details>
+</div>
+</section>
+
+<section class="lx-article" id="inversion" data-etape="cours" data-titre="Préparer l'inversion" data-min="7">
+<h1 class="lx-h1">Préparer le défi : retourner les flèches</h1>
+<p class="lx-lead">Inverser une liste en place, c'est retourner chaque flèche, sans créer ni déplacer aucune cellule.</p>
+<p>À mi-parcours, la liste est coupée en deux morceaux : une partie déjà inversée, désignée par <code>prec</code>, et une partie qui reste à traiter, désignée par <code>courant</code>. Un tour de boucle fait passer une cellule d'un morceau à l'autre.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Inversion de la liste 1, 2, 3, 4 à mi-parcours : la partie déjà inversée est 2 puis 1 puis NULL, désignée par prec ; la partie restante est 3 puis 4 puis NULL, désignée par courant. Au prochain tour, la cellule 3 sera retournée vers 2." viewBox="0 0 420 130" width="100%">
+<defs><marker id="f6a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor"><rect x="60" y="50" width="40" height="32" fill="var(--_raised)"/><rect x="100" y="50" width="22" height="32" fill="var(--_sunk)"/><rect x="150" y="50" width="40" height="32" fill="var(--_raised)"/><rect x="190" y="50" width="22" height="32" fill="var(--_sunk)"/></g>
+<g stroke="var(--_acc)"><rect x="250" y="50" width="40" height="32" fill="var(--_raised)"/><rect x="290" y="50" width="22" height="32" fill="var(--_sunk)"/></g>
+<g stroke="currentColor"><rect x="340" y="50" width="40" height="32" fill="var(--_raised)"/><rect x="380" y="50" width="22" height="32" fill="var(--_sunk)"/></g>
+<g font-size="18" text-anchor="middle" fill="currentColor"><text x="80" y="72">1</text><text x="170" y="72">2</text><text x="270" y="72">3</text><text x="360" y="72">4</text></g>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#f6a)"><path d="M201 82 C190 110 90 110 82 86"/><path d="M111 82 C100 110 40 110 30 100"/><path d="M301 66 L336 66"/></g>
+<g font-size="13" font-family="var(--_mono)" fill="currentColor"><text x="2" y="112">NULL</text><text x="372" y="112">NULL</text></g>
+<path d="M391 82 L391 98" stroke="currentColor" stroke-width="2" fill="none"/>
+<g font-size="15" font-family="var(--_mono)"><text x="150" y="22" fill="currentColor">prec</text><text x="244" y="22" fill="var(--_acc)">courant</text></g>
+<g stroke-width="2" fill="none" marker-end="url(#f6a)"><path d="M168 28 L170 46" stroke="currentColor"/><path d="M270 28 L270 46" stroke="var(--_acc)"/></g>
+</svg>
+<figcaption>À gauche, la partie déjà inversée (2, 1) ; à droite, la partie restante (3, 4).</figcaption>
+</figure>
+<p>La difficulté tient en une phrase : dès qu'on modifie <code>courant-&gt;suivant</code>, on perd l'accès à la partie restante. Il faut donc la mémoriser juste avant. Pensez aussi aux cas limites : la liste vide et la liste d'une seule cellule doivent être renvoyées inchangées.</p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi final : inverser une liste">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi final</p>
+<h1 class="lx-h1 lx-h1--s">Inverser une liste en place</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Complétez <code>Cellule *inverser(Cellule *liste)</code> : elle renverse l'ordre des cellules et renvoie la nouvelle tête. Contraintes : aucune allocation (ni <code>malloc</code>, ni <code>creer_cellule</code>, ni <code>inserer_tete</code>), un seul parcours. Essais : la liste vide, la liste <code>7</code>, et <code>1 -&gt; 2 -&gt; 3 -&gt; 4</code>, qui doit devenir <code>4 -&gt; 3 -&gt; 2 -&gt; 1 -&gt; NULL</code>.</p></div>
+<pre data-fichier="inverser.c" data-depart><code class="language-c">#include "liste.h"
+
+Cellule *inverser(Cellule *liste)
+{
+    /* à compléter : seulement des changements de liens */
+    return liste;
+}</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Utilisez deux curseurs : <code>prec</code>, la partie déjà inversée (au départ <code>NULL</code>), et <code>courant</code>, la partie restante (au départ <code>liste</code>).</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>À chaque tour, dans cet ordre : mémoriser <code>courant-&gt;suivant</code>, faire pointer <code>courant</code> vers <code>prec</code>, puis avancer les deux curseurs.</p></details>
+<details class="lx-indice"><summary>Indice 3</summary><p>Quand <code>courant</code> vaut <code>NULL</code>, quelle variable désigne la dernière cellule traitée, c'est-à-dire la nouvelle tête ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p><strong>Invariant</strong> : au début de chaque tour, <code>prec</code> est la liste inversée des cellules déjà traitées, et <code>courant</code> la liste des cellules restantes, dans l'ordre d'origine. Au départ, rien n'est traité (<code>prec = NULL</code>) ; à la fin, il ne reste rien (<code>courant == NULL</code>) et <code>prec</code> est la liste entière inversée.</p>
+<p>Un tour : on mémorise <code>suite</code> (sinon la partie restante est perdue), on retourne le lien de <code>courant</code> vers <code>prec</code>, puis <code>courant</code> rejoint la partie inversée. Pour la liste vide, la boucle ne tourne pas et l'on renvoie <code>NULL</code> ; pour une cellule, un tour lui donne <code>suivant = NULL</code>, et elle est renvoyée. Coût : O(n) en temps, O(1) en mémoire supplémentaire.</p>
+<pre data-fichier="inverser.c" data-extrait="../code/06-inverser.c"><code class="language-c">#include "liste.h"
+
+Cellule *inverser(Cellule *liste)
+{
+    Cellule *prec = NULL;       /* la partie déjà inversée */
+    Cellule *courant = liste;   /* la partie qui reste à traiter */
+    while (courant != NULL) {
+        Cellule *suite = courant-&gt;suivant;  /* 1. mémoriser la suite */
+        courant-&gt;suivant = prec;            /* 2. retourner le lien */
+        prec = courant;                     /* 3. avancer les deux curseurs */
+        courant = suite;
+    }
+    return prec;                /* l'ancienne dernière cellule */
+}</code></pre>
+<p>Programme de test : <a href="../code/06-inverser.c" download>06-inverser.c</a>.</p></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

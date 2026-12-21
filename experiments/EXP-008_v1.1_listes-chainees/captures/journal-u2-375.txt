@@ -1,0 +1,28 @@
+01-cellule #pourquoi : 375 px
+01-cellule #definition : 375 px
+01-cellule #code : 375 px
+01-cellule #defi : 375 px
+02-parcours #curseur : 375 px
+02-parcours #recursif : 379 px DÉBORDE — 
+02-parcours #code : 375 px
+02-parcours #defi : 375 px
+03-insertion #tete : 375 px
+03-insertion #double : 375 px
+03-insertion #queue : 375 px
+03-insertion #labo : 375 px
+03-insertion #code : 375 px
+03-insertion #defi : 375 px
+04-suppression #tete : 399 px DÉBORDE — free(*liste); *liste = (*liste)->suivant;
+04-suppression #milieu : 375 px
+04-suppression #liberer : 572 px DÉBORDE — NULL ; while (liste != NULL) { free(liste); liste = liste->suivant; } ; 
+04-suppression #labo : 375 px
+04-suppression #code : 375 px
+04-suppression #defi : 375 px
+05-variantes #queue : 375 px
+05-variantes #doublement : 379 px DÉBORDE — 
+05-variantes #circulaire : 392 px DÉBORDE — 
+05-variantes #comparaison : 589 px DÉBORDE — 
+05-variantes #defi : 375 px
+06-final #synthese : 427 px DÉBORDE — p != NULL ; p ; Cellule *inserer_trie(Cellule *liste, int v)
+06-final #inversion : 375 px
+06-final #defi : 375 px

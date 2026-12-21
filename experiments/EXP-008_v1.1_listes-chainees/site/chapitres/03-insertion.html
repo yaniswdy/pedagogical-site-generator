@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insérer une cellule · Les listes chaînées</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="insertion">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Insérer une cellule</p></header>
+<main class="lx-main">
+
+<section class="lx-article" id="tete" data-etape="cours" data-titre="Insérer en tête" data-min="10">
+<h1 class="lx-h1">Insérer en tête</h1>
+<p class="lx-lead">Ajouter une valeur au début d'une liste ne déplace aucune cellule : on crée la nouvelle cellule et on modifie deux pointeurs.</p>
+<p>Objectifs du chapitre : savoir insérer en tête et en queue, écrire les affectations dans le bon ordre, et modifier la tête d'une liste depuis une fonction.</p>
+<h2 class="lx-h2">Trois temps</h2>
+<figure class="lx-figure">
+<svg role="img" aria-label="Avant : liste désigne la cellule 5, suivie de 8 puis NULL. Une nouvelle cellule c de valeur 3 est créée à part." viewBox="0 0 420 110" width="100%">
+<defs><marker id="f3a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+<text x="4" y="18" font-size="14" fill="var(--_muted)">1. Avant</text>
+<text x="4" y="58" font-size="16" font-family="var(--_mono)" fill="currentColor">liste</text>
+<g stroke="currentColor"><rect x="170" y="36" width="44" height="34" fill="var(--_raised)"/><rect x="214" y="36" width="26" height="34" fill="var(--_sunk)"/><rect x="280" y="36" width="44" height="34" fill="var(--_raised)"/><rect x="324" y="36" width="26" height="34" fill="var(--_sunk)"/></g>
+<g stroke="var(--_acc)" stroke-width="2"><rect x="60" y="74" width="44" height="34" fill="var(--_raised)"/><rect x="104" y="74" width="26" height="34" fill="var(--_sunk)"/></g>
+<g font-size="18" text-anchor="middle" fill="currentColor"><text x="192" y="59">5</text><text x="302" y="59">8</text><text x="82" y="97">3</text></g>
+<text x="20" y="97" font-size="16" font-family="var(--_mono)" fill="var(--_acc)">c</text>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#f3a)"><path d="M48 53 L166 53"/><path d="M227 53 L276 53"/><path d="M337 53 L362 53"/></g>
+<text x="364" y="59" font-size="14" font-family="var(--_mono)" fill="currentColor">NULL</text>
+</svg>
+<svg role="img" aria-label="Pendant : le champ suivant de la nouvelle cellule 3 reçoit l'ancienne tête ; il désigne la cellule 5. liste désigne encore la cellule 5." viewBox="0 0 420 110" width="100%">
+<defs><marker id="f3b" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+<text x="4" y="18" font-size="14" fill="var(--_muted)">2. c-&gt;suivant = liste</text>
+<text x="4" y="58" font-size="16" font-family="var(--_mono)" fill="currentColor">liste</text>
+<g stroke="currentColor"><rect x="170" y="36" width="44" height="34" fill="var(--_raised)"/><rect x="214" y="36" width="26" height="34" fill="var(--_sunk)"/><rect x="280" y="36" width="44" height="34" fill="var(--_raised)"/><rect x="324" y="36" width="26" height="34" fill="var(--_sunk)"/></g>
+<g stroke="var(--_acc)" stroke-width="2"><rect x="60" y="74" width="44" height="34" fill="var(--_raised)"/><rect x="104" y="74" width="26" height="34" fill="var(--_sunk)"/></g>
+<g font-size="18" text-anchor="middle" fill="currentColor"><text x="192" y="59">5</text><text x="302" y="59">8</text><text x="82" y="97">3</text></g>
+<text x="20" y="97" font-size="16" font-family="var(--_mono)" fill="var(--_acc)">c</text>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#f3b)"><path d="M48 53 L166 53"/><path d="M227 53 L276 53"/><path d="M337 53 L362 53"/></g>
+<path d="M117 91 C150 91 160 80 172 72" stroke="var(--_acc)" stroke-width="2" fill="none" marker-end="url(#f3b)"/>
+<text x="364" y="59" font-size="14" font-family="var(--_mono)" fill="currentColor">NULL</text>
+</svg>
+<svg role="img" aria-label="Après : liste désigne la nouvelle cellule 3, qui désigne la cellule 5, puis 8, puis NULL. La liste est devenue 3, 5, 8." viewBox="0 0 420 70" width="100%">
+<defs><marker id="f3c" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+<text x="4" y="16" font-size="14" fill="var(--_muted)">3. liste = c</text>
+<text x="4" y="50" font-size="16" font-family="var(--_mono)" fill="currentColor">liste</text>
+<g stroke="var(--_acc)" stroke-width="2"><rect x="60" y="28" width="44" height="34" fill="var(--_raised)"/><rect x="104" y="28" width="26" height="34" fill="var(--_sunk)"/></g>
+<g stroke="currentColor"><rect x="170" y="28" width="44" height="34" fill="var(--_raised)"/><rect x="214" y="28" width="26" height="34" fill="var(--_sunk)"/><rect x="280" y="28" width="44" height="34" fill="var(--_raised)"/><rect x="324" y="28" width="26" height="34" fill="var(--_sunk)"/></g>
+<g font-size="18" text-anchor="middle" fill="currentColor"><text x="82" y="51">3</text><text x="192" y="51">5</text><text x="302" y="51">8</text></g>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#f3c)"><path d="M48 45 L56 45"/><path d="M117 45 L166 45"/><path d="M227 45 L276 45"/><path d="M337 45 L362 45"/></g>
+<text x="364" y="51" font-size="14" font-family="var(--_mono)" fill="currentColor">NULL</text>
+</svg>
+<figcaption>Insertion de 3 en tête de la liste 5, 8 : la nouvelle cellule est accrochée devant l'ancienne tête, puis devient la tête.</figcaption>
+</figure>
+<p>Le nombre d'opérations ne dépend pas de la longueur de la liste : l'insertion en tête coûte <strong>O(1)</strong>. Sur la liste vide, l'ancienne tête vaut <code>NULL</code>, la nouvelle cellule reçoit <code>suivant = NULL</code> et devient l'unique cellule : le même code convient.</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Inverser les deux affectations. Si l'on écrit d'abord <code>liste = c;</code>, l'adresse de l'ancienne tête est perdue, puis <code>c-&gt;suivant = liste;</code> fait pointer la cellule sur elle-même. La liste boucle, et toutes les anciennes cellules deviennent inaccessibles : elles ne pourront jamais être libérées.</p></div></aside>
+</section>
+
+<section class="lx-article" id="double" data-etape="cours" data-titre="Changer la tête" data-min="10">
+<h1 class="lx-h1">Changer la tête depuis une fonction</h1>
+<p class="lx-lead">En C, une fonction reçoit une copie de ses arguments. Pour qu'elle modifie la variable <code>liste</code> de l'appelant, il faut lui donner l'adresse de cette variable.</p>
+<p>La variable <code>liste</code> de <code>main</code> est un <code>Cellule *</code>. Son adresse, <code>&amp;liste</code>, est un <code>Cellule **</code> : un pointeur vers un pointeur. Dans la fonction, <code>*liste</code> désigne alors la variable de l'appelant elle-même.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Dans main, la variable liste désigne la tête de la liste. Dans inserer_tete, le paramètre liste contient l'adresse de la variable liste de main ; écrire *liste modifie donc la variable de main." viewBox="0 0 420 150" width="100%">
+<defs><marker id="f3d" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+<rect x="4" y="4" width="150" height="62" fill="none" stroke="var(--_rule)"/><text x="12" y="22" font-size="14" fill="var(--_muted)">main</text>
+<text x="12" y="52" font-size="16" font-family="var(--_mono)" fill="currentColor">liste</text><rect x="80" y="34" width="30" height="26" fill="var(--_sunk)" stroke="currentColor"/><circle cx="95" cy="47" r="4" fill="currentColor"/>
+<rect x="4" y="84" width="200" height="62" fill="none" stroke="var(--_rule)"/><text x="12" y="102" font-size="14" fill="var(--_muted)">inserer_tete</text>
+<text x="12" y="132" font-size="16" font-family="var(--_mono)" fill="currentColor">liste</text><rect x="80" y="114" width="30" height="26" fill="var(--_sunk)" stroke="var(--_acc)"/><circle cx="95" cy="127" r="4" fill="var(--_acc)"/>
+<text x="118" y="132" font-size="14" fill="var(--_acc)">Cellule **</text>
+<g stroke="currentColor"><rect x="250" y="30" width="44" height="34" fill="var(--_raised)"/><rect x="294" y="30" width="26" height="34" fill="var(--_sunk)"/></g>
+<text x="272" y="53" font-size="18" text-anchor="middle" fill="currentColor">5</text>
+<text x="330" y="53" font-size="16" fill="currentColor">…</text>
+<path d="M99 47 L246 47" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#f3d)"/>
+<path d="M95 120 L95 64" stroke="var(--_acc)" stroke-width="2" fill="none" marker-end="url(#f3d)"/>
+</svg>
+<figcaption>Le paramètre de <code>inserer_tete</code> désigne la variable <code>liste</code> de <code>main</code>, pas la cellule.</figcaption>
+</figure>
+<pre data-fichier="liste.c" data-extrait="../code/liste.c"><code class="language-c">bool inserer_tete(Cellule **liste, int v)
+{
+    Cellule *c = creer_cellule(v);
+    if (c == NULL) {
+        return false;
+    }
+    c-&gt;suivant = *liste;        /* 1. la nouvelle cellule pointe vers l'ancienne tête */
+    *liste = c;                 /* 2. elle devient la tête (ordre impératif) */
+    return true;
+}</code></pre>
+<p>L'appel s'écrit <code>inserer_tete(&amp;liste, 3);</code>. La fonction renvoie <code>false</code> si <code>malloc</code> échoue ; la liste est alors inchangée.</p>
+<h2 class="lx-h2">L'autre convention : renvoyer la nouvelle tête</h2>
+<p>On peut aussi éviter le double pointeur : la fonction reçoit la tête, et renvoie la nouvelle tête, que l'appelant range dans sa variable.</p>
+<pre data-fichier="03-tete.c" data-extrait="../code/03-tete.c"><code class="language-c">Cellule *ajouter_tete(Cellule *liste, int v)
+{
+    Cellule *c = malloc(sizeof(Cellule));
+    if (c == NULL) {
+        return liste;           /* échec : la liste reste inchangée */
+    }
+    c-&gt;valeur = v;
+    c-&gt;suivant = liste;         /* 1. accrocher l'ancienne tête derrière c */
+    return c;                   /* 2. c est la nouvelle tête */
+}</code></pre>
+<p>Cette version est plus simple à lire, mais elle a deux inconvénients : l'appelant doit penser à écrire <code>liste = ajouter_tete(liste, 8);</code>, et un échec de <code>malloc</code> ne se distingue pas d'un succès. Les deux conventions se rencontrent ; l'important est d'en choisir une et de s'y tenir.</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Écrire <code>ajouter_tete(liste, 8);</code> sans récupérer le résultat. La cellule est créée et chaînée devant l'ancienne tête, mais la variable <code>liste</code> de l'appelant désigne toujours l'ancienne tête : la nouvelle cellule est inaccessible, c'est une fuite de mémoire.</p></div></aside>
+</section>
+
+<section class="lx-article" id="queue" data-etape="cours" data-titre="Insérer en queue" data-min="10">
+<h1 class="lx-h1">Insérer en queue</h1>
+<p class="lx-lead">Pour ajouter à la fin, il faut modifier le champ <code>suivant</code> de la dernière cellule, et donc d'abord la trouver.</p>
+<pre data-fichier="liste.c" data-extrait="../code/liste.c"><code class="language-c">bool inserer_queue(Cellule **liste, int v)
+{
+    Cellule *c = creer_cellule(v);
+    if (c == NULL) {
+        return false;
+    }
+    if (*liste == NULL) {       /* liste vide : la nouvelle cellule est aussi la tête */
+        *liste = c;
+        return true;
+    }
+    Cellule *p = *liste;
+    while (p-&gt;suivant != NULL) { /* on s'arrête SUR la dernière cellule */
+        p = p-&gt;suivant;
+    }
+    p-&gt;suivant = c;
+    return true;
+}</code></pre>
+<ul>
+<li><strong>Liste vide</strong> : il n'y a pas de dernière cellule ; la nouvelle cellule devient la tête. C'est le seul cas où la tête change, d'où le paramètre <code>Cellule **</code>.</li>
+<li><strong>Liste non vide</strong> : la condition <code>p-&gt;suivant != NULL</code> arrête le curseur <em>sur</em> la dernière cellule, au lieu de le laisser passer à <code>NULL</code>. On peut l'évaluer sans risque, car <code>p</code> n'est jamais <code>NULL</code> ici.</li>
+</ul>
+<p>Coût : le parcours visite toutes les cellules, soit <strong>O(n)</strong>. Insérer <em>n</em> valeurs en queue, l'une après l'autre, coûte donc 1 + 2 + … + n, soit O(n²). Le chapitre 5 montre comment un pointeur vers la dernière cellule ramène l'insertion en queue à O(1).</p>
+
+<div class="lx-exo" id="exo-appels">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>La liste vaut <code>4 -&gt; 6 -&gt; NULL</code>. Avec au plus deux appels à <code>inserer_tete</code> ou <code>inserer_queue</code>, obtenez <code>2 -&gt; 4 -&gt; 6 -&gt; 9 -&gt; NULL</code>.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Une valeur doit aller au début, l'autre à la fin.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>2 est plus petit que la tête : il se place au début avec <code>inserer_tete</code>, en O(1). 9 va à la fin avec <code>inserer_queue</code>, qui parcourt les cellules existantes. L'ordre des deux appels n'a pas d'importance ici.</p>
+<pre data-fichier="03-appels.c" data-extrait="../code/03-appels.c"><code class="language-c">    inserer_tete(&amp;liste, 2);
+    inserer_queue(&amp;liste, 9);</code></pre></details>
+</div>
+</section>
+
+<section id="labo" data-etape="labo" data-titre="Manipuler">
+<h1 class="lx-h1 lx-h1--s">Ce que fait chaque opération</h1>
+<p>Le laboratoire part de la liste vide (<code>Cellule *liste = NULL;</code>) et ajoute un appel au programme à chaque bouton.</p>
+<ul>
+<li><strong>Insérer en tête</strong> : <code>inserer_tete(&amp;liste, v);</code> crée une cellule de valeur <code>v</code>, dont le <code>suivant</code> reçoit l'ancienne tête ; puis <code>liste</code> désigne la nouvelle cellule. Coût constant.</li>
+<li><strong>Insérer en queue</strong> : <code>inserer_queue(&amp;liste, v);</code> crée la cellule, parcourt la liste jusqu'à la dernière cellule et y accroche la nouvelle ; sur la liste vide, la nouvelle cellule devient la tête. Coût proportionnel à la longueur.</li>
+<li><strong>Insérer en tête, pas à pas</strong> : même appel, mais vous avancez vous-même d'une étape à la fois pour observer chaque changement.</li>
+<li><strong>Afficher</strong> : <code>afficher(liste);</code> écrit la liste dans la console, sans la modifier.</li>
+</ul>
+<p>Essayez d'obtenir <code>1 -&gt; 2 -&gt; 3</code> de deux façons : uniquement en tête, puis uniquement en queue. Dans quel ordre faut-il donner les valeurs dans chaque cas ?</p>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>Ce programme utilise la convention « renvoyer la nouvelle tête ». Retirez <code>liste =</code> devant le deuxième appel et observez la cellule 5 devenir inaccessible. Remplacez ensuite <code>c-&gt;suivant = liste;</code> par <code>c-&gt;suivant = c;</code>, ce que produirait une erreur d'ordre : la simulation signale que la liste boucle lors de l'affichage.</p>
+<pre data-fichier="03-tete.c" data-source="../code/03-tete.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include "liste.h"
+
+/* Variante sans double pointeur : la fonction renvoie la nouvelle tête. */
+Cellule *ajouter_tete(Cellule *liste, int v)
+{
+    Cellule *c = malloc(sizeof(Cellule));
+    if (c == NULL) {
+        return liste;           /* échec : la liste reste inchangée */
+    }
+    c-&gt;valeur = v;
+    c-&gt;suivant = liste;         /* 1. accrocher l'ancienne tête derrière c */
+    return c;                   /* 2. c est la nouvelle tête */
+}
+
+int main(void)
+{
+    Cellule *liste = NULL;
+    liste = ajouter_tete(liste, 8);   /* oublier « liste = » perdrait la cellule */
+    liste = ajouter_tete(liste, 5);
+    liste = ajouter_tete(liste, 3);
+    afficher(liste);
+    liberer(&amp;liste);
+    return 0;
+}</code></pre>
+<p><a href="../code/03-tete.c" download>Télécharger 03-tete.c</a>. Sortie : <code>3 -&gt; 5 -&gt; 8 -&gt; NULL</code>.</p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : ajouter en queue">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Ajouter en queue, sans double pointeur</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Complétez <code>Cellule *ajouter_queue(Cellule *liste, int v)</code> : elle ajoute <code>v</code> à la fin de la liste et renvoie la tête de la liste obtenue. Elle sera essayée sur la liste vide, sur <code>1 -&gt; 2</code>, et sur trois ajouts successifs depuis la liste vide (résultat attendu : <code>1 -&gt; 2 -&gt; 3 -&gt; NULL</code>).</p></div>
+<pre data-fichier="queue.c" data-depart><code class="language-c">#include &lt;stdlib.h&gt;
+#include "liste.h"
+
+Cellule *ajouter_queue(Cellule *liste, int v)
+{
+    Cellule *c = malloc(sizeof(Cellule));
+    if (c == NULL) {
+        return liste;
+    }
+    c-&gt;valeur = v;
+    c-&gt;suivant = NULL;
+    /* à compléter : accrocher c à la fin de la liste */
+    return liste;
+}</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Distinguez deux cas : la liste est vide, ou elle ne l'est pas. Dans lequel la tête change-t-elle ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Si la liste est vide, renvoyez <code>c</code>. Sinon, avancez un curseur tant que <code>p-&gt;suivant != NULL</code>, puis modifiez <code>p-&gt;suivant</code>.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Si la liste est vide, la nouvelle cellule est à la fois la tête et la queue : on la renvoie. Sinon, la tête ne change pas ; un curseur s'arrête sur la dernière cellule (la seule dont <code>suivant</code> vaut <code>NULL</code>) et on y accroche <code>c</code>, dont le <code>suivant</code> vaut déjà <code>NULL</code>. Coût O(n). L'appelant doit écrire <code>liste = ajouter_queue(liste, v);</code>.</p>
+<pre data-fichier="queue.c" data-extrait="../code/03-queue.c"><code class="language-c">#include &lt;stdlib.h&gt;
+#include "liste.h"
+
+Cellule *ajouter_queue(Cellule *liste, int v)
+{
+    Cellule *c = malloc(sizeof(Cellule));
+    if (c == NULL) {
+        return liste;
+    }
+    c-&gt;valeur = v;
+    c-&gt;suivant = NULL;
+    if (liste == NULL) {
+        return c;               /* liste vide : c devient la tête */
+    }
+    Cellule *p = liste;
+    while (p-&gt;suivant != NULL) {
+        p = p-&gt;suivant;         /* s'arrêter SUR la dernière cellule */
+    }
+    p-&gt;suivant = c;
+    return liste;               /* la tête n'a pas changé */
+}</code></pre></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

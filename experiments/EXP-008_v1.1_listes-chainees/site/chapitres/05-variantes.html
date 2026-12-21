@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variantes et comparaison · Les listes chaînées</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="variantes">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Variantes et comparaison</p></header>
+<main class="lx-main">
+
+<section class="lx-article" id="queue" data-etape="cours" data-titre="Pointeur de queue" data-min="6">
+<h1 class="lx-h1">Garder un pointeur vers la queue</h1>
+<p class="lx-lead">Une liste simplement chaînée est rapide en tête et lente en queue. Mémoriser aussi la dernière cellule corrige une partie de ce déséquilibre.</p>
+<p>Objectifs du chapitre : connaître les principales variantes de listes, savoir ce que chacune améliore, et choisir entre tableau et liste selon les opérations utiles.</p>
+<p>On regroupe deux pointeurs dans une structure : <code>tete</code> et <code>queue</code>. L'insertion en queue devient <code>queue-&gt;suivant = c; queue = c;</code>, sans parcours : <strong>O(1)</strong>.</p>
+<p>En revanche, <strong>supprimer</strong> la dernière cellule reste O(n) : il faudrait modifier l'avant-dernière, et rien ne permet de l'atteindre sans repartir de la tête.</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Oublier de maintenir <code>queue</code> dans les cas limites : quand on insère dans une liste vide, <code>tete</code> et <code>queue</code> doivent toutes deux désigner la nouvelle cellule ; quand on retire la dernière cellule restante, toutes deux doivent revenir à <code>NULL</code>. Sinon <code>queue</code> devient un pointeur pendant.</p></div></aside>
+</section>
+
+<section class="lx-article" id="doublement" data-etape="cours" data-titre="Liste doublement chaînée" data-min="10">
+<h1 class="lx-h1">La liste doublement chaînée</h1>
+<p class="lx-lead">Chaque cellule connaît sa suivante et sa précédente. On peut parcourir dans les deux sens et retirer une cellule connue sans chercher sa précédente.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Liste doublement chaînée 1, 2, 3. Chaque cellule a un champ prec, une valeur et un champ suivant. Les flèches suivant vont vers la droite, les flèches prec vers la gauche. Le prec de la tête et le suivant de la queue valent NULL. tete désigne 1, queue désigne 3." viewBox="0 0 420 140" width="100%">
+<defs><marker id="f5a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor"><rect x="40" y="50" width="22" height="34" fill="var(--_sunk)"/><rect x="62" y="50" width="40" height="34" fill="var(--_raised)"/><rect x="102" y="50" width="22" height="34" fill="var(--_sunk)"/>
+<rect x="170" y="50" width="22" height="34" fill="var(--_sunk)"/><rect x="192" y="50" width="40" height="34" fill="var(--_raised)"/><rect x="232" y="50" width="22" height="34" fill="var(--_sunk)"/>
+<rect x="300" y="50" width="22" height="34" fill="var(--_sunk)"/><rect x="322" y="50" width="40" height="34" fill="var(--_raised)"/><rect x="362" y="50" width="22" height="34" fill="var(--_sunk)"/></g>
+<g font-size="18" text-anchor="middle" fill="currentColor"><text x="82" y="73">1</text><text x="212" y="73">2</text><text x="342" y="73">3</text></g>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#f5a)"><path d="M113 60 L166 60"/><path d="M243 60 L296 60"/></g>
+<g stroke="var(--_acc)" stroke-width="2" fill="none" marker-end="url(#f5a)"><path d="M181 76 L128 76"/><path d="M311 76 L258 76"/></g>
+<g font-size="13" font-family="var(--_mono)" fill="currentColor"><text x="2" y="108">NULL</text><text x="370" y="108">NULL</text></g>
+<g stroke="currentColor" stroke-width="1.5" fill="none"><path d="M51 84 L30 96"/><path d="M373 84 L388 96"/></g>
+<g font-size="15" font-family="var(--_mono)" fill="currentColor"><text x="56" y="20">tete</text><text x="320" y="20">queue</text></g>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#f5a)"><path d="M75 26 L80 46"/><path d="M340 26 L342 46"/></g>
+<g font-size="13" fill="var(--_muted)"><text x="150" y="128">suivant →   ← prec</text></g>
+</svg>
+<figcaption>Deux liens par cellule : <code>suivant</code> (en noir) et <code>prec</code> (en couleur).</figcaption>
+</figure>
+<p>Le prix : un pointeur de plus par cellule, et deux fois plus de liens à maintenir à chaque modification. L'invariant à préserver : pour toute cellule <code>c</code> qui a une suivante, <code>c-&gt;suivant-&gt;prec == c</code>.</p>
+<pre data-fichier="05-double.c" data-source="../code/05-double.c"><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+/* Liste doublement chaînée, avec un pointeur de tête et un pointeur de queue. */
+typedef struct CelluleD {
+    int valeur;
+    struct CelluleD *prec;      /* cellule précédente, NULL pour la tête */
+    struct CelluleD *suivant;   /* cellule suivante, NULL pour la queue */
+} CelluleD;
+
+typedef struct {
+    CelluleD *tete;
+    CelluleD *queue;
+} ListeD;
+
+/* Ajout en queue en O(1) grâce au pointeur de queue. */
+bool ajouter_queue_d(ListeD *l, int v)
+{
+    CelluleD *c = malloc(sizeof(CelluleD));
+    if (c == NULL) {
+        return false;
+    }
+    c-&gt;valeur = v;
+    c-&gt;suivant = NULL;
+    c-&gt;prec = l-&gt;queue;
+    if (l-&gt;queue == NULL) {
+        l-&gt;tete = c;            /* liste vide : c est aussi la tête */
+    } else {
+        l-&gt;queue-&gt;suivant = c;
+    }
+    l-&gt;queue = c;
+    return true;
+}
+
+/* Retire la cellule c, dont on connaît l'adresse, en O(1). */
+void retirer_d(ListeD *l, CelluleD *c)
+{
+    if (c-&gt;prec == NULL) {
+        l-&gt;tete = c-&gt;suivant;   /* c était la tête */
+    } else {
+        c-&gt;prec-&gt;suivant = c-&gt;suivant;
+    }
+    if (c-&gt;suivant == NULL) {
+        l-&gt;queue = c-&gt;prec;     /* c était la queue */
+    } else {
+        c-&gt;suivant-&gt;prec = c-&gt;prec;
+    }
+    free(c);
+}
+
+void afficher_d(ListeD *l)
+{
+    for (CelluleD *p = l-&gt;tete; p != NULL; p = p-&gt;suivant) {
+        printf("%d &lt;-&gt; ", p-&gt;valeur);
+    }
+    printf("NULL\n");
+    for (CelluleD *p = l-&gt;queue; p != NULL; p = p-&gt;prec) {  /* parcours à rebours */
+        printf("%d &lt;-&gt; ", p-&gt;valeur);
+    }
+    printf("NULL\n");
+}
+
+void liberer_d(ListeD *l)
+{
+    while (l-&gt;tete != NULL) {
+        retirer_d(l, l-&gt;tete);
+    }
+}
+
+int main(void)
+{
+    ListeD l = { NULL, NULL };
+    ajouter_queue_d(&amp;l, 1);
+    ajouter_queue_d(&amp;l, 2);
+    ajouter_queue_d(&amp;l, 3);
+    afficher_d(&amp;l);
+
+    retirer_d(&amp;l, l.tete-&gt;suivant);   /* une cellule du milieu */
+    afficher_d(&amp;l);
+    retirer_d(&amp;l, l.queue);           /* la queue */
+    afficher_d(&amp;l);
+    retirer_d(&amp;l, l.tete);            /* la dernière restante */
+    afficher_d(&amp;l);
+
+    liberer_d(&amp;l);
+    return 0;
+}</code></pre>
+<p><a href="../code/05-double.c" download>Télécharger 05-double.c</a>. Ce programme est autonome et n'est pas simulé dans le site : la simulation ne connaît que les listes simplement chaînées du cours. Chaque <code>afficher_d</code> écrit la liste à l'endroit puis à l'envers, ce qui vérifie les deux sens de chaînage.</p>
+
+<div class="lx-exo" id="exo-retirer">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Sans regarder le programme ci-dessus, écrivez <code>void retirer_d(ListeD *l, CelluleD *c)</code>, qui retire de la liste <code>l</code> la cellule <code>c</code> (dont on sait qu'elle appartient à <code>l</code>) et la libère, en O(1). Votre fonction doit fonctionner si <code>c</code> est la tête, la queue, une cellule du milieu, ou l'unique cellule.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Deux liens pointent vers <code>c</code> : le <code>suivant</code> de sa précédente et le <code>prec</code> de sa suivante. Chacun peut ne pas exister.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Si <code>c</code> n'a pas de précédente, c'est <code>l-&gt;tete</code> qui pointe vers elle ; si elle n'a pas de suivante, c'est <code>l-&gt;queue</code>.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>On traite indépendamment le lien « vers <code>c</code> depuis la gauche » et le lien « vers <code>c</code> depuis la droite ». À gauche : soit <code>c</code> est la tête et <code>l-&gt;tete</code> avance, soit la précédente contourne <code>c</code>. À droite : soit <code>c</code> est la queue et <code>l-&gt;queue</code> recule, soit la suivante pointe en arrière vers la précédente de <code>c</code>. Pour l'unique cellule, les deux premiers cas s'appliquent et la liste redevient vide (<code>tete</code> et <code>queue</code> à <code>NULL</code>). Les champs de <code>c</code> sont lus avant le <code>free</code>. Aucune boucle : O(1).</p>
+<pre data-fichier="05-double.c" data-extrait="../code/05-double.c"><code class="language-c">void retirer_d(ListeD *l, CelluleD *c)
+{
+    if (c-&gt;prec == NULL) {
+        l-&gt;tete = c-&gt;suivant;   /* c était la tête */
+    } else {
+        c-&gt;prec-&gt;suivant = c-&gt;suivant;
+    }
+    if (c-&gt;suivant == NULL) {
+        l-&gt;queue = c-&gt;prec;     /* c était la queue */
+    } else {
+        c-&gt;suivant-&gt;prec = c-&gt;prec;
+    }
+    free(c);
+}</code></pre></details>
+</div>
+</section>
+
+<section class="lx-article" id="circulaire" data-etape="cours" data-titre="Circulaire et sentinelle" data-min="5">
+<h1 class="lx-h1">Liste circulaire et cellule sentinelle</h1>
+<p class="lx-lead">Deux autres variantes changent la façon de marquer la fin de la liste.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Liste circulaire 1, 2, 3 : le champ suivant de la dernière cellule, 3, désigne à nouveau la première cellule, 1, au lieu de valoir NULL." viewBox="0 0 420 120" width="100%">
+<defs><marker id="f5b" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+<text x="4" y="36" font-size="16" font-family="var(--_mono)" fill="currentColor">liste</text>
+<g stroke="currentColor"><rect x="80" y="14" width="44" height="34" fill="var(--_raised)"/><rect x="124" y="14" width="26" height="34" fill="var(--_sunk)"/><rect x="190" y="14" width="44" height="34" fill="var(--_raised)"/><rect x="234" y="14" width="26" height="34" fill="var(--_sunk)"/><rect x="300" y="14" width="44" height="34" fill="var(--_raised)"/><rect x="344" y="14" width="26" height="34" fill="var(--_sunk)"/></g>
+<g font-size="18" text-anchor="middle" fill="currentColor"><text x="102" y="37">1</text><text x="212" y="37">2</text><text x="322" y="37">3</text></g>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#f5b)"><path d="M48 31 L76 31"/><path d="M137 31 L186 31"/><path d="M247 31 L296 31"/></g>
+<path d="M357 31 C400 40 400 100 300 100 L110 100 C95 100 98 70 100 52" stroke="var(--_acc)" stroke-width="2" fill="none" marker-end="url(#f5b)"/>
+</svg>
+<figcaption>Dans une liste circulaire, la queue désigne la tête : aucun <code>suivant</code> ne vaut <code>NULL</code>.</figcaption>
+</figure>
+<ul>
+<li><strong>Liste circulaire</strong> : utile pour parcourir en boucle (tourniquet de processus, joueurs d'une partie). Un parcours ne peut plus s'arrêter sur <code>NULL</code> : il s'arrête quand il revient à la cellule de départ. Oublier ce changement donne une boucle infinie. En gardant un pointeur vers la <em>queue</em>, on accède en O(1) à la queue et à la tête (<code>queue-&gt;suivant</code>).</li>
+<li><strong>Cellule sentinelle</strong> : une cellule fictive, sans valeur significative, placée en tête en permanence. La liste n'est jamais vide au sens des pointeurs : chaque cellule réelle a une précédente, et l'insertion ou la suppression n'ont plus de cas particulier pour la tête. Il faut seulement penser à ne pas traiter la sentinelle comme une donnée.</li>
+</ul>
+</section>
+
+<section class="lx-article" id="comparaison" data-etape="cours" data-titre="Tableau ou liste ?" data-min="5">
+<h1 class="lx-h1">Tableau ou liste ?</h1>
+<p class="lx-lead">Aucune structure n'est meilleure en tout : le choix dépend des opérations les plus fréquentes.</p>
+<table>
+<thead><tr><th>Opération (n éléments)</th><th>Tableau dynamique</th><th>Liste simple</th><th>Liste simple + queue</th><th>Liste double + queue</th></tr></thead>
+<tbody>
+<tr><td>Accès au k-ième élément</td><td>O(1)</td><td>O(k)</td><td>O(k)</td><td>O(k)</td></tr>
+<tr><td>Insérer en tête</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr>
+<tr><td>Insérer en queue</td><td>O(1) amorti</td><td>O(n)</td><td>O(1)</td><td>O(1)</td></tr>
+<tr><td>Supprimer la tête</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr>
+<tr><td>Supprimer la queue</td><td>O(1)</td><td>O(n)</td><td>O(n)</td><td>O(1)</td></tr>
+<tr><td>Retirer une cellule dont on a l'adresse</td><td>sans objet (O(n) par décalage)</td><td>O(n)</td><td>O(n)</td><td>O(1)</td></tr>
+<tr><td>Rechercher une valeur</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td></tr>
+</tbody>
+</table>
+<p>« O(1) amorti » : avec un tableau agrandi en doublant sa capacité quand il est plein, une insertion isolée peut coûter O(n) (recopie), mais <em>n</em> insertions successives coûtent O(n) au total. La recherche dans un tableau <em>trié</em> peut se faire par dichotomie en O(log n), ce qu'une liste ne permet pas faute d'accès direct.</p>
+<p>Au-delà des complexités : un tableau occupe une zone contiguë, ce qui le rend compact et rapide à parcourir grâce aux caches du processeur. Une liste coûte au moins un pointeur par élément, plus le surcoût de chaque <code>malloc</code>, et ses cellules dispersées se parcourent plus lentement. On préfère donc une liste quand les insertions et suppressions en tête ou au milieu (à une position déjà atteinte) dominent, et un tableau quand l'accès par indice ou le parcours dominent.</p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : quelle opération reste lente ?">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Quelle opération reste lente ?</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Une liste <strong>simplement</strong> chaînée de <em>n</em> cellules est munie d'un pointeur de tête et d'un pointeur de queue, tous deux tenus à jour. Laquelle de ces opérations coûte encore O(n) dans le pire cas ?</p>
+<fieldset class="lx-choix"><legend>Choisissez une réponse</legend>
+<label><input type="radio" name="r" value="a"> a. Insérer en queue</label>
+<label><input type="radio" name="r" value="b"> b. Insérer en tête</label>
+<label><input type="radio" name="r" value="c"> c. Supprimer la dernière cellule</label>
+<label><input type="radio" name="r" value="d"> d. Supprimer la première cellule</label>
+</fieldset></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Pour chaque opération, demandez-vous quelle cellule doit être modifiée, et si l'on dispose déjà de son adresse.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Après la suppression de la queue, que doit désigner le pointeur <code>queue</code>, et comment l'obtenir ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Réponse <strong>c</strong>. Insérer en queue modifie la dernière cellule, accessible par <code>queue</code> : O(1). Insérer ou supprimer en tête ne touche que la tête : O(1). Supprimer la dernière cellule exige de mettre <code>NULL</code> dans le <code>suivant</code> de l'avant-dernière et d'y faire pointer <code>queue</code> ; or, dans une liste simplement chaînée, l'avant-dernière ne s'atteint qu'en partant de la tête : O(n). Une liste doublement chaînée l'obtient directement par <code>queue-&gt;prec</code>, comme le fait <code>retirer_d</code> :</p>
+<pre data-fichier="05-double.c" data-extrait="../code/05-double.c"><code class="language-c">    if (c-&gt;suivant == NULL) {
+        l-&gt;queue = c-&gt;prec;     /* c était la queue */</code></pre></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

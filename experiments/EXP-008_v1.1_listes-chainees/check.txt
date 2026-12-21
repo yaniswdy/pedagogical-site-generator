@@ -1,0 +1,98 @@
+Fichiers : 70 dont 7 pages HTML
+   chapitres\01-cellule.html
+   chapitres\02-parcours.html
+   chapitres\03-insertion.html
+   chapitres\04-suppression.html
+   chapitres\05-variantes.html
+   chapitres\06-final.html
+   code\01-defi.attendu
+   code\01-defi.c
+   code\01-intercaler.attendu
+   code\01-intercaler.c
+   code\01-premiere.attendu
+   code\01-premiere.c
+   code\02-occurrences.attendu
+   code\02-occurrences.c
+   code\02-parcours.attendu
+   code\02-parcours.c
+   code\02-somme.attendu
+   code\02-somme.c
+   code\03-appels.attendu
+   code\03-appels.c
+   code\03-labo.attendu
+   code\03-labo.c
+   code\03-queue.attendu
+   code\03-queue.c
+   code\03-tete.attendu
+   code\03-tete.c
+   code\04-labo.attendu
+   code\04-labo.c
+   code\04-supprimer-tous.attendu
+   code\04-supprimer-tous.c
+   code\04-vider.attendu
+   code\04-vider.c
+   code\05-double.attendu
+   code\05-double.c
+   code\06-inverser.attendu
+   code\06-inverser.c
+   code\06-trie.attendu
+   code\06-trie.c
+   code\liste.c
+   code\liste.h
+   index.html
+   js\activites.js
+   js\notion.js
+   site.js
+   socle\css\carte.css
+   socle\css\pages.css
+   socle\css\polices.css
+   socle\css\tokens.css
+   socle\fonts\eb-garamond-italique.woff2
+   socle\fonts\eb-garamond.woff2
+   socle\fonts\ibm-plex-sans.woff2
+   socle\fonts\jacquard-24.woff2
+   socle\fonts\jetbrains-mono.woff2
+   socle\fonts\licences\eb-garamond-OFL.txt
+   socle\fonts\licences\ibm-plex-sans-OFL.txt
+   socle\fonts\licences\jacquard-24-OFL.txt
+   socle\fonts\licences\jetbrains-mono-OFL.txt
+   socle\fonts\licences\pixelify-sans-OFL.txt
+   socle\fonts\licences\source-serif-4-OFL.txt
+   socle\fonts\pixelify-sans.woff2
+   socle\fonts\source-serif-4-italique.woff2
+   socle\fonts\source-serif-4.woff2
+   socle\js\activites.js
+   socle\js\carte.js
+   socle\js\images.js
+   socle\js\moteur.js
+   socle\js\pages.js
+   socle\js\parcours.js
+   socle\js\simulateur.js
+   socle\js\vues.js
+
+== T1 Structure HTML ==
+chapitres\01-cellule.html : 0 défaut(s)
+chapitres\02-parcours.html : 0 défaut(s)
+chapitres\03-insertion.html : 0 défaut(s)
+chapitres\04-suppression.html : 0 défaut(s)
+chapitres\05-variantes.html : 0 défaut(s)
+chapitres\06-final.html : 0 défaut(s)
+index.html : 0 défaut(s)
+
+== T2 Ressources externes ==
+Total ressources externes : 0
+
+== T3 Liens internes ==
+Liens internes : 120, cassés : 0
+
+== Présence (G2, G4, U5) et blocs de code ==
+chapitres\01-cellule.html : img=0 svg=2 img_sans_alt=0 blocs_code=5 'exercice'=1 'correction'/'corrigé'=2
+chapitres\02-parcours.html : img=0 svg=1 img_sans_alt=0 blocs_code=7 'exercice'=1 'correction'/'corrigé'=2
+chapitres\03-insertion.html : img=0 svg=4 img_sans_alt=0 blocs_code=7 'exercice'=1 'correction'/'corrigé'=2
+chapitres\04-suppression.html : img=0 svg=3 img_sans_alt=0 blocs_code=7 'exercice'=1 'correction'/'corrigé'=3
+chapitres\05-variantes.html : img=0 svg=2 img_sans_alt=0 blocs_code=3 'exercice'=1 'correction'/'corrigé'=2
+chapitres\06-final.html : img=0 svg=1 img_sans_alt=0 blocs_code=3 'exercice'=1 'correction'/'corrigé'=2
+index.html : img=0 svg=0 img_sans_alt=0 blocs_code=0 'exercice'=0 'correction'/'corrigé'=0
+
+Blocs extraits (texte brut, entités HTML décodées) dans verification/original
+Comptage G5 : 32 blocs <pre>, tous <code class="language-c"> (01:5, 02:7, 03:7, 04:7, 05:3, 06:3) ; 0 autre langage. (Ajouté par l'évaluateur, comptage sur le HTML.)

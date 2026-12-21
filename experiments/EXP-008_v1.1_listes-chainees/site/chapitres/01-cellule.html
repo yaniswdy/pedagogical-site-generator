@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Du tableau à la cellule · Les listes chaînées</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="cellule">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Du tableau à la cellule</p></header>
+<main class="lx-main">
+
+<section class="lx-article" id="pourquoi" data-etape="cours" data-titre="Pourquoi chaîner ?" data-min="8">
+<h1 class="lx-h1">Pourquoi chaîner ?</h1>
+<p class="lx-lead">Un tableau range ses éléments côte à côte. C'est sa force pour l'accès direct, et sa faiblesse dès qu'il faut insérer ou faire grandir la suite.</p>
+<h2 class="lx-h2">Objectifs et prérequis</h2>
+<p>À la fin de ce chapitre, vous saurez <strong>déclarer</strong> le type d'une cellule en C, <strong>construire</strong> une petite liste à la main et la <strong>lire</strong> en suivant ses liens. On suppose connus les structures, les pointeurs, l'opérateur <code>-&gt;</code>, <code>malloc</code> et <code>free</code>.</p>
+<h2 class="lx-h2">Ce que coûte une insertion dans un tableau</h2>
+<p>Pour insérer 1 au début du tableau <code>3 5 8</code>, il faut d'abord décaler chaque élément d'une case vers la droite, en commençant par le dernier. Pour un tableau de <em>n</em> éléments, cela fait <em>n</em> déplacements : l'insertion au début coûte O(n). De plus, la taille d'un tableau est fixée à sa création ; s'il est plein, il faut en allouer un plus grand et tout recopier.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Insertion de 1 au début du tableau 3, 5, 8 : les trois éléments sont d'abord décalés d'une case vers la droite, puis 1 est écrit dans la première case, ce qui donne 1, 3, 5, 8." viewBox="0 0 420 190" width="100%">
+<defs><marker id="f1a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+<text x="10" y="22" font-size="16" fill="var(--_muted)">Avant</text>
+<g stroke="currentColor" fill="var(--_raised)"><rect x="90" y="5" width="50" height="34"/><rect x="140" y="5" width="50" height="34"/><rect x="190" y="5" width="50" height="34"/><rect x="240" y="5" width="50" height="34" fill="var(--_sunk)"/></g>
+<g font-size="18" text-anchor="middle" fill="currentColor"><text x="115" y="28">3</text><text x="165" y="28">5</text><text x="215" y="28">8</text></g>
+<g stroke="var(--_acc)" stroke-width="2" fill="none" marker-end="url(#f1a)"><path d="M215 42 C225 62 255 62 263 74"/><path d="M165 42 C175 62 205 62 213 74"/><path d="M115 42 C125 62 155 62 163 74"/></g>
+<text x="10" y="100" font-size="16" fill="var(--_muted)">Décalage</text>
+<g stroke="currentColor" fill="var(--_raised)"><rect x="90" y="80" width="50" height="34" fill="var(--_sunk)"/><rect x="140" y="80" width="50" height="34"/><rect x="190" y="80" width="50" height="34"/><rect x="240" y="80" width="50" height="34"/></g>
+<g font-size="18" text-anchor="middle" fill="currentColor"><text x="165" y="103">3</text><text x="215" y="103">5</text><text x="265" y="103">8</text></g>
+<text x="300" y="103" font-size="16" fill="var(--_acc)">n déplacements</text>
+<text x="10" y="172" font-size="16" fill="var(--_muted)">Après</text>
+<g stroke="currentColor" fill="var(--_raised)"><rect x="90" y="150" width="50" height="34" stroke="var(--_acc)" stroke-width="2"/><rect x="140" y="150" width="50" height="34"/><rect x="190" y="150" width="50" height="34"/><rect x="240" y="150" width="50" height="34"/></g>
+<g font-size="18" text-anchor="middle" fill="currentColor"><text x="115" y="173">1</text><text x="165" y="173">3</text><text x="215" y="173">5</text><text x="265" y="173">8</text></g>
+</svg>
+<figcaption>Dans un tableau, insérer au début impose de décaler tous les éléments.</figcaption>
+</figure>
+<h2 class="lx-h2">L'idée : chaque élément sait où est le suivant</h2>
+<p>Une <strong>liste chaînée</strong> abandonne la contiguïté. Chaque élément est rangé dans une <strong>cellule</strong> allouée séparément, n'importe où dans la mémoire, et chaque cellule contient, en plus de sa valeur, l'<strong>adresse de la cellule suivante</strong>. Pour insérer, on ne déplace rien : on modifie une ou deux adresses.</p>
+<p><strong>Analogie : la chasse au trésor.</strong> Chaque indice est caché dans un lieu et indique où trouver l'indice suivant ; le dernier dit « fin ». Pour lire le cinquième indice, il faut passer par les quatre premiers : il n'y a pas d'accès direct, comme dans une liste. Pour ajouter un indice au milieu, il suffit de réécrire celui qui le précède.</p>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>L'analogie cesse d'être valable dès qu'un lieu disparaît. Dans un jeu, un joueur qui arrive devant une cachette détruite s'en aperçoit. En C, une adresse qui désigne une mémoire libérée par <code>free</code> ressemble à n'importe quelle autre adresse : la suivre ne provoque aucun avertissement, c'est un <strong>comportement indéfini</strong>. Le programme peut sembler marcher, afficher n'importe quoi ou s'arrêter brutalement.</p></div></aside>
+<p>Le prix à payer : on perd l'accès direct. Atteindre le <em>k</em>-ième élément demande <em>k</em> étapes, contre une seule dans un tableau (<code>t[k]</code>).</p>
+</section>
+
+<section class="lx-article" id="definition" data-etape="cours" data-titre="La cellule en C" data-min="10">
+<h1 class="lx-h1">La cellule en C</h1>
+<p class="lx-lead">Une liste chaînée se décrit par un seul type, la cellule, et par une convention : la liste est l'adresse de sa première cellule.</p>
+<h2 class="lx-h2">Vocabulaire</h2>
+<ul>
+<li><strong>Cellule</strong> (ou nœud, maillon) : une structure qui contient une <strong>valeur</strong> et un pointeur <strong>suivant</strong>.</li>
+<li><strong>Tête</strong> : la première cellule. Une liste est manipulée par un pointeur vers sa tête, appelé ici <code>liste</code>.</li>
+<li><strong>Queue</strong> : la dernière cellule ; son champ <code>suivant</code> vaut <code>NULL</code>.</li>
+<li><strong>Liste vide</strong> : elle n'a aucune cellule ; elle est représentée par <code>liste == NULL</code>.</li>
+</ul>
+<pre data-fichier="liste.h" data-extrait="../code/liste.h"><code class="language-c">typedef struct Cellule {
+    int valeur;               /* la donnée portée par la cellule */
+    struct Cellule *suivant;  /* la cellule suivante, ou NULL pour la dernière */
+} Cellule;</code></pre>
+<p>À l'intérieur de la structure, le nom <code>Cellule</code> créé par <code>typedef</code> n'existe pas encore : on écrit donc <code>struct Cellule *suivant</code>. Une structure ne peut pas se contenir elle-même, mais elle peut contenir un <em>pointeur</em> vers une structure du même type, dont la taille est connue.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="La liste 3, 5, 8 en mémoire. Le pointeur liste désigne la cellule de valeur 3, dont le champ suivant désigne la cellule 5, dont le champ suivant désigne la cellule 8, dont le champ suivant vaut NULL. Les cellules sont placées à des endroits quelconques de la mémoire." viewBox="0 0 420 200" width="100%">
+<defs><marker id="f1b" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+<text x="6" y="40" font-size="18" font-family="var(--_mono)" fill="currentColor">liste</text>
+<rect x="60" y="20" width="30" height="30" fill="var(--_sunk)" stroke="currentColor"/><circle cx="75" cy="35" r="4" fill="currentColor"/>
+<g stroke="currentColor"><rect x="140" y="10" width="50" height="40" fill="var(--_raised)"/><rect x="190" y="10" width="36" height="40" fill="var(--_sunk)"/></g>
+<g stroke="currentColor"><rect x="40" y="130" width="50" height="40" fill="var(--_raised)"/><rect x="90" y="130" width="36" height="40" fill="var(--_sunk)"/></g>
+<g stroke="currentColor"><rect x="230" y="120" width="50" height="40" fill="var(--_raised)"/><rect x="280" y="120" width="36" height="40" fill="var(--_sunk)"/></g>
+<g font-size="18" text-anchor="middle" fill="currentColor"><text x="165" y="36">3</text><text x="65" y="156">5</text><text x="255" y="146">8</text></g>
+<g fill="currentColor"><circle cx="208" cy="30" r="4"/><circle cx="108" cy="150" r="4"/><circle cx="298" cy="140" r="4"/></g>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#f1b)"><path d="M75 35 L136 32"/><path d="M208 30 C260 40 120 80 70 126"/><path d="M108 150 C150 180 200 150 226 142"/><path d="M298 140 L350 140"/></g>
+<text x="354" y="146" font-size="18" font-family="var(--_mono)" fill="var(--_acc)">NULL</text>
+<g font-size="14" fill="var(--_muted)"><text x="140" y="68">valeur</text><text x="192" y="68">suivant</text></g>
+</svg>
+<figcaption>Les cellules sont dispersées en mémoire ; seul le chaînage des champs <code>suivant</code> donne l'ordre 3, 5, 8.</figcaption>
+</figure>
+<h2 class="lx-h2">Invariants d'une liste bien formée</h2>
+<ol>
+<li>En partant de <code>liste</code> et en suivant les champs <code>suivant</code>, on atteint <code>NULL</code> en un nombre fini d'étapes : il n'y a pas de boucle.</li>
+<li>Chaque cellule est atteinte une seule fois et a été allouée par <code>malloc</code> ; c'est la liste qui en est responsable et qui devra la libérer.</li>
+<li>Le champ <code>valeur</code> et le champ <code>suivant</code> de chaque cellule atteignable ont reçu une valeur.</li>
+</ol>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Oublier <code>c-&gt;suivant = NULL;</code> pour la dernière cellule. <code>malloc</code> ne remet pas la mémoire à zéro : le champ contient une valeur indéterminée, et le premier parcours qui le suit a un comportement indéfini. C'est pourquoi la fonction <code>creer_cellule</code> de la bibliothèque initialise toujours les deux champs.</p></div></aside>
+<p>La bibliothèque du cours, <a href="../code/liste.h" download>liste.h</a> et <a href="../code/liste.c" download>liste.c</a>, regroupe ce type et les opérations des chapitres suivants.</p>
+
+<div class="lx-exo" id="exo-intercaler">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Les cellules <code>a</code> (3), <code>b</code> (5) et <code>c</code> (8) forment la liste <code>3 -&gt; 5 -&gt; 8 -&gt; NULL</code>. Une cellule <code>d</code> de valeur 4 vient d'être créée par <code>creer_cellule(4)</code>. Écrivez les deux affectations qui l'intercalent entre <code>a</code> et <code>b</code>, sans utiliser le nom <code>b</code>. Dans quel ordre faut-il les écrire, et pourquoi ?</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Deux champs <code>suivant</code> changent : celui de <code>d</code> et celui de <code>a</code>.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Si vous modifiez d'abord <code>a-&gt;suivant</code>, où trouverez-vous encore l'adresse de <code>b</code> ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>La cellule <code>d</code> doit pointer vers ce qui suivait <code>a</code>, puis <code>a</code> doit pointer vers <code>d</code>. On lit donc <code>a-&gt;suivant</code> <em>avant</em> de l'écraser :</p>
+<pre data-fichier="01-intercaler.c" data-extrait="../code/01-intercaler.c"><code class="language-c">    d-&gt;suivant = a-&gt;suivant;    /* 1. d pointe vers b (lu dans a) */
+    a-&gt;suivant = d;             /* 2. a pointe désormais vers d */</code></pre>
+<p>Dans l'ordre inverse, <code>a-&gt;suivant = d;</code> efface la seule adresse de <code>b</code> connue par la chaîne, puis <code>d-&gt;suivant = a-&gt;suivant;</code> fait pointer <code>d</code> sur lui-même : la liste boucle et les cellules 5 et 8 sont perdues (fuite de mémoire). Le programme de test complet affiche <code>3 -&gt; 5 -&gt; 8 -&gt; NULL</code> puis <code>3 -&gt; 4 -&gt; 5 -&gt; 8 -&gt; NULL</code> : <a href="../code/01-intercaler.c" download>01-intercaler.c</a>.</p></details>
+</div>
+</section>
+
+<section id="code" data-etape="code" data-titre="Construire à la main">
+<h1 class="lx-h1 lx-h1--s">Construire une liste à la main</h1>
+<p>Ce programme alloue trois cellules, les chaîne, puis lit la liste depuis sa tête. Faites-le avancer pas à pas dans la simulation et observez les flèches. Essayez ensuite de supprimer la ligne <code>c-&gt;suivant = NULL;</code> et d'ajouter une lecture de <code>liste-&gt;suivant-&gt;suivant-&gt;suivant-&gt;valeur</code> : la simulation s'arrête et explique pourquoi. En C réel, cette lecture serait un comportement indéfini.</p>
+<pre data-fichier="01-premiere.c" data-source="../code/01-premiere.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include "liste.h"
+
+int main(void)
+{
+    /* Trois cellules allouées sur le tas, encore isolées. */
+    Cellule *a = malloc(sizeof(Cellule));
+    Cellule *b = malloc(sizeof(Cellule));
+    Cellule *c = malloc(sizeof(Cellule));
+    if (a == NULL || b == NULL || c == NULL) {
+        free(a);                /* free(NULL) ne fait rien : c'est sans risque */
+        free(b);
+        free(c);
+        return 1;
+    }
+    a-&gt;valeur = 3;
+    b-&gt;valeur = 5;
+    c-&gt;valeur = 8;
+
+    /* Le chaînage : chaque cellule connaît l'adresse de la suivante. */
+    a-&gt;suivant = b;
+    b-&gt;suivant = c;
+    c-&gt;suivant = NULL;          /* NULL marque la fin de la liste */
+
+    Cellule *liste = a;         /* la liste, c'est l'adresse de sa tête */
+    printf("%d\n", liste-&gt;valeur);
+    printf("%d\n", liste-&gt;suivant-&gt;valeur);
+    printf("%d\n", liste-&gt;suivant-&gt;suivant-&gt;valeur);
+
+    free(c);                    /* chaque malloc a son free */
+    free(b);
+    free(a);
+    return 0;
+}</code></pre>
+<p><a href="../code/01-premiere.c" download>Télécharger 01-premiere.c</a> (à compiler avec <code>liste.c</code>). Sortie : <code>3</code>, <code>5</code>, <code>8</code>, une valeur par ligne.</p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : suivre les liens">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Suivre les liens</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Qu'affiche ce programme ?</p>
+<pre data-fichier="01-defi.c" data-source="../code/01-defi.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include "liste.h"
+
+int main(void)
+{
+    Cellule *x = malloc(sizeof(Cellule));
+    Cellule *y = malloc(sizeof(Cellule));
+    Cellule *z = malloc(sizeof(Cellule));
+    if (x == NULL || y == NULL || z == NULL) {
+        free(x);
+        free(y);
+        free(z);
+        return 1;
+    }
+    x-&gt;valeur = 1;
+    y-&gt;valeur = 2;
+    z-&gt;valeur = 3;
+    x-&gt;suivant = z;
+    z-&gt;suivant = y;
+    y-&gt;suivant = NULL;
+    Cellule *liste = x;
+    printf("%d %d %d\n", liste-&gt;valeur, liste-&gt;suivant-&gt;valeur, liste-&gt;suivant-&gt;suivant-&gt;valeur);
+    free(x);
+    free(y);
+    free(z);
+    return 0;
+}</code></pre>
+<fieldset class="lx-choix"><legend>Choisissez la sortie</legend>
+<label><input type="radio" name="r" value="1 2 3"> <code>1 2 3</code></label>
+<label><input type="radio" name="r" value="1 3 2"> <code>1 3 2</code></label>
+<label><input type="radio" name="r" value="3 2 1"> <code>3 2 1</code></label>
+<label><input type="radio" name="r" value="erreur"> Le programme a un comportement indéfini</label>
+</fieldset></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>L'ordre des déclarations et des <code>malloc</code> ne compte pas. Seuls les champs <code>suivant</code> fixent l'ordre de la liste.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p><code>liste</code> vaut <code>x</code>. Que vaut <code>x-&gt;suivant</code> ? Et le <code>suivant</code> de cette cellule ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>On part de la tête : <code>liste-&gt;valeur</code> vaut 1 (cellule <code>x</code>). <code>liste-&gt;suivant</code> est <code>x-&gt;suivant</code>, c'est-à-dire <code>z</code>, de valeur 3. <code>liste-&gt;suivant-&gt;suivant</code> est <code>z-&gt;suivant</code>, c'est-à-dire <code>y</code>, de valeur 2. Le programme affiche donc <code>1 3 2</code>. Toutes les cellules lues ont été initialisées, et <code>y-&gt;suivant</code>, qui vaut <code>NULL</code>, n'est jamais suivi : le comportement est bien défini.</p>
+<pre data-fichier="01-defi.c" data-extrait="../code/01-defi.c"><code class="language-c">    x-&gt;suivant = z;
+    z-&gt;suivant = y;
+    y-&gt;suivant = NULL;</code></pre></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supprimer et libérer · Les listes chaînées</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="suppression">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Supprimer et libérer</p></header>
+<main class="lx-main">
+
+<section class="lx-article" id="tete" data-etape="cours" data-titre="Supprimer la tête" data-min="8">
+<h1 class="lx-h1">Supprimer la tête</h1>
+<p class="lx-lead">Retirer une cellule, c'est deux choses : la sortir de la chaîne, puis rendre sa mémoire avec <code>free</code>. L'ordre de ces deux gestes est décisif.</p>
+<p>Objectifs du chapitre : savoir supprimer en tête et au milieu, libérer une liste entière, et reconnaître fuites de mémoire et pointeurs pendants.</p>
+<pre data-fichier="liste.c" data-extrait="../code/liste.c"><code class="language-c">bool supprimer_tete(Cellule **liste)
+{
+    if (*liste == NULL) {
+        return false;           /* rien à supprimer */
+    }
+    Cellule *ancienne = *liste;
+    *liste = ancienne-&gt;suivant; /* lire suivant AVANT de libérer */
+    free(ancienne);
+    return true;
+}</code></pre>
+<p>On garde l'adresse de l'ancienne tête dans <code>ancienne</code>, on fait avancer la tête, puis on libère. Coût : <strong>O(1)</strong>. Sur la liste vide, il n'y a rien à faire et la fonction renvoie <code>false</code> ; sur une liste d'une seule cellule, la tête reçoit <code>NULL</code> et la liste devient vide.</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Écrire <code>free(*liste); *liste = (*liste)-&gt;suivant;</code>. Après <code>free</code>, la cellule n'existe plus : lire son champ <code>suivant</code> est un <strong>comportement indéfini</strong>, même si le programme semble parfois fonctionner. Il faut toujours lire ce dont on a besoin <em>avant</em> de libérer.</p></div></aside>
+</section>
+
+<section class="lx-article" id="milieu" data-etape="cours" data-titre="Supprimer au milieu" data-min="12">
+<h1 class="lx-h1">Supprimer une valeur au milieu</h1>
+<p class="lx-lead">Pour retirer une cellule, c'est sa <strong>précédente</strong> qu'il faut modifier : son <code>suivant</code> doit contourner la cellule retirée.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Avant : liste 3, 5, 8. La cellule prec contient 3, la cellule cible contient 5." viewBox="0 0 420 90" width="100%">
+<defs><marker id="f4a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+<text x="4" y="16" font-size="14" fill="var(--_muted)">1. Trouver prec et cible</text>
+<g stroke="currentColor"><rect x="60" y="40" width="44" height="34" fill="var(--_raised)"/><rect x="104" y="40" width="26" height="34" fill="var(--_sunk)"/><rect x="280" y="40" width="44" height="34" fill="var(--_raised)"/><rect x="324" y="40" width="26" height="34" fill="var(--_sunk)"/></g>
+<g stroke="var(--_danger)" stroke-width="2"><rect x="170" y="40" width="44" height="34" fill="var(--_raised)"/><rect x="214" y="40" width="26" height="34" fill="var(--_sunk)"/></g>
+<g font-size="18" text-anchor="middle" fill="currentColor"><text x="82" y="63">3</text><text x="192" y="63">5</text><text x="302" y="63">8</text></g>
+<g font-size="14" font-family="var(--_mono)" fill="var(--_acc)"><text x="68" y="34">prec</text><text x="174" y="34">cible</text></g>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#f4a)"><path d="M117 57 L166 57"/><path d="M227 57 L276 57"/><path d="M337 57 L362 57"/></g>
+<text x="364" y="63" font-size="14" font-family="var(--_mono)" fill="currentColor">NULL</text>
+</svg>
+<svg role="img" aria-label="Pendant : le champ suivant de prec reçoit le suivant de cible ; la flèche de la cellule 3 contourne la cellule 5 et va directement à la cellule 8." viewBox="0 0 420 100" width="100%">
+<defs><marker id="f4b" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+<text x="4" y="16" font-size="14" fill="var(--_muted)">2. prec-&gt;suivant = cible-&gt;suivant</text>
+<g stroke="currentColor"><rect x="60" y="30" width="44" height="34" fill="var(--_raised)"/><rect x="104" y="30" width="26" height="34" fill="var(--_sunk)"/><rect x="280" y="30" width="44" height="34" fill="var(--_raised)"/><rect x="324" y="30" width="26" height="34" fill="var(--_sunk)"/></g>
+<g stroke="var(--_danger)" stroke-width="2"><rect x="170" y="30" width="44" height="34" fill="var(--_raised)"/><rect x="214" y="30" width="26" height="34" fill="var(--_sunk)"/></g>
+<g font-size="18" text-anchor="middle" fill="currentColor"><text x="82" y="53">3</text><text x="192" y="53">5</text><text x="302" y="53">8</text></g>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#f4b)"><path d="M227 47 L276 47"/><path d="M337 47 L362 47"/></g>
+<path d="M117 50 C140 95 260 95 290 68" stroke="var(--_acc)" stroke-width="2" fill="none" marker-end="url(#f4b)"/>
+<text x="364" y="53" font-size="14" font-family="var(--_mono)" fill="currentColor">NULL</text>
+</svg>
+<svg role="img" aria-label="Après : la cellule 5 est libérée ; la liste est devenue 3, 8." viewBox="0 0 420 80" width="100%">
+<defs><marker id="f4c" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+<text x="4" y="16" font-size="14" fill="var(--_muted)">3. free(cible)</text>
+<g stroke="currentColor"><rect x="60" y="30" width="44" height="34" fill="var(--_raised)"/><rect x="104" y="30" width="26" height="34" fill="var(--_sunk)"/><rect x="280" y="30" width="44" height="34" fill="var(--_raised)"/><rect x="324" y="30" width="26" height="34" fill="var(--_sunk)"/></g>
+<g stroke="var(--_muted)" stroke-dasharray="4 4" fill="none"><rect x="170" y="30" width="70" height="34"/></g>
+<text x="205" y="53" font-size="14" text-anchor="middle" fill="var(--_muted)">libérée</text>
+<g font-size="18" text-anchor="middle" fill="currentColor"><text x="82" y="53">3</text><text x="302" y="53">8</text></g>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#f4c)"><path d="M117 47 C150 76 250 76 280 60"/><path d="M337 47 L362 47"/></g>
+<text x="364" y="53" font-size="14" font-family="var(--_mono)" fill="currentColor">NULL</text>
+</svg>
+<figcaption>Suppression de 5 dans la liste 3, 5, 8 : on contourne la cellule, puis on la libère.</figcaption>
+</figure>
+<pre data-fichier="liste.c" data-extrait="../code/liste.c"><code class="language-c">bool supprimer(Cellule **liste, int v)
+{
+    if (*liste == NULL) {
+        return false;
+    }
+    if ((*liste)-&gt;valeur == v) { /* la tête change : cas à part */
+        return supprimer_tete(liste);
+    }
+    Cellule *prec = *liste;     /* on cherche la cellule qui PRÉCÈDE celle à retirer */
+    while (prec-&gt;suivant != NULL &amp;&amp; prec-&gt;suivant-&gt;valeur != v) {
+        prec = prec-&gt;suivant;
+    }
+    if (prec-&gt;suivant == NULL) {
+        return false;           /* v absente */
+    }
+    Cellule *cible = prec-&gt;suivant;
+    prec-&gt;suivant = cible-&gt;suivant; /* on contourne la cellule */
+    free(cible);
+    return true;
+}</code></pre>
+<ul>
+<li><strong>Liste vide</strong> : rien à faire, <code>false</code>.</li>
+<li><strong>Valeur en tête</strong> : la cellule n'a pas de précédente, c'est la tête qui change ; on délègue à <code>supprimer_tete</code>.</li>
+<li><strong>Cas général</strong> : le curseur <code>prec</code> regarde la cellule <em>suivante</em>. L'opérateur <code>&amp;&amp;</code> n'évalue <code>prec-&gt;suivant-&gt;valeur</code> que si <code>prec-&gt;suivant</code> n'est pas <code>NULL</code> : l'ordre des deux conditions protège du déréférencement de <code>NULL</code>.</li>
+<li><strong>Dernière cellule</strong> : <code>cible-&gt;suivant</code> vaut <code>NULL</code>, que <code>prec</code> reçoit ; elle devient la nouvelle queue.</li>
+<li><strong>Valeur absente</strong> : le curseur atteint la dernière cellule ; <code>false</code>, rien ne change.</li>
+</ul>
+<p>Coût : O(n) dans le pire cas (valeur absente ou en queue), O(1) si elle est en tête. Seule la <strong>première</strong> occurrence est retirée.</p>
+</section>
+
+<section class="lx-article" id="liberer" data-etape="cours" data-titre="Libérer une liste" data-min="8">
+<h1 class="lx-h1">Libérer toute une liste</h1>
+<p class="lx-lead">Chaque cellule a été obtenue par <code>malloc</code> : chacune doit recevoir exactement un <code>free</code>, et aucune ne doit être utilisée après.</p>
+<pre data-fichier="liste.c" data-extrait="../code/liste.c"><code class="language-c">void liberer(Cellule **liste)
+{
+    Cellule *p = *liste;
+    while (p != NULL) {
+        Cellule *suite = p-&gt;suivant; /* sauvegarder la suite avant free */
+        free(p);
+        p = suite;
+    }
+    *liste = NULL;              /* plus de pointeur pendant */
+}</code></pre>
+<p>Coût : O(n). La dernière ligne remet la variable de l'appelant à <code>NULL</code> : sans elle, <code>liste</code> garderait l'adresse d'une cellule libérée (un <strong>pointeur pendant</strong>), et un <code>afficher(liste)</code> ultérieur aurait un comportement indéfini.</p>
+<table>
+<thead><tr><th>Défaut</th><th>Cause typique</th><th>Conséquence</th></tr></thead>
+<tbody>
+<tr><td>Fuite de mémoire</td><td>une cellule sortie de la chaîne sans <code>free</code>, ou une tête perdue</td><td>mémoire jamais rendue ; le programme grossit</td></tr>
+<tr><td>Utilisation après libération</td><td><code>p-&gt;suivant</code> lu après <code>free(p)</code></td><td>comportement indéfini</td></tr>
+<tr><td>Double libération</td><td><code>free</code> appelé deux fois sur la même cellule</td><td>comportement indéfini, souvent un arrêt</td></tr>
+</tbody>
+</table>
+<aside class="lx-callout lx-callout--key" role="note"><p class="lx-callout-title">À retenir</p><div class="lx-callout-body"><p>Avant un <code>free</code>, sauvegardez tout ce dont vous aurez encore besoin (en général le <code>suivant</code>). Après un <code>free</code>, ne lisez plus rien à travers ce pointeur, et remettez à <code>NULL</code> les variables qui le désignent.</p></div></aside>
+
+<div class="lx-exo" id="exo-bug">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Un étudiant écrit la boucle suivante pour vider une liste : <code>while (liste != NULL) { free(liste); liste = liste-&gt;suivant; }</code>. Expliquez précisément ce qui ne va pas, puis corrigez-la.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Que désigne <code>liste</code> au moment où l'on lit <code>liste-&gt;suivant</code> ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Il faut une variable de plus, remplie avant le <code>free</code>.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Au moment de <code>liste = liste-&gt;suivant;</code>, la cellule désignée par <code>liste</code> vient d'être libérée : lire son champ est une utilisation après libération, donc un comportement indéfini. Le programme peut sembler correct sur une machine et échouer ailleurs. La correction mémorise la suite avant de libérer :</p>
+<pre data-fichier="04-vider.c" data-extrait="../code/04-vider.c"><code class="language-c">    while (liste != NULL) {
+        Cellule *suite = liste-&gt;suivant;  /* lire la suite AVANT free */
+        free(liste);
+        liste = suite;
+    }</code></pre>
+<p>La liste vide est traitée sans cas particulier (aucun tour de boucle). Programme complet : <a href="../code/04-vider.c" download>04-vider.c</a>.</p></details>
+</div>
+</section>
+
+<section id="labo" data-etape="labo" data-titre="Manipuler">
+<h1 class="lx-h1 lx-h1--s">Ce que fait chaque opération</h1>
+<p>Le laboratoire part de la liste <code>3 -&gt; 5 -&gt; 8 -&gt; 5 -&gt; NULL</code>, construite par quatre insertions en tête, et ajoute un appel au programme à chaque bouton.</p>
+<ul>
+<li><strong>Supprimer la tête</strong> : <code>supprimer_tete(&amp;liste);</code> fait avancer <code>liste</code> d'une cellule et libère l'ancienne tête. Sur la liste vide, rien ne change et la fonction renvoie <code>false</code>.</li>
+<li><strong>Supprimer la valeur</strong> : <code>supprimer(&amp;liste, v);</code> retire la <em>première</em> cellule qui contient <code>v</code> en modifiant le <code>suivant</code> de sa précédente, puis la libère. Avec 5, seule la cellule en deuxième position disparaît ; un second appel retire l'autre.</li>
+<li><strong>Insérer en tête</strong> : <code>inserer_tete(&amp;liste, v);</code>, comme au chapitre 3.</li>
+<li><strong>Tout libérer</strong> : <code>liberer(&amp;liste);</code> libère chaque cellule et remet <code>liste</code> à <code>NULL</code>.</li>
+</ul>
+<p>La ligne « Cellules encore allouées » compte les cellules non libérées. Le programme du laboratoire se termine sans libérer la liste : tant que vous n'avez pas cliqué sur « Tout libérer », ces cellules ne sont jamais rendues, ce qui serait une fuite dans un vrai programme.</p>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>Échangez les lignes <code>Cellule *suite = liste-&gt;suivant;</code> et <code>free(liste);</code> dans <code>vider</code> : la simulation s'arrête en signalant une lecture dans une mémoire libérée. Retirez ensuite <code>liste =</code> devant l'appel à <code>vider</code> : le second <code>afficher</code> suit un pointeur pendant.</p>
+<pre data-fichier="04-vider.c" data-source="../code/04-vider.c"><code class="language-c">#include &lt;stdlib.h&gt;
+#include "liste.h"
+
+/* Libère toutes les cellules ; renvoie NULL, la nouvelle valeur de la liste. */
+Cellule *vider(Cellule *liste)
+{
+    while (liste != NULL) {
+        Cellule *suite = liste-&gt;suivant;  /* lire la suite AVANT free */
+        free(liste);
+        liste = suite;
+    }
+    return NULL;
+}
+
+int main(void)
+{
+    Cellule *liste = NULL;
+    inserer_tete(&amp;liste, 8);
+    inserer_tete(&amp;liste, 5);
+    inserer_tete(&amp;liste, 3);
+    afficher(liste);
+    liste = vider(liste);       /* sans « liste = », liste resterait pendante */
+    afficher(liste);
+    return 0;
+}</code></pre>
+<p><a href="../code/04-vider.c" download>Télécharger 04-vider.c</a>. Sortie : <code>3 -&gt; 5 -&gt; 8 -&gt; NULL</code> puis <code>NULL</code>.</p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : supprimer toutes les occurrences">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Supprimer toutes les occurrences</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Complétez <code>Cellule *supprimer_tous(Cellule *liste, int v)</code> : elle retire <strong>toutes</strong> les cellules de valeur <code>v</code>, libère chacune d'elles, et renvoie la tête de la liste obtenue. Essais : <code>1 -&gt; 2</code> avec <code>v = 9</code> ; <code>3 -&gt; 3 -&gt; 1 -&gt; 3 -&gt; 4</code> avec <code>v = 3</code> (résultat <code>1 -&gt; 4</code>) ; <code>2 -&gt; 2</code> avec <code>v = 2</code> ; la liste vide. Toute cellule retirée et non libérée est signalée.</p></div>
+<pre data-fichier="supprimer_tous.c" data-depart><code class="language-c">#include &lt;stdlib.h&gt;
+#include "liste.h"
+
+Cellule *supprimer_tous(Cellule *liste, int v)
+{
+    /* à compléter */
+    return liste;
+}</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Séparez le problème : d'abord les occurrences en tête (la tête change, peut-être plusieurs fois), ensuite celles qui ont une cellule précédente.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Pour la tête : <code>while (liste != NULL &amp;&amp; liste-&gt;valeur == v)</code>. Pour la suite : un curseur <code>prec</code> qui regarde <code>prec-&gt;suivant</code>.</p></details>
+<details class="lx-indice"><summary>Indice 3</summary><p>Quand vous retirez <code>prec-&gt;suivant</code>, n'avancez pas <code>prec</code> : la nouvelle cellule suivante doit être examinée à son tour.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p><strong>Étape 1.</strong> Tant que la tête contient <code>v</code>, on la retire comme <code>supprimer_tete</code> : sauvegarde, avance, <code>free</code>. Une boucle, et non un <code>if</code>, car plusieurs occurrences peuvent se suivre en tête. Si la liste devient vide, on renvoie <code>NULL</code>.</p>
+<p><strong>Étape 2.</strong> La tête est désormais gardée. Le curseur <code>prec</code> examine toujours la cellule qui le suit : si elle contient <code>v</code>, on la contourne et on la libère <em>sans avancer</em> ; sinon on avance. Ainsi, deux occurrences consécutives sont toutes deux retirées. Chaque cellule est examinée une fois : O(n).</p>
+<pre data-fichier="supprimer_tous.c" data-extrait="../code/04-supprimer-tous.c"><code class="language-c">#include &lt;stdlib.h&gt;
+#include "liste.h"
+
+Cellule *supprimer_tous(Cellule *liste, int v)
+{
+    /* 1. Tant que la tête contient v, on la retire : la tête change. */
+    while (liste != NULL &amp;&amp; liste-&gt;valeur == v) {
+        Cellule *ancienne = liste;
+        liste = liste-&gt;suivant;
+        free(ancienne);
+    }
+    if (liste == NULL) {
+        return NULL;
+    }
+    /* 2. La tête est gardée : on examine toujours la cellule qui SUIT prec. */
+    Cellule *prec = liste;
+    while (prec-&gt;suivant != NULL) {
+        if (prec-&gt;suivant-&gt;valeur == v) {
+            Cellule *cible = prec-&gt;suivant;
+            prec-&gt;suivant = cible-&gt;suivant;   /* contourner, puis libérer */
+            free(cible);
+        } else {
+            prec = prec-&gt;suivant;   /* n'avancer que si rien n'a été retiré */
+        }
+    }
+    return liste;
+}</code></pre></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>
