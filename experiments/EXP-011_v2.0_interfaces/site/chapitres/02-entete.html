@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le fichier d'en-tête · Les interfaces en C</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="entete">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Le fichier d'en-tête</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#contenu">Contenu d'un en-tête</a></li><li><a href="#compilation">Compilation séparée</a></li><li><a href="#defi">Défi : recompiler</a></li></ol></nav>
+
+<section class="lx-article" id="contenu" data-etape="cours" data-titre="Contenu d'un en-tête" data-min="12">
+<h1 class="lx-h1">Ce que contient un fichier d'en-tête</h1>
+<p class="lx-lead">Le fichier <code>pile.h</code> est l'interface écrite du module : tout ce qu'un client a le droit d'utiliser, et rien d'autre.</p>
+<h2 class="lx-h2">Objectifs</h2>
+<ul>
+<li>Savoir ce qui se place dans un <code>.h</code> et ce qui se place dans un <code>.c</code>.</li>
+<li>Écrire une garde d'inclusion et expliquer son rôle.</li>
+<li>Expliquer pourquoi le <code>.c</code> d'un module inclut son propre <code>.h</code>.</li>
+</ul>
+<h2 class="lx-h2">Le fichier pile.h complet</h2>
+<pre data-fichier="pile.h" data-source="../code/pile.h"><code class="language-c">#ifndef PILE_H
+#define PILE_H
+
+#include &lt;stdbool.h&gt;
+
+/* Nombre maximal d'entiers qu'une pile peut contenir. */
+#define PILE_CAPACITE 6
+
+/* Une pile d'entiers de capacité bornée.
+   Les champs sont visibles : le compilateur du client doit connaître la
+   taille de la structure pour qu'il puisse écrire « Pile p; ».
+   Convention : le code client ne lit ni ne modifie jamais ces champs,
+   il passe toujours par les fonctions ci-dessous.
+   Invariant : 0 &lt;= taille &lt;= PILE_CAPACITE ; donnees[0] est le fond,
+   donnees[taille - 1] est le sommet. */
+typedef struct {
+    int donnees[PILE_CAPACITE];
+    int taille;
+} Pile;
+
+/* Rend la pile vide. À appeler avant toute autre opération.
+   Précondition : p != NULL. */
+void pile_initialiser(Pile *p);
+
+/* Vrai si la pile ne contient aucun élément. */
+bool pile_est_vide(const Pile *p);
+
+/* Vrai si la pile contient PILE_CAPACITE éléments. */
+bool pile_est_pleine(const Pile *p);
+
+/* Nombre d'éléments de la pile. */
+int pile_taille(const Pile *p);
+
+/* Place v au sommet et renvoie true.
+   Si la pile est pleine : renvoie false et ne modifie rien. */
+bool pile_empiler(Pile *p, int v);
+
+/* Retire le sommet et renvoie sa valeur.
+   Précondition : la pile n'est pas vide. */
+int pile_depiler(Pile *p);
+
+/* Renvoie la valeur du sommet sans le retirer.
+   Précondition : la pile n'est pas vide. */
+int pile_sommet(const Pile *p);
+
+#endif
+</code></pre>
+<p><a href="../code/pile.h" download>Télécharger pile.h</a></p>
+<h2 class="lx-h2">Lecture ligne à ligne</h2>
+<ul>
+<li><strong>La garde d'inclusion</strong> (<code>#ifndef PILE_H</code>, <code>#define PILE_H</code>, <code>#endif</code>) : la première inclusion définit la macro <code>PILE_H</code> ; une deuxième inclusion dans le même fichier trouve la macro déjà définie et saute tout le contenu.</li>
+<li><strong>Les inclusions nécessaires</strong> : <code>pile.h</code> utilise <code>bool</code>, il inclut donc <code>&lt;stdbool.h&gt;</code> lui-même. Un en-tête doit se suffire à lui-même : le client ne doit pas avoir à deviner ce qu'il faut inclure avant.</li>
+<li><strong>Les constantes et les types</strong> : <code>PILE_CAPACITE</code> et <code>Pile</code>. Ici la structure est entièrement décrite, parce que le client déclare des variables <code>Pile p;</code> et que le compilateur doit alors connaître sa taille.</li>
+<li><strong>Les prototypes</strong>, chacun précédé de son <strong>contrat</strong> en commentaire. Le mot <code>const</code> dans <code>const Pile *p</code> fait partie de la promesse : la fonction lit la pile sans la modifier.</li>
+</ul>
+<div class="lx-tableau"><table><thead><tr><th>Dans le <code>.h</code> (interface)</th><th>Dans le <code>.c</code> (implémentation)</th></tr></thead><tbody>
+<tr><td>garde d'inclusion</td><td><code>#include</code> de son propre <code>.h</code></td></tr>
+<tr><td>types et constantes publics</td><td>définitions des fonctions publiques</td></tr>
+<tr><td>prototypes des fonctions publiques</td><td>fonctions auxiliaires <code>static</code></td></tr>
+<tr><td>contrat de chaque fonction</td><td>commentaires sur les choix internes</td></tr>
+</tbody></table></div>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Écrire le <strong>corps</strong> d'une fonction, ou définir une variable globale, dans un <code>.h</code>. Si deux fichiers <code>.c</code> l'incluent, chacun contient une définition, et l'édition de liens échoue avec une erreur « multiple definition ». La garde d'inclusion n'y peut rien : elle n'agit qu'à l'intérieur d'un même fichier compilé.</p></div></aside>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Oublier la garde. Si <code>main.c</code> inclut <code>pile.h</code> puis un autre en-tête qui inclut aussi <code>pile.h</code>, la structure est décrite deux fois dans le même fichier. Une structure sans nom définie deux fois donne deux types différents, et la seconde définition de <code>Pile</code> est refusée : « conflicting types for 'Pile' ».</p></div></aside>
+<p>Avec la garde, inclure deux fois ne pose aucun problème, comme le montre ce programme compilé avec GCC :</p>
+<pre data-fichier="02-double-inclusion.c" data-source="../code/02-double-inclusion.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "pile.h"
+#include "pile.h"   /* seconde inclusion : la garde PILE_H la rend vide */
+
+int main(void)
+{
+    Pile p;
+    pile_initialiser(&amp;p);
+    pile_empiler(&amp;p, 1);
+    printf("taille : %d\n", pile_taille(&amp;p));
+    return 0;
+}
+</code></pre>
+<p><a href="../code/02-double-inclusion.c" download>Télécharger 02-double-inclusion.c</a> (affiche <code>taille : 1</code>).</p>
+
+<div class="lx-exo" id="exo-classer">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 1</p><p>On ajoute au module une fonction auxiliaire <code>case_du_sommet</code>, utile seulement à l'intérieur de <code>pile.c</code>, et une fonction publique <code>pile_vider</code>. Pour chacun des éléments suivants, dites s'il va dans <code>pile.h</code>, dans <code>pile.c</code>, ou dans les deux : (a) le prototype de <code>pile_vider</code> ; (b) le corps de <code>pile_vider</code> ; (c) la fonction <code>case_du_sommet</code> ; (d) <code>#include "pile.h"</code>.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Demandez-vous, pour chaque élément : un client en a-t-il besoin pour compiler son propre fichier ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Un mot-clé du C rend une fonction invisible hors de son fichier.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>(a) Dans <code>pile.h</code> : le client doit connaître le prototype pour appeler la fonction, et le compilateur s'en sert pour vérifier les arguments.</p>
+<p>(b) Dans <code>pile.c</code> : le corps n'est compilé qu'une fois, dans le fichier du module.</p>
+<p>(c) Dans <code>pile.c</code> seulement, déclarée <code>static</code> : elle n'apparaît pas dans l'interface, et <code>static</code> empêche tout autre fichier de l'appeler, même en recopiant son prototype. On peut la renommer ou la supprimer sans toucher à aucun client.</p>
+<p>(d) Dans <code>pile.c</code> (et dans chaque client). Que <code>pile.c</code> inclue son propre en-tête n'est pas obligatoire pour compiler, mais c'est indispensable en pratique : le compilateur compare alors chaque définition à son prototype et signale toute divergence, par exemple un type de retour différent.</p>
+</details>
+</div>
+</section>
+
+<section class="lx-article" id="compilation" data-etape="cours" data-titre="Compilation séparée" data-min="12">
+<h1 class="lx-h1">La compilation séparée</h1>
+<p class="lx-lead">L'interface n'est pas qu'une affaire de lisibilité : c'est elle qui permet de compiler chaque fichier <code>.c</code> indépendamment des autres.</p>
+<h2 class="lx-h2">Deux étapes</h2>
+<ol>
+<li><strong>Compilation</strong> de chaque fichier <code>.c</code> en un fichier objet <code>.o</code> : <code>gcc -std=c11 -Wall -c main.c</code> et <code>gcc -std=c11 -Wall -c pile.c</code>. Pour compiler <code>main.c</code>, le compilateur n'a besoin que des prototypes de <code>pile.h</code> : il vérifie les appels sans voir le code des fonctions.</li>
+<li><strong>Édition de liens</strong> : <code>gcc main.o pile.o -o programme</code> relie chaque appel de <code>main.o</code> au code correspondant dans <code>pile.o</code>.</li>
+</ol>
+<figure class="lx-figure">
+<svg role="img" aria-label="Schéma de compilation séparée. pile.h est inclus par main.c et par pile.c. gcc -c transforme main.c en main.o et pile.c en pile.o. L'édition de liens réunit main.o et pile.o en un exécutable." viewBox="0 0 360 320" width="100%">
+<defs><marker id="f2-pointe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<line x1="160" y1="52" x2="104" y2="86" stroke="var(--_muted)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#f2-pointe)"/>
+<line x1="200" y1="52" x2="256" y2="86" stroke="var(--_muted)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#f2-pointe)"/>
+<line x1="90" y1="134" x2="90" y2="172" stroke="currentColor" stroke-width="2" marker-end="url(#f2-pointe)"/>
+<line x1="270" y1="134" x2="270" y2="172" stroke="currentColor" stroke-width="2" marker-end="url(#f2-pointe)"/>
+<line x1="90" y1="222" x2="140" y2="256" stroke="currentColor" stroke-width="2" marker-end="url(#f2-pointe)"/>
+<line x1="270" y1="222" x2="220" y2="256" stroke="currentColor" stroke-width="2" marker-end="url(#f2-pointe)"/>
+<rect x="125" y="10" width="110" height="42" rx="6" fill="var(--_sunk)" stroke="var(--_acc)" stroke-width="3"/>
+<text x="180" y="37" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">pile.h</text>
+<rect x="30" y="92" width="120" height="42" rx="6" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="90" y="119" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">main.c</text>
+<rect x="210" y="92" width="120" height="42" rx="6" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="270" y="119" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">pile.c</text>
+<text x="100" y="160" font-size="15" fill="var(--_muted)" font-family="var(--_mono)">gcc -c</text>
+<text x="196" y="160" font-size="15" fill="var(--_muted)" font-family="var(--_mono)">gcc -c</text>
+<rect x="30" y="180" width="120" height="42" rx="6" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="90" y="207" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">main.o</text>
+<rect x="210" y="180" width="120" height="42" rx="6" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="270" y="207" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">pile.o</text>
+<rect x="30" y="262" width="300" height="50" rx="6" fill="var(--_sunk)" stroke="currentColor" stroke-width="2"/>
+<text x="180" y="292" text-anchor="middle" font-size="16" fill="currentColor">exécutable (édition de liens)</text>
+</svg>
+<figcaption>En pointillés, les inclusions : <code>pile.h</code> est lu à la compilation de chaque fichier qui l'inclut. En traits pleins, les étapes de construction.</figcaption>
+</figure>
+<p>Conséquence pratique : si l'on modifie seulement <code>pile.c</code>, seul <code>pile.o</code> est à refaire, puis l'édition de liens. Si l'on modifie <code>pile.h</code>, il faut recompiler <strong>tous</strong> les fichiers qui l'incluent, directement ou à travers un autre en-tête. C'est exactement ce que calcule un outil comme <code>make</code>. Une interface stable évite donc aussi des recompilations.</p>
+<h2 class="lx-h2">L'implémentation pile.c</h2>
+<p>Voici le fichier complet. Chaque fonction exécute un nombre fixe d'instructions, sans boucle : c'est ce qui justifie le coût O(1) annoncé au chapitre 1.</p>
+<pre data-fichier="pile.c" data-source="../code/pile.c"><code class="language-c">#include &lt;assert.h&gt;
+#include &lt;stddef.h&gt;
+#include "pile.h"
+
+/* pile.c inclut son propre en-tête : le compilateur vérifie ainsi
+   que chaque définition correspond au prototype promis aux clients. */
+
+void pile_initialiser(Pile *p)
+{
+    assert(p != NULL);
+    p-&gt;taille = 0;              /* donnees n'a pas besoin d'être remis à zéro */
+}
+
+bool pile_est_vide(const Pile *p)
+{
+    return p-&gt;taille == 0;
+}
+
+bool pile_est_pleine(const Pile *p)
+{
+    return p-&gt;taille == PILE_CAPACITE;
+}
+
+int pile_taille(const Pile *p)
+{
+    return p-&gt;taille;
+}
+
+bool pile_empiler(Pile *p, int v)
+{
+    if (p-&gt;taille == PILE_CAPACITE) {
+        return false;           /* pile pleine : refus, rien n'est modifié */
+    }
+    p-&gt;donnees[p-&gt;taille] = v;  /* première case libre, juste au-dessus du sommet */
+    p-&gt;taille++;
+    return true;
+}
+
+int pile_depiler(Pile *p)
+{
+    assert(p-&gt;taille &gt; 0);      /* précondition : la pile n'est pas vide */
+    p-&gt;taille--;
+    return p-&gt;donnees[p-&gt;taille];
+}
+
+int pile_sommet(const Pile *p)
+{
+    assert(p-&gt;taille &gt; 0);      /* précondition : la pile n'est pas vide */
+    return p-&gt;donnees[p-&gt;taille - 1];
+}
+</code></pre>
+<p><a href="../code/pile.c" download>Télécharger pile.c</a></p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Appeler une fonction dont aucun prototype n'est visible, par exemple en oubliant <code>#include "pile.h"</code>. Depuis C99, une déclaration implicite est interdite : GCC le signale au moins par un avertissement (une erreur avec <code>-Werror</code>, et par défaut depuis GCC 14). Sans prototype, le compilateur ne peut plus vérifier le nombre ni le type des arguments.</p></div></aside>
+
+<div class="lx-exo" id="exo-prototypes">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 2</p><p>On ne vous donne que <code>pile.c</code> ci-dessus. Écrivez, avec leur contrat, les prototypes de <code>pile_empiler</code> et <code>pile_depiler</code> tels qu'ils doivent apparaître dans <code>pile.h</code>.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Un prototype reprend la première ligne de la définition et se termine par un point-virgule.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Pour le contrat, lisez le code : que se passe-t-il quand la pile est pleine ? Que vérifie l'<code>assert</code> ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Le prototype recopie l'en-tête de la définition. Le contrat se lit dans le code : <code>pile_empiler</code> traite le cas plein en renvoyant <code>false</code> sans modifier la pile, c'est donc un comportement promis ; <code>pile_depiler</code> commence par <code>assert(p-&gt;taille &gt; 0)</code>, c'est une précondition que l'appelant doit garantir. Le chapitre 3 revient sur cette différence.</p>
+<pre data-fichier="pile.h" data-extrait="../code/pile.h"><code class="language-c">/* Place v au sommet et renvoie true.
+   Si la pile est pleine : renvoie false et ne modifie rien. */
+bool pile_empiler(Pile *p, int v);
+
+/* Retire le sommet et renvoie sa valeur.
+   Précondition : la pile n'est pas vide. */
+int pile_depiler(Pile *p);</code></pre></details>
+</div>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : recompiler">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Que faut-il recompiler ?</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Un projet contient les fichiers suivants :</p>
+<ul>
+<li><code>pile.h</code> ;</li>
+<li><code>pile.c</code>, qui inclut <code>pile.h</code> ;</li>
+<li><code>calcul.h</code>, qui inclut <code>pile.h</code> ;</li>
+<li><code>calcul.c</code>, qui inclut <code>calcul.h</code> ;</li>
+<li><code>main.c</code>, qui inclut <code>calcul.h</code> et <code>&lt;stdio.h&gt;</code> ;</li>
+<li><code>journal.c</code>, qui n'inclut que <code>&lt;stdio.h&gt;</code>.</li>
+</ul>
+<p>On ajoute un commentaire dans <code>pile.h</code>. Combien de fichiers <code>.c</code> faut-il recompiler (<code>gcc -c</code>) avant de refaire l'édition de liens, si l'on veut être sûr que l'exécutable correspond aux sources ? Répondez par un nombre.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Un fichier <code>.c</code> doit être recompilé dès que l'un des fichiers qu'il lit à la compilation a changé.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p><code>#include</code> recopie le fichier inclus, avec ses propres <code>#include</code> : les inclusions se suivent en chaîne.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Il faut suivre les inclusions de chaque <code>.c</code>, y compris à travers un autre en-tête. <code>pile.c</code> inclut <code>pile.h</code> directement. <code>calcul.c</code> inclut <code>calcul.h</code>, qui inclut <code>pile.h</code>. <code>main.c</code> inclut aussi <code>calcul.h</code>, donc <code>pile.h</code>. <code>journal.c</code> ne lit pas <code>pile.h</code>. Réponse : <strong>3</strong> fichiers. Un outil ne sait pas qu'un commentaire ne change rien au code produit : il se fonde sur les dates de modification, c'est pourquoi la règle s'applique même pour un commentaire.</p></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

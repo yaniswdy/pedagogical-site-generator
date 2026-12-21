@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plusieurs implémentations · Les interfaces en C</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="implementations">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Plusieurs implémentations</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#substitution">Changer d'implémentation</a></li><li><a href="#table">Table de fonctions</a></li><li><a href="#synthese">Synthèse</a></li><li><a href="#defi">Défi final : ramener</a></li></ol></nav>
+
+<section class="lx-article" id="substitution" data-etape="cours" data-titre="Changer d'implémentation" data-min="10">
+<h1 class="lx-h1">Changer d'implémentation</h1>
+<p class="lx-lead">Une même interface peut avoir plusieurs implémentations. C'est le bénéfice principal de la séparation : on change le « comment » sans toucher au code qui utilise le « quoi ».</p>
+<h2 class="lx-h2">Objectifs</h2>
+<ul>
+<li>Expliquer ce qu'il faut modifier et recompiler quand on change d'implémentation.</li>
+<li>Lire et écrire une interface sous forme de table de pointeurs de fonctions.</li>
+<li>Écrire une fonction client complète qui respecte un contrat avec cas limites.</li>
+</ul>
+<h2 class="lx-h2">Au moment de l'édition de liens</h2>
+<p>Imaginons une seconde implémentation de <code>pile.h</code>, appelée <code>pile_liste.c</code>, qui range les éléments dans une liste chaînée : chaque <code>pile_empiler</code> alloue une cellule avec <code>malloc</code>, chaque <code>pile_depiler</code> en libère une. Les deux fichiers définissent les mêmes fonctions ; on choisit l'une ou l'autre à l'édition de liens.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Le même fichier objet client main.o peut être lié soit avec pile.o, implémentation par tableau, soit avec pile_liste.o, implémentation par liste chaînée. Les deux réalisent la même interface pile.h." viewBox="0 0 360 230" width="100%">
+<defs><marker id="f6-pointe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<line x1="150" y1="52" x2="94" y2="98" stroke="currentColor" stroke-width="2" marker-end="url(#f6-pointe)"/>
+<line x1="210" y1="52" x2="266" y2="98" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#f6-pointe)"/>
+<rect x="120" y="8" width="120" height="44" rx="6" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="180" y="36" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">main.o</text>
+<rect x="14" y="104" width="160" height="70" rx="6" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="94" y="134" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">pile.o</text>
+<text x="94" y="158" text-anchor="middle" font-size="15" fill="var(--_muted)">tableau</text>
+<rect x="186" y="104" width="160" height="70" rx="6" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="266" y="134" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">pile_liste.o</text>
+<text x="266" y="158" text-anchor="middle" font-size="15" fill="var(--_muted)">liste chaînée</text>
+<text x="180" y="212" text-anchor="middle" font-size="15" fill="currentColor">même interface : pile.h</text>
+</svg>
+<figcaption>Le client est lié avec l'une ou l'autre implémentation, jamais les deux : elles définissent les mêmes fonctions, ce qui provoquerait une erreur « multiple definition ».</figcaption>
+</figure>
+<div class="lx-tableau"><table><thead><tr><th></th><th>Tableau (<code>pile.c</code>)</th><th>Liste chaînée</th></tr></thead><tbody>
+<tr><td>Capacité</td><td>fixe : <code>PILE_CAPACITE</code></td><td>limitée par la mémoire</td></tr>
+<tr><td>Empiler, dépiler</td><td>O(1), sans allocation</td><td>O(1), un <code>malloc</code> ou un <code>free</code> par appel</td></tr>
+<tr><td>Refus d'empiler</td><td>pile pleine</td><td>échec de <code>malloc</code></td></tr>
+<tr><td>Libération</td><td>rien à faire</td><td>il faut libérer les cellules restantes</td></tr>
+</tbody></table></div>
+<p>Ce qui change réellement, avec le <code>pile.h</code> de ce cours :</p>
+<ul>
+<li>La structure <code>Pile</code> est décrite dans <code>pile.h</code> : pour une liste chaînée, elle deviendrait un pointeur vers la première cellule. Il faut donc modifier <code>pile.h</code>, et tous les clients doivent être <strong>recompilés</strong>. Leur code source, lui, reste identique s'il n'utilise que les fonctions. Avec un type opaque (chapitre 5), seul le <code>.c</code> changerait.</li>
+<li>La dernière ligne du tableau révèle un défaut de l'interface : elle n'a pas de fonction pour rendre la mémoire, parce que la version tableau n'en avait pas besoin. Les clients existants n'appellent rien à la fin, et la version chaînée fuirait. Il aurait fallu prévoir dès le départ une fonction <code>pile_detruire</code>, même vide dans la version tableau.</li>
+</ul>
+<aside class="lx-callout lx-callout--key" role="note"><p class="lx-callout-title">À retenir</p><div class="lx-callout-body"><p>Une bonne interface ne laisse pas transparaître une implémentation particulière : elle prévoit la création et la destruction, et son contrat ne promet que ce que toute implémentation raisonnable peut tenir. Ici, « renvoie <code>false</code> si l'élément ne peut pas être ajouté » convient aux deux versions, alors que « renvoie <code>false</code> si 6 éléments » n'en décrit qu'une.</p></div></aside>
+</section>
+
+<section class="lx-article" id="table" data-etape="cours" data-titre="Table de fonctions" data-min="12">
+<h1 class="lx-h1">Choisir l'implémentation pendant l'exécution</h1>
+<p class="lx-lead">L'édition de liens fixe une seule implémentation pour tout le programme. Pour en utiliser plusieurs à la fois, on représente l'interface par une structure de pointeurs de fonctions : chaque implémentation fournit sa propre table.</p>
+<p>C'est un procédé courant en C (pilotes de périphériques, greffons, systèmes de fichiers). Il n'est pas pris en charge par la simulation de ce site, qui ne connaît pas les pointeurs de fonctions : le programme ci-dessous a été compilé et exécuté avec GCC.</p>
+<pre data-fichier="06-conteneurs.c" data-source="../code/06-conteneurs.c"><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+#include "pile.h"
+
+/* L'interface : une table de pointeurs de fonctions.
+   donnees désigne la structure propre à chaque implémentation ;
+   le code client ne sait pas ce qu'elle contient. */
+typedef struct {
+    const char *nom;
+    bool (*ajouter)(void *donnees, int v);      /* false si plein */
+    bool (*est_vide)(const void *donnees);
+    int (*retirer)(void *donnees);              /* précondition : non vide */
+} Conteneur;
+
+/* Implémentation 1 : le module pile, adapté à l'interface.
+   Un void * se convertit implicitement en Pile * : aucun cast n'est requis. */
+static bool lifo_ajouter(void *donnees, int v)
+{
+    return pile_empiler(donnees, v);
+}
+
+static bool lifo_est_vide(const void *donnees)
+{
+    return pile_est_vide(donnees);
+}
+
+static int lifo_retirer(void *donnees)
+{
+    return pile_depiler(donnees);
+}
+
+static const Conteneur CONTENEUR_PILE = { "pile", lifo_ajouter, lifo_est_vide, lifo_retirer };
+
+/* Implémentation 2 : une file circulaire, écrite ici. */
+#define FILE_CAPACITE 6
+
+typedef struct {
+    int donnees[FILE_CAPACITE];
+    int debut;                  /* indice de l'élément le plus ancien */
+    int taille;
+} File;
+
+static bool fifo_ajouter(void *donnees, int v)
+{
+    File *f = donnees;
+    if (f-&gt;taille == FILE_CAPACITE) {
+        return false;
+    }
+    f-&gt;donnees[(f-&gt;debut + f-&gt;taille) % FILE_CAPACITE] = v;
+    f-&gt;taille++;
+    return true;
+}
+
+static bool fifo_est_vide(const void *donnees)
+{
+    const File *f = donnees;
+    return f-&gt;taille == 0;
+}
+
+static int fifo_retirer(void *donnees)
+{
+    File *f = donnees;
+    int v = f-&gt;donnees[f-&gt;debut];
+    f-&gt;debut = (f-&gt;debut + 1) % FILE_CAPACITE;
+    f-&gt;taille--;
+    return v;
+}
+
+static const Conteneur CONTENEUR_FILE = { "file", fifo_ajouter, fifo_est_vide, fifo_retirer };
+
+/* Code client : il ne connaît que Conteneur.
+   Le même code donne deux comportements selon la table reçue. */
+static void traiter(const Conteneur *c, void *donnees)
+{
+    int i;
+    for (i = 1; i &lt;= 4; i++) {
+        c-&gt;ajouter(donnees, i);
+    }
+    printf("%s :", c-&gt;nom);
+    while (!c-&gt;est_vide(donnees)) {
+        printf(" %d", c-&gt;retirer(donnees));
+    }
+    printf("\n");
+}
+
+int main(void)
+{
+    Pile p;
+    File f = { { 0 }, 0, 0 };
+    pile_initialiser(&amp;p);
+    traiter(&amp;CONTENEUR_PILE, &amp;p);
+    traiter(&amp;CONTENEUR_FILE, &amp;f);
+    return 0;
+}
+</code></pre>
+<p><a href="../code/06-conteneurs.c" download>Télécharger 06-conteneurs.c</a> (à compiler avec <code>pile.c</code>). Il affiche <code>pile : 4 3 2 1</code> puis <code>file : 1 2 3 4</code>.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="La fonction traiter reçoit un pointeur c vers une table. La table CONTENEUR_PILE associe ajouter à lifo_ajouter, est_vide à lifo_est_vide et retirer à lifo_retirer. La table CONTENEUR_FILE associe les mêmes noms à fifo_ajouter, fifo_est_vide et fifo_retirer." viewBox="0 0 360 350" width="100%">
+<defs><marker id="f6b-pointe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<line x1="80" y1="52" x2="80" y2="86" stroke="currentColor" stroke-width="2" marker-end="url(#f6b-pointe)"/>
+<path d="M 300 52 L 300 66 L 350 66 L 350 290 L 336 290" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#f6b-pointe)"/>
+<rect x="20" y="8" width="310" height="44" rx="6" fill="var(--_sunk)" stroke="var(--_acc)" stroke-width="3"/>
+<text x="175" y="36" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">traiter(c, donnees)</text>
+<rect x="20" y="92" width="310" height="116" rx="6" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="34" y="118" font-size="16" fill="currentColor" font-family="var(--_mono)">CONTENEUR_PILE</text>
+<text x="34" y="146" font-size="15" fill="var(--_muted)" font-family="var(--_mono)">ajouter : lifo_ajouter</text>
+<text x="34" y="170" font-size="15" fill="var(--_muted)" font-family="var(--_mono)">est_vide : lifo_est_vide</text>
+<text x="34" y="194" font-size="15" fill="var(--_muted)" font-family="var(--_mono)">retirer : lifo_retirer</text>
+<rect x="20" y="226" width="310" height="116" rx="6" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="34" y="252" font-size="16" fill="currentColor" font-family="var(--_mono)">CONTENEUR_FILE</text>
+<text x="34" y="280" font-size="15" fill="var(--_muted)" font-family="var(--_mono)">ajouter : fifo_ajouter</text>
+<text x="34" y="304" font-size="15" fill="var(--_muted)" font-family="var(--_mono)">est_vide : fifo_est_vide</text>
+<text x="34" y="328" font-size="15" fill="var(--_muted)" font-family="var(--_mono)">retirer : fifo_retirer</text>
+</svg>
+<figcaption>Selon la table reçue (trait plein au premier appel, pointillé au second), <code>c-&gt;retirer(donnees)</code> appelle <code>lifo_retirer</code> ou <code>fifo_retirer</code>. Le code de <code>traiter</code> est le même.</figcaption>
+</figure>
+<ul>
+<li>Le paramètre <code>void *donnees</code> joue le rôle du type opaque : <code>traiter</code> ne connaît pas la structure qu'il désigne. En contrepartie, le compilateur ne vérifie plus que <code>donnees</code> correspond à la table : passer <code>&amp;f</code> avec <code>&amp;CONTENEUR_PILE</code> compilerait, et donnerait un comportement indéfini.</li>
+<li>Les fonctions <code>lifo_…</code> sont des <strong>adaptateurs</strong> : elles traduisent l'interface <code>Conteneur</code> vers l'interface <code>pile.h</code>, sans modifier le module pile.</li>
+<li>Un appel par pointeur de fonction coûte une indirection de plus qu'un appel direct ; les opérations restent en O(1).</li>
+</ul>
+
+<div class="lx-exo" id="exo-huit">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Dans <code>traiter</code>, on remplace <code>i &lt;= 4</code> par <code>i &lt;= 8</code>. Qu'affiche le programme ? Lequel des deux contrats (refus signalé ou précondition) est en jeu, et pourquoi le programme reste-t-il correct ?</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Les deux implémentations ont une capacité de 6.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Que renvoie <code>ajouter</code> pour 7 et 8, et que fait <code>traiter</code> de cette valeur ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Il affiche <code>pile : 6 5 4 3 2 1</code> puis <code>file : 1 2 3 4 5 6</code>. Les ajouts de 7 et 8 sont refusés : <code>ajouter</code> renvoie <code>false</code> sans rien modifier, c'est un refus signalé que <code>traiter</code> ignore. Le programme reste correct, car aucune précondition n'est violée : <code>retirer</code> n'est appelé que lorsque <code>est_vide</code> est faux. Ignorer le refus fait seulement perdre les valeurs 7 et 8 ; si ce n'était pas acceptable, <code>traiter</code> devrait tester la valeur renvoyée.</p></details>
+</div>
+</section>
+
+<section class="lx-article" id="synthese" data-etape="cours" data-titre="Synthèse" data-min="5">
+<h1 class="lx-h1">Synthèse</h1>
+<p class="lx-lead">Ce qu'il faut retenir du cours, chapitre par chapitre, et ce qui relie les chapitres.</p>
+<ol>
+<li><strong>Utiliser une interface</strong> : le client ne dépend que de ce que le module promet. Une pile se manipule par son sommet, avec des opérations en O(1).</li>
+<li><strong>Le fichier d'en-tête</strong> : le <code>.h</code> contient la garde, les types, les prototypes et le contrat ; le <code>.c</code> contient les définitions et les fonctions <code>static</code>. Le <code>.h</code> permet la compilation séparée ; le modifier oblige à recompiler tous ceux qui l'incluent.</li>
+<li><strong>Le contrat</strong> : la précondition est due par le client, la postcondition par l'implémentation, l'invariant est conservé par chaque opération. Un cas prévisible se signale par le résultat ; une erreur du client se traite par une précondition, contrôlée par <code>assert</code> en mise au point.</li>
+<li><strong>Le code client</strong> construit de nouvelles opérations à partir de l'interface ; la pile auxiliaire permet de lire sans détruire, pour un coût en O(n).</li>
+<li><strong>Le type opaque</strong> fait respecter l'interface par le compilateur, au prix d'une allocation et d'une destruction explicites.</li>
+<li><strong>Plusieurs implémentations</strong> peuvent réaliser une même interface, choisie à l'édition de liens ou, avec une table de pointeurs de fonctions, à l'exécution.</li>
+</ol>
+<p>Le fil commun : le chapitre 4 n'est possible que parce que le contrat du chapitre 3 est précis ; le chapitre 6 n'est sans risque que si le client respecte l'interface, ce que le chapitre 5 rend obligatoire.</p>
+<aside class="lx-callout lx-callout--key" role="note"><p class="lx-callout-title">À retenir</p><div class="lx-callout-body"><p>Écrire une interface, c'est choisir ce que l'on promet et ce que l'on se réserve le droit de changer. Tout ce qui est visible dans le <code>.h</code> finira par être utilisé par quelqu'un.</p></div></aside>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi final : ramener">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi final</p>
+<h1 class="lx-h1 lx-h1--s">Ramener une valeur au sommet</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Écrivez <code>bool pile_ramener(Pile *p, int v)</code>. Contrat :</p>
+<ul>
+<li>précondition : <code>p</code> est initialisée (elle peut être vide ou pleine) ;</li>
+<li>si <code>v</code> est dans la pile, son occurrence <strong>la plus proche du sommet</strong> est déplacée au sommet, les autres éléments gardent leur ordre, et la fonction renvoie <code>true</code> ;</li>
+<li>sinon, la pile est inchangée et la fonction renvoie <code>false</code>.</li>
+</ul>
+<p>N'utilisez que les fonctions de <code>pile.h</code>, sans lire les champs (non vérifié par la simulation), et ne violez aucune précondition. Six essais, la pile étant donnée du fond au sommet : pile vide (v = 4) ; 1, 2, 3 (v = 9, absent) ; 1, 2, 3, 4 (v = 2, qui doit donner 1, 3, 4, 2) ; 5, 6 (v = 6, déjà au sommet) ; pile pleine 1 à 6 (v = 1, au fond) ; 7, 3, 7, 1 (v = 7, deux occurrences, résultat 7, 3, 1, 7). Chaque essai affiche 1 ou 0, la taille, puis le contenu du sommet au fond.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Pour atteindre <code>v</code>, il faut retirer ce qui est au-dessus. Où ranger ces éléments pour pouvoir les remettre dans le même ordre ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Arrêtez de dépiler dès que vous avez trouvé <code>v</code>, ou quand la pile est vide. Une variable booléenne retient si vous l'avez trouvé.</p></details>
+<details class="lx-indice"><summary>Indice 3</summary><p>Trois étapes : descendre jusqu'à <code>v</code> en mettant de côté, remettre ce qui a été mis de côté, puis, seulement si <code>v</code> a été trouvé, l'empiler. Vérifiez que ce dernier empilement ne peut pas être refusé, même sur une pile pleine.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>La fonction combine le schéma de la pile auxiliaire (chapitre 4) et le respect du contrat (chapitre 3).</p>
+<ol>
+<li>On dépile tant que la pile n'est pas vide et que <code>v</code> n'est pas trouvé. Chaque élément différent de <code>v</code> part dans <code>aux</code> ; l'élément égal à <code>v</code> est retiré et n'est pas gardé. On s'arrête à la <em>première</em> occurrence rencontrée en partant du sommet, ce qui est bien la plus proche du sommet.</li>
+<li>On remet le contenu de <code>aux</code> dans <code>p</code> : deux inversions successives rétablissent l'ordre des autres éléments.</li>
+<li>Si <code>v</code> a été trouvé, on l'empile. Cet empilement réussit toujours : un élément a été retiré à l'étape 1, donc <code>p</code> a au moins une place libre, même si elle était pleine.</li>
+</ol>
+<p>Si <code>v</code> est absent, l'étape 1 vide <code>p</code> dans <code>aux</code> et l'étape 2 la reconstitue : la pile est inchangée et la fonction renvoie <code>false</code>. Sur une pile vide, aucune boucle ne tourne. Chaque <code>pile_depiler</code> est gardé par <code>pile_est_vide</code>. Coût : au plus 2n + 1 déplacements, O(n).</p>
+<pre data-fichier="solution.c" data-extrait="../code/06-defi.c"><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+#include "pile.h"
+
+bool pile_ramener(Pile *p, int v)
+{
+    Pile aux;
+    bool trouve = false;
+    pile_initialiser(&amp;aux);
+    /* 1. Dépiler jusqu'à trouver v (ou vider p) ; garder les autres dans aux. */
+    while (!pile_est_vide(p) &amp;&amp; !trouve) {
+        int x = pile_depiler(p);
+        if (x == v) {
+            trouve = true;
+        } else {
+            pile_empiler(&amp;aux, x);
+        }
+    }
+    /* 2. Remettre les autres éléments dans leur ordre d'origine. */
+    while (!pile_est_vide(&amp;aux)) {
+        pile_empiler(p, pile_depiler(&amp;aux));
+    }
+    /* 3. Poser v au sommet : la place libérée à l'étape 1 garantit le succès. */
+    if (trouve) {
+        pile_empiler(p, v);
+    }
+    return trouve;
+}</code></pre>
+<p>Programme de test avec les six cas : <a href="../code/06-defi.c" download>06-defi.c</a>. Ces essais montrent que la fonction donne le résultat attendu sur ces cas ; ils ne prouvent pas, à eux seuls, qu'elle est correcte pour toute pile.</p></details>
+<pre data-fichier="main.c" data-depart><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+#include "pile.h"
+
+bool pile_ramener(Pile *p, int v)
+{
+    /* À écrire : n'utiliser que les fonctions de pile.h. */
+    return false;
+}
+</code></pre>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

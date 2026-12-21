@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Utiliser une interface · Les interfaces en C</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="utiliser">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Utiliser une interface</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#intuition">Pourquoi une interface</a></li><li><a href="#module-pile">Le module pile</a></li><li><a href="#labo">Manipuler</a></li><li><a href="#code">Vérifier une prédiction</a></li><li><a href="#defi">Défi : réordonner</a></li></ol></nav>
+
+<section class="lx-article" id="intuition" data-etape="cours" data-titre="Pourquoi une interface" data-min="8">
+<h1 class="lx-h1">Pourquoi une interface ?</h1>
+<p class="lx-lead">Un programme de quelques milliers de lignes ne tient plus dans une seule tête. On le découpe en modules, et chaque module annonce ce qu'il sait faire sans obliger les autres à lire comment il le fait.</p>
+<h2 class="lx-h2">Objectifs du chapitre</h2>
+<ul>
+<li>Distinguer le <strong>client</strong>, l'<strong>interface</strong> et l'<strong>implémentation</strong> d'un module.</li>
+<li>Utiliser le module <code>pile</code> uniquement par ses fonctions publiques.</li>
+<li>Prévoir l'effet d'une suite d'appels sans connaître le code de <code>pile.c</code>.</li>
+</ul>
+<p>Prérequis : fonctions, structures, passage d'un pointeur à une fonction (<code>&amp;p</code>).</p>
+<h2 class="lx-h2">Une image : le distributeur de boissons</h2>
+<p>Devant un distributeur, vous voyez des boutons et une étiquette : « bouton 3 : eau, 1 euro ; s'il n'y a plus d'eau, la pièce est rendue ». Vous ne savez pas comment les bouteilles sont rangées à l'intérieur, et vous n'en avez pas besoin. Le fabricant peut changer tout le mécanisme : tant que les boutons et l'étiquette restent les mêmes, vous l'utilisez de la même façon.</p>
+<p>Les boutons et l'étiquette, c'est l'<strong>interface</strong>. Le mécanisme, c'est l'<strong>implémentation</strong>. Vous, c'est le <strong>client</strong>.</p>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>L'image cesse d'être valable sur un point précis : le distributeur est fermé à clé, alors qu'en C rien n'empêche par défaut le client d'aller lire les champs d'une structure déclarée dans l'en-tête. Dans les chapitres 1 à 4, le respect de l'interface est une <strong>convention</strong> que le programmeur s'impose. Le chapitre 5 montre comment demander au compilateur de la faire respecter (type opaque).</p></div></aside>
+<h2 class="lx-h2">Définitions</h2>
+<ul>
+<li>Un <strong>module</strong> est un ensemble de types et de fonctions qui forment un tout, par exemple « une pile d'entiers ».</li>
+<li>Son <strong>interface</strong> est tout ce qu'un autre fichier a le droit de connaître : les types, les constantes, les prototypes des fonctions, et le <strong>contrat</strong> écrit en commentaire (ce que fait chaque fonction, ce qu'elle exige). En C, elle s'écrit dans un fichier d'en-tête, ici <code>pile.h</code>.</li>
+<li>Son <strong>implémentation</strong> est le code des fonctions, dans un fichier source, ici <code>pile.c</code>.</li>
+<li>Un <strong>client</strong> est un code qui utilise le module en incluant son en-tête : <code>#include "pile.h"</code>.</li>
+</ul>
+<figure class="lx-figure">
+<svg role="img" aria-label="Trois boîtes empilées. En haut, le code client main.c, qui inclut l'interface pile.h au milieu. En bas, l'implémentation pile.c, qui réalise ce que promet pile.h. Le client ne voit que pile.h." viewBox="0 0 360 290" width="100%">
+<defs><marker id="f1-pointe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<line x1="180" y1="68" x2="180" y2="100" stroke="currentColor" stroke-width="2" marker-end="url(#f1-pointe)"/>
+<line x1="180" y1="208" x2="180" y2="176" stroke="currentColor" stroke-width="2" marker-end="url(#f1-pointe)"/>
+<rect x="30" y="8" width="300" height="60" rx="8" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="180" y="34" text-anchor="middle" font-size="17" fill="currentColor">Code client</text>
+<text x="180" y="56" text-anchor="middle" font-size="15" fill="var(--_muted)" font-family="var(--_mono)">main.c</text>
+<text x="192" y="90" font-size="15" fill="var(--_muted)">inclut</text>
+<rect x="30" y="106" width="300" height="70" rx="8" fill="var(--_sunk)" stroke="var(--_acc)" stroke-width="3"/>
+<text x="180" y="134" text-anchor="middle" font-size="17" fill="currentColor">Interface : pile.h</text>
+<text x="180" y="158" text-anchor="middle" font-size="15" fill="var(--_muted)">types, prototypes, contrat</text>
+<text x="192" y="198" font-size="15" fill="var(--_muted)">réalise</text>
+<rect x="30" y="214" width="300" height="70" rx="8" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="180" y="242" text-anchor="middle" font-size="17" fill="currentColor">Implémentation : pile.c</text>
+<text x="180" y="266" text-anchor="middle" font-size="15" fill="var(--_muted)">code des fonctions</text>
+</svg>
+<figcaption>Le client ne dépend que de l'interface ; l'implémentation s'engage à respecter cette même interface.</figcaption>
+</figure>
+<aside class="lx-callout lx-callout--key" role="note"><p class="lx-callout-title">À retenir</p><div class="lx-callout-body"><p>Une interface sépare <strong>ce que</strong> fait un module de <strong>comment</strong> il le fait. Le client écrit son code à partir de l'interface seule ; l'implémentation peut alors changer sans que le client ait à être réécrit.</p></div></aside>
+</section>
+
+<section class="lx-article" id="module-pile" data-etape="cours" data-titre="Le module pile" data-min="8">
+<h1 class="lx-h1">Le module pile</h1>
+<p class="lx-lead">Tout le cours s'appuie sur un module de pile d'entiers de capacité 6. Une pile se manipule par un seul bout, le sommet : le dernier élément posé est le premier retiré.</p>
+<h2 class="lx-h2">Ce que promet l'interface</h2>
+<p>Voici les fonctions publiques de <code>pile.h</code>. On les lit comme le mode d'emploi du distributeur ; le chapitre 2 montre le fichier complet.</p>
+<div class="lx-tableau"><table><thead><tr><th>Fonction</th><th>Effet promis</th><th>Coût</th></tr></thead><tbody>
+<tr><td><code>pile_initialiser(&amp;p)</code></td><td>rend la pile vide ; à appeler en premier</td><td>O(1)</td></tr>
+<tr><td><code>pile_est_vide(&amp;p)</code></td><td>vrai si aucun élément</td><td>O(1)</td></tr>
+<tr><td><code>pile_est_pleine(&amp;p)</code></td><td>vrai si 6 éléments</td><td>O(1)</td></tr>
+<tr><td><code>pile_taille(&amp;p)</code></td><td>nombre d'éléments</td><td>O(1)</td></tr>
+<tr><td><code>pile_empiler(&amp;p, v)</code></td><td>pose <code>v</code> au sommet ; renvoie <code>false</code> sans rien changer si la pile est pleine</td><td>O(1)</td></tr>
+<tr><td><code>pile_depiler(&amp;p)</code></td><td>retire et renvoie le sommet ; exige une pile non vide</td><td>O(1)</td></tr>
+<tr><td><code>pile_sommet(&amp;p)</code></td><td>renvoie le sommet sans le retirer ; exige une pile non vide</td><td>O(1)</td></tr>
+</tbody></table></div>
+<p>Les coûts font partie de ce que l'interface annonce : chaque opération fait un nombre fixe d'instructions, quel que soit le nombre d'éléments, d'où O(1). Le chapitre 2 le justifie sur le code.</p>
+<h2 class="lx-h2">Un premier client</h2>
+<p>Ce programme n'utilise que les fonctions du tableau. Il déclare une variable <code>Pile p</code>, puis passe son adresse <code>&amp;p</code> à chaque fonction pour qu'elle puisse la modifier.</p>
+<pre data-fichier="01-premier-client.c" data-source="../code/01-premier-client.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "pile.h"
+
+int main(void)
+{
+    Pile p;                     /* le client réserve la place d'une pile */
+    pile_initialiser(&amp;p);       /* puis la prépare par l'interface */
+
+    pile_empiler(&amp;p, 4);
+    pile_empiler(&amp;p, 7);
+    pile_empiler(&amp;p, 2);
+    printf("taille : %d\n", pile_taille(&amp;p));
+    printf("sommet : %d\n", pile_sommet(&amp;p));
+
+    printf("retire : %d\n", pile_depiler(&amp;p));
+    printf("sommet : %d\n", pile_sommet(&amp;p));
+    printf("taille : %d\n", pile_taille(&amp;p));
+    return 0;
+}
+</code></pre>
+<p><a href="../code/01-premier-client.c" download>Télécharger 01-premier-client.c</a> (à compiler avec <a href="../code/pile.c" download>pile.c</a> et <a href="../code/pile.h" download>pile.h</a> : <code>gcc -std=c11 -Wall 01-premier-client.c pile.c</code>).</p>
+<p>Il affiche, dans l'ordre : <code>taille : 3</code>, <code>sommet : 2</code>, <code>retire : 2</code>, <code>sommet : 7</code>, <code>taille : 2</code>. La figure montre la pile juste avant <code>pile_depiler</code>.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Le tableau donnees de la pile, six cases d'indice 0 à 5. Les cases 0, 1 et 2 contiennent 4, 7 et 2 ; la case 2 est le sommet, la case 0 le fond. Les cases 3 à 5 ont une valeur indéterminée. taille vaut 3." viewBox="0 0 360 160" width="100%">
+<rect x="30" y="40" width="50" height="46" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="80" y="40" width="50" height="46" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="130" y="40" width="50" height="46" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="4"/>
+<rect x="180" y="40" width="50" height="46" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="230" y="40" width="50" height="46" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="280" y="40" width="50" height="46" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<text x="55" y="24" text-anchor="middle" font-size="15" fill="var(--_muted)">fond</text>
+<text x="155" y="24" text-anchor="middle" font-size="15" fill="var(--_acc)">sommet</text>
+<text x="55" y="69" text-anchor="middle" font-size="18" fill="currentColor" font-family="var(--_mono)">4</text>
+<text x="105" y="69" text-anchor="middle" font-size="18" fill="currentColor" font-family="var(--_mono)">7</text>
+<text x="155" y="69" text-anchor="middle" font-size="18" fill="currentColor" font-family="var(--_mono)">2</text>
+<text x="205" y="69" text-anchor="middle" font-size="18" fill="var(--_muted)" font-family="var(--_mono)">?</text>
+<text x="255" y="69" text-anchor="middle" font-size="18" fill="var(--_muted)" font-family="var(--_mono)">?</text>
+<text x="305" y="69" text-anchor="middle" font-size="18" fill="var(--_muted)" font-family="var(--_mono)">?</text>
+<text x="55" y="108" text-anchor="middle" font-size="15" fill="var(--_muted)" font-family="var(--_mono)">0</text>
+<text x="105" y="108" text-anchor="middle" font-size="15" fill="var(--_muted)" font-family="var(--_mono)">1</text>
+<text x="155" y="108" text-anchor="middle" font-size="15" fill="var(--_muted)" font-family="var(--_mono)">2</text>
+<text x="205" y="108" text-anchor="middle" font-size="15" fill="var(--_muted)" font-family="var(--_mono)">3</text>
+<text x="255" y="108" text-anchor="middle" font-size="15" fill="var(--_muted)" font-family="var(--_mono)">4</text>
+<text x="305" y="108" text-anchor="middle" font-size="15" fill="var(--_muted)" font-family="var(--_mono)">5</text>
+<text x="180" y="142" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">taille = 3</text>
+</svg>
+<figcaption>Une vue de l'intérieur, que le client n'a pas besoin de connaître : le champ <code>donnees</code> et le champ <code>taille</code>. Le sommet est la case <code>taille - 1</code> ; les cases suivantes ont une valeur indéterminée.</figcaption>
+</figure>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Écrire <code>p.taille = 0;</code> au lieu d'appeler <code>pile_initialiser(&amp;p)</code>, ou lire <code>p.donnees[p.taille - 1]</code> au lieu d'appeler <code>pile_sommet</code>. Le compilateur l'accepte, puisque les champs sont visibles, mais le client dépend alors de la représentation : si l'implémentation change (le chapitre 6 en montre une autre), ce code devient faux sans le moindre message d'erreur.</p></div></aside>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Oublier <code>pile_initialiser</code>. Une variable locale <code>Pile p;</code> n'est pas initialisée : son champ <code>taille</code> a une valeur indéterminée, et la lire est un comportement indéfini. La simulation arrête le programme à cet endroit.</p></div></aside>
+
+<div class="lx-exo" id="exo-prevoir">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Sans exécuter le programme <code>01-exo-prevoir.c</code> (section suivante « Vérifier une prédiction »), écrivez les trois lignes qu'il affiche. La pile est d'abord vide ; elle reçoit 5 puis 9, on dépile une fois, puis elle reçoit 1 et 3, et on affiche le sommet puis la taille.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Dessinez la pile après chaque appel, du fond vers le sommet.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p><code>pile_depiler</code> renvoie le dernier élément empilé à ce moment-là ; <code>pile_sommet</code> ne retire rien.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Après les deux premiers empilements, la pile est (du fond au sommet) 5, 9. <code>pile_depiler</code> retire et renvoie 9 : première ligne <code>9</code>. La pile vaut 5, puis 5, 1, 3 après les deux empilements. Le sommet est 3 : deuxième ligne <code>3</code>. Elle contient trois éléments : troisième ligne <code>3</code>. Aucune ligne ne dépend de la façon dont <code>pile.c</code> range les valeurs : tout se déduit du contrat.</p>
+<pre data-fichier="01-exo-prevoir.c" data-extrait="../code/01-exo-prevoir.c"><code class="language-c">    printf("%d\n", pile_depiler(&amp;p));
+    pile_empiler(&amp;p, 1);
+    pile_empiler(&amp;p, 3);
+    printf("%d\n", pile_sommet(&amp;p));
+    printf("%d\n", pile_taille(&amp;p));</code></pre></details>
+</div>
+</section>
+
+<section id="labo" data-etape="labo" data-titre="Manipuler">
+<h1 class="lx-h1 lx-h1--s">Manipuler la pile par son interface</h1>
+<p>Le programme de départ déclare <code>Pile p;</code> et appelle <code>pile_initialiser(&amp;p)</code>. Chaque bouton ajoute un appel au programme, puis la simulation le rejoue.</p>
+<ul>
+<li><strong>Empiler</strong> ajoute <code>pile_empiler(&amp;p, v);</code> : la valeur choisie est posée au sommet et la taille augmente de 1. Sur une pile pleine (6 éléments), l'appel renvoie <code>false</code> et la pile ne change pas.</li>
+<li><strong>Dépiler</strong> ajoute un appel protégé par un test, <code>if (!pile_est_vide(&amp;p)) { printf("%d\n", pile_depiler(&amp;p)); }</code> : le sommet est retiré et affiché, mais seulement si la pile n'est pas vide, car dépiler une pile vide est interdit par le contrat.</li>
+<li><strong>Sommet</strong> ajoute <code>if (!pile_est_vide(&amp;p)) { printf("%d\n", pile_sommet(&amp;p)); }</code> : affiche le sommet sans modifier la pile.</li>
+<li><strong>Taille</strong> ajoute <code>printf("%d\n", pile_taille(&amp;p));</code>.</li>
+</ul>
+<p>Remarquez que les boutons n'utilisent que des fonctions de <code>pile.h</code>, jamais les champs <code>donnees</code> ou <code>taille</code> : la vue dessine l'intérieur pour vous aider, mais le programme n'en dépend pas.</p>
+</section>
+
+<section id="code" data-etape="code" data-titre="Vérifier une prédiction">
+<h1 class="lx-h1 lx-h1--s">Vérifier une prédiction</h1>
+<p>Voici le programme de l'exercice. Exécutez-le pas à pas dans la simulation et comparez avec votre prédiction. Essayez ensuite de supprimer la ligne <code>pile_initialiser(&amp;p);</code>, ou d'ajouter à la fin quatre lignes <code>pile_depiler(&amp;p);</code> alors que la pile ne contient plus que trois éléments : la simulation s'arrête au quatrième appel et explique pourquoi.</p>
+<pre data-fichier="main.c" data-source="../code/01-exo-prevoir.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "pile.h"
+
+int main(void)
+{
+    Pile p;
+    pile_initialiser(&amp;p);
+    pile_empiler(&amp;p, 5);
+    pile_empiler(&amp;p, 9);
+    printf("%d\n", pile_depiler(&amp;p));
+    pile_empiler(&amp;p, 1);
+    pile_empiler(&amp;p, 3);
+    printf("%d\n", pile_sommet(&amp;p));
+    printf("%d\n", pile_taille(&amp;p));
+    return 0;
+}
+</code></pre>
+<p><a href="../code/01-exo-prevoir.c" download>Télécharger 01-exo-prevoir.c</a></p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : réordonner">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Échanger les deux éléments du haut</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>La pile <code>p</code> contient, du fond au sommet, 3, 8, 6. Composez une suite d'au plus 4 appels pour qu'elle contienne, du fond au sommet, 3, 6, 8. Seuls deux appels sont disponibles : <code>pile_depiler(&amp;p);</code> et <code>pile_empiler(&amp;p, v);</code> avec une valeur <code>v</code> de votre choix. Les champs de la pile ne sont pas accessibles.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>On ne peut agir que sur le sommet : pour modifier l'élément en dessous, il faut d'abord retirer celui du dessus.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Retirez les deux éléments du haut, puis reposez-les dans l'autre ordre. Lequel doit être posé en premier pour finir tout en haut ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Deux <code>pile_depiler</code> retirent 6 puis 8 : il reste 3. On repose 6 d'abord, il sera au milieu, puis 8, qui devient le sommet : 3, 6, 8. Quatre appels suffisent et on ne peut pas faire moins : les deux éléments du haut doivent chacun être retirés et reposés. Le programme de test affiche ensuite le contenu du sommet au fond : 8, 6, 3.</p>
+<pre data-fichier="solution.c" data-extrait="../code/01-defi.c"><code class="language-c">    pile_depiler(&amp;p);
+    pile_depiler(&amp;p);
+    pile_empiler(&amp;p, 6);
+    pile_empiler(&amp;p, 8);</code></pre></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

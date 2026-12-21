@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le type opaque · Les interfaces en C</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="opaque">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Le type opaque</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#probleme">Ce que l'en-tête laisse voir</a></li><li><a href="#incomplet">Le type incomplet</a></li><li><a href="#duree">Créer et détruire</a></li><li><a href="#defi">Défi : ce qui compile</a></li></ol></nav>
+
+<section class="lx-article" id="probleme" data-etape="cours" data-titre="Ce que l'en-tête laisse voir" data-min="6">
+<h1 class="lx-h1">Ce que l'en-tête laisse voir</h1>
+<p class="lx-lead">Dans <code>pile.h</code>, la structure <code>Pile</code> est entièrement décrite. Le respect de l'interface repose donc sur la discipline du client. Ce chapitre montre comment le confier au compilateur.</p>
+<h2 class="lx-h2">Objectifs</h2>
+<ul>
+<li>Déclarer un type opaque et expliquer ce que le client peut et ne peut pas en faire.</li>
+<li>Écrire les fonctions de création et de destruction d'un type opaque.</li>
+<li>Gérer correctement la durée de vie d'un objet : échec d'allocation, libération, pointeur libéré.</li>
+</ul>
+<h2 class="lx-h2">Deux défauts d'une structure visible</h2>
+<ul>
+<li><strong>L'invariant n'est pas protégé.</strong> Un client peut écrire <code>p.taille = 10;</code> : le compilateur l'accepte, et l'invariant <code>taille &lt;= PILE_CAPACITE</code> est détruit. L'erreur se manifestera plus tard, dans une fonction du module qui n'y est pour rien.</li>
+<li><strong>La représentation est figée.</strong> Le code client est compilé avec la taille de <code>Pile</code>. Si l'on ajoute un champ, chaque client doit être recompilé ; s'il lisait un champ supprimé ou renommé, il ne compile plus.</li>
+</ul>
+<p>La structure était visible pour une seule raison : permettre au client d'écrire <code>Pile p;</code>, ce qui oblige le compilateur à connaître sa taille. Si l'on renonce à cette possibilité, on peut tout cacher.</p>
+</section>
+
+<section class="lx-article" id="incomplet" data-etape="cours" data-titre="Le type incomplet" data-min="12">
+<h1 class="lx-h1">Le type incomplet</h1>
+<p class="lx-lead">En C, on peut annoncer qu'une structure existe sans dire ce qu'elle contient. C'est un <strong>type incomplet</strong>. Un type dont la définition n'est visible que dans l'implémentation s'appelle un <strong>type opaque</strong>.</p>
+<p>L'exemple de ce chapitre est un compteur borné, plus simple qu'une pile, pour isoler le mécanisme. Il n'est pas simulé : la simulation du site ne connaît que le module pile.</p>
+<h2 class="lx-h2">L'interface compteur.h</h2>
+<pre data-fichier="compteur.h" data-source="../code/compteur.h"><code class="language-c">#ifndef COMPTEUR_H
+#define COMPTEUR_H
+
+#include &lt;stdbool.h&gt;
+
+/* Type opaque : le client sait que « struct Compteur » existe,
+   mais pas ce qu'elle contient. Il ne manipule que des Compteur *. */
+typedef struct Compteur Compteur;
+
+/* Crée un compteur valant 0, qui ne pourra pas dépasser limite.
+   Renvoie NULL si limite &lt; 0 ou si la mémoire manque.
+   Le compteur créé doit être rendu avec compteur_detruire. */
+Compteur *compteur_creer(int limite);
+
+/* Ajoute 1 et renvoie true ; renvoie false, sans rien modifier,
+   si la limite est atteinte. Précondition : c != NULL. */
+bool compteur_incrementer(Compteur *c);
+
+/* Valeur actuelle. Précondition : c != NULL. */
+int compteur_valeur(const Compteur *c);
+
+/* Remet la valeur à 0. Précondition : c != NULL. */
+void compteur_remettre_a_zero(Compteur *c);
+
+/* Libère le compteur. Accepte NULL. Après l'appel, c ne doit plus servir. */
+void compteur_detruire(Compteur *c);
+
+#endif
+</code></pre>
+<p><a href="../code/compteur.h" download>Télécharger compteur.h</a></p>
+<p>La ligne clé est <code>typedef struct Compteur Compteur;</code> : elle déclare la structure sans la définir. La définition complète se trouve dans <code>compteur.c</code>, que le client ne lit pas.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Deux vues de struct Compteur. Vue par le client à travers compteur.h : le contenu est inconnu, le client ne connaît qu'une adresse. Vue par compteur.c : la structure contient deux champs int, valeur et limite." viewBox="0 0 360 290" width="100%">
+<rect x="20" y="8" width="320" height="110" rx="8" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="36" y="36" font-size="16" fill="currentColor">Vu par le client (compteur.h)</text>
+<text x="36" y="68" font-size="15" fill="currentColor" font-family="var(--_mono)">struct Compteur : ???</text>
+<text x="36" y="98" font-size="15" fill="var(--_muted)" font-family="var(--_mono)">Compteur *c : une adresse</text>
+<rect x="20" y="140" width="320" height="140" rx="8" fill="var(--_sunk)" stroke="var(--_acc)" stroke-width="3"/>
+<text x="36" y="168" font-size="16" fill="currentColor">Vu par compteur.c</text>
+<text x="36" y="198" font-size="15" fill="currentColor" font-family="var(--_mono)">struct Compteur {</text>
+<text x="36" y="222" font-size="15" fill="currentColor" font-family="var(--_mono)">    int valeur;</text>
+<text x="36" y="246" font-size="15" fill="currentColor" font-family="var(--_mono)">    int limite;</text>
+<text x="36" y="270" font-size="15" fill="currentColor" font-family="var(--_mono)">};</text>
+</svg>
+<figcaption>Le même type vu de deux fichiers. Le client ne connaît ni les champs ni la taille ; seul <code>compteur.c</code> les connaît.</figcaption>
+</figure>
+<h2 class="lx-h2">Ce que le client peut faire, et ce qui est refusé</h2>
+<div class="lx-tableau"><table><thead><tr><th>Dans le client</th><th>Accepté ?</th><th>Raison</th></tr></thead><tbody>
+<tr><td><code>Compteur *c;</code></td><td>oui</td><td>la taille d'un pointeur ne dépend pas du type désigné</td></tr>
+<tr><td>passer <code>c</code> à une fonction, copier ou comparer <code>c</code></td><td>oui</td><td>on manipule l'adresse seulement</td></tr>
+<tr><td><code>Compteur x;</code></td><td>non</td><td>taille inconnue : impossible de réserver la place</td></tr>
+<tr><td><code>sizeof(Compteur)</code></td><td>non</td><td><code>sizeof</code> d'un type incomplet est interdit</td></tr>
+<tr><td><code>c-&gt;valeur</code></td><td>non</td><td>les champs ne sont pas connus</td></tr>
+</tbody></table></div>
+<h2 class="lx-h2">L'implémentation compteur.c</h2>
+<pre data-fichier="compteur.c" data-source="../code/compteur.c"><code class="language-c">#include &lt;stdlib.h&gt;
+#include "compteur.h"
+
+/* Définition complète de la structure : elle n'existe que dans ce fichier.
+   On peut la changer sans modifier compteur.h ni le code des clients. */
+struct Compteur {
+    int valeur;
+    int limite;
+};
+
+Compteur *compteur_creer(int limite)
+{
+    Compteur *c;
+    if (limite &lt; 0) {
+        return NULL;
+    }
+    c = malloc(sizeof *c);      /* seul ce fichier connaît sizeof(struct Compteur) */
+    if (c == NULL) {
+        return NULL;            /* mémoire épuisée : on le signale à l'appelant */
+    }
+    c-&gt;valeur = 0;
+    c-&gt;limite = limite;
+    return c;
+}
+
+bool compteur_incrementer(Compteur *c)
+{
+    if (c-&gt;valeur == c-&gt;limite) {
+        return false;
+    }
+    c-&gt;valeur++;
+    return true;
+}
+
+int compteur_valeur(const Compteur *c)
+{
+    return c-&gt;valeur;
+}
+
+void compteur_remettre_a_zero(Compteur *c)
+{
+    c-&gt;valeur = 0;
+}
+
+void compteur_detruire(Compteur *c)
+{
+    free(c);                    /* free(NULL) ne fait rien : NULL est accepté */
+}
+</code></pre>
+<p><a href="../code/compteur.c" download>Télécharger compteur.c</a></p>
+<p>L'invariant <code>0 &lt;= valeur &lt;= limite</code> est maintenant garanti par le compilateur : aucun autre fichier ne peut écrire dans <code>valeur</code>. Chaque fonction exécute un nombre fixe d'instructions du module, sans boucle ; le coût de <code>malloc</code> et de <code>free</code> dépend, lui, de la bibliothèque C.</p>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>La bibliothèque standard utilise ce procédé : <code>FILE</code> de <code>&lt;stdio.h&gt;</code> ne se manipule que par des <code>FILE *</code> obtenus avec <code>fopen</code> et rendus avec <code>fclose</code>. La norme n'impose pas qu'il soit incomplet, mais aucun programme portable ne lit ses champs.</p></div></aside>
+</section>
+
+<section class="lx-article" id="duree" data-etape="cours" data-titre="Créer et détruire" data-min="10">
+<h1 class="lx-h1">Créer et détruire</h1>
+<p class="lx-lead">Le client ne pouvant pas déclarer de variable <code>Compteur</code>, c'est le module qui crée l'objet sur le tas et le client qui doit le rendre. L'interface doit dire clairement qui possède quoi.</p>
+<pre data-fichier="05-compteur.c" data-source="../code/05-compteur.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "compteur.h"
+
+int main(void)
+{
+    int i;
+    Compteur *c = compteur_creer(3);    /* le module alloue, le client reçoit un pointeur */
+    if (c == NULL) {
+        printf("creation impossible\n");
+        return 1;
+    }
+    for (i = 0; i &lt; 5; i++) {
+        if (!compteur_incrementer(c)) {
+            printf("limite atteinte\n");
+        }
+    }
+    printf("valeur : %d\n", compteur_valeur(c));
+    compteur_detruire(c);               /* le client rend ce qu'il a reçu */
+    c = NULL;                           /* évite de réutiliser un pointeur libéré */
+    return 0;
+}
+</code></pre>
+<p><a href="../code/05-compteur.c" download>Télécharger 05-compteur.c</a> (à compiler avec <code>compteur.c</code>). Il affiche deux fois <code>limite atteinte</code> (quatrième et cinquième tentatives), puis <code>valeur : 3</code>.</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Ne pas tester le résultat de <code>compteur_creer</code>. S'il vaut <code>NULL</code> (mémoire épuisée ou limite négative), l'appel suivant déréférence un pointeur nul : comportement indéfini.</p></div></aside>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Oublier <code>compteur_detruire</code> (fuite de mémoire), l'appeler deux fois sur le même objet (double libération), ou utiliser le pointeur après l'appel. Les deux derniers cas sont des comportements indéfinis. Copier le pointeur (<code>Compteur *d = c;</code>) ne copie pas l'objet : <code>c</code> et <code>d</code> désignent le même compteur, qu'il faut détruire une seule fois.</p></div></aside>
+<aside class="lx-callout lx-callout--key" role="note"><p class="lx-callout-title">À retenir</p><div class="lx-callout-body"><p>Un type opaque protège l'invariant et libère la représentation, au prix d'une allocation par objet, d'un accès par pointeur, et de la responsabilité pour le client de détruire chaque objet créé.</p></div></aside>
+
+<div class="lx-exo" id="exo-avancer">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Écrivez, côté client, <code>int compteur_avancer(Compteur *c, int n)</code>, qui incrémente <code>c</code> au plus <code>n</code> fois et s'arrête à la limite. Elle renvoie le nombre d'incrémentations réussies, et 0 si <code>n &lt;= 0</code>. Avec un compteur de limite 5, les appels successifs avec 2, 10, 1 et −4 doivent renvoyer 2, 3, 0 et 0.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Vous n'avez pas accès à la limite : c'est la valeur renvoyée par <code>compteur_incrementer</code> qui vous dit quand vous arrêter.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Une seule condition de boucle peut combiner « encore des tours à faire » et « le dernier incrément a réussi ». L'ordre des deux tests compte.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>La boucle continue tant qu'il reste des tours <em>et</em> que l'incrément réussit. L'ordre des deux tests est essentiel : <code>&amp;&amp;</code> évalue <code>faits &lt; n</code> d'abord et n'appelle <code>compteur_incrementer</code> que s'il est vrai. Dans l'ordre inverse, la fonction ferait une incrémentation de trop à la fin de chaque appel. Si <code>n &lt;= 0</code>, le premier test est faux dès le départ : renvoi de 0 sans rien modifier. La fonction n'utilise que <code>compteur.h</code> : elle compile sans connaître <code>struct Compteur</code>.</p>
+<pre data-fichier="05-exo-avancer.c" data-extrait="../code/05-exo-avancer.c"><code class="language-c">int compteur_avancer(Compteur *c, int n)
+{
+    int faits = 0;
+    while (faits &lt; n &amp;&amp; compteur_incrementer(c)) {
+        faits++;
+    }
+    return faits;
+}</code></pre>
+<p>Programme de test : <a href="../code/05-exo-avancer.c" download>05-exo-avancer.c</a>.</p></details>
+</div>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : ce qui compile">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Ce que le compilateur refuse</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Le fichier <code>main.c</code> inclut <code>&lt;stdio.h&gt;</code>, <code>&lt;stddef.h&gt;</code> et <code>compteur.h</code>, mais pas <code>compteur.c</code>. Dans sa fonction <code>main</code>, on essaie les six lignes suivantes, chacune séparément :</p>
+<ol>
+<li><code>Compteur c;</code></li>
+<li><code>Compteur *p = compteur_creer(2);</code></li>
+<li><code>p-&gt;valeur = 5;</code></li>
+<li><code>Compteur *q = p;</code></li>
+<li><code>size_t n = sizeof(Compteur);</code></li>
+<li><code>printf("%d\n", compteur_valeur(q));</code></li>
+</ol>
+<p>Combien de ces lignes le compilateur refuse-t-il ? Répondez par un nombre.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Pour chaque ligne, demandez-vous si le compilateur a besoin de connaître la taille ou les champs de <code>struct Compteur</code>.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Un pointeur a une taille connue même si le type désigné est incomplet.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Trois lignes sont refusées. La ligne 1 déclare un objet d'un type incomplet : il faudrait connaître sa taille pour réserver la place. La ligne 3 accède à un champ que le compilateur ne connaît pas. La ligne 5 demande la taille d'un type incomplet. Les lignes 2, 4 et 6 ne manipulent que des pointeurs et des fonctions de l'interface : elles sont acceptées. Le programme ci-dessous, compilé avec GCC, les contient (avec en plus le test de <code>NULL</code> et la destruction, qu'un vrai programme doit avoir) ; les trois lignes refusées ne peuvent pas y figurer, puisqu'il ne compilerait plus.</p>
+<pre data-fichier="05-defi.c" data-extrait="../code/05-defi.c"><code class="language-c">    Compteur *p = compteur_creer(2);
+    if (p == NULL) {
+        return 1;               /* ajouté : compteur_creer peut échouer */
+    }
+    Compteur *q = p;
+    printf("%d\n", compteur_valeur(q));
+    compteur_detruire(p);       /* p et q désignent le même compteur : un seul free */</code></pre></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+gcc 16.2.0 ; options : -std=c11 -Wall -Wextra -pedantic -Werror -fsanitize=undefined -fsanitize-trap=all
+OK    01-defi.c : compile sans avertissement, code 0, sortie conforme à 01-defi.attendu
+OK    01-exo-prevoir.c : compile sans avertissement, code 0, sortie conforme à 01-exo-prevoir.attendu
+OK    01-labo.c : compile sans avertissement, code 0, sortie conforme à 01-labo.attendu
+OK    01-premier-client.c : compile sans avertissement, code 0, sortie conforme à 01-premier-client.attendu
+OK    02-double-inclusion.c : compile sans avertissement, code 0, sortie conforme à 02-double-inclusion.attendu
+OK    03-contrat.c : compile sans avertissement, code 0, sortie conforme à 03-contrat.attendu
+OK    03-defi.c : compile sans avertissement, code 0, sortie conforme à 03-defi.attendu
+OK    03-exo-depiler-sur.c : compile sans avertissement, code 0, sortie conforme à 03-exo-depiler-sur.attendu
+OK    04-defi.c : compile sans avertissement, code 0, sortie conforme à 04-defi.attendu
+OK    04-exo-inverser.c : compile sans avertissement, code 0, sortie conforme à 04-exo-inverser.attendu
+OK    04-labo.c : compile sans avertissement, code 0, sortie conforme à 04-labo.attendu
+OK    04-transfert.c : compile sans avertissement, code 0, sortie conforme à 04-transfert.attendu
+OK    05-compteur.c : compile sans avertissement, code 0, sortie conforme à 05-compteur.attendu
+OK    05-defi.c : compile sans avertissement, code 0, sortie conforme à 05-defi.attendu
+OK    05-exo-avancer.c : compile sans avertissement, code 0, sortie conforme à 05-exo-avancer.attendu
+OK    06-conteneurs.c : compile sans avertissement, code 0, sortie conforme à 06-conteneurs.attendu
+OK    06-defi.c : compile sans avertissement, code 0, sortie conforme à 06-defi.attendu
+-- ajouts
+cas_compteur.c : compile ; code 0
+  limite -1 : NULL
+  limite 0 : incrementer 0, valeur 0
+  detruire(NULL) : sans effet
+cas_pile.c : compile ; code 0
+  vide : est_vide 1 taille 0 pleine 0
+  pleine : empiler 99 -> 0 ; taille 6 ; sommet 6 ; pleine 1
+  depile tout : 6 5 4 3 2 1 ; taille 0
+  valeur 0 empilee : sommet 0, est_vide 0
+-- affirmations du texte : lignes que GCC doit refuser
+refus_02_sans_garde.c : REFUSÉ | conflicting types for 'Pile'; have 'struct <anonymous>'
+refus_02_sans_prototype.c : REFUSÉ | implicit declaration of function 'pile_taille' [-Wimplicit-function-declaration]
+refus_05_ligne1_objet.c : REFUSÉ | storage size of 'c' isn't known
+refus_05_ligne3_champ.c : REFUSÉ | invalid use of incomplete typedef 'Compteur'
+refus_05_ligne5_sizeof.c : REFUSÉ | invalid application of 'sizeof' to incomplete type 'Compteur'
+refus_05_lignes246_temoin.c : ACCEPTÉ | 

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Écrire du code client · Les interfaces en C</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="client">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Écrire du code client</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#transferer">Programmer contre l'interface</a></li><li><a href="#preserver">Lire sans détruire</a></li><li><a href="#labo">Manipuler</a></li><li><a href="#code">Modifier le code</a></li><li><a href="#defi">Défi : compter</a></li></ol></nav>
+
+<section class="lx-article" id="transferer" data-etape="cours" data-titre="Programmer contre l'interface" data-min="10">
+<h1 class="lx-h1">Programmer contre l'interface</h1>
+<p class="lx-lead">Un client peut construire de nouvelles opérations à partir des fonctions publiques. Ces opérations restent justes quelle que soit l'implémentation, tant que le contrat est respecté.</p>
+<h2 class="lx-h2">Objectifs</h2>
+<ul>
+<li>Écrire une fonction client qui n'appelle que des fonctions de <code>pile.h</code>.</li>
+<li>Utiliser une pile auxiliaire pour lire une pile sans la détruire.</li>
+<li>Évaluer le coût d'un algorithme écrit au-dessus d'une interface.</li>
+</ul>
+<h2 class="lx-h2">Transférer une pile dans une autre</h2>
+<p>La fonction <code>transferer</code> déplace les éléments un par un. Chaque <code>pile_depiler</code> est gardé par <code>pile_est_vide</code>, chaque <code>pile_empiler</code> par <code>pile_est_pleine</code> : aucune précondition n'est violée et aucun élément n'est perdu.</p>
+<pre data-fichier="04-transfert.c" data-extrait="../code/04-transfert.c"><code class="language-c">/* Déplace les éléments de source vers destination, un par un.
+   L'ordre s'inverse : le sommet de source arrive le premier.
+   S'arrête quand source est vide ou destination pleine.
+   Renvoie le nombre d'éléments déplacés. */
+int transferer(Pile *source, Pile *destination)
+{
+    int n = 0;
+    while (!pile_est_vide(source) &amp;&amp; !pile_est_pleine(destination)) {
+        pile_empiler(destination, pile_depiler(source));
+        n++;
+    }
+    return n;
+}</code></pre>
+<figure class="lx-figure">
+<svg role="img" aria-label="Transfert de la pile a vers la pile b, fond à gauche. Avant : a contient 1, 2, 3 et b est vide. Après un déplacement : a contient 1, 2 et b contient 3. Après trois déplacements : a est vide et b contient 3, 2, 1." viewBox="0 0 360 250" width="100%">
+<text x="12" y="20" font-size="15" fill="var(--_muted)">avant</text>
+<text x="12" y="54" font-size="16" fill="currentColor" font-family="var(--_mono)">a</text>
+<rect x="30" y="30" width="40" height="36" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="70" y="30" width="40" height="36" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="110" y="30" width="40" height="36" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/>
+<text x="50" y="54" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">1</text>
+<text x="90" y="54" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">2</text>
+<text x="130" y="54" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">3</text>
+<text x="192" y="54" font-size="16" fill="currentColor" font-family="var(--_mono)">b</text>
+<rect x="210" y="30" width="40" height="36" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="250" y="30" width="40" height="36" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="290" y="30" width="40" height="36" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<text x="12" y="104" font-size="15" fill="var(--_muted)">après un déplacement</text>
+<text x="12" y="138" font-size="16" fill="currentColor" font-family="var(--_mono)">a</text>
+<rect x="30" y="114" width="40" height="36" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="70" y="114" width="40" height="36" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/>
+<rect x="110" y="114" width="40" height="36" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<text x="50" y="138" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">1</text>
+<text x="90" y="138" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">2</text>
+<text x="192" y="138" font-size="16" fill="currentColor" font-family="var(--_mono)">b</text>
+<rect x="210" y="114" width="40" height="36" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/>
+<rect x="250" y="114" width="40" height="36" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="290" y="114" width="40" height="36" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<text x="230" y="138" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">3</text>
+<text x="12" y="188" font-size="15" fill="var(--_muted)">après trois déplacements</text>
+<text x="12" y="222" font-size="16" fill="currentColor" font-family="var(--_mono)">a</text>
+<rect x="30" y="198" width="40" height="36" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="70" y="198" width="40" height="36" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="110" y="198" width="40" height="36" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<text x="192" y="222" font-size="16" fill="currentColor" font-family="var(--_mono)">b</text>
+<rect x="210" y="198" width="40" height="36" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="250" y="198" width="40" height="36" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="290" y="198" width="40" height="36" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/>
+<text x="230" y="222" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">3</text>
+<text x="270" y="222" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">2</text>
+<text x="310" y="222" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">1</text>
+</svg>
+<figcaption>Le fond est à gauche, le sommet est encadré en couleur. Chaque déplacement prend le sommet de <code>a</code> et le pose sur <code>b</code> : l'ordre s'inverse.</figcaption>
+</figure>
+<p><strong>Coût</strong> : chaque tour de boucle fait un nombre fixe d'appels, tous en O(1), et déplace un élément. Pour n éléments déplacés, <code>transferer</code> coûte O(n).</p>
+<aside class="lx-callout lx-callout--key" role="note"><p class="lx-callout-title">À retenir</p><div class="lx-callout-body"><p><code>transferer</code> ne mentionne ni <code>donnees</code> ni <code>taille</code>. Si <code>pile.c</code> change de représentation, cette fonction reste juste sans être modifiée : il suffit de la recompiler avec la nouvelle implémentation.</p></div></aside>
+</section>
+
+<section class="lx-article" id="preserver" data-etape="cours" data-titre="Lire sans détruire" data-min="10">
+<h1 class="lx-h1">Lire sans détruire</h1>
+<p class="lx-lead">L'interface ne donne accès qu'au sommet. Pour lire un élément plus bas, il faut retirer ceux du dessus. Si le client veut retrouver sa pile intacte, il doit les mettre de côté puis les remettre.</p>
+<h2 class="lx-h2">Le schéma de la pile auxiliaire</h2>
+<ol>
+<li>Déclarer une pile locale <code>Pile aux;</code> et l'initialiser.</li>
+<li>Dépiler <code>p</code> jusqu'à ce qu'elle soit vide, en traitant chaque élément et en l'empilant sur <code>aux</code>. Dans <code>aux</code>, l'ordre est inversé.</li>
+<li>Transférer <code>aux</code> dans <code>p</code> : le second renversement rétablit l'ordre d'origine.</li>
+</ol>
+<p>Comme <code>aux</code> a la même capacité que <code>p</code>, elle ne peut pas déborder : elle reçoit au plus <code>pile_taille(p)</code> éléments.</p>
+<p><strong>Coût</strong> : 2n déplacements, donc O(n) en temps, et une pile auxiliaire de plus en mémoire. Une fonction écrite dans <code>pile.c</code> pourrait parcourir <code>donnees</code> sans rien déplacer, toujours en O(n) mais avec une constante plus faible. C'est le prix de l'indépendance vis-à-vis de la représentation ; si l'opération est fréquente, la bonne solution est de l'ajouter à l'interface.</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Oublier l'étape 3 : la fonction renvoie le bon résultat, mais la pile de l'appelant est vide ou inversée. Une postcondition du type « <code>p</code> est inchangée » doit apparaître dans le contrat et être testée, par exemple en affichant la pile après l'appel.</p></div></aside>
+
+<div class="lx-exo" id="exo-inverser">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Écrivez <code>void pile_inverser(Pile *p)</code>, qui inverse l'ordre des éléments de <code>p</code>, en utilisant <code>transferer</code> et uniquement l'interface. Vérifiez le cas d'une pile vide, d'une pile à un élément, et de la pile 1, 2, 3 (du fond au sommet), qui doit devenir 3, 2, 1.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Un transfert inverse l'ordre. Combien de transferts faut-il pour obtenir un ordre inversé <em>et</em> revenir dans <code>p</code> ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Deux transferts ramènent l'ordre de départ. Il en faut un nombre impair, avec deux piles auxiliaires.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Les éléments doivent finir dans <code>p</code>, et chaque transfert inverse l'ordre. Un seul transfert laisse les éléments dans une autre pile ; deux les ramènent dans l'ordre de départ. Avec trois transferts, <code>p</code> vers <code>aux1</code>, <code>aux1</code> vers <code>aux2</code>, <code>aux2</code> vers <code>p</code>, l'ordre est inversé un nombre impair de fois et les éléments reviennent dans <code>p</code>. Les cas limites sont naturels : une pile vide ou à un élément ressort identique. Coût : 3n déplacements, O(n).</p>
+<pre data-fichier="04-exo-inverser.c" data-extrait="../code/04-exo-inverser.c"><code class="language-c">void pile_inverser(Pile *p)
+{
+    Pile aux1;
+    Pile aux2;
+    pile_initialiser(&amp;aux1);
+    pile_initialiser(&amp;aux2);
+    transferer(p, &amp;aux1);
+    transferer(&amp;aux1, &amp;aux2);
+    transferer(&amp;aux2, p);
+}</code></pre>
+<p>Programme de test complet : <a href="../code/04-exo-inverser.c" download>04-exo-inverser.c</a>.</p></details>
+</div>
+</section>
+
+<section id="labo" data-etape="labo" data-titre="Manipuler">
+<h1 class="lx-h1 lx-h1--s">Deux piles et des transferts</h1>
+<p>Le programme de départ déclare deux piles <code>a</code> et <code>b</code> et les initialise. Chaque bouton ajoute une instruction qui n'utilise que l'interface.</p>
+<ul>
+<li><strong>Empiler sur a</strong> ajoute <code>pile_empiler(&amp;a, v);</code> : la valeur choisie est posée au sommet de <code>a</code>, sauf si <code>a</code> est pleine (refus, rien ne change).</li>
+<li><strong>Déplacer de a vers b</strong> ajoute <code>if (!pile_est_vide(&amp;a) &amp;&amp; !pile_est_pleine(&amp;b)) { pile_empiler(&amp;b, pile_depiler(&amp;a)); }</code> : le sommet de <code>a</code> passe sur <code>b</code>, seulement si <code>a</code> a un élément et <code>b</code> de la place.</li>
+<li><strong>Déplacer de b vers a</strong> fait l'inverse, avec les mêmes gardes.</li>
+</ul>
+<p>Empilez 1, 2, 3 sur <code>a</code>, déplacez tout vers <code>b</code> : l'ordre s'inverse. Ramenez tout vers <code>a</code> : l'ordre d'origine revient. C'est le schéma de la pile auxiliaire.</p>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>Exécutez le programme pas à pas, puis modifiez-le : empilez six éléments sur <code>b</code> avant le transfert pour observer l'arrêt sur une destination pleine, ou supprimez la garde <code>!pile_est_pleine(destination)</code> pour voir un élément retiré de <code>a</code> sans être rangé dans <code>b</code>.</p>
+<pre data-fichier="main.c" data-source="../code/04-transfert.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "pile.h"
+
+/* Déplace les éléments de source vers destination, un par un.
+   L'ordre s'inverse : le sommet de source arrive le premier.
+   S'arrête quand source est vide ou destination pleine.
+   Renvoie le nombre d'éléments déplacés. */
+int transferer(Pile *source, Pile *destination)
+{
+    int n = 0;
+    while (!pile_est_vide(source) &amp;&amp; !pile_est_pleine(destination)) {
+        pile_empiler(destination, pile_depiler(source));
+        n++;
+    }
+    return n;
+}
+
+int main(void)
+{
+    Pile a;
+    Pile b;
+    pile_initialiser(&amp;a);
+    pile_initialiser(&amp;b);
+    pile_empiler(&amp;a, 1);
+    pile_empiler(&amp;a, 2);
+    pile_empiler(&amp;a, 3);
+
+    printf("deplaces : %d\n", transferer(&amp;a, &amp;b));
+    printf("sommet de b : %d\n", pile_sommet(&amp;b));
+    printf("taille de a : %d\n", pile_taille(&amp;a));
+    return 0;
+}
+</code></pre>
+<p><a href="../code/04-transfert.c" download>Télécharger 04-transfert.c</a> (affiche <code>deplaces : 3</code>, <code>sommet de b : 1</code>, <code>taille de a : 0</code>).</p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : compter">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Compter sans abîmer la pile</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Écrivez <code>int pile_compter(Pile *p, int v)</code>, qui renvoie le nombre d'occurrences de <code>v</code> dans <code>p</code>. Postcondition : <code>p</code> contient exactement les mêmes éléments, dans le même ordre. N'utilisez que les fonctions de <code>pile.h</code>, sans lire les champs (non vérifié par la simulation). Trois essais : pile vide ; pile 5, 2, 5, 9 (du fond au sommet) en comptant 5 ; pile pleine 1 à 6 en comptant 7. Chaque essai affiche le résultat, la taille, puis le contenu du sommet au fond.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>La version proposée compte juste, mais que reste-t-il dans la pile après l'appel ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Mettez chaque élément dépilé de côté dans une pile locale, puis remettez-les.</p></details>
+<details class="lx-indice"><summary>Indice 3</summary><p>Il faut deux boucles : la première vide <code>p</code> dans <code>aux</code> en comptant, la seconde vide <code>aux</code> dans <code>p</code>.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>La version proposée détruit la pile : elle viole la postcondition. On applique le schéma de la pile auxiliaire. Première boucle : chaque élément dépilé est comparé à <code>v</code>, puis empilé sur <code>aux</code> ; on garde la valeur dans <code>x</code> pour ne dépiler qu'une fois. Seconde boucle : on remet tout dans <code>p</code>, ce qui rétablit l'ordre. <code>aux</code> ne peut pas déborder, puisqu'elle reçoit au plus 6 éléments ; les valeurs renvoyées par <code>pile_empiler</code> peuvent donc être ignorées. Cas limites : sur une pile vide, aucune boucle ne tourne et la fonction renvoie 0 ; sur la pile pleine, <code>aux</code> se remplit exactement. Coût : O(n).</p>
+<pre data-fichier="solution.c" data-extrait="../code/04-defi.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "pile.h"
+
+/* Renvoie le nombre d'occurrences de v dans p.
+   Postcondition : p contient les mêmes éléments, dans le même ordre. */
+int pile_compter(Pile *p, int v)
+{
+    Pile aux;
+    int n = 0;
+    pile_initialiser(&amp;aux);
+    while (!pile_est_vide(p)) {
+        int x = pile_depiler(p);
+        if (x == v) {
+            n++;
+        }
+        pile_empiler(&amp;aux, x);
+    }
+    while (!pile_est_vide(&amp;aux)) {
+        pile_empiler(p, pile_depiler(&amp;aux));
+    }
+    return n;
+}</code></pre></details>
+<pre data-fichier="main.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+#include "pile.h"
+
+/* Renvoie le nombre d'occurrences de v dans p.
+   Postcondition : p contient les mêmes éléments, dans le même ordre. */
+int pile_compter(Pile *p, int v)
+{
+    int n = 0;
+    while (!pile_est_vide(p)) {
+        if (pile_depiler(p) == v) {
+            n++;
+        }
+    }
+    return n;
+}
+</code></pre>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

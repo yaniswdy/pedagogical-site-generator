@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les interfaces en C</title>
+<link rel="stylesheet" href="socle/css/polices.css">
+<link rel="stylesheet" href="socle/css/tokens.css">
+<link rel="stylesheet" href="socle/css/carte.css">
+<link rel="stylesheet" href="socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body>
+<div id="carte"></div>
+<div class="lx lx-page" id="sommaire" data-theme="archipel-clair">
+<main class="lx-main">
+<h1 class="lx-h1">Les interfaces en C</h1>
+<p>Ce cours s'adresse aux étudiants de deuxième année de licence d'informatique. Il suppose que vous savez écrire en C des fonctions, des structures, des boucles et des pointeurs simples, et que vous avez déjà utilisé <code>malloc</code> et <code>free</code>.</p>
+<p>Le mot « interface » a plusieurs sens en informatique (interface graphique, interface matérielle, mot-clé <code>interface</code> de Java). Ici, il désigne <strong>l'interface d'un module C</strong> : ce qu'un module promet à ceux qui l'utilisent, écrit dans un fichier d'en-tête <code>.h</code>, par opposition à son implémentation, cachée dans un fichier <code>.c</code>. Le fil conducteur est un petit module de pile d'entiers, <code>pile.h</code>.</p>
+<p>Les activités interactives rejouent un petit sous-ensemble du C dans une simulation pas à pas : ce n'est ni une compilation ni une exécution réelle. Tous les programmes téléchargeables ont été compilés et exécutés avec GCC.</p>
+<ol class="lx-sommaire">
+<li><a href="chapitres/01-utiliser.html">Utiliser une interface</a> : savoir se servir d'un module par ses seules fonctions publiques, sans regarder son implémentation.</li>
+<li><a href="chapitres/02-entete.html">Le fichier d'en-tête</a> : savoir écrire un fichier .h correct et expliquer la compilation séparée.</li>
+<li><a href="chapitres/03-contrat.html">Le contrat</a> : savoir écrire et respecter préconditions, postconditions et invariants.</li>
+<li><a href="chapitres/04-client.html">Écrire du code client</a> : savoir écrire des algorithmes qui ne reposent que sur l'interface.</li>
+<li><a href="chapitres/05-opaque.html">Le type opaque</a> : savoir cacher la représentation d'un type et gérer sa durée de vie.</li>
+<li><a href="chapitres/06-implementations.html">Plusieurs implémentations</a> : savoir changer d'implémentation sans toucher au client, et tout mobiliser dans un défi final.</li>
+</ol>
+</main>
+</div>
+<script src="socle/js/images.js"></script>
+<script src="socle/js/carte.js"></script>
+<script src="site.js"></script>
+<script src="socle/js/parcours.js"></script>
+</body>
+</html>

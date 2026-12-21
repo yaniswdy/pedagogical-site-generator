@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le contrat · Les interfaces en C</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="contrat">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Le contrat</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#pre-post">Pré- et postconditions</a></li><li><a href="#erreurs">Signaler ou exiger</a></li><li><a href="#code">Tester le contrat</a></li><li><a href="#defi">Défi : sommer sans fauter</a></li></ol></nav>
+
+<section class="lx-article" id="pre-post" data-etape="cours" data-titre="Pré- et postconditions" data-min="10">
+<h1 class="lx-h1">Pré- et postconditions</h1>
+<p class="lx-lead">Un prototype dit comment appeler une fonction ; il ne dit pas ce qu'elle fait. Le contrat complète l'interface : il fixe les obligations de chacun.</p>
+<h2 class="lx-h2">Objectifs</h2>
+<ul>
+<li>Énoncer la précondition et la postcondition d'une fonction d'interface.</li>
+<li>Énoncer l'invariant d'un type et vérifier que chaque opération le conserve.</li>
+<li>Écrire un code client qui ne viole jamais une précondition.</li>
+</ul>
+<h2 class="lx-h2">Définitions</h2>
+<ul>
+<li>Une <strong>précondition</strong> est ce qui doit être vrai <em>avant</em> l'appel. C'est une obligation du <strong>client</strong>. Si elle est fausse, la fonction ne promet plus rien.</li>
+<li>Une <strong>postcondition</strong> est ce qui est vrai <em>après</em> l'appel, si la précondition était vraie. C'est une obligation de l'<strong>implémentation</strong>.</li>
+<li>Un <strong>invariant</strong> est une propriété d'un objet vraie entre deux appels quelconques : chaque opération la suppose à l'entrée et la rétablit à la sortie.</li>
+</ul>
+<figure class="lx-figure">
+<svg role="img" aria-label="Le contrat d'un appel en trois temps. Avant l'appel, la précondition est à la charge du client. Puis l'appel pile_depiler. Après l'appel, la postcondition est à la charge de l'implémentation. L'invariant est vrai avant et après." viewBox="0 0 360 300" width="100%">
+<defs><marker id="f3-pointe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<line x1="180" y1="70" x2="180" y2="96" stroke="currentColor" stroke-width="2" marker-end="url(#f3-pointe)"/>
+<line x1="180" y1="146" x2="180" y2="172" stroke="currentColor" stroke-width="2" marker-end="url(#f3-pointe)"/>
+<rect x="20" y="8" width="320" height="62" rx="8" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="180" y="34" text-anchor="middle" font-size="16" fill="currentColor">Précondition : pile non vide</text>
+<text x="180" y="57" text-anchor="middle" font-size="15" fill="var(--_muted)">à garantir par le client</text>
+<rect x="60" y="102" width="240" height="44" rx="8" fill="var(--_sunk)" stroke="var(--_acc)" stroke-width="3"/>
+<text x="180" y="130" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">pile_depiler(&amp;p)</text>
+<rect x="20" y="178" width="320" height="62" rx="8" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="180" y="204" text-anchor="middle" font-size="16" fill="currentColor">Postcondition : sommet retiré</text>
+<text x="180" y="227" text-anchor="middle" font-size="15" fill="var(--_muted)">garantie par l'implémentation</text>
+<text x="180" y="276" text-anchor="middle" font-size="15" fill="var(--_muted)">Invariant : vrai avant et après</text>
+</svg>
+<figcaption>Le contrat répartit les responsabilités : chacun vérifie sa part, et personne ne vérifie deux fois.</figcaption>
+</figure>
+<h2 class="lx-h2">Le contrat du module pile</h2>
+<p><strong>Invariant</strong> : <code>0 &lt;= taille &lt;= PILE_CAPACITE</code>, les éléments sont dans <code>donnees[0]</code> à <code>donnees[taille - 1]</code>, et le sommet est <code>donnees[taille - 1]</code>. Le client n'a pas à le connaître, mais l'implémentation doit le conserver : <code>pile_empiler</code> n'augmente <code>taille</code> que si elle est inférieure à la capacité, <code>pile_depiler</code> ne la diminue que si elle est positive.</p>
+<div class="lx-tableau"><table><thead><tr><th>Fonction</th><th>Précondition</th><th>Postcondition</th></tr></thead><tbody>
+<tr><td><code>pile_initialiser</code></td><td><code>p != NULL</code></td><td>pile vide</td></tr>
+<tr><td><code>pile_empiler</code></td><td>pile initialisée</td><td>si elle n'était pas pleine : <code>v</code> au sommet, taille + 1, renvoie <code>true</code> ; sinon pile inchangée, renvoie <code>false</code></td></tr>
+<tr><td><code>pile_depiler</code></td><td>pile non vide</td><td>renvoie l'ancien sommet, taille − 1, les autres éléments inchangés</td></tr>
+<tr><td><code>pile_sommet</code></td><td>pile non vide</td><td>renvoie le sommet, pile inchangée</td></tr>
+</tbody></table></div>
+<div class="lx-exo" id="exo-sommet">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 1</p><p>Un étudiant propose de supprimer la précondition de <code>pile_sommet</code> et d'écrire dans le contrat : « renvoie 0 si la pile est vide ». Donnez un inconvénient de ce choix pour le client.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>La pile peut contenir n'importe quel <code>int</code>.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>0 est une valeur que la pile peut contenir. Si <code>pile_sommet</code> renvoie 0, le client ne sait pas si la pile est vide ou si son sommet vaut 0 : il doit appeler <code>pile_est_vide</code> de toute façon. La valeur « spéciale » n'apporte rien et masque les erreurs : un oubli du test donne un résultat plausible au lieu d'un arrêt. Quand aucune valeur de retour n'est libre pour signaler l'erreur, il faut soit une précondition, soit un résultat séparé (exercice 2).</p></details>
+</div>
+</section>
+
+<section class="lx-article" id="erreurs" data-etape="cours" data-titre="Signaler ou exiger" data-min="10">
+<h1 class="lx-h1">Deux façons de traiter un cas interdit</h1>
+<p class="lx-lead">Le module pile traite volontairement ses deux cas limites de deux façons différentes : la pile pleine est un refus signalé, la pile vide est une précondition.</p>
+<h2 class="lx-h2">Le refus signalé : pile_empiler</h2>
+<p>Empiler sur une pile pleine fait partie du contrat : la fonction renvoie <code>false</code> et ne modifie rien. Le client peut l'ignorer ou en tenir compte.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Une pile pleine contenant 10, 20, 30, 40, 50 et 60, avant et après l'appel pile_empiler avec 70. Après l'appel, le contenu est identique et la fonction a renvoyé false." viewBox="0 0 360 190" width="100%">
+<text x="8" y="44" font-size="15" fill="var(--_muted)">avant</text>
+<rect x="70" y="18" width="46" height="40" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="116" y="18" width="46" height="40" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="162" y="18" width="46" height="40" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="208" y="18" width="46" height="40" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="254" y="18" width="46" height="40" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="300" y="18" width="46" height="40" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/>
+<text x="93" y="44" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">10</text>
+<text x="139" y="44" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">20</text>
+<text x="185" y="44" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">30</text>
+<text x="231" y="44" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">40</text>
+<text x="277" y="44" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">50</text>
+<text x="323" y="44" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">60</text>
+<text x="180" y="88" text-anchor="middle" font-size="15" fill="currentColor" font-family="var(--_mono)">pile_empiler(&amp;p, 70)</text>
+<text x="180" y="110" text-anchor="middle" font-size="15" fill="var(--_danger)">renvoie false</text>
+<text x="8" y="156" font-size="15" fill="var(--_muted)">après</text>
+<rect x="70" y="130" width="46" height="40" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="116" y="130" width="46" height="40" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="162" y="130" width="46" height="40" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="208" y="130" width="46" height="40" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="254" y="130" width="46" height="40" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="300" y="130" width="46" height="40" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/>
+<text x="93" y="156" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">10</text>
+<text x="139" y="156" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">20</text>
+<text x="185" y="156" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">30</text>
+<text x="231" y="156" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">40</text>
+<text x="277" y="156" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">50</text>
+<text x="323" y="156" text-anchor="middle" font-size="16" fill="currentColor" font-family="var(--_mono)">60</text>
+</svg>
+<figcaption>Sur une pile pleine (taille 6), <code>pile_empiler</code> renvoie <code>false</code> : le contenu et la taille sont inchangés, 70 n'est rangé nulle part.</figcaption>
+</figure>
+<h2 class="lx-h2">La précondition : pile_depiler</h2>
+<p>Pour <code>pile_depiler</code>, aucune valeur de retour n'est disponible pour dire « vide » : tout <code>int</code> peut être un élément. Le contrat exige donc que la pile ne soit pas vide, et <code>pile.c</code> le contrôle avec <code>assert(p-&gt;taille &gt; 0)</code>.</p>
+<ul>
+<li><code>assert(condition)</code>, de <code>&lt;assert.h&gt;</code>, arrête le programme avec un message si la condition est fausse. C'est un outil de mise au point : il signale une <strong>erreur de programmation</strong> du client.</li>
+<li>Si le programme est compilé avec la macro <code>NDEBUG</code> définie (option <code>-DNDEBUG</code>), les <code>assert</code> disparaissent. Dépiler une pile vide décrémente alors <code>taille</code> à −1 et lit <code>donnees[-1]</code> : c'est un <strong>comportement indéfini</strong>, et l'invariant est détruit.</li>
+</ul>
+<div class="lx-tableau"><table><thead><tr><th></th><th>Refus signalé</th><th>Précondition</th></tr></thead><tbody>
+<tr><td>Exemple</td><td><code>pile_empiler</code> sur pile pleine</td><td><code>pile_depiler</code> sur pile vide</td></tr>
+<tr><td>Qui vérifie</td><td>l'implémentation, toujours</td><td>le client ; <code>assert</code> en mise au point</td></tr>
+<tr><td>Si le cas se produit</td><td>résultat <code>false</code>, pile intacte</td><td>arrêt (<code>assert</code>) ou comportement indéfini</td></tr>
+<tr><td>Quand le choisir</td><td>le cas est normal et prévisible</td><td>le cas révèle une erreur du client</td></tr>
+</tbody></table></div>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Écrire <code>while (pile_depiler(&amp;p) != 0)</code> pour vider une pile. La boucle s'arrête trop tôt si un élément vaut 0, et viole la précondition si aucun ne vaut 0. Le seul test correct est <code>while (!pile_est_vide(&amp;p))</code>.</p></div></aside>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Écrire <code>pile_empiler(&amp;b, pile_depiler(&amp;a));</code> sans vérifier que <code>b</code> a de la place : si <code>b</code> est pleine, la valeur retirée de <code>a</code> est perdue. Le refus est bien signalé, mais personne ne le lit.</p></div></aside>
+
+<div class="lx-exo" id="exo-depiler-sur">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 2</p><p>Écrivez, côté client, une fonction <code>bool pile_depiler_sur(Pile *p, int *resultat)</code> sans précondition sur le contenu de la pile : si la pile est vide, elle renvoie <code>false</code> et ne modifie pas <code>*resultat</code> ; sinon, elle dépile, range la valeur dans <code>*resultat</code> et renvoie <code>true</code>. Testez-la sur une pile vide, puis avec un élément, puis de nouveau vide.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Le résultat booléen dit si l'opération a eu lieu ; la valeur passe par le pointeur <code>resultat</code>.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Testez la pile avec une fonction de l'interface avant d'appeler <code>pile_depiler</code> : à cet endroit, sa précondition est alors garantie.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>La fonction transforme une précondition en refus signalé. Elle teste <code>pile_est_vide</code> d'abord ; dans le cas vide elle sort sans écrire dans <code>*resultat</code>, ce qui est le comportement promis. Dans l'autre cas, l'appel à <code>pile_depiler</code> respecte sa précondition. Il reste une précondition : <code>p</code> et <code>resultat</code> ne sont pas <code>NULL</code>.</p>
+<pre data-fichier="03-exo-depiler-sur.c" data-extrait="../code/03-exo-depiler-sur.c"><code class="language-c">bool pile_depiler_sur(Pile *p, int *resultat)
+{
+    if (pile_est_vide(p)) {
+        return false;
+    }
+    *resultat = pile_depiler(p);    /* ici la précondition de pile_depiler est vraie */
+    return true;
+}</code></pre>
+<p>Le programme de test (<a href="../code/03-exo-depiler-sur.c" download>03-exo-depiler-sur.c</a>) affiche <code>0 -1</code>, puis <code>1 5</code>, puis <code>0 5</code> : la variable <code>x</code> n'est modifiée qu'au deuxième appel. Il appelle la fonction <em>avant</em> le <code>printf</code> : écrire <code>printf("%d %d\n", pile_depiler_sur(&amp;p, &amp;x), x)</code> serait faux, car l'ordre d'évaluation des arguments d'une fonction n'est pas fixé en C, et <code>x</code> pourrait être lu avant l'appel.</p></details>
+</div>
+</section>
+
+<section id="code" data-etape="code" data-titre="Tester le contrat">
+<h1 class="lx-h1 lx-h1--s">Tester le contrat</h1>
+<p>Ce programme tente sept empilements sur une pile de capacité 6, puis vide la pile en respectant la précondition. Exécutez-le pas à pas : le septième appel renvoie <code>false</code>. Remplacez ensuite <code>while (!pile_est_vide(&amp;p))</code> par <code>for (i = 0; i &lt; 7; i++)</code> : le septième <code>pile_depiler</code> viole la précondition, et la simulation s'arrête là où le vrai programme serait arrêté par <code>assert</code>.</p>
+<pre data-fichier="main.c" data-source="../code/03-contrat.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "pile.h"
+
+int main(void)
+{
+    Pile p;
+    int i;
+    pile_initialiser(&amp;p);
+
+    /* 7 tentatives pour une capacité de 6 : la dernière est refusée */
+    for (i = 1; i &lt;= 7; i++) {
+        if (pile_empiler(&amp;p, 10 * i)) {
+            printf("empile %d\n", 10 * i);
+        } else {
+            printf("refus pour %d\n", 10 * i);
+        }
+    }
+
+    /* on ne dépile que tant que la précondition « non vide » est vraie */
+    while (!pile_est_vide(&amp;p)) {
+        printf("depile %d\n", pile_depiler(&amp;p));
+    }
+    return 0;
+}
+</code></pre>
+<p><a href="../code/03-contrat.c" download>Télécharger 03-contrat.c</a></p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : sommer sans fauter">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Sommer en vidant, sans violer le contrat</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>La fonction <code>int pile_somme_en_vidant(Pile *p)</code> doit renvoyer la somme des éléments de <code>p</code> et laisser <code>p</code> vide. Sa précondition : <code>p</code> est initialisée (elle peut être vide). La version proposée est fausse : corrigez-la. Elle sera essayée sur une pile vide, sur la pile 4, 7, 2 (somme 13) et sur une pile pleine 1 à 6 (somme 21) ; chaque essai affiche la somme puis la taille finale.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Essayez la version proposée sur une pile vide : quelle précondition est violée, et à quel appel ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Une somme de zéro élément vaut 0. Partez de là, et ne dépilez que sous la garde d'un test de l'interface.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>La version proposée dépile une fois <em>avant</em> de tester la pile : sur une pile vide, ce premier <code>pile_depiler</code> viole sa précondition. La correction initialise la somme à 0, l'élément neutre de l'addition, et ne dépile que tant que <code>pile_est_vide</code> est faux. Chaque appel à <code>pile_depiler</code> est alors gardé par le test qui le précède. La boucle fait autant de tours que d'éléments : coût O(n).</p>
+<pre data-fichier="solution.c" data-extrait="../code/03-defi.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "pile.h"
+
+int pile_somme_en_vidant(Pile *p)
+{
+    int somme = 0;
+    while (!pile_est_vide(p)) {
+        somme += pile_depiler(p);
+    }
+    return somme;
+}</code></pre></details>
+<pre data-fichier="main.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+#include "pile.h"
+
+int pile_somme_en_vidant(Pile *p)
+{
+    int somme = pile_depiler(p);
+    while (!pile_est_vide(p)) {
+        somme += pile_depiler(p);
+    }
+    return somme;
+}
+</code></pre>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

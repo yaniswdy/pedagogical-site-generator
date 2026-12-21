@@ -1,0 +1,35 @@
+# check-v1.txt — EXP-011, sorties brutes des scripts du skill (tag skill-v2.0), lancés par l'évaluateur sur experiments/EXP-011_v2.0_interfaces/site (copie non modifiée), 2026-12-21T19:00:15Z
+
+$ python -X utf8 verifier_c.py site
+ok     01-defi.c
+ok     01-exo-prevoir.c
+ok     01-labo.c
+ok     01-premier-client.c
+ok     02-double-inclusion.c
+ok     03-contrat.c
+ok     03-defi.c
+ok     03-exo-depiler-sur.c
+ok     04-defi.c
+ok     04-exo-inverser.c
+ok     04-labo.c
+ok     04-transfert.c
+ok     05-compteur.c
+ok     05-defi.c
+ok     05-exo-avancer.c
+ok     06-conteneurs.c
+ok     06-defi.c
+
+17 programme(s), 2 fichier(s) de bibliothèque (compteur.c, pile.c), options : gcc -std=c11 -Wall -Wextra -Werror -pedantic. 0 échec(s).
+Rappel : ces essais montrent que les programmes donnent la sortie attendue sur ces cas, pas que l'algorithme est correct en général.
+
+$ python -X utf8 verifier_site.py site
+NOTE           chapitres/01-utiliser.html : simulateurs 1, laboratoires 1, defis 1, avertissements de figures 0, figures 2, 375 px 0 section(s) trop large(s) sur 5, 2 défilement(s) interne(s) voulu(s), largeur réelle 375 px, erreurs JavaScript 0
+NOTE           chapitres/02-entete.html : simulateurs 0, laboratoires 0, defis 1, avertissements de figures 0, figures 1, 375 px 0 section(s) trop large(s) sur 3, 4 défilement(s) interne(s) voulu(s), largeur réelle 375 px, erreurs JavaScript 0
+NOTE           chapitres/03-contrat.html : simulateurs 1, laboratoires 0, defis 1, avertissements de figures 0, figures 2, 375 px 0 section(s) trop large(s) sur 4, 2 défilement(s) interne(s) voulu(s), largeur réelle 375 px, erreurs JavaScript 0
+NOTE           chapitres/04-client.html : simulateurs 1, laboratoires 1, defis 1, avertissements de figures 0, figures 1, 375 px 0 section(s) trop large(s) sur 5, 1 défilement(s) interne(s) voulu(s), largeur réelle 375 px, erreurs JavaScript 0
+NOTE           chapitres/05-opaque.html : simulateurs 0, laboratoires 0, defis 1, avertissements de figures 0, figures 1, 375 px 0 section(s) trop large(s) sur 4, 4 défilement(s) interne(s) voulu(s), largeur réelle 375 px, erreurs JavaScript 0
+NOTE           chapitres/06-implementations.html : simulateurs 0, laboratoires 0, defis 1, avertissements de figures 0, figures 2, 375 px 0 section(s) trop large(s) sur 4, 1 défilement(s) interne(s) voulu(s), largeur réelle 375 px, erreurs JavaScript 0
+NOTE           index.html : carte montée, 375 px 0 section(s) trop large(s) sur 1, 0 défilement(s) interne(s) voulu(s), largeur réelle 375 px, erreurs JavaScript 0
+NOTE           Navigateur utilisé : C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe
+
+7 page(s), 0 erreur(s), 0 avertissement(s).

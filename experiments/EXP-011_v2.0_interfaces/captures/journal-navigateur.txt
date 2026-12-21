@@ -1,0 +1,31 @@
+1280px index : largeur 1280
+1280px clair 01-utiliser : thème archipel-clair, largeur max 1280
+1280px clair 02-entete : thème archipel-clair, largeur max 1280
+1280px clair 03-contrat : thème archipel-clair, largeur max 1265
+1280px clair 04-client : thème archipel-clair, largeur max 1265
+1280px clair 05-opaque : thème archipel-clair, largeur max 1280
+1280px clair 06-implementations : thème archipel-clair, largeur max 1265
+1280px sombre 01-utiliser : thème archipel, largeur max 1280
+1280px sombre 02-entete : thème archipel, largeur max 1280
+1280px sombre 03-contrat : thème archipel, largeur max 1265
+1280px sombre 04-client : thème archipel, largeur max 1265
+1280px sombre 05-opaque : thème archipel, largeur max 1280
+1280px sombre 06-implementations : thème archipel, largeur max 1265
+375px index : largeur 375
+375px clair 01-utiliser : thème archipel-clair, largeur max 375
+375px clair 02-entete : thème archipel-clair, largeur max 375, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px clair 03-contrat : thème archipel-clair, largeur max 375, hors cadre : LI.is-done A. LI.is-current
+375px clair 04-client : thème archipel-clair, largeur max 375, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px clair 05-opaque : thème archipel-clair, largeur max 375, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px clair 06-implementations : thème archipel-clair, largeur max 375, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px sombre 01-utiliser : thème archipel, largeur max 375
+375px sombre 02-entete : thème archipel, largeur max 375, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px sombre 03-contrat : thème archipel, largeur max 375, hors cadre : LI.is-done A. LI.is-current
+375px sombre 04-client : thème archipel, largeur max 375, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px sombre 05-opaque : thème archipel, largeur max 375, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px sombre 06-implementations : thème archipel, largeur max 375, hors cadre : LI.is-done A. SPAN. LI.is-current
+erreurs JS (aspect) : []
+sans JS index : {"sections":0,"cachees":0,"svg":"0/0","corrections":0,"liens":6}
+sans JS chapitres/01-utiliser : {"sections":5,"cachees":0,"svg":"2/2","corrections":2,"liens":1}
+sans JS chapitres/04-client : {"sections":5,"cachees":0,"svg":"1/1","corrections":2,"liens":1}
+sans JS chapitres/06-implementations : {"sections":4,"cachees":0,"svg":"2/2","corrections":2,"liens":1}

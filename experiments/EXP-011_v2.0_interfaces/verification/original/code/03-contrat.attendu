@@ -1,0 +1,13 @@
+empile 10
+empile 20
+empile 30
+empile 40
+empile 50
+empile 60
+refus pour 70
+depile 60
+depile 50
+depile 40
+depile 30
+depile 20
+depile 10

@@ -30,6 +30,7 @@ Notes de 0 à 3 par critère (voir la grille). Aucune ligne n'est remplie tant q
 | [EXP-008](EXP-008_v1.1_listes-chainees/) | 21/12/2026 | V1.1 | listes chaînées | oui | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 12/12 | 15/15 | 12/15 | 12/12 | 0 |
 | [EXP-009](EXP-009_v1.1_recursivite/) | 21/12/2026 | V1.1 | récursivité | oui | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 12/12 | 15/15 | 12/15 | 12/12 | 0 |
 | [EXP-010](EXP-010_v2.0_abr/) | 21/12/2026 | V2.0 | arbres binaires de recherche | oui | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 12/12 | 15/15 | 14/15 | 12/12 | 0 |
+| [EXP-011](EXP-011_v2.0_interfaces/) | 21/12/2026 | V2.0 | interfaces | oui | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 12/12 | 15/15 | 14/15 | 12/12 | 1 |
 
 Colonne G5 (grille v1.2, ADR-008) : ajoutée après la baseline v0, notée a posteriori pour EXP-001 à EXP-003.
 
@@ -42,5 +43,7 @@ EXP-008 : notes finalisées le 21/12/2026 (U2 = 1, comme EXP-002). La grille com
 EXP-009 : notes finalisées le 21/12/2026 (U2 = 1, comme EXP-008). Grille complémentaire : D3 = 1, Y2 = 2 et Q1 = 1 (une solution non terminale est acceptée au défi du ch. 5). La grille complémentaire V1 est notée à part, dans l'`evaluation.md` de l'essai.
 
 EXP-010 : notes finalisées le 21/12/2026. Grille complémentaire : L1 = 1, L2 = 1 et Y2 = 1 (laboratoires qui n'affichent jamais l'arbre : défaut fonctionnel majeur, décision de l'étudiant), L3 = 2, Q1 = 1 (`est_abr` qui ne resserre pas la borne à droite accepté au défi final). La grille complémentaire V1 est notée à part, dans l'`evaluation.md` de l'essai.
+
+EXP-011 : notes finalisées le 21/12/2026 (décision de l'étudiant, après son propre test). Erreur bloquante : les défis-questions des ch. 2 et 5 n'ont pas de champ de réponse, ce qui bloque le parcours guidé au niveau 02. Grille complémentaire : D2 = 2, R1 = 1, L3 = 2, Y2 = 2, Q1 = 0, Q2 = 2 ; laboratoires L1 = L2 = 3. La grille complémentaire V1 est notée à part, dans l'`evaluation.md` de l'essai.
 
 Colonnes S, P, U, T : somme des critères de la famille / maximum possible (ex. `9/12`).

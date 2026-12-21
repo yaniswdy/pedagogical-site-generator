@@ -1,0 +1,23 @@
+profil neuf : 01:en cours 02:verrouillé 03:verrouillé 04:verrouillé 05:verrouillé 06:verrouillé
+01-utiliser : ouvert sur « Pourquoi une interface ? », défi visible false
+  verdict : Défi réussi Pour atteindre un élément sous le sommet, il faut retirer ce qui est au-dessus | 
+  carte : 01:terminé 02:disponible 03:verrouillé 04:verrouillé 05:verrouillé 06:verrouillé
+02-entete : ouvert sur « Ce que contient un fichier d'en-tête », défi visible false
+  champs de réponse [name=r] : 0 ; tout champ de saisie dans le défi : 0
+  verdict : Réponse manquante Donnez une réponse avant de valider. | 
+  carte : 01:terminé 02:en cours 03:verrouillé 04:verrouillé 05:verrouillé 06:verrouillé
+03-contrat : ouvert sur « Pré- et postconditions », défi visible false
+  verdict : Défi réussi Votre fonction donne la bonne somme sur les trois essais, laisse la pile vide, | 
+  carte : 01:terminé 02:en cours 03:terminé 04:disponible 05:verrouillé 06:verrouillé
+04-client : ouvert sur « Programmer contre l'interface », défi visible false
+  verdict : Défi réussi Sur les trois essais, votre fonction compte juste et rend la pile identique, y | 
+  carte : 01:terminé 02:en cours 03:terminé 04:terminé 05:disponible 06:verrouillé
+05-opaque : ouvert sur « Ce que l'en-tête laisse voir », défi visible false
+  champs de réponse [name=r] : 0 ; tout champ de saisie dans le défi : 0
+  verdict : Réponse manquante Donnez une réponse avant de valider. | 
+  carte : 01:terminé 02:en cours 03:terminé 04:terminé 05:disponible 06:verrouillé
+06-implementations : ouvert sur « Changer d'implémentation », défi visible false
+  verdict : Défi réussi Sur les six essais, dont la pile vide, la pile pleine, une valeur absente et u | 
+  carte : 01:terminé 02:en cours 03:terminé 04:terminé 05:disponible 06:terminé
+après fermeture et réouverture : 01:terminé 02:en cours 03:terminé 04:terminé 05:disponible 06:terminé
+erreurs JS : []

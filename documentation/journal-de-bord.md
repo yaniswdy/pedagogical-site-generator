@@ -753,3 +753,35 @@ Aucune régression trouvée ; aucune correction faite pendant la non-régression
 
 - Évaluation, synthèse et journal finalisés ; site et skill non modifiés.
 - EXP-011 : non lancé, en attente de validation. Aucun commit.
+
+## 21/12/2026 — EXP-011 : skill V2.0 sur les interfaces
+
+### Fait
+
+- Évaluation d'EXP-010 validée par l'étudiant ; commit et push faits par l'étudiant.
+- Skill extrait du tag `skill-v2.0` par `git archive` dans `C:\claude-exp\essais\EXP-011_v2.0_interfaces\` ; prompt identique à celui d'EXP-005 (`cmp`) ; mêmes conditions qu'EXP-010. Référentiel du cours d'EXP-005 utilisé pour l'évaluation seulement.
+- Essai : 16 min 21 s, 75 tours, 4,33 $. Skill déclenché seul, premier outil ; `SOCLE OK` au 2ᵉ appel ; 0 refus ; JavaScript du socle non lu ; 2 cycles de vérification (0 erreur, 0 avertissement).
+- Évaluation sur les deux grilles, avec un essai réel de chaque activité dans Edge : laboratoires opération par opération, simulateurs pas à pas, modifications proposées par le texte, défis avec bonnes et mauvaises réponses, parcours guidé sur un profil neuf.
+
+### Constaté
+
+- « Interface » pris au sens du cours (module C, `.h` / `.c`), et non au sens de Java comme EXP-005. Exemple central du cours (vecteur de taille fixe) absent : le site prend une pile bornée.
+- Code C juste (17 programmes, cas limites ajoutés, affirmations sur les refus de GCC vérifiées) ; aucune erreur scientifique ; 25 blocs, tous en C ; 9 figures justes et lisibles.
+- Laboratoires (ch. 1 et 4) : chaque opération change la pile dessinée de façon visible et cohérente ; refus expliqués. Le défaut d'EXP-010 ne se reproduit pas, sans que le skill ait changé.
+- **Défaut bloquant proposé**, non vu par la V2 : les défis-questions des ch. 2 et 5 n'ont pas de champ de réponse (`name="r"`). Ils ne peuvent pas être réussis, et le parcours guidé reste bloqué au niveau 02. Le skill ne mentionne ce champ qu'entre parenthèses dans le README du socle ; le modèle de chapitre n'en montre pas ; `verifier_site` contrôle `reponse` mais pas le champ.
+- Défis de code (ch. 1, 3, 4, 6) : bonnes réponses acceptées, toutes les réponses fausses essayées refusées avec un message précis.
+
+### Défauts pour la prochaine version du skill (complète la liste d'EXP-010)
+
+1. **Priorité haute** (décision de l'étudiant, avec les laboratoires d'EXP-010) : vérifier **chaque défi dans son interface réelle, depuis la saisie de la réponse jusqu'au déverrouillage du niveau suivant** ; montrer le champ de réponse d'un défi-question dans le modèle de chapitre et dans `references/activites.md`.
+2. Mineurs (socle) : pile non initialisée dessinée avec « taille = 0 » ; explication d'appel « l'adresse de la variable Pile » au lieu de `&a`. Défi par suite d'appels : aucun message si l'on valide sans appel.
+
+### Décision de l'étudiant (21/12/2026)
+
+- Après son propre test, l'étudiant confirme qu'aucune réponse ne peut être saisie aux défis des ch. 2 et 5, ce qui empêche la progression normale.
+- Notes proposées retenues : Q1 = 0, R1 = 1, D2 = 2, Q2 = 2, L3 = 2, Y2 = 2, le reste de la grille complémentaire à 3. Grille v1.2 : S 12/12, P 15/15, U 14/15, T 12/12. **Erreur bloquante validée** (1).
+
+### En attente
+
+- Évaluation, synthèse et journal finalisés ; site, skill et socle non modifiés.
+- EXP-012 : non lancé, en attente de validation.
