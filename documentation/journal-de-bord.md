@@ -721,3 +721,35 @@ Aucune régression trouvée ; aucune correction faite pendant la non-régression
 
 - Validation finale de la V2 par l'étudiant (gel par un tag), puis essai V2 sur une notion déjà évaluée.
 - Aucune expérimentation archivée, grille, protocole ou permission modifiés ; aucun commit.
+
+## 21/12/2026 — EXP-010 : skill V2.0 sur les arbres binaires de recherche
+
+### Fait
+
+- V2.0 figée par l'étudiant (commit `01c9172`, tag `skill-v2.0`). Skill extrait du tag par `git archive` dans `C:\claude-exp\essais\EXP-010_v2.0_abr\` ; prompt identique à celui d'EXP-004 (`cmp`) ; conditions d'EXP-009 (environnement vidé, `claude-opus-5-5`, effort medium, `acceptEdits`, mêmes outils permis).
+- Essai : 18 min 31 s, 72 tours, 4,99 $. Skill déclenché seul, premier outil ; `SOCLE OK` au 2ᵉ appel ; 0 refus ; un cycle de vérification (15 programmes, 0 échec ; 0 erreur, 0 avertissement).
+- Évaluation sur les deux grilles, preuves dans `experiments/EXP-010_v2.0_abr/` (captures, journaux, `verification/ajouts/`).
+
+### Constaté
+
+- Code C juste (15 programmes, cas limites ajoutés) ; aucune erreur scientifique ; 26 blocs, tous en C ; 15 figures justes et lisibles à 375 px et dans les deux thèmes.
+- Corrections V2 confirmées : A1 (375 px), B1 (figures), C1 (« libérée »), D/E (exigence `recursive`), F1 (sommaire fixe), G1 (0 refus).
+- **Défaut majeur** non vu par la V2 : les 3 laboratoires affichent toujours un arbre vide, car `apres` appelle `detruire(&racine)` après chaque opération. Le skill ne dit pas que `apres` s'exécute à chaque fois, et `verifier_site` ne contrôle pas l'état final.
+- Défi final : un `est_abr` qui ne resserre pas la borne à droite est accepté (Q1 = 1 proposé). Défi 2 : recherche dans les deux sous-arbres acceptée (mineur).
+- Processus : le socle JS a été lu ; le rapport final dit à tort que toutes les activités ont été rejouées.
+
+### Décision de l'étudiant (21/12/2026)
+
+- Après son propre test du site, l'étudiant juge l'absence de représentation visuelle de l'ABR dans les laboratoires comme un **défaut fonctionnel majeur** : la manipulation directe des structures de données est une fonctionnalité centrale du projet, pas un complément esthétique.
+- Notes réévaluées selon les descripteurs : L1 = 1 (laboratoire décoratif en pratique), L2 = 1, Y2 = 1 (décalage systématique entre opération et vue dans les laboratoires). Autres notes proposées retenues. Grille v1.2 : S 12/12, P 15/15, U 14/15, T 12/12, 0 erreur bloquante.
+
+### Défauts pour la prochaine version du skill
+
+1. **Priorité haute — laboratoires sans changement visible.** Documenter que `apres` s'exécute après chaque opération (et n'y rien détruire). La vérification devra contrôler que chaque opération produit un changement visible et cohérent dans la structure représentée : état initial conforme au texte, état après opération différent et conforme à l'opération.
+2. Défis : cas de test qui couvrent les deux côtés d'une propriété (défi final, `est_abr` qui ne resserre pas la borne à droite accepté).
+3. Mineurs : recherche en O(n) acceptée au défi 2 ; `aria-label` « racine undefined » dans la vue dynamique ; lecture du socle JS et rapport final inexact.
+
+### En attente
+
+- Évaluation, synthèse et journal finalisés ; site et skill non modifiés.
+- EXP-011 : non lancé, en attente de validation. Aucun commit.

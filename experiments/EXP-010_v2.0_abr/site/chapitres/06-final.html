@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complexité et défi final · Arbres binaires de recherche</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }
+.f-l line { stroke: var(--_muted); stroke-width: 2; }
+.f-n { fill: var(--_raised); stroke: currentColor; stroke-width: 1.5; }
+.f-t { fill: currentColor; font-family: var(--_mono); font-size: 16px; text-anchor: middle; }
+.f-s { fill: var(--_muted); font-size: 15px; }
+</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="final">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Complexité et défi final</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#complexite">Hauteur et coût</a></li><li><a href="#synthese">Synthèse</a></li><li><a href="#code">Peigne contre équilibré</a></li><li><a href="#defi">Défi final : est_abr</a></li></ol></nav>
+
+<section class="lx-article" id="complexite" data-etape="cours" data-titre="Hauteur et coût" data-min="12">
+<h1 class="lx-h1">Tout se joue sur la hauteur</h1>
+<p class="lx-lead">Rechercher, insérer et supprimer coûtent O(h). Encore faut-il savoir ce que vaut h.</p>
+<p><strong>Objectif</strong> : relier la forme d'un ABR au coût de ses opérations, le comparer à d'autres structures, puis vérifier par programme qu'un arbre est un ABR.</p>
+<h2 class="lx-h2">Les deux extrêmes</h2>
+<p>Un arbre binaire de hauteur h a au plus 1 + 2 + 4 + … + 2<sup>h</sup> = 2<sup>h+1</sup> − 1 nœuds. Avec n nœuds, on a donc h ≥ ⌈log₂(n + 1)⌉ − 1 : un ABR bien rempli a une hauteur de l'ordre de log₂ n. À l'inverse, si chaque nœud n'a qu'un enfant, l'arbre est une chaîne de hauteur n − 1.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="À gauche, les clés 1 à 7 insérées dans l'ordre croissant forment une chaîne de 7 nœuds descendant vers la droite, de hauteur 6. À droite, les mêmes clés insérées dans l'ordre 4, 2, 6, 1, 3, 5, 7 forment un arbre complet de hauteur 2." viewBox="0 0 340 245" width="100%">
+<g class="f-l">
+<line x1="25.6" y1="29.8" x2="32.4" y2="40.3"/>
+<line x1="47.6" y1="63.8" x2="54.4" y2="74.3"/>
+<line x1="69.6" y1="97.8" x2="76.4" y2="108.3"/>
+<line x1="91.6" y1="131.8" x2="98.4" y2="142.3"/>
+<line x1="113.6" y1="165.8" x2="120.4" y2="176.3"/>
+<line x1="135.6" y1="199.8" x2="142.4" y2="210.3"/>
+<line x1="245.4" y1="52.8" x2="219.6" y2="87.2"/>
+<line x1="264.6" y1="52.8" x2="290.4" y2="87.2"/>
+<line x1="204.5" y1="115" x2="193.5" y2="145"/>
+<line x1="215.5" y1="115" x2="226.5" y2="145"/>
+<line x1="294.5" y1="115" x2="283.5" y2="145"/>
+<line x1="305.5" y1="115" x2="316.5" y2="145"/>
+</g>
+<circle class="f-n" cx="18" cy="18" r="14"/><text class="f-t" x="18" y="23">1</text>
+<circle class="f-n" cx="40" cy="52" r="14"/><text class="f-t" x="40" y="57">2</text>
+<circle class="f-n" cx="62" cy="86" r="14"/><text class="f-t" x="62" y="91">3</text>
+<circle class="f-n" cx="84" cy="120" r="14"/><text class="f-t" x="84" y="125">4</text>
+<circle class="f-n" cx="106" cy="154" r="14"/><text class="f-t" x="106" y="159">5</text>
+<circle class="f-n" cx="128" cy="188" r="14"/><text class="f-t" x="128" y="193">6</text>
+<circle class="f-n" cx="150" cy="222" r="14"/><text class="f-t" x="150" y="227">7</text>
+<circle class="f-n" cx="255" cy="40" r="16"/><text class="f-t" x="255" y="45">4</text>
+<circle class="f-n" cx="210" cy="100" r="16"/><text class="f-t" x="210" y="105">2</text>
+<circle class="f-n" cx="300" cy="100" r="16"/><text class="f-t" x="300" y="105">6</text>
+<circle class="f-n" cx="188" cy="160" r="16"/><text class="f-t" x="188" y="165">1</text>
+<circle class="f-n" cx="232" cy="160" r="16"/><text class="f-t" x="232" y="165">3</text>
+<circle class="f-n" cx="278" cy="160" r="16"/><text class="f-t" x="278" y="165">5</text>
+<circle class="f-n" cx="322" cy="160" r="16"/><text class="f-t" x="322" y="165">7</text>
+<text class="f-s" x="200" y="225">h = 2</text>
+<text class="f-s" x="20" y="240">h = 6</text>
+</svg>
+<figcaption>Les mêmes sept clés. Chercher 7 visite 7 nœuds dans le peigne, 3 dans l'arbre complet. Pour un million de clés : jusqu'à un million de visites contre une vingtaine.</figcaption>
+</figure>
+<p>Si les clés arrivent dans un ordre <strong>aléatoire</strong> (toutes les permutations également probables), on montre que la hauteur moyenne est O(log n). Mais des données réelles arrivent souvent presque triées (dates, identifiants croissants) : c'est le pire cas.</p>
+<h2 class="lx-h2">Comparaison avec d'autres structures</h2>
+<div class="lx-tableau"><table><thead><tr><th>Opération</th><th>ABR, h ≈ log n</th><th>ABR dégénéré</th><th>Tableau trié</th><th>Liste chaînée</th></tr></thead><tbody>
+<tr><td>rechercher</td><td>O(log n)</td><td>O(n)</td><td>O(log n)</td><td>O(n)</td></tr>
+<tr><td>insérer</td><td>O(log n)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td></tr>
+<tr><td>supprimer</td><td>O(log n)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td></tr>
+<tr><td>minimum</td><td>O(log n)</td><td>O(n)</td><td>O(1)</td><td>O(n)</td></tr>
+<tr><td>tout lister trié</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>O(n log n)</td></tr>
+</tbody></table></div>
+<p>Pour la liste chaînée non triée, insérer est O(n) parce qu'il faut d'abord vérifier que la clé est absente ; lister dans l'ordre demande de trier. Le tableau trié cherche aussi vite qu'un bon ABR (recherche dichotomique), mais insérer ou supprimer y décale en moyenne la moitié des cases. L'ABR équilibré est rapide pour les trois opérations à la fois.</p>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>Les arbres <strong>AVL</strong> et les arbres <strong>rouge-noir</strong> sont des ABR qui se rééquilibrent après chaque insertion ou suppression, par des « rotations » locales. Ils garantissent h = O(log n) dans tous les cas. Ils dépassent ce cours, mais reposent exactement sur ce que vous avez appris ici.</p></div></aside>
+</section>
+
+<section class="lx-article" id="synthese" data-etape="cours" data-titre="Synthèse" data-min="6">
+<h1 class="lx-h1">Synthèse</h1>
+<p class="lx-lead">Ce qu'il faut retenir, et comment les chapitres s'enchaînent.</p>
+<ul>
+<li><strong>Invariant</strong> (chapitre 1) : en chaque nœud, tout le sous-arbre gauche est strictement plus petit et tout le sous-arbre droit strictement plus grand. Il porte sur tous les ancêtres, pas seulement le parent.</li>
+<li><strong>Représentation</strong> (chapitre 1) : un nœud est une <code>struct Noeud</code> allouée sur le tas ; un arbre est un <code>Noeud *</code> ; l'arbre vide est <code>NULL</code>.</li>
+<li><strong>Recherche, minimum, maximum</strong> (chapitre 2) : un seul chemin depuis la racine, O(h). L'arbre vide n'a pas de minimum.</li>
+<li><strong>Insertion</strong> (chapitre 3) : on cherche, puis on accroche une nouvelle feuille sur le <code>NULL</code> atteint. Il faut modifier un pointeur de l'appelant : <code>Noeud **</code>, ou renvoyer la nouvelle racine. La forme dépend de l'ordre d'insertion.</li>
+<li><strong>Parcours</strong> (chapitre 4) : préfixe, infixe, postfixe en O(n). L'infixe donne les clés triées ; le postfixe sert à libérer.</li>
+<li><strong>Suppression</strong> (chapitre 5) : feuille ou un enfant, on raccroche ; deux enfants, on recopie le successeur puis on le retire. Toujours <code>free</code>, jamais de lecture après.</li>
+<li><strong>Coût</strong> (chapitre 6) : O(h), avec h entre log₂ n et n − 1.</li>
+</ul>
+<aside class="lx-callout lx-callout--key" role="note"><p class="lx-callout-title">À retenir</p><div class="lx-callout-body"><p>Toute fonction sur un ABR suit l'un de deux schémas : <strong>descendre un chemin</strong> (recherche, insertion, suppression : O(h)) ou <strong>visiter tout l'arbre</strong> par récursion sur les deux sous-arbres (parcours, taille, hauteur, libération : O(n)). Le cas de base est toujours l'arbre vide, <code>NULL</code>.</p></div></aside>
+
+<div class="lx-exo" id="exo-cout">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>On insère les clés 1, 2, …, n dans cet ordre dans un ABR vide. Combien de comparaisons de clés (tests <code>cle &lt; …</code> ou <code>cle &gt; …</code> sur un nœud existant) faut-il au total ? Quelle est la complexité de la construction ?</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Quand on insère la clé k, à quoi ressemble l'arbre ? Combien de nœuds visite-t-on avant d'atteindre <code>NULL</code> ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>Après l'insertion de 1, …, k − 1, l'arbre est un peigne descendant vers la droite. Insérer k visite ses k − 1 nœuds (k est plus grand que tous) : avec <code>inserer</code>, chaque nœud visité demande deux tests (<code>&lt;</code> faux, puis <code>&gt;</code> vrai), soit 2(k − 1) comparaisons.</p>
+<p>Total : 2 × (0 + 1 + … + (n − 1)) = n(n − 1) comparaisons. La construction est en <strong>Θ(n²)</strong>, contre O(n log n) si l'arbre restait équilibré. Pour n = 10 000, cela fait près de 100 millions de comparaisons, contre quelques centaines de milliers pour un arbre équilibré.</p>
+</details>
+</div>
+</section>
+
+<section id="code" data-etape="code" data-titre="Peigne contre équilibré">
+<h1 class="lx-h1 lx-h1--s">Peigne contre arbre équilibré</h1>
+<p>Le programme construit les deux arbres de la figure et affiche leurs hauteurs. Exécutez-le, puis changez la borne de la boucle (par exemple 10) ou l'ordre des insertions de <code>equilibre</code> pour voir la hauteur évoluer.</p>
+<pre data-fichier="main.c" data-source="../code/06-degenere.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "abr.h"
+
+int main(void)
+{
+    Noeud *peigne = NULL;
+    Noeud *equilibre = NULL;
+    int i;
+
+    /* Les clés 1 à 7 dans l'ordre croissant : chaque nouvelle clé va à droite. */
+    for (i = 1; i &lt;= 7; i++) {
+        inserer(&amp;peigne, i);
+    }
+
+    /* Les mêmes clés, médiane d'abord : l'arbre reste équilibré. */
+    inserer(&amp;equilibre, 4);
+    inserer(&amp;equilibre, 2);
+    inserer(&amp;equilibre, 6);
+    inserer(&amp;equilibre, 1);
+    inserer(&amp;equilibre, 3);
+    inserer(&amp;equilibre, 5);
+    inserer(&amp;equilibre, 7);
+
+    printf("peigne : hauteur %d\n", hauteur(peigne));
+    printf("equilibre : hauteur %d\n", hauteur(equilibre));
+    detruire(&amp;peigne);
+    detruire(&amp;equilibre);
+    return 0;
+}
+</code></pre>
+<p><a href="../code/06-degenere.c" download>Télécharger 06-degenere.c</a>. Sortie avec GCC : <code>peigne : hauteur 6</code> puis <code>equilibre : hauteur 2</code>.</p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi final : est_abr">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi final</p>
+<h1 class="lx-h1 lx-h1--s">Est-ce bien un ABR ?</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Écrivez <code>bool est_abr(Noeud *a, int min, int max)</code>, qui renvoie <code>true</code> si et seulement si <code>a</code> est un ABR (clés distinctes) dont toutes les clés sont <strong>strictement</strong> comprises entre <code>min</code> et <code>max</code>. Les essais appellent <code>est_abr(a, -1000, 1000)</code> sur des arbres dont les clés sont entre −999 et 999. Le code de départ ne compare chaque nœud qu'à ses enfants directs : il est faux. Cinq essais : l'arbre vide, un ABR construit par <code>inserer</code>, et trois arbres construits à la main qui ne sont pas des ABR (dont le piège de l'arbre B du chapitre 1).</p></div>
+<pre data-fichier="est_abr.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;stdlib.h&gt;
+#include "abr.h"
+
+bool est_abr(Noeud *a, int min, int max)
+{
+    /* Premier essai, faux : il ne compare chaque nœud qu'à ses enfants. */
+    if (a == NULL) {
+        return true;
+    }
+    if (a-&gt;gauche != NULL &amp;&amp; a-&gt;gauche-&gt;cle &gt; a-&gt;cle) {
+        return false;
+    }
+    if (a-&gt;droit != NULL &amp;&amp; a-&gt;droit-&gt;cle &lt; a-&gt;cle) {
+        return false;
+    }
+    return est_abr(a-&gt;gauche, min, max) &amp;&amp; est_abr(a-&gt;droit, min, max);
+}
+</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Revenez à la correction de l'exercice du chapitre 1 : chaque nœud hérite d'un intervalle de ses ancêtres. Les paramètres <code>min</code> et <code>max</code> sont cet intervalle.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>La clé de la racine doit être dans ]min, max[. En descendant à gauche, quelle borne change, et pour quelle valeur ?</p></details>
+<details class="lx-indice"><summary>Indice 3</summary><p>À gauche, l'intervalle devient ]min, a-&gt;cle[ ; à droite, ]a-&gt;cle, max[. Les égalités doivent être refusées.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>On transmet à chaque appel l'intervalle ouvert imposé par tous les ancêtres. L'arbre vide le respecte toujours. Sinon, la clé de la racine doit être dans ]min, max[, puis le sous-arbre gauche doit être dans ]min, a-&gt;cle[ et le droit dans ]a-&gt;cle, max[. Les bornes se resserrent en descendant : c'est ainsi qu'une clé trop grande cachée sous un enfant gauche est détectée, même si elle respecte son parent.</p>
+<pre data-fichier="est_abr.c" data-extrait="../code/06-defi.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;stdlib.h&gt;
+#include "abr.h"
+
+/* Vrai si toutes les clés de a sont strictement entre min et max
+   et si chaque sous-arbre respecte la même règle, avec des bornes resserrées. */
+bool est_abr(Noeud *a, int min, int max)
+{
+    if (a == NULL) {
+        return true;
+    }
+    if (a-&gt;cle &lt;= min || a-&gt;cle &gt;= max) {
+        return false;
+    }
+    return est_abr(a-&gt;gauche, min, a-&gt;cle) &amp;&amp; est_abr(a-&gt;droit, a-&gt;cle, max);
+}</code></pre>
+<p>Sur le piège (8 avec 3 à gauche, et 9 sous 3 à droite), l'appel pour 9 reçoit l'intervalle ]3, 8[ : 9 ≥ 8, on renvoie <code>false</code>. Pour le doublon 5 sous 5, l'intervalle est ]−1000, 5[ et 5 ≤ 5 est refusé. Chaque nœud est visité au plus une fois et <code>&amp;&amp;</code> s'arrête au premier échec : O(n). On pourrait aussi vérifier que le parcours infixe est strictement croissant (chapitre 4).</p>
+<p>Limite de cette signature : elle suppose des bornes qu'aucune clé n'atteint. Pour accepter n'importe quel <code>int</code>, on utiliserait <code>INT_MIN</code> et <code>INT_MAX</code> de <code>&lt;limits.h&gt;</code> avec des bornes « absentes », par exemple des pointeurs vers les nœuds ancêtres.</p>
+<p><a href="../code/06-defi.c" download>Télécharger le programme de test 06-defi.c</a></p>
+</details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

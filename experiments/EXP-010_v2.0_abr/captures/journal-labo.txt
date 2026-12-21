@@ -1,0 +1,52 @@
+== labo 02-recherche au départ : arbre: Aucun nœud en mémoire.
+
+racine = NULL ||  || Prêt L’arbre du cours est construit. Cherchez 7, puis 5, puis 13. || Étape suivante, Aller à la fin
+  « Aller à la fin » avant toute opération : caché
+  Chercher 7 → arbre: Aucun nœud en mémoire.
+
+racine = NULL ||  || Chercher Parcours postfixe : les enfants sont libérés avant leur parent (1, 4, 7, 6, 3, 13, 14, 10, 8). racine vaut ensuite NULL. || Étape suivante, Aller à la fin
+  Chercher 5 → arbre: Aucun nœud en mémoire.
+
+racine = NULL ||  || Chercher Parcours postfixe : les enfants sont libérés avant leur parent (1, 4, 7, 6, 3, 13, 14, 10, 8). racine vaut ensuite NULL. || Étape suivante, Aller à la fin
+  Minimum  → arbre: Aucun nœud en mémoire.
+
+racine = NULL ||  || Minimum Parcours postfixe : les enfants sont libérés avant leur parent (1, 4, 7, 6, 3, 13, 14, 10, 8). racine vaut ensuite NULL. || Étape suivante, Aller à la fin
+== labo 03-insertion au départ : arbre: Aucun nœud en mémoire.
+
+racine = NULL ||  || Prêt L’arbre est vide : racine vaut NULL. || Étape suivante, Aller à la fin
+  « Aller à la fin » avant toute opération : caché
+  Insérer 8 → arbre: Aucun nœud en mémoire.
+
+racine = NULL ||  || Insérer Parcours postfixe : les enfants sont libérés avant leur parent (8). racine vaut ensuite NULL. || Étape suivante, Aller à la fin
+  Insérer 3 → arbre: Aucun nœud en mémoire.
+
+racine = NULL ||  || Insérer Parcours postfixe : les enfants sont libérés avant leur parent (3, 8). racine vaut ensuite NULL. || Étape suivante, Aller à la fin
+  Insérer 10 → arbre: Aucun nœud en mémoire.
+
+racine = NULL ||  || Insérer Parcours postfixe : les enfants sont libérés avant leur parent (3, 10, 8). racine vaut ensuite NULL. || Étape suivante, Aller à la fin
+  Insérer 3 → arbre: Aucun nœud en mémoire.
+
+racine = NULL ||  || Insérer Parcours postfixe : les enfants sont libérés avant leur parent (3, 10, 8). racine vaut ensuite NULL. || Étape suivante, Aller à la fin
+  Insérer 6 → arbre: Aucun nœud en mémoire.
+
+racine = NULL ||  || Insérer Parcours postfixe : les enfants sont libérés avant leur parent (6, 3, 10, 8). racine vaut ensuite NULL. || Étape suivante, Aller à la fin
+  Afficher  → arbre: Aucun nœud en mémoire.
+
+racine = NULL ||  || Afficher la hauteur Parcours postfixe : les enfants sont libérés avant leur parent (6, 3, 10, 8). racine vaut ensuite NULL. || Étape suivante, Aller à la fin
+== labo 05-suppression au départ : arbre: Aucun nœud en mémoire.
+
+racine = NULL ||  || Prêt L’arbre du cours est construit. Commencez par supprimer 3. || Étape suivante, Aller à la fin
+  « Aller à la fin » avant toute opération : caché
+  Supprimer 3 → arbre: Aucun nœud en mémoire.
+
+racine = NULL ||  || Supprimer Parcours postfixe : les enfants sont libérés avant leur parent (1, 7, 6, 4, 13, 14, 10, 8). racine vaut ensuite NULL. || Étape suivante, Aller à la fin
+  Supprimer 14 → arbre: Aucun nœud en mémoire.
+
+racine = NULL ||  || Supprimer Parcours postfixe : les enfants sont libérés avant leur parent (1, 7, 6, 4, 13, 10, 8). racine vaut ensuite NULL. || Étape suivante, Aller à la fin
+  Supprimer 42 → arbre: Aucun nœud en mémoire.
+
+racine = NULL ||  || Supprimer Parcours postfixe : les enfants sont libérés avant leur parent (1, 7, 6, 4, 13, 10, 8). racine vaut ensuite NULL. || Étape suivante, Aller à la fin
+  Supprimer 8 → arbre: Aucun nœud en mémoire.
+
+racine = NULL ||  || Supprimer Parcours postfixe : les enfants sont libérés avant leur parent (1, 7, 6, 4, 13, 10). racine vaut ensuite NULL. || Étape suivante, Aller à la fin
+erreurs JS : []

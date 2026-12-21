@@ -1,0 +1,51 @@
+1280px index : largeur 1280
+1280px clair 01-definition : thème archipel-clair, largeur max 1265
+1280px clair 02-recherche : thème archipel-clair, largeur max 1265
+1280px clair 03-insertion : thème archipel-clair, largeur max 1265
+1280px clair 04-parcours : thème archipel-clair, largeur max 1265
+1280px clair 05-suppression : thème archipel-clair, largeur max 1280
+1280px clair 06-final : thème archipel-clair, largeur max 1265
+1280px sombre 01-definition : thème archipel, largeur max 1265
+1280px sombre 02-recherche : thème archipel, largeur max 1265
+1280px sombre 03-insertion : thème archipel, largeur max 1265
+1280px sombre 04-parcours : thème archipel, largeur max 1265
+1280px sombre 05-suppression : thème archipel, largeur max 1280
+1280px sombre 06-final : thème archipel, largeur max 1265
+375px index : largeur 375
+375px clair 01-definition : thème archipel-clair, largeur max 375, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px clair 02-recherche : thème archipel-clair, largeur max 375
+375px clair 03-insertion : thème archipel-clair, largeur max 375, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px clair 04-parcours : thème archipel-clair, largeur max 375, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px clair 05-suppression : thème archipel-clair, largeur max 375
+375px clair 06-final : thème archipel-clair, largeur max 375
+375px sombre 01-definition : thème archipel, largeur max 375, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px sombre 02-recherche : thème archipel, largeur max 375
+375px sombre 03-insertion : thème archipel, largeur max 375, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px sombre 04-parcours : thème archipel, largeur max 375, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px sombre 05-suppression : thème archipel, largeur max 375
+375px sombre 06-final : thème archipel, largeur max 375
+erreurs JS (aspect) : []
+départ : null
+01-definition réponse fausse « 13 » → Pas encoreCe n’est pas la bonne réponse.Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+01-definition correction → pas de réussite : Pas encoreCe n’est pas la bonne réponse.Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+  progression : {"r":0,"t":1797862935448,"libre":false,"theme":"clair","ch":{"definition":{"vus":["intuition","propriete"],"n":5,"ok":false,"fanion":false,"score":""}}}
+02-recherche code de départ → Pas encoreEssai clés présentes 8, 13, 1 : attendu 1 1 1, obtenu 0 0 0.Une clé présente doit donner 1. Vérifiez la comparaison avec a->cle et le côté où vous descendez.Modifiez votre réponse et validez à nouveau. Un indic
+02-recherche correction → ÉCRAN DE RÉUSSITE : 02Niveau 02 accompliRechercher une cléScore retenu 10/10Ce que vous savez faireÉcrire une recherche récursive dans un ABRTraiter l’arbre vide comme cas d’arrêt02Niveau 02 débloqué 
+  progression : {"r":0,"t":1797862972645,"libre":false,"theme":"clair","ch":{"definition":{"vus":["intuition","propriete"],"n":5,"ok":false,"fanion":false,"score":""},"recherche":{"vus":["principe","extremes"],"n":5,"ok":true,"fanion":true,"score":"10/10"}}}
+03-insertion code de départ → L’exécution s’arrêteEssai un seul nœud. Programme de vérification. r1 vaut NULL : il ne désigne aucun élément. En C, le comportement est indéfini, souvent un arrêt brutal.Modifiez votre réponse et validez à nouveau. Un i
+03-insertion correction → ÉCRAN DE RÉUSSITE : 03Niveau 03 accompliInsérer une cléScore retenu 10/10Ce que vous savez faireInsérer dans un ABR en renvoyant la nouvelle racineRaccrocher le résultat d’un appel récursifRefuser les
+  progression : {"r":0,"t":1797862986068,"libre":false,"theme":"clair","ch":{"definition":{"vus":["intuition","propriete"],"n":5,"ok":false,"fanion":false,"score":""},"recherche":{"vus":["principe","extremes"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"insertion":{"vus":["principe","pointeur"],"n":5,"ok":true,"fanion":true,"score":"10/10"}}}
+04-parcours code de départ → Pas encoreEssai un seul nœud : attendu 1, obtenu 0.Un nœud sans enfant est une feuille : il faut le reconnaître avant de descendre.Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+04-parcours correction → ÉCRAN DE RÉUSSITE : 04Niveau 04 accompliParcourir l'arbreScore retenu 10/10Ce que vous savez faireÉcrire une fonction récursive qui parcourt tout l’arbreDistinguer l’arbre vide d’une feuille05Niveau 0
+  progression : {"r":0,"t":1797862999662,"libre":false,"theme":"clair","ch":{"definition":{"vus":["intuition","propriete"],"n":5,"ok":false,"fanion":false,"score":""},"recherche":{"vus":["principe","extremes"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"insertion":{"vus":["principe","pointeur"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"parcours":{"vus":["ordres","fonctions"],"n":4,"ok":true,"fanion":true,"score":"10/10"}}}
+05-suppression code de départ → Pas encoreEssai minimum en feuille : attendu 3 8, obtenu 1 9.Le minimum est le nœud le plus à gauche : descendez tant que a->gauche n’est pas NULL.Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+05-suppression correction → ÉCRAN DE RÉUSSITE : 05Niveau 05 accompliSupprimer une cléScore retenu 10/10Ce que vous savez faireSupprimer le minimum d’un ABRRaccrocher un sous-arbre à la place d’un nœudLibérer le nœud retiré01À su
+  progression : {"r":0,"t":1797863014487,"libre":false,"theme":"clair","ch":{"definition":{"vus":["intuition","propriete"],"n":5,"ok":false,"fanion":false,"score":""},"recherche":{"vus":["principe","extremes"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"insertion":{"vus":["principe","pointeur"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"parcours":{"vus":["ordres","fonctions"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"suppression":{"vus":["cas","code-supprimer"],"n":5,"ok":true,"fanion":true,"score":"10/10"}}}
+06-final code de départ → Pas encoreEssai piège : 9 sous le 3 : attendu 0, obtenu 1.Chaque nœud respecte son parent, mais 9 est dans le sous-arbre gauche de 8. Une comparaison avec les seuls enfants ne suffit pas : transmettez des bornes.Modifiez
+06-final correction → ÉCRAN DE RÉUSSITE : 06Défi final accompliComplexité et défi finalScore retenu 10/10Ce que vous savez faireVérifier l’invariant d’ABR avec des bornes transmisesDéjouer le piège de la vérification local
+  progression : {"r":0,"t":1797863028488,"libre":false,"theme":"clair","ch":{"definition":{"vus":["intuition","propriete"],"n":5,"ok":false,"fanion":false,"score":""},"recherche":{"vus":["principe","extremes"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"insertion":{"vus":["principe","pointeur"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"parcours":{"vus":["ordres","fonctions"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"suppression":{"vus":["cas","code-supprimer"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"final":{"vus":["complexite","synthese"],"n":4,"ok":true,"fanion":true,"score":"10/10"}}}
+erreurs JS (parcours) : []
+sans JS index : {"sections":0,"cachees":0,"svg":"0/0","corrections":0,"liens":6}
+sans JS chapitres/01-definition : {"sections":5,"cachees":0,"svg":"5/5","corrections":2,"liens":1}
+sans JS chapitres/03-insertion : {"sections":5,"cachees":0,"svg":"2/2","corrections":2,"liens":1}
+sans JS chapitres/05-suppression : {"sections":5,"cachees":0,"svg":"4/4","corrections":2,"liens":1}

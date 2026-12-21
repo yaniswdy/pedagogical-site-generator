@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insérer une clé · Arbres binaires de recherche</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }
+.f-l line { stroke: var(--_muted); stroke-width: 2; }
+.f-n { fill: var(--_raised); stroke: currentColor; stroke-width: 1.5; }
+.f-acc { stroke: var(--_acc); stroke-width: 3.5; }
+.f-l line.f-acc { stroke: var(--_acc); stroke-width: 3.5; }
+.f-neuf { fill: var(--_sunk); stroke: var(--_acc); stroke-width: 3.5; }
+.f-t { fill: currentColor; font-family: var(--_mono); font-size: 18px; text-anchor: middle; }
+</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="insertion">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Insérer une clé</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#principe">Où insérer</a></li><li><a href="#pointeur">Le code et le pointeur de pointeur</a></li><li><a href="#ordre">L'ordre compte</a></li><li><a href="#labo">Construire</a></li><li><a href="#defi">Défi : ajouter</a></li></ol></nav>
+
+<section class="lx-article" id="principe" data-etape="cours" data-titre="Où insérer" data-min="8">
+<h1 class="lx-h1">Où insérer une nouvelle clé ?</h1>
+<p class="lx-lead">On cherche la clé. Si elle est absente, la recherche s'arrête sur un emplacement vide : c'est exactement là qu'elle doit aller.</p>
+<p><strong>Objectif</strong> : savoir insérer une clé dans un ABR en C, comprendre pourquoi la fonction reçoit un <code>Noeud **</code>, et prévoir la forme de l'arbre selon l'ordre des insertions.</p>
+<h2 class="lx-h2">Principe</h2>
+<ol>
+<li>On descend depuis la racine comme pour une recherche.</li>
+<li>Si l'on rencontre la clé, elle est déjà présente : on ne fait rien (pas de doublon).</li>
+<li>Sinon on finit sur un pointeur <code>NULL</code>. On alloue un nouveau nœud, sans enfant, et on fait pointer ce pointeur vers lui.</li>
+</ol>
+<p>Le nouveau nœud est donc <strong>toujours une feuille</strong>. Aucun nœud existant ne bouge, et l'invariant est préservé : la nouvelle clé a respecté, à chaque étape de la descente, la borne imposée par l'ancêtre visité.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Insertion de 5 dans l'arbre du cours : le chemin 8, 3, 6, 4 est suivi, puis 5 est accroché comme enfant droit de 4, en nouvelle feuille." viewBox="0 0 400 300" width="100%">
+<g class="f-l">
+<line class="f-acc" x1="221.2" y1="36.7" x2="90.8" y2="83.3"/>
+<line x1="251.5" y1="46.4" x2="270.5" y2="73.6"/>
+<line x1="60.5" y1="106.4" x2="41.5" y2="133.6"/>
+<line class="f-acc" x1="88.3" y1="101.6" x2="139.7" y2="138.4"/>
+<line x1="298.3" y1="101.6" x2="349.7" y2="138.4"/>
+<line class="f-acc" x1="144.5" y1="166.4" x2="125.5" y2="193.6"/>
+<line x1="167.5" y1="166.4" x2="186.5" y2="193.6"/>
+<line x1="354.5" y1="166.4" x2="335.5" y2="193.6"/>
+<line class="f-acc" x1="120.6" y1="228.9" x2="128.4" y2="251.1"/>
+</g>
+<circle class="f-n f-acc" cx="240" cy="30" r="20"/><text class="f-t" x="240" y="36">8</text>
+<circle class="f-n f-acc" cx="72" cy="90" r="20"/><text class="f-t" x="72" y="96">3</text>
+<circle class="f-n" cx="282" cy="90" r="20"/><text class="f-t" x="282" y="96">10</text>
+<circle class="f-n" cx="30" cy="150" r="20"/><text class="f-t" x="30" y="156">1</text>
+<circle class="f-n f-acc" cx="156" cy="150" r="20"/><text class="f-t" x="156" y="156">6</text>
+<circle class="f-n" cx="366" cy="150" r="20"/><text class="f-t" x="366" y="156">14</text>
+<circle class="f-n f-acc" cx="114" cy="210" r="20"/><text class="f-t" x="114" y="216">4</text>
+<circle class="f-n" cx="198" cy="210" r="20"/><text class="f-t" x="198" y="216">7</text>
+<circle class="f-n" cx="324" cy="210" r="20"/><text class="f-t" x="324" y="216">13</text>
+<circle class="f-neuf" cx="135" cy="270" r="20"/><text class="f-t" x="135" y="276">5</text>
+</svg>
+<figcaption>Insérer 5 : 5 &lt; 8, 5 &gt; 3, 5 &lt; 6, 5 &gt; 4 ; l'enfant droit de 4 vaut <code>NULL</code>, le nouveau nœud 5 y est accroché. La hauteur passe de 3 à 4.</figcaption>
+</figure>
+</section>
+
+<section class="lx-article" id="pointeur" data-etape="cours" data-titre="Le code et le pointeur de pointeur" data-min="10">
+<h1 class="lx-h1">Le code : pourquoi un <code>Noeud **</code> ?</h1>
+<p class="lx-lead">L'insertion doit pouvoir modifier un pointeur de l'appelant : la variable <code>racine</code> quand l'arbre est vide, ou le champ <code>gauche</code> ou <code>droit</code> d'un parent.</p>
+<p>En C, les arguments sont passés <strong>par valeur</strong>. Si <code>inserer</code> recevait un <code>Noeud *racine</code>, elle travaillerait sur une copie : écrire <code>racine = n;</code> modifierait la copie, et la variable de l'appelant resterait à <code>NULL</code>. On passe donc l'<strong>adresse</strong> du pointeur, de type <code>Noeud **</code>, et on écrit à travers elle : <code>*racine = n;</code>.</p>
+<pre data-fichier="abr.c" data-extrait="../code/abr.c"><code class="language-c">/* Insère cle dans l'arbre *racine.
+   On reçoit l'adresse du pointeur (Noeud **) pour pouvoir le modifier
+   quand on arrive sur un emplacement vide (NULL). */
+bool inserer(Noeud **racine, int cle)
+{
+    if (*racine == NULL) {
+        Noeud *n = malloc(sizeof(Noeud));
+        if (n == NULL) {
+            return false;               /* plus de mémoire : l'arbre reste intact */
+        }
+        n-&gt;cle = cle;
+        n-&gt;gauche = NULL;               /* un nouveau nœud est toujours une feuille */
+        n-&gt;droit = NULL;
+        *racine = n;                    /* on accroche le nœud à son parent */
+        return true;
+    }
+    if (cle &lt; (*racine)-&gt;cle) {
+        return inserer(&amp;(*racine)-&gt;gauche, cle);
+    }
+    if (cle &gt; (*racine)-&gt;cle) {
+        return inserer(&amp;(*racine)-&gt;droit, cle);
+    }
+    return false;                       /* clé déjà présente : pas de doublon */
+}</code></pre>
+<ul>
+<li><code>(*racine)-&gt;cle</code> : <code>*racine</code> est le pointeur vers le nœud courant ; les parenthèses sont nécessaires, car <code>-&gt;</code> est prioritaire sur <code>*</code>.</li>
+<li><code>&amp;(*racine)-&gt;gauche</code> se lit <code>&amp;((*racine)-&gt;gauche)</code> : l'adresse du champ <code>gauche</code> du nœud courant. L'appel récursif pourra ainsi y accrocher le nouveau nœud.</li>
+<li>L'appel <code>inserer(&amp;racine, 8)</code> dans <code>main</code> passe l'adresse de la variable <code>racine</code>.</li>
+<li>La valeur renvoyée signale un doublon ou un manque de mémoire ; dans les deux cas l'arbre n'a pas changé.</li>
+</ul>
+<p><strong>Complexité</strong> : un seul chemin est suivi, avec un travail constant par niveau, plus une allocation. Coût O(h), comme la recherche.</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Écrire <code>void inserer(Noeud *racine, int cle)</code> qui fait <code>racine = malloc(…)</code> quand <code>racine == NULL</code>. Le nœud est créé, mais seule la copie locale le désigne : à la sortie, il est perdu (fuite de mémoire) et l'arbre de l'appelant est toujours vide. Deux remèdes : passer un <code>Noeud **</code> (ce cours), ou <strong>renvoyer</strong> la nouvelle racine et l'affecter : <code>racine = ajouter(racine, cle);</code> (le défi du chapitre).</p></div></aside>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>La simulation de ce site n'accepte pas les pointeurs de pointeurs dans le code que vous écrivez : vous utiliserez <code>inserer</code> telle quelle, et vous écrirez vous-même la version qui renvoie la racine.</p></div></aside>
+</section>
+
+<section class="lx-article" id="ordre" data-etape="cours" data-titre="L'ordre compte" data-min="10">
+<h1 class="lx-h1">La forme dépend de l'ordre d'insertion</h1>
+<p class="lx-lead">Les mêmes clés, insérées dans un autre ordre, donnent un autre arbre, et donc un autre coût de recherche.</p>
+<p>La première clé insérée devient la racine et le reste pour toujours. Les suivantes se répartissent à gauche ou à droite selon qu'elles sont plus petites ou plus grandes.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="À gauche, les clés 1, 2, 3, 4 insérées dans cet ordre forment une chaîne descendant vers la droite, de hauteur 3. À droite, les mêmes clés insérées dans l'ordre 3, 1, 4, 2 forment un arbre de hauteur 2 : racine 3, enfants 1 et 4, et 2 enfant droit de 1." viewBox="0 0 400 205" width="100%">
+<g class="f-l">
+<line x1="37" y1="43.4" x2="58" y2="66.6"/>
+<line x1="82" y1="93.4" x2="103" y2="116.6"/>
+<line x1="127" y1="143.4" x2="148" y2="166.6"/>
+<line x1="288.5" y1="43.8" x2="261.5" y2="76.2"/>
+<line x1="311.5" y1="43.8" x2="338.5" y2="76.2"/>
+<line x1="256.9" y1="106.6" x2="268.1" y2="133.4"/>
+</g>
+<circle class="f-n" cx="25" cy="30" r="18"/><text class="f-t" x="25" y="36">1</text>
+<circle class="f-n" cx="70" cy="80" r="18"/><text class="f-t" x="70" y="86">2</text>
+<circle class="f-n" cx="115" cy="130" r="18"/><text class="f-t" x="115" y="136">3</text>
+<circle class="f-n" cx="160" cy="180" r="18"/><text class="f-t" x="160" y="186">4</text>
+<circle class="f-n" cx="300" cy="30" r="18"/><text class="f-t" x="300" y="36">3</text>
+<circle class="f-n" cx="250" cy="90" r="18"/><text class="f-t" x="250" y="96">1</text>
+<circle class="f-n" cx="350" cy="90" r="18"/><text class="f-t" x="350" y="96">4</text>
+<circle class="f-n" cx="275" cy="150" r="18"/><text class="f-t" x="275" y="156">2</text>
+</svg>
+<figcaption>À gauche, l'ordre 1, 2, 3, 4 : un « peigne » de hauteur 3, aussi lent qu'une liste. À droite, l'ordre 3, 1, 4, 2 : hauteur 2.</figcaption>
+</figure>
+<aside class="lx-callout lx-callout--key" role="note"><p class="lx-callout-title">À retenir</p><div class="lx-callout-body"><p>Insérer coûte O(h). La hauteur h dépend de l'ordre d'insertion : des clés déjà triées donnent la pire forme, de hauteur n − 1.</p></div></aside>
+
+<div class="lx-exo" id="exo-ordre">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>En partant d'un arbre vide, insérez les clés 1 à 7, chacune une fois, dans un ordre qui donne un arbre de <strong>hauteur 2</strong>. Composez la suite d'appels <code>inserer(&amp;racine, v);</code>, puis validez.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Un arbre de hauteur 2 a au plus 1 + 2 + 4 = 7 nœuds : il doit être complet. La racine a donc 3 clés à sa gauche et 3 à sa droite.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>La racine est la médiane, 4. Les enfants de 4 sont les médianes de {1, 2, 3} et de {5, 6, 7}.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>On insère toujours la médiane d'un groupe avant les autres clés du groupe : 4 d'abord, qui devient la racine ; puis 2 et 6, qui deviennent ses enfants ; enfin 1, 3, 5, 7, qui deviennent les quatre feuilles.</p>
+<pre data-fichier="ordre.c" data-extrait="../code/03-ordre.c"><code class="language-c">inserer(&amp;racine, 4);
+inserer(&amp;racine, 2);
+inserer(&amp;racine, 6);
+inserer(&amp;racine, 1);
+inserer(&amp;racine, 3);
+inserer(&amp;racine, 5);
+inserer(&amp;racine, 7);</code></pre>
+<p>D'autres ordres conviennent : il suffit que 4 vienne en premier, et que 2 précède 1 et 3, et 6 précède 5 et 7 (par exemple 4, 6, 2, 7, 5, 3, 1). Le programme <a href="../code/03-ordre.c" download>03-ordre.c</a> affiche, compilé avec GCC, <code>taille : 7</code> puis <code>hauteur : 2</code>.</p>
+</details>
+</div>
+</section>
+
+<section id="labo" data-etape="labo" data-titre="Construire">
+<h1 class="lx-h1 lx-h1--s">Construire un ABR clé par clé</h1>
+<p>Le bouton Insérer ajoute <code>inserer(&amp;racine, v);</code> au programme : l'explication donne le chemin suivi et l'endroit où le nouveau nœud est accroché ; une clé déjà présente est refusée et l'arbre ne change pas. Le bouton Afficher la hauteur ajoute <code>printf("%d\n", hauteur(racine));</code>. Le bouton Tout libérer ajoute <code>detruire(&amp;racine);</code> : tous les nœuds sont libérés et <code>racine</code> revient à <code>NULL</code>. Insérez 8, 3, 10, 1, 6, 14, 4, 7, 13 pour retrouver l'arbre du cours, puis recommencez avec les mêmes clés triées.</p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : ajouter">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Insérer en renvoyant la racine</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Écrivez <code>Noeud *ajouter(Noeud *a, int cle)</code>, qui insère <code>cle</code> dans l'ABR <code>a</code> et <strong>renvoie la racine</strong> de l'arbre obtenu. On l'utilise ainsi : <code>racine = ajouter(racine, cle);</code>. Si <code>cle</code> est déjà présente, l'arbre est renvoyé inchangé. La fonction <code>inserer</code> n'est pas disponible ici ; <code>taille</code>, <code>hauteur</code> et <code>detruire</code> le sont. Trois essais : un ajout dans l'arbre vide, la construction de l'arbre 8, 3, 10, 6 (dont on vérifie la forme), et des doublons.</p></div>
+<pre data-fichier="ajouter.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include "abr.h"
+
+Noeud *ajouter(Noeud *a, int cle)
+{
+    /* À compléter : renvoyer la racine de l'arbre après l'ajout. */
+    return a;
+}
+</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Si <code>a</code> est vide, l'arbre après l'ajout est un nœud unique : allouez-le, initialisez ses trois champs et renvoyez-le.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Sinon, la racine ne change pas : vous renverrez <code>a</code>. Mais un de ses sous-arbres change.</p></details>
+<details class="lx-indice"><summary>Indice 3</summary><p>Le sous-arbre gauche, après l'ajout, est <code>ajouter(a-&gt;gauche, cle)</code>. Il faut le ranger dans <code>a-&gt;gauche</code>.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>La fonction renvoie l'arbre modifié au lieu de modifier un pointeur de l'appelant. Sur l'arbre vide, le résultat est un nouveau nœud. Sinon, la racine reste la même : on remplace seulement le sous-arbre concerné par sa version après ajout, puis on renvoie <code>a</code>. Une clé égale ne déclenche aucun des deux appels : l'arbre est renvoyé tel quel.</p>
+<pre data-fichier="ajouter.c" data-extrait="../code/03-defi.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include "abr.h"
+
+Noeud *ajouter(Noeud *a, int cle)
+{
+    if (a == NULL) {
+        Noeud *n = malloc(sizeof(Noeud));
+        if (n == NULL) {
+            return NULL;        /* a valait NULL : l'arbre (vide) est inchangé */
+        }
+        n-&gt;cle = cle;
+        n-&gt;gauche = NULL;
+        n-&gt;droit = NULL;
+        return n;
+    }
+    if (cle &lt; a-&gt;cle) {
+        a-&gt;gauche = ajouter(a-&gt;gauche, cle);
+    }
+    if (cle &gt; a-&gt;cle) {
+        a-&gt;droit = ajouter(a-&gt;droit, cle);
+    }
+    return a;
+}</code></pre>
+<p>L'erreur classique est d'écrire <code>ajouter(a-&gt;gauche, cle);</code> sans ranger le résultat : le nouveau nœud est créé mais jamais accroché. Autre oubli fréquent : appeler <code>ajouter(racine, 5);</code> sans écrire <code>racine = …</code>, ce qui perd le nœud quand l'arbre était vide. Le coût reste O(h). Contrairement à <code>inserer</code>, cette version réécrit chaque pointeur du chemin (le plus souvent avec la même valeur) ; c'est sans danger et le style est très répandu.</p>
+<p><a href="../code/03-defi.c" download>Télécharger le programme de test 03-defi.c</a></p>
+</details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

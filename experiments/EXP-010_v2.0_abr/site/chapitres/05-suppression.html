@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supprimer une clé · Arbres binaires de recherche</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }
+.f-l line { stroke: var(--_muted); stroke-width: 2; }
+.f-l line.f-acc { stroke: var(--_acc); stroke-width: 3.5; }
+.f-l line.f-x { stroke: var(--_danger); stroke-width: 2; stroke-dasharray: 5 4; }
+.f-n { fill: var(--_raised); stroke: currentColor; stroke-width: 1.5; }
+.f-acc { stroke: var(--_acc); stroke-width: 3.5; }
+.f-del { fill: var(--_raised); stroke: var(--_danger); stroke-width: 3; stroke-dasharray: 5 4; }
+.f-t { fill: currentColor; font-family: var(--_mono); font-size: 18px; text-anchor: middle; }
+.f-s { fill: var(--_muted); font-size: 15px; }
+</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="suppression">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Supprimer une clé</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#cas">Trois cas</a></li><li><a href="#code-supprimer">Le code</a></li><li><a href="#labo">Supprimer</a></li><li><a href="#code">Suivre une suite de suppressions</a></li><li><a href="#defi">Défi : supprimer le minimum</a></li></ol></nav>
+
+<section class="lx-article" id="cas" data-etape="cours" data-titre="Trois cas" data-min="12">
+<h1 class="lx-h1">Supprimer sans briser l'invariant</h1>
+<p class="lx-lead">On trouve le nœud par une recherche. Le retirer est simple s'il a au plus un enfant ; s'il en a deux, on le remplace par son successeur.</p>
+<p><strong>Objectif</strong> : savoir supprimer une clé dans chacun des trois cas, libérer la bonne zone mémoire et justifier que l'arbre reste un ABR.</p>
+
+<h2 class="lx-h2">Cas 1 : le nœud est une feuille</h2>
+<p>On met à <code>NULL</code> le pointeur qui le désignait (champ du parent, ou racine), puis on libère le nœud. Supprimer 1 : <code>3-&gt;gauche</code> devient <code>NULL</code>.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Arbre du cours où la feuille 1 et le lien de 3 vers 1 sont tracés en pointillés rouges : ils disparaissent lors de la suppression de 1." viewBox="0 0 400 250" width="100%">
+<g class="f-l">
+<line x1="221.2" y1="36.7" x2="90.8" y2="83.3"/>
+<line x1="251.5" y1="46.4" x2="270.5" y2="73.6"/>
+<line class="f-x" x1="60.5" y1="106.4" x2="41.5" y2="133.6"/>
+<line x1="88.3" y1="101.6" x2="139.7" y2="138.4"/>
+<line x1="298.3" y1="101.6" x2="349.7" y2="138.4"/>
+<line x1="144.5" y1="166.4" x2="125.5" y2="193.6"/>
+<line x1="167.5" y1="166.4" x2="186.5" y2="193.6"/>
+<line x1="354.5" y1="166.4" x2="335.5" y2="193.6"/>
+</g>
+<circle class="f-n" cx="240" cy="30" r="20"/><text class="f-t" x="240" y="36">8</text>
+<circle class="f-n" cx="72" cy="90" r="20"/><text class="f-t" x="72" y="96">3</text>
+<circle class="f-n" cx="282" cy="90" r="20"/><text class="f-t" x="282" y="96">10</text>
+<circle class="f-del" cx="30" cy="150" r="20"/><text class="f-t" x="30" y="156">1</text>
+<circle class="f-n" cx="156" cy="150" r="20"/><text class="f-t" x="156" y="156">6</text>
+<circle class="f-n" cx="366" cy="150" r="20"/><text class="f-t" x="366" y="156">14</text>
+<circle class="f-n" cx="114" cy="210" r="20"/><text class="f-t" x="114" y="216">4</text>
+<circle class="f-n" cx="198" cy="210" r="20"/><text class="f-t" x="198" y="216">7</text>
+<circle class="f-n" cx="324" cy="210" r="20"/><text class="f-t" x="324" y="216">13</text>
+</svg>
+<figcaption>Supprimer la feuille 1 : rien d'autre ne bouge.</figcaption>
+</figure>
+
+<h2 class="lx-h2">Cas 2 : le nœud a un seul enfant</h2>
+<p>L'enfant, avec tout son sous-arbre, prend la place du nœud supprimé. Supprimer 14 : son enfant 13 devient l'enfant droit de 10. L'invariant tient, car le sous-arbre de 13 était déjà du bon côté de tous les ancêtres de 14.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Avant : 10 a pour enfant droit 14, dont l'enfant gauche est 13 ; 14 est en pointillés rouges. Après : 10 a directement pour enfant droit 13." viewBox="0 0 400 200" width="100%">
+<text class="f-s" x="10" y="20">avant</text>
+<text class="f-s" x="220" y="20">après</text>
+<g class="f-l">
+<line x1="74.1" y1="64.1" x2="105.9" y2="95.9"/>
+<line x1="111.1" y1="127.9" x2="98.9" y2="152.1"/>
+<line class="f-acc" x1="284.1" y1="64.1" x2="315.9" y2="95.9"/>
+</g>
+<circle class="f-n" cx="60" cy="50" r="20"/><text class="f-t" x="60" y="56">10</text>
+<circle class="f-del" cx="120" cy="110" r="20"/><text class="f-t" x="120" y="116">14</text>
+<circle class="f-n" cx="90" cy="170" r="20"/><text class="f-t" x="90" y="176">13</text>
+<circle class="f-n" cx="270" cy="50" r="20"/><text class="f-t" x="270" y="56">10</text>
+<circle class="f-n f-acc" cx="330" cy="110" r="20"/><text class="f-t" x="330" y="116">13</text>
+</svg>
+<figcaption>Supprimer 14, qui n'a qu'un enfant : le pointeur <code>10-&gt;droit</code> reçoit l'adresse de 13, puis 14 est libéré.</figcaption>
+</figure>
+
+<h2 class="lx-h2">Cas 3 : le nœud a deux enfants</h2>
+<p>On ne peut pas accrocher deux sous-arbres à une seule place. On cherche donc une clé qui puisse remplacer celle du nœud sans rien déranger : son <strong>successeur</strong>, la plus petite clé de son sous-arbre droit. Elle est plus grande que tout le sous-arbre gauche et plus petite que le reste du sous-arbre droit.</p>
+<ol>
+<li>Trouver le successeur : descendre une fois à droite, puis à gauche tant que possible.</li>
+<li>Recopier sa clé dans le nœud à supprimer.</li>
+<li>Supprimer le successeur de son ancienne place. Il n'a pas d'enfant gauche (sinon il ne serait pas le minimum) : c'est le cas 1 ou 2.</li>
+</ol>
+<figure class="lx-figure">
+<svg role="img" aria-label="Avant la suppression de 3 : le nœud 3, à supprimer, est en pointillés rouges ; son successeur 4, minimum du sous-arbre droit, est mis en évidence avec le chemin 3, 6, 4." viewBox="0 0 400 250" width="100%">
+<g class="f-l">
+<line x1="221.2" y1="36.7" x2="90.8" y2="83.3"/>
+<line x1="251.5" y1="46.4" x2="270.5" y2="73.6"/>
+<line x1="60.5" y1="106.4" x2="41.5" y2="133.6"/>
+<line class="f-acc" x1="88.3" y1="101.6" x2="139.7" y2="138.4"/>
+<line x1="298.3" y1="101.6" x2="349.7" y2="138.4"/>
+<line class="f-acc" x1="144.5" y1="166.4" x2="125.5" y2="193.6"/>
+<line x1="167.5" y1="166.4" x2="186.5" y2="193.6"/>
+<line x1="354.5" y1="166.4" x2="335.5" y2="193.6"/>
+</g>
+<circle class="f-n" cx="240" cy="30" r="20"/><text class="f-t" x="240" y="36">8</text>
+<circle class="f-del" cx="72" cy="90" r="20"/><text class="f-t" x="72" y="96">3</text>
+<circle class="f-n" cx="282" cy="90" r="20"/><text class="f-t" x="282" y="96">10</text>
+<circle class="f-n" cx="30" cy="150" r="20"/><text class="f-t" x="30" y="156">1</text>
+<circle class="f-n" cx="156" cy="150" r="20"/><text class="f-t" x="156" y="156">6</text>
+<circle class="f-n" cx="366" cy="150" r="20"/><text class="f-t" x="366" y="156">14</text>
+<circle class="f-n f-acc" cx="114" cy="210" r="20"/><text class="f-t" x="114" y="216">4</text>
+<circle class="f-n" cx="198" cy="210" r="20"/><text class="f-t" x="198" y="216">7</text>
+<circle class="f-n" cx="324" cy="210" r="20"/><text class="f-t" x="324" y="216">13</text>
+</svg>
+<figcaption>Avant : 3 a deux enfants. Son successeur est le minimum du sous-arbre droit : 3 → 6 → 4.</figcaption>
+</figure>
+<figure class="lx-figure">
+<svg role="img" aria-label="Après la suppression de 3 : la clé 4 occupe l'ancienne place de 3, avec pour enfants 1 et 6 ; 6 n'a plus que son enfant droit 7." viewBox="0 0 400 250" width="100%">
+<g class="f-l">
+<line x1="221.2" y1="36.7" x2="90.8" y2="83.3"/>
+<line x1="251.5" y1="46.4" x2="270.5" y2="73.6"/>
+<line x1="60.5" y1="106.4" x2="41.5" y2="133.6"/>
+<line x1="88.3" y1="101.6" x2="139.7" y2="138.4"/>
+<line x1="298.3" y1="101.6" x2="349.7" y2="138.4"/>
+<line x1="167.5" y1="166.4" x2="186.5" y2="193.6"/>
+<line x1="354.5" y1="166.4" x2="335.5" y2="193.6"/>
+</g>
+<circle class="f-n" cx="240" cy="30" r="20"/><text class="f-t" x="240" y="36">8</text>
+<circle class="f-n f-acc" cx="72" cy="90" r="20"/><text class="f-t" x="72" y="96">4</text>
+<circle class="f-n" cx="282" cy="90" r="20"/><text class="f-t" x="282" y="96">10</text>
+<circle class="f-n" cx="30" cy="150" r="20"/><text class="f-t" x="30" y="156">1</text>
+<circle class="f-n" cx="156" cy="150" r="20"/><text class="f-t" x="156" y="156">6</text>
+<circle class="f-n" cx="366" cy="150" r="20"/><text class="f-t" x="366" y="156">14</text>
+<circle class="f-n" cx="198" cy="210" r="20"/><text class="f-t" x="198" y="216">7</text>
+<circle class="f-n" cx="324" cy="210" r="20"/><text class="f-t" x="324" y="216">13</text>
+</svg>
+<figcaption>Après : la clé 4 a été recopiée à la place de 3, puis l'ancien nœud 4 (une feuille) a été retiré et libéré. Le parcours infixe reste trié : 1 4 6 7 8 10 13 14.</figcaption>
+</figure>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>On peut tout aussi bien utiliser le <strong>prédécesseur</strong>, la plus grande clé du sous-arbre gauche (ici 1). Les deux choix sont corrects ; ce cours utilise le successeur.</p></div></aside>
+</section>
+
+<section class="lx-article" id="code-supprimer" data-etape="cours" data-titre="Le code" data-min="10">
+<h1 class="lx-h1">La fonction <code>supprimer</code></h1>
+<p class="lx-lead">Comme <code>inserer</code>, elle reçoit un <code>Noeud **</code>, car elle doit pouvoir modifier le pointeur qui désigne le nœud retiré.</p>
+<pre data-fichier="abr.c" data-extrait="../code/abr.c"><code class="language-c">bool supprimer(Noeud **racine, int cle)
+{
+    Noeud *n = *racine;
+    if (n == NULL) {
+        return false;                   /* clé absente */
+    }
+    if (cle &lt; n-&gt;cle) {
+        return supprimer(&amp;n-&gt;gauche, cle);
+    }
+    if (cle &gt; n-&gt;cle) {
+        return supprimer(&amp;n-&gt;droit, cle);
+    }
+    /* n contient la clé. Cas 1 et 2 : au plus un enfant. */
+    if (n-&gt;gauche == NULL) {
+        *racine = n-&gt;droit;             /* l'enfant droit (ou NULL) prend la place */
+        free(n);
+        return true;
+    }
+    if (n-&gt;droit == NULL) {
+        *racine = n-&gt;gauche;
+        free(n);
+        return true;
+    }
+    /* Cas 3 : deux enfants. On recopie la clé du successeur (le minimum du
+       sous-arbre droit), puis on supprime ce successeur, qui n'a pas d'enfant gauche. */
+    n-&gt;cle = minimum(n-&gt;droit);
+    return supprimer(&amp;n-&gt;droit, n-&gt;cle);
+}</code></pre>
+<ul>
+<li>Le test <code>n-&gt;gauche == NULL</code> couvre à la fois la feuille (l'enfant droit vaut aussi <code>NULL</code>, qui est recopié) et le nœud qui n'a qu'un enfant droit.</li>
+<li>On sauvegarde <code>n</code> avant d'écrire <code>*racine</code> : après cette affectation, <code>*racine</code> ne désigne plus le nœud à libérer.</li>
+<li>Dans le cas 3, le second appel cherche la clé recopiée dans le sous-arbre droit ; il y trouve l'ancien successeur, qui n'a pas d'enfant gauche, et tombe dans le premier cas.</li>
+</ul>
+<p><strong>Complexité</strong> : la descente jusqu'au nœud, puis jusqu'à son successeur, suit un seul chemin de la racine vers le bas ; <code>minimum</code> puis le second appel le parcourent deux fois, ce qui reste O(h).</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Trois oublis typiques : ne pas appeler <code>free</code> (fuite de mémoire) ; libérer le nœud puis lire <code>n-&gt;droit</code> (lecture d'une zone libérée, comportement indéfini) ; modifier une copie locale du pointeur au lieu de <code>*racine</code> (l'arbre de l'appelant garde un pointeur vers une zone libérée). Supprimer la racine elle-même est un cas limite à tester : <code>*racine</code> est alors la variable de l'appelant.</p></div></aside>
+
+<div class="lx-exo" id="exo-racine">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Partez de l'arbre du cours (avant toute suppression) et supprimez la racine 8. Quel cas s'applique ? Quelle est la nouvelle racine ? Décrivez l'arbre obtenu.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>8 a deux enfants. Cherchez le minimum de son sous-arbre droit : descendez une fois à droite, puis à gauche tant que possible.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>L'enfant droit de 8 n'a pas d'enfant gauche : il est lui-même le successeur.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>C'est le cas 3. Le successeur de 8 est le minimum du sous-arbre 10 → 14 → 13 : 10 n'a pas d'enfant gauche, donc le successeur est 10. On recopie 10 dans la racine, puis on supprime l'ancien nœud 10 de sa place : il n'a qu'un enfant, 14, qui remonte (cas 2).</p>
+<p>Résultat : racine 10 ; sous-arbre gauche inchangé (3, avec 1 et 6, et 6 avec 4 et 7) ; enfant droit 14, dont l'enfant gauche est 13. Parcours infixe : 1 3 4 6 7 10 13 14. La hauteur reste 3. Avec le prédécesseur, la nouvelle racine aurait été 7.</p>
+</details>
+</div>
+</section>
+
+<section id="labo" data-etape="labo" data-titre="Supprimer">
+<h1 class="lx-h1 lx-h1--s">Supprimer dans l'arbre du cours</h1>
+<p>Le programme part de l'arbre du cours. Le bouton Supprimer ajoute <code>supprimer(&amp;racine, v);</code> : l'explication indique le chemin suivi et le cas rencontré (feuille, un enfant ou deux enfants avec le successeur) ; une clé absente ne change rien. Le bouton Insérer ajoute <code>inserer(&amp;racine, v);</code> pour reconstruire. Le bouton Afficher ajoute <code>afficher_infixe(racine);</code>, qui écrit les clés en ordre croissant dans la sortie. Supprimez 3, puis 1, puis 14, puis la racine.</p>
+</section>
+
+<section id="code" data-etape="code" data-titre="Suivre une suite de suppressions">
+<h1 class="lx-h1 lx-h1--s">Suivre une suite de suppressions</h1>
+<p>Le programme supprime successivement 3 (deux enfants), 1 (feuille), 14 (un enfant) puis 42 (absente), et affiche à chaque fois la valeur renvoyée puis le parcours infixe. Exécutez-le, puis ajoutez <code>supprimer(&amp;racine, 8);</code> avant <code>detruire</code> pour retrouver le résultat de l'exercice.</p>
+<pre data-fichier="main.c" data-source="../code/05-supprimer.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "abr.h"
+
+int main(void)
+{
+    Noeud *racine = NULL;
+    inserer(&amp;racine, 8);
+    inserer(&amp;racine, 3);
+    inserer(&amp;racine, 10);
+    inserer(&amp;racine, 1);
+    inserer(&amp;racine, 6);
+    inserer(&amp;racine, 14);
+    inserer(&amp;racine, 4);
+    inserer(&amp;racine, 7);
+    inserer(&amp;racine, 13);
+
+    printf("%d\n", supprimer(&amp;racine, 3));    /* deux enfants : 4 le remplace */
+    afficher_infixe(racine);
+    printf("\n");
+    printf("%d\n", supprimer(&amp;racine, 1));    /* feuille */
+    afficher_infixe(racine);
+    printf("\n");
+    printf("%d\n", supprimer(&amp;racine, 14));   /* un seul enfant : 13 */
+    afficher_infixe(racine);
+    printf("\n");
+    printf("%d\n", supprimer(&amp;racine, 42));   /* absente : rien ne change */
+    afficher_infixe(racine);
+    printf("\n");
+    detruire(&amp;racine);
+    return 0;
+}
+</code></pre>
+<p><a href="../code/05-supprimer.c" download>Télécharger 05-supprimer.c</a>. Sortie avec GCC : <code>1</code> puis <code>1 4 6 7 8 10 13 14</code> ; <code>1</code> puis <code>4 6 7 8 10 13 14</code> ; <code>1</code> puis <code>4 6 7 8 10 13</code> ; <code>0</code> puis <code>4 6 7 8 10 13</code>.</p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : supprimer le minimum">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Supprimer le minimum</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Écrivez <code>Noeud *supprimer_min(Noeud *a)</code>, qui retire de l'ABR <code>a</code> le nœud de plus petite clé, le <strong>libère</strong>, et renvoie la racine de l'arbre obtenu. Sur l'arbre vide, elle renvoie <code>NULL</code>. On l'utilise ainsi : <code>racine = supprimer_min(racine);</code>. Fonctions disponibles : <code>inserer</code>, <code>minimum</code>, <code>taille</code>, <code>detruire</code>. Trois essais : l'arbre vide, l'arbre du cours (le minimum est une feuille) et l'arbre 5, 9, 7 (le minimum est la racine, qui a un enfant droit). À la fin de chaque essai, aucun nœud ne doit rester en mémoire.</p></div>
+<pre data-fichier="supprimer_min.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include "abr.h"
+
+Noeud *supprimer_min(Noeud *a)
+{
+    /* À compléter : retirer et libérer le nœud de clé minimale,
+       puis renvoyer la racine de l'arbre obtenu. */
+    return a;
+}
+</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Si <code>a-&gt;gauche</code> vaut <code>NULL</code>, la racine est le minimum. Qu'est-ce qui prend sa place ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Sauvegardez <code>a-&gt;droit</code> dans une variable avant <code>free(a)</code> : après, il serait trop tard pour le lire.</p></details>
+<details class="lx-indice"><summary>Indice 3</summary><p>Sinon, le minimum est dans le sous-arbre gauche : <code>a-&gt;gauche = supprimer_min(a-&gt;gauche);</code>, et la racine ne change pas.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary>
+<p>Le minimum n'a pas d'enfant gauche : c'est le cas 1 ou 2 de la suppression. Si la racine courante n'a pas d'enfant gauche, c'est elle : son enfant droit (éventuellement <code>NULL</code>) la remplace. On le sauvegarde, on libère le nœud, on le renvoie. Sinon on supprime le minimum du sous-arbre gauche et on raccroche le résultat, comme dans <code>ajouter</code>.</p>
+<pre data-fichier="supprimer_min.c" data-extrait="../code/05-defi.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include "abr.h"
+
+Noeud *supprimer_min(Noeud *a)
+{
+    if (a == NULL) {
+        return NULL;
+    }
+    if (a-&gt;gauche == NULL) {
+        Noeud *d = a-&gt;droit;
+        free(a);
+        return d;
+    }
+    a-&gt;gauche = supprimer_min(a-&gt;gauche);
+    return a;
+}</code></pre>
+<p>Pièges : renvoyer <code>NULL</code> au lieu de <code>a-&gt;droit</code> (on perd le sous-arbre droit du minimum, essai 5, 9, 7) ; oublier <code>free</code> (fuite, détectée par la vérification de fin) ; lire <code>a-&gt;droit</code> après <code>free(a)</code>. Coût : O(h).</p>
+<p><a href="../code/05-defi.c" download>Télécharger le programme de test 05-defi.c</a></p>
+</details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

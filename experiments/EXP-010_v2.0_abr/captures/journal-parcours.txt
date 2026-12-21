@@ -1,0 +1,15 @@
+profil neuf : 01:en cours 02:verrouillé 03:verrouillé 04:verrouillé 05:verrouillé 06:verrouillé
+01-definition : Défi réussi Le nœud est à gauche de 14 ( |  | Niveau 02 débloqué · Rechercher une clé
+  carte : 01:terminé 02:disponible 03:verrouillé 04:verrouillé 05:verrouillé 06:verrouillé
+02-recherche : Défi réussi Votre fonction donne les bon |  | Niveau 03 débloqué · Insérer une clé
+  carte : 01:terminé 02:terminé 03:disponible 04:verrouillé 05:verrouillé 06:verrouillé
+03-insertion : Défi réussi Sur ces trois essais, votre  |  | Niveau 04 débloqué · Parcourir l'arbre
+  carte : 01:terminé 02:terminé 03:terminé 04:disponible 05:verrouillé 06:verrouillé
+04-parcours : Défi réussi Votre fonction compte correc |  | Niveau 05 débloqué · Supprimer une clé
+  carte : 01:terminé 02:terminé 03:terminé 04:terminé 05:disponible 06:verrouillé
+05-suppression : Défi réussi Sur ces trois essais, votre  |  | Niveau 06 débloqué · Complexité et défi final
+  carte : 01:terminé 02:terminé 03:terminé 04:terminé 05:terminé 06:disponible
+06-final : Défi réussi Votre fonction accepte l’arb |  | 
+  carte : 01:terminé 02:terminé 03:terminé 04:terminé 05:terminé 06:terminé
+après fermeture et réouverture : 01:terminé 02:terminé 03:terminé 04:terminé 05:terminé 06:terminé
+erreurs JS : []

@@ -1,0 +1,35 @@
+gcc 16.2.0 ; options : -std=c11 -Wall -Wextra -pedantic -Werror -fsanitize=undefined -fsanitize-trap=all
+OK    01-construire.c : compile sans avertissement, code 0, sortie conforme à 01-construire.attendu
+OK    02-defi.c : compile sans avertissement, code 0, sortie conforme à 02-defi.attendu
+OK    02-labo.c : compile sans avertissement, code 0, sortie conforme à 02-labo.attendu
+OK    02-visites.c : compile sans avertissement, code 0, sortie conforme à 02-visites.attendu
+OK    03-defi.c : compile sans avertissement, code 0, sortie conforme à 03-defi.attendu
+OK    03-labo.c : compile sans avertissement, code 0, sortie conforme à 03-labo.attendu
+OK    03-ordre.c : compile sans avertissement, code 0, sortie conforme à 03-ordre.attendu
+OK    04-defi.c : compile sans avertissement, code 0, sortie conforme à 04-defi.attendu
+OK    04-parcours.c : compile sans avertissement, code 0, sortie conforme à 04-parcours.attendu
+OK    04-somme.c : compile sans avertissement, code 0, sortie conforme à 04-somme.attendu
+OK    05-defi.c : compile sans avertissement, code 0, sortie conforme à 05-defi.attendu
+OK    05-labo.c : compile sans avertissement, code 0, sortie conforme à 05-labo.attendu
+OK    05-supprimer.c : compile sans avertissement, code 0, sortie conforme à 05-supprimer.attendu
+OK    06-defi.c : compile sans avertissement, code 0, sortie conforme à 06-defi.attendu
+OK    06-degenere.c : compile sans avertissement, code 0, sortie conforme à 06-degenere.attendu
+-- ajouts
+cas_abr.c : compile ; code 0
+  vide : taille 0, hauteur -1, infixe 
+  supprimer dans le vide : 0 ; contient : 0
+  detruire du vide : NULL
+  inserer 5 : 1 ; doublon 5 : 0
+  un noeud : taille 1, hauteur 0, infixe 5 
+  min 5 max 5
+  supprimer la racine seule : 1
+  après : taille 0, hauteur -1, infixe 
+  supprimer la racine (deux enfants, successeur 60 qui a un enfant droit 65) : 1, racine 60
+  après : taille 7, hauteur 2, infixe 20 30 40 60 65 70 80 
+  supprimer 30 (deux enfants) : 1
+  après : taille 6, hauteur 2, infixe 20 40 60 65 70 80 
+  tout supprimé : taille 0, hauteur -1, infixe 
+  peigne 1..6 : taille 6, hauteur 5, infixe 1 2 3 4 5 6 
+  rechercher 6 : 6 ; rechercher 0 : NULL
+  detruire : NULL
+8 avec 5 à droite : est_abr = 1 (attendu 0)
