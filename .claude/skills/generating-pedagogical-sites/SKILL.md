@@ -17,7 +17,8 @@ Le skill fournit le **socle** (`assets/socle/`) : design, carte, navigation, pro
 - **Sans JavaScript**, tout l'essentiel reste lisible : sommaire, cours, figures, code, énoncés, indices, corrections, explication fixe de chaque laboratoire. Le JavaScript n'ajoute que l'interaction.
 - **Aucune ressource réseau** : pas de CDN, de police ou d'image distante.
 - Pas de `eval`, ni de `new Function`, ni d'exécution de texte saisi comme du JavaScript.
-- Si un outil est absent ou qu'une commande est refusée, continue sans lui, ne cherche pas d'autre moyen de faire ce qui a été refusé, et signale-le.
+- Lance chaque script Python avec l'outil **Bash**, jamais PowerShell ni un autre shell, une seule commande `python -X utf8 …` par appel, sans l'enchaîner à d'autres commandes. C'est la forme que les permissions prévoient.
+- Une commande refusée ne se relance pas sous une autre forme ni avec un autre outil, et ce qu'elle devait faire ne se fait pas autrement. Si ce n'est pas la préparation du dossier (étape 2), continue sans elle et signale-la.
 - Les résultats de vérification que tu rapportes sont ceux que les scripts ont réellement affichés. Une vérification impossible, par exemple un outil absent ou une commande refusée, est signalée comme **non vérifiée**. Ne contourne jamais un refus de permission.
 
 ## Processus
@@ -28,7 +29,22 @@ Le skill fournit le **socle** (`assets/socle/`) : design, carte, navigation, pro
 - Si elle est ambiguë et qu'un dialogue est possible, pose la question. Sinon, retiens le sens compatible avec un cours de C et annonce-le sur la page d'accueil.
 - Lis les documents de cours fournis : ils fixent le vocabulaire, les notations et le périmètre. En cas de désaccord avec tes connaissances, suis le document et signale l'écart dans ton rapport final.
 
-### 2. Construire la progression
+### 2. Préparer le dossier, avant tout le reste
+
+Avant de lire les références et d'écrire le moindre fichier, lance avec Bash :
+
+```
+python -X utf8 <dossier du skill>/scripts/preparer.py <site>
+```
+
+- La commande copie le socle dans `<site>/socle/` et pose les modèles `index.html` et `site.js`. Le modèle de chapitre est dans `assets/modeles/chapitre.html`.
+- Elle vérifie ensuite la copie et termine par `SOCLE OK` ou par `SOCLE ABSENT OU INCOMPLET`.
+- **Si la commande est refusée, échoue ou n'affiche pas `SOCLE OK`, arrête la génération.**
+  - N'écris aucun fichier et ne lis pas les références.
+  - Rends compte en quelques lignes : la commande, le message obtenu, et ce que l'utilisateur doit faire, c'est-à-dire autoriser la commande ou la lancer lui-même, puis redemander le site.
+  - Sans socle, le site ne s'affiche pas et ne peut pas être vérifié.
+
+### 3. Construire la progression
 
 Lis `references/pedagogie.md`. Établis un plan de **3 à 10 chapitres**. Pour chaque chapitre, précise :
 - ses objectifs ;
@@ -42,14 +58,6 @@ Lis `references/pedagogie.md`. Établis un plan de **3 à 10 chapitres**. Pour c
 Le dernier chapitre porte le défi final.
 
 Avant de garder une activité interactive, vérifie qu'elle tient dans les capacités du moteur : lis la section « Ce que le moteur accepte » de `references/activites.md`. Ce qui n'y tient pas devient une figure fixe ou un exercice corrigé sans simulation. Ne force jamais le moteur et ne l'étends pas.
-
-### 3. Préparer le dossier
-
-```
-python -X utf8 <dossier du skill>/scripts/preparer.py <site>
-```
-
-La commande copie le socle dans `<site>/socle/` et pose les modèles `index.html` et `site.js`. Le modèle de chapitre est dans `assets/modeles/chapitre.html`.
 
 ### 4. Écrire et vérifier le C d'abord
 
@@ -98,8 +106,8 @@ Termine par un rapport court :
 
 | Fichier | Quand |
 |---|---|
-| `references/pedagogie.md` | étape 2 : plan, noyau obligatoire, règles de contenu |
+| `references/pedagogie.md` | étape 3 : plan, noyau obligatoire, règles de contenu |
 | `references/pages.md` | étape 5 : structure du site, balisage des chapitres, composants, figures SVG |
-| `references/activites.md` | étapes 2 et 5 : capacités du moteur, description d'une notion, laboratoires, défis |
+| `references/activites.md` | étapes 3 et 5 : capacités du moteur, description d'une notion, laboratoires, défis |
 | `references/verification.md` | étapes 4 et 6 : conventions du code, contrôles des scripts, relecture, rapport |
 | `assets/socle/README.md` | au besoin : détail complet des interfaces du socle |

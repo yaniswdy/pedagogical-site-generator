@@ -155,7 +155,7 @@ Monte-le sur le `div.lx-exo` d'un exercice, ou sur la `section.lx-chal` du défi
 |---|---|---|
 | **Question** : réponse saisie | `reponse`, `retours: { 'réponse fausse': 'explication' }`, `programme` (rejoué après la bonne réponse) | explication, extrait `data-extrait` |
 | **Suite d'appels** : l'étudiant compose des instructions | `avant`, `apres`, `appels: [{ code }]`, `champs`, `max`, `cible: ['état visé']`, `verifier(etape, lignes)` qui renvoie `[]` si c'est juste, sinon les raisons en HTML | les instructions de la solution, une par ligne, en `data-extrait` d'un programme GCC qui les contient |
-| **Code à écrire** : éditeur, à partir de `pre data-depart` | `cas: [{ nom, suite, sortie, verifier, aide }]`. `suite` est ajoutée au code de l'étudiant et contient `main`. `sortie` est la sortie attendue | le code complet de la solution, en `data-extrait` d'un programme GCC qui l'appelle sur les mêmes cas |
+| **Code à écrire** : éditeur, à partir de `pre data-depart` | `cas: [{ nom, suite, sortie, verifier, aide }]`. `suite` est ajoutée au code de l'étudiant et contient `main`. `sortie` est la sortie attendue | le code complet que l'étudiant doit avoir dans l'éditeur, **`#include` du code de départ compris**, en `data-extrait` d'un programme GCC qui l'appelle sur les mêmes cas. La vérification le rejoue tel quel, suivi de chaque `suite` |
 
 - Options communes :
   - `notion` ;

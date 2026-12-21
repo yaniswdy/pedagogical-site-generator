@@ -1,0 +1,15 @@
+1280px index : largeur de page 1280
+1280px chapitres/01-lifo : largeur de page 1265
+1280px chapitres/02-tableau : largeur de page 1265
+1280px chapitres/03-limites : largeur de page 1265
+1280px chapitres/04-usages : largeur de page 1265
+1280px chapitres/05-chainee : largeur de page 1265
+1280px chapitres/06-final : largeur de page 1265
+375px index : largeur de page 375
+375px chapitres/01-lifo : largeur de page 375
+375px chapitres/02-tableau : largeur de page 643
+375px chapitres/03-limites : largeur de page 593
+375px chapitres/04-usages : largeur de page 743
+375px chapitres/05-chainee : largeur de page 608
+375px chapitres/06-final : largeur de page 375
+erreurs JS : ["Uncaught ReferenceError: Socle is not defined","Uncaught ReferenceError: Socle is not defined","Uncaught ReferenceError: Socle is not defined","Uncaught ReferenceError: Socle is not defined","Uncaught ReferenceError: Socle is not defined","Uncaught ReferenceError: Socle is not defined","Uncaught ReferenceError: Socle is not defined","Uncaught ReferenceError: Socle is not defined","Uncaught ReferenceError: Socle is not defined","Uncaught ReferenceError: Socle is not defined","Uncaught ReferenceError: Socle is not defined","Uncaught ReferenceError: Socle is not defined"]

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synthèse et défi final · Les piles</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="final">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Synthèse et défi final</p></header>
+<main class="lx-main">
+
+<section class="lx-article" id="synthese" data-etape="cours" data-titre="Synthèse" data-min="8">
+<h1 class="lx-h1">Ce qu'il faut retenir</h1>
+<p class="lx-lead">Une pile, c'est une règle d'accès (LIFO), quelques opérations avec leurs préconditions, et plusieurs façons de la ranger en mémoire.</p>
+<h2 class="lx-h2">Le parcours en cinq idées</h2>
+<ol>
+<li><strong>Le type abstrait</strong> (chapitre 1). On n'accède qu'au sommet. <code>depiler</code> et <code>sommet</code> exigent une pile non vide. Un dépilement annule le dernier empilement.</li>
+<li><strong>La pile dans un tableau</strong> (chapitre 2). L'invariant <code>0 &lt;= nb &lt;= CAPACITE</code> fixe tout : les éléments sont <code>donnees[0..nb-1]</code> et le sommet est <code>donnees[nb-1]</code>. Toutes les opérations sont en O(1).</li>
+<li><strong>Les cas limites</strong> (chapitre 3). Le C ne vérifie pas les indices. La pile pleine se signale par <code>false</code>, la pile vide se teste avant d'agir. Une pile s'initialise avant usage.</li>
+<li><strong>Les usages</strong> (chapitre 4). Une pile traite les structures imbriquées : parenthèses, expressions postfixées, appels de fonctions. Un transvasement inverse l'ordre, et une pile auxiliaire permet de le rétablir.</li>
+<li><strong>La pile chaînée</strong> (chapitre 5). Elle n'a pas de capacité fixe, mais chaque opération alloue ou libère une cellule. Chaque <code>malloc</code> doit avoir son <code>free</code>, et on ne lit jamais une cellule libérée.</li>
+</ol>
+<aside class="lx-callout lx-callout--key" role="note"><p class="lx-callout-title">À retenir</p><div class="lx-callout-body"><p>Avant chaque <code>depiler</code> ou <code>sommet</code>, demandez-vous : « La pile peut-elle être vide ici ? ». Après chaque <code>empiler</code>, demandez-vous : « Peut-il échouer, et que se passe-t-il alors ? ». Ces deux questions évitent la plupart des erreurs.</p></div></aside>
+<h2 class="lx-h2">Préparer le défi final : trier avec une pile auxiliaire</h2>
+<p>Le défi final demande de trier une pile en n'utilisant qu'une seconde pile et quelques entiers. L'idée : maintenir une pile <code>aux</code> <strong>triée</strong>, décroissante du fond au sommet, et y insérer les éléments un à un. Pour insérer <code>x</code>, on rend d'abord à la pile de départ les éléments de <code>aux</code> plus petits que <code>x</code>, puis on pose <code>x</code>. Ces éléments seront repris plus tard.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Insertion de x égal à 3. Avant : p est vide, aux contient 2 puis 1 du fond au sommet. Ensuite, 1 puis 2, plus petits que 3, retournent dans p, qui contient 1 puis 2. Enfin 3 est posé dans aux, qui contient 3." viewBox="0 0 420 230" width="100%">
+<g font-size="16" fill="currentColor" text-anchor="middle">
+<text x="70" y="20">x = 3 dépilé</text>
+<text x="210" y="20">1 et 2 rendus</text>
+<text x="350" y="20">3 posé</text>
+<g fill="var(--_muted)"><text x="40" y="214">p</text><text x="100" y="214">aux</text><text x="180" y="214">p</text><text x="240" y="214">aux</text><text x="320" y="214">p</text><text x="380" y="214">aux</text></g>
+<g stroke="currentColor" stroke-width="2"><line x1="16" y1="190" x2="64" y2="190"/><line x1="76" y1="190" x2="124" y2="190"/><line x1="156" y1="190" x2="204" y2="190"/><line x1="216" y1="190" x2="264" y2="190"/><line x1="296" y1="190" x2="344" y2="190"/><line x1="356" y1="190" x2="404" y2="190"/></g>
+<g fill="var(--_raised)" stroke="currentColor">
+<rect x="80" y="156" width="40" height="32"/><rect x="80" y="122" width="40" height="32"/>
+<rect x="160" y="156" width="40" height="32"/><rect x="160" y="122" width="40" height="32" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="300" y="156" width="40" height="32"/><rect x="300" y="122" width="40" height="32"/>
+<rect x="360" y="156" width="40" height="32" stroke="var(--_acc)" stroke-width="2"/>
+</g>
+<text x="100" y="178">2</text><text x="100" y="144">1</text>
+<text x="180" y="178">1</text><text x="180" y="144">2</text>
+<text x="320" y="178">1</text><text x="320" y="144">2</text>
+<text x="380" y="178">3</text>
+<circle cx="70" cy="64" r="18" fill="none" stroke="var(--_acc)" stroke-width="2"/><text x="70" y="70">3</text>
+</g>
+</svg>
+<figcaption>Après l'insertion, <code>aux</code> est toujours décroissante du fond au sommet. Les éléments rendus à <code>p</code> seront dépilés de nouveau et réinsérés.</figcaption>
+</figure>
+<p>Cette figure montre une étape du tri de la pile 3, 1, 2 (du fond au sommet). On dépile d'abord 2 puis 1, que l'on pose dans <code>aux</code> sans rien déplacer. Arrive alors 3, plus grand que 1 et que 2 : ils retournent dans <code>p</code>. Quand <code>p</code> est vide, <code>aux</code> contient tous les éléments, le plus petit au sommet. Un dernier transvasement les remet dans <code>p</code>, le plus grand au sommet.</p>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>Dans la condition <code>!est_vide(&amp;aux) &amp;&amp; sommet(&amp;aux) &lt; x</code>, l'opérateur <code>&amp;&amp;</code> n'évalue sa partie droite que si la partie gauche est vraie. C'est l'<strong>évaluation en court-circuit</strong>, garantie par le C : <code>sommet</code> n'est donc jamais appelé sur une pile vide. Inverser les deux conditions violerait la précondition.</p></div></aside>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi final : trier une pile">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi final</p>
+<h1 class="lx-h1 lx-h1--s">Trier une pile</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Écrivez <code>void trier(Pile *p)</code>, qui réordonne les éléments d'une pile initialisée pour que le <strong>plus grand soit au sommet</strong> et le plus petit au fond. La pile peut contenir des doublons et être pleine (6 éléments). <strong>Contraintes</strong> : n'utilisez que les opérations de <code>pile.h</code>, <strong>une seule</strong> pile locale et des variables <code>int</code>. La vérification affiche la taille, puis vide la pile du sommet vers le fond. Par exemple, 3, 1, 2 (du fond au sommet) doit afficher <code>taille 3</code>, puis 3, 2, 1.</p></div>
+<pre data-fichier="trier.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+#include "pile.h"
+
+void trier(Pile *p)
+{
+    Pile aux;
+    initialiser(&amp;aux);
+    while (!est_vide(p)) {
+        empiler(&amp;aux, depiler(p));
+    }
+    while (!est_vide(&amp;aux)) {
+        empiler(p, depiler(&amp;aux));
+    }
+}
+</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Le code de départ fait deux transvasements : la pile revient à son état initial. Il faut placer chaque élément au bon endroit dans <code>aux</code> au moment où on l'y pose.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Gardez <code>aux</code> décroissante du fond au sommet. Pour poser <code>x</code>, rendez d'abord à <code>p</code> chaque sommet de <code>aux</code> strictement plus petit que <code>x</code>.</p></details>
+<details class="lx-indice"><summary>Indice 3</summary><p>La boucle interne s'écrit <code>while (!est_vide(&amp;aux) &amp;&amp; sommet(&amp;aux) &lt; x)</code>. Une fois <code>p</code> vide, que reste-t-il à faire pour que le plus grand soit au sommet de <code>p</code> ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p><strong>Invariant</strong> : à chaque tour de la boucle externe, <code>aux</code> est décroissante (au sens large) du fond au sommet, et <code>p</code> et <code>aux</code> contiennent ensemble les éléments de départ.</p>
+<ul>
+<li>Au départ, <code>aux</code> est vide : l'invariant est vrai.</li>
+<li>À chaque tour, on dépile <code>x</code>. On rend à <code>p</code> les sommets de <code>aux</code> plus petits que <code>x</code>. Le nouveau sommet de <code>aux</code>, s'il existe, est alors supérieur ou égal à <code>x</code>, et poser <code>x</code> préserve l'invariant. Aucun élément n'est perdu, et les doublons restent côte à côte.</li>
+<li>La boucle se termine. Un élément de la plus grande valeur, une fois posé dans <code>aux</code>, n'en ressort jamais : il faudrait un <code>x</code> strictement plus grand. Chacun d'eux n'est donc dépilé de <code>p</code> qu'une fois. Ensuite, quand ils sont tous dans <code>aux</code>, ceux de la deuxième plus grande valeur ne ressortent plus non plus, et ainsi de suite. Chaque élément n'est dépilé de <code>p</code> qu'un nombre fini de fois, donc la boucle externe fait un nombre fini de tours.</li>
+</ul>
+<p>À la sortie, <code>p</code> est vide et <code>aux</code> contient tout, le plus petit au sommet. Le transvasement final l'envoie au fond de <code>p</code>, et le plus grand finit au sommet. Les <code>empiler</code> ne peuvent pas échouer : à tout moment, les deux piles réunies contiennent au plus <code>CAPACITE</code> éléments, donc chacune séparément aussi. <strong>Complexité</strong> : dans le pire cas, chaque insertion déplace tous les éléments de <code>aux</code>, ce qui fait O(n²) opérations sur les piles. Pour une pile déjà triée (plus grand au sommet), chaque élément dépilé est plus petit que tous ceux de <code>aux</code>, aucun n'est déplacé, et le tri coûte O(n).</p>
+<pre data-fichier="solution.c" data-extrait="../code/06-defi.c"><code class="language-c">void trier(Pile *p)
+{
+    Pile aux;              /* invariant : de son fond à son sommet, aux est décroissante */
+    initialiser(&amp;aux);
+    while (!est_vide(p)) {
+        int x = depiler(p);
+        /* rendre à p les éléments de aux plus petits que x */
+        while (!est_vide(&amp;aux) &amp;&amp; sommet(&amp;aux) &lt; x) {
+            empiler(p, depiler(&amp;aux));
+        }
+        empiler(&amp;aux, x);  /* x se pose sur un élément plus grand ou égal */
+    }
+    /* le plus petit est au sommet de aux : il revient le premier, donc au fond de p */
+    while (!est_vide(&amp;aux)) {
+        empiler(p, depiler(&amp;aux));
+    }
+}</code></pre>
+<p>Le programme de test vérifie cinq cas : 3, 1, 2 ; la pile vide ; des doublons ; une pile pleine croissante ; une pile pleine décroissante. Ces essais ne prouvent pas la correction en général : c'est le rôle de l'invariant. <a href="../code/06-defi.c" download>Télécharger 06-defi.c</a></p></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

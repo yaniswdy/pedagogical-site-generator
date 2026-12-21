@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les piles</title>
+<link rel="stylesheet" href="socle/css/polices.css">
+<link rel="stylesheet" href="socle/css/tokens.css">
+<link rel="stylesheet" href="socle/css/carte.css">
+<link rel="stylesheet" href="socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body>
+<div id="carte"></div>
+<div class="lx lx-page" id="sommaire" data-theme="archipel-clair">
+<main class="lx-main">
+<h1 class="lx-h1">Les piles</h1>
+<p>Ce parcours s'adresse aux étudiants de deuxième année de licence d'informatique. Il présente la pile, une structure de données où le dernier élément entré est le premier à sortir. Vous la verrez d'abord comme un type abstrait, puis dans deux implémentations en C, avant de l'utiliser pour résoudre des problèmes. Prérequis : les bases du C (fonctions, boucles, tableaux, structures, pointeurs) et, pour le chapitre 5, <code>malloc</code> et <code>free</code>. Le mot « pile » désigne ici la structure de données. La pile d'appels de l'exécution est évoquée au chapitre 4 comme une application.</p>
+<p>Les activités interactives passent par une simulation pédagogique qui rejoue un petit sous-ensemble du C. Elle ne remplace ni un compilateur ni une exécution réelle. Tous les programmes complets du dossier <code>code/</code> ont été compilés et exécutés avec GCC.</p>
+<ol class="lx-sommaire">
+<li><a href="chapitres/01-lifo.html">Le principe de la pile</a> : Prédire l'état d'une pile après une suite d'empilements et de dépilements.</li>
+<li><a href="chapitres/02-tableau.html">Une pile dans un tableau</a> : Écrire et utiliser les opérations d'une pile rangée dans un tableau de taille fixe.</li>
+<li><a href="chapitres/03-limites.html">Cas limites et erreurs</a> : Protéger chaque opération contre la pile vide, la pile pleine et la pile non initialisée.</li>
+<li><a href="chapitres/04-usages.html">Résoudre des problèmes avec une pile</a> : Reconnaître un problème qui se résout avec une pile et écrire l'algorithme.</li>
+<li><a href="chapitres/05-chainee.html">Une pile chaînée</a> : Implémenter une pile sans capacité fixe avec des cellules allouées par malloc, et tout libérer.</li>
+<li><a href="chapitres/06-final.html">Synthèse et défi final</a> : Trier une pile avec une seule pile auxiliaire, en mobilisant tout le parcours.</li>
+</ol>
+</main>
+</div>
+<script src="socle/js/images.js"></script>
+<script src="socle/js/carte.js"></script>
+<script src="site.js"></script>
+<script src="socle/js/parcours.js"></script>
+</body>
+</html>

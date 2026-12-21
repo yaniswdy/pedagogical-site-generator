@@ -4,6 +4,9 @@ Produit par `python -X utf8 tests/skill/tester_skill.py`, sur une copie du skill
 
 | Vérification | Résultat | Détail |
 |---|---|---|
+| preparer.py contrôle le socle copié et affiche SOCLE OK | ok | es : C:\Users\merab\AppData\Local\Temp\tmpcputgbxv\skill\assets\modeles
+SOCLE OK |
+| preparer.py détecte un fichier indispensable absent du socle | ok | SOCLE ABSENT OU INCOMPLET : js/moteur.js — arrêter la génération. |
 | site d'essai : verifier_c.py sans échec | ok | 4 programme(s), 1 fichier(s) de bibliothèque (compte.c), options : gcc -std=c11 -Wall -Wextra -Werror -pedantic. 0 échec(s). |
 | site d'essai : verifier_site.py sans erreur | ok | 4 page(s), 0 erreur(s), 2 avertissement(s). |
 | site d'essai : chaque activité montée dans le navigateur | ok |  |
@@ -23,4 +26,5 @@ Produit par `python -X utf8 tests/skill/tester_skill.py`, sur une copie du skill
 | défaut détecté : bloc de code sans langage déclaré | ok | ERREUR         chapitres/02-labo.html : <pre data-fichier="solution.c"> doit contenir un seul <code class="language-c"> (langage déclaré sans JavaScript) |
 | défaut détecté : niveau incomplet dans site.js | ok | ERREUR         site.js : niveau 3 : « id » manque |
 | défaut détecté : C : sortie différente de .attendu | ok | ÉCHEC  03-defi.c : sortie différente de 03-defi.attendu |
+| défaut détecté : correction sans les #include du code de départ | ok | ERREUR         chapitres/03-fonction.html : navigateur : #defi : la correction échoue sur « plafond 100, dépôt 30 » (invalide, ligne 1 : `Compte` demande `#incl |
 | défaut détecté : C : avertissement de GCC | ok | ÉCHEC  03-defi.c : compilation |

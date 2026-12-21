@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Une pile chaînée · Les piles</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="chainee">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Une pile chaînée</p></header>
+<main class="lx-main">
+
+<section class="lx-article" id="cellules" data-etape="cours" data-titre="Des cellules" data-min="8">
+<h1 class="lx-h1">Une pile sans capacité fixe</h1>
+<p class="lx-lead">La pile rangée dans un tableau est limitée à <code>CAPACITE</code> éléments. Une pile chaînée alloue une petite cellule à chaque empilement : elle n'est limitée que par la mémoire disponible.</p>
+<h2 class="lx-h2">Objectif</h2>
+<p>À la fin de ce chapitre, vous saurez <strong>écrire les opérations d'une pile chaînée</strong> avec <code>malloc</code> et <code>free</code>, <strong>libérer toute la mémoire</strong> d'une pile, et choisir entre les deux implémentations. Prérequis : les pointeurs, <code>malloc</code> et <code>free</code>.</p>
+<h2 class="lx-h2">Cellules et pointeurs</h2>
+<p>Chaque élément est rangé dans une <strong>cellule</strong>, une structure qui contient sa valeur et un pointeur vers la cellule <strong>juste en dessous</strong>. La pile elle-même est un simple pointeur <code>Cellule *</code> vers la cellule du sommet. Il vaut <code>NULL</code> quand la pile est vide.</p>
+<pre data-fichier="pile.h" data-extrait="../code/pile.h"><code class="language-c">typedef struct Cellule {
+    int valeur;
+    struct Cellule *suivant; /* cellule juste en dessous, NULL pour le fond */
+} Cellule;</code></pre>
+<figure class="lx-figure">
+<svg role="img" aria-label="Une pile chaînée contenant 30, 20, 10. La variable pile pointe vers la cellule 30, le sommet. La cellule 30 pointe vers 20, qui pointe vers 10, le fond. Le pointeur suivant de 10 vaut NULL." viewBox="0 0 420 130" width="100%">
+<g font-size="16" fill="currentColor" text-anchor="middle">
+<rect x="4" y="30" width="56" height="36" rx="4" fill="var(--_sunk)" stroke="currentColor"/><text x="32" y="54">pile</text>
+<path d="M60 48 H82" stroke="var(--_acc)" stroke-width="2"/><path d="M76 42 L84 48 L76 54" stroke="var(--_acc)" stroke-width="2" fill="none"/>
+<rect x="86" y="30" width="80" height="36" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/><line x1="132" y1="30" x2="132" y2="66" stroke="currentColor"/><text x="109" y="54">30</text><circle cx="149" cy="48" r="4"/>
+<path d="M149 48 H192" stroke="currentColor" stroke-width="2"/><path d="M186 42 L194 48 L186 54" stroke="currentColor" stroke-width="2" fill="none"/>
+<rect x="196" y="30" width="80" height="36" fill="var(--_raised)" stroke="currentColor"/><line x1="242" y1="30" x2="242" y2="66" stroke="currentColor"/><text x="219" y="54">20</text><circle cx="259" cy="48" r="4"/>
+<path d="M259 48 H302" stroke="currentColor" stroke-width="2"/><path d="M296 42 L304 48 L296 54" stroke="currentColor" stroke-width="2" fill="none"/>
+<rect x="306" y="30" width="80" height="36" fill="var(--_raised)" stroke="currentColor"/><line x1="352" y1="30" x2="352" y2="66" stroke="currentColor"/><text x="329" y="54">10</text><circle cx="369" cy="48" r="4"/>
+<path d="M369 48 V92" stroke="currentColor" stroke-width="2"/><path d="M363 86 L369 94 L375 86" stroke="currentColor" stroke-width="2" fill="none"/>
+<text x="369" y="114" font-family="var(--_mono)">NULL</text>
+<text x="126" y="92" fill="var(--_muted)">sommet</text>
+<text x="300" y="92" fill="var(--_muted)">fond</text>
+</g>
+</svg>
+<figcaption>Le sommet est la cellule désignée par <code>pile</code>. On n'accède aux autres qu'en suivant les pointeurs <code>suivant</code>.</figcaption>
+</figure>
+<p>On empile et on dépile <strong>en tête</strong>, du côté du pointeur <code>pile</code> : c'est le seul endroit atteignable en O(1). Empiler à l'autre bout obligerait à parcourir toute la chaîne.</p>
+<p>Les prototypes reçoivent <code>Cellule **pile</code> quand ils doivent <strong>modifier</strong> le pointeur de l'appelant, et <code>Cellule *pile</code> quand ils ne font que lire :</p>
+<pre data-fichier="pile.h" data-extrait="../code/pile.h"><code class="language-c">bool est_vide_liste(Cellule *pile);
+bool empiler_liste(Cellule **pile, int v);
+int depiler_liste(Cellule **pile);
+int sommet_liste(Cellule *pile);</code></pre>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Écrire <code>bool empiler_liste(Cellule *pile, int v)</code>. La fonction modifierait alors sa <em>copie</em> du pointeur, et la pile de l'appelant ne changerait pas : la nouvelle cellule serait perdue, et sa mémoire avec. C passe les arguments par valeur. Pour modifier un pointeur, il faut passer son adresse : <code>empiler_liste(&amp;pile, v)</code>.</p></div></aside>
+</section>
+
+<section class="lx-article" id="operations" data-etape="cours" data-titre="Les opérations" data-min="12">
+<h1 class="lx-h1">Empiler et dépiler des cellules</h1>
+<p class="lx-lead">Chaque empilement appelle <code>malloc</code>, chaque dépilement appelle <code>free</code>.</p>
+<h2 class="lx-h2">Empiler</h2>
+<p>On réserve une cellule, on y range la valeur, on la fait pointer vers l'ancien sommet, puis elle devient le sommet. L'ordre des deux dernières affectations est essentiel. Si l'on écrivait d'abord <code>*pile = c</code>, l'adresse de l'ancien sommet serait perdue.</p>
+<pre data-fichier="pile.c" data-extrait="../code/pile.c"><code class="language-c">bool empiler_liste(Cellule **pile, int v)
+{
+    Cellule *c = malloc(sizeof(Cellule));
+    if (c == NULL) {
+        return false;          /* mémoire épuisée : la pile est inchangée */
+    }
+    c-&gt;valeur = v;
+    c-&gt;suivant = *pile;        /* la nouvelle cellule pointe vers l'ancien sommet */
+    *pile = c;                 /* puis elle devient le sommet */
+    return true;
+}</code></pre>
+<figure class="lx-figure">
+<svg role="img" aria-label="Empiler 30 sur la pile 20, 10, en trois états. Avant : pile pointe vers 20. Après malloc et remplissage : la nouvelle cellule c contient 30 et pointe vers 20, et pile pointe toujours vers 20. Après pile = c : pile pointe vers 30, qui devient le sommet." viewBox="0 0 420 340" width="100%">
+<g font-size="16" fill="currentColor" text-anchor="middle">
+<text x="4" y="16" text-anchor="start" fill="var(--_muted)">1. avant</text>
+<rect x="177" y="22" width="56" height="26" rx="4" fill="var(--_sunk)" stroke="currentColor"/><text x="205" y="41">pile</text>
+<path d="M205 48 V60" stroke="var(--_acc)" stroke-width="2"/><path d="M199 55 L205 63 L211 55" stroke="var(--_acc)" stroke-width="2" fill="none"/>
+<rect x="160" y="64" width="90" height="36" fill="var(--_raised)" stroke="currentColor"/><line x1="206" y1="64" x2="206" y2="100" stroke="currentColor"/><text x="183" y="88">20</text><circle cx="228" cy="82" r="4"/>
+<path d="M228 82 H276" stroke="currentColor" stroke-width="2"/><path d="M270 76 L278 82 L270 88" stroke="currentColor" stroke-width="2" fill="none"/>
+<rect x="280" y="64" width="90" height="36" fill="var(--_raised)" stroke="currentColor"/><line x1="326" y1="64" x2="326" y2="100" stroke="currentColor"/><text x="303" y="88">10</text><text x="348" y="88" font-family="var(--_mono)">NULL</text>
+
+<text x="4" y="131" text-anchor="start" fill="var(--_muted)">2. c rempli</text>
+<rect x="57" y="137" width="56" height="26" rx="4" fill="var(--_sunk)" stroke="currentColor"/><text x="85" y="156">c</text>
+<path d="M85 163 V175" stroke="currentColor" stroke-width="2"/><path d="M79 170 L85 178 L91 170" stroke="currentColor" stroke-width="2" fill="none"/>
+<rect x="177" y="137" width="56" height="26" rx="4" fill="var(--_sunk)" stroke="currentColor"/><text x="205" y="156">pile</text>
+<path d="M205 163 V175" stroke="var(--_acc)" stroke-width="2"/><path d="M199 170 L205 178 L211 170" stroke="var(--_acc)" stroke-width="2" fill="none"/>
+<rect x="40" y="179" width="90" height="36" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/><line x1="86" y1="179" x2="86" y2="215" stroke="currentColor"/><text x="63" y="203">30</text><circle cx="108" cy="197" r="4"/>
+<path d="M108 197 H156" stroke="var(--_acc)" stroke-width="2"/><path d="M150 191 L158 197 L150 203" stroke="var(--_acc)" stroke-width="2" fill="none"/>
+<rect x="160" y="179" width="90" height="36" fill="var(--_raised)" stroke="currentColor"/><line x1="206" y1="179" x2="206" y2="215" stroke="currentColor"/><text x="183" y="203">20</text><circle cx="228" cy="197" r="4"/>
+<path d="M228 197 H276" stroke="currentColor" stroke-width="2"/><path d="M270 191 L278 197 L270 203" stroke="currentColor" stroke-width="2" fill="none"/>
+<rect x="280" y="179" width="90" height="36" fill="var(--_raised)" stroke="currentColor"/><line x1="326" y1="179" x2="326" y2="215" stroke="currentColor"/><text x="303" y="203">10</text><text x="348" y="203" font-family="var(--_mono)">NULL</text>
+
+<text x="4" y="246" text-anchor="start" fill="var(--_muted)">3. pile = c</text>
+<rect x="57" y="252" width="56" height="26" rx="4" fill="var(--_sunk)" stroke="currentColor"/><text x="85" y="271">pile</text>
+<path d="M85 278 V290" stroke="var(--_acc)" stroke-width="2"/><path d="M79 285 L85 293 L91 285" stroke="var(--_acc)" stroke-width="2" fill="none"/>
+<rect x="40" y="294" width="90" height="36" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/><line x1="86" y1="294" x2="86" y2="330" stroke="currentColor"/><text x="63" y="318">30</text><circle cx="108" cy="312" r="4"/>
+<path d="M108 312 H156" stroke="currentColor" stroke-width="2"/><path d="M150 306 L158 312 L150 318" stroke="currentColor" stroke-width="2" fill="none"/>
+<rect x="160" y="294" width="90" height="36" fill="var(--_raised)" stroke="currentColor"/><line x1="206" y1="294" x2="206" y2="330" stroke="currentColor"/><text x="183" y="318">20</text><circle cx="228" cy="312" r="4"/>
+<path d="M228 312 H276" stroke="currentColor" stroke-width="2"/><path d="M270 306 L278 312 L270 318" stroke="currentColor" stroke-width="2" fill="none"/>
+<rect x="280" y="294" width="90" height="36" fill="var(--_raised)" stroke="currentColor"/><line x1="326" y1="294" x2="326" y2="330" stroke="currentColor"/><text x="303" y="318">10</text><text x="348" y="318" font-family="var(--_mono)">NULL</text>
+</g>
+</svg>
+<figcaption>Les cellules existantes ne bougent pas : seuls deux pointeurs sont écrits. Le pointeur <code>*pile</code> est celui de l'appelant, atteint par son adresse.</figcaption>
+</figure>
+<h2 class="lx-h2">Dépiler</h2>
+<p>Dépiler fait l'inverse. On garde l'adresse du sommet dans <code>c</code>, on lit sa valeur, puis on fait descendre <code>*pile</code> d'un cran. Ce n'est qu'à la fin qu'on libère la cellule. Après <code>free(c)</code>, plus rien ne doit lire <code>c-&gt;valeur</code> ni <code>c-&gt;suivant</code>.</p>
+<pre data-fichier="pile.c" data-extrait="../code/pile.c"><code class="language-c">int depiler_liste(Cellule **pile)
+{
+    assert(!est_vide_liste(*pile));
+    Cellule *c = *pile;
+    int v = c-&gt;valeur;         /* lire la valeur AVANT de libérer la cellule */
+    *pile = c-&gt;suivant;        /* le sommet descend d'un cran */
+    free(c);
+    return v;
+}</code></pre>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Appeler <code>free(c)</code> puis lire <code>c-&gt;suivant</code> ou <code>c-&gt;valeur</code>. La mémoire est rendue : la lire est un comportement indéfini, même si le programme semble fonctionner. Autre oubli fréquent : ne pas libérer les cellules restantes en fin de programme. C'est une <strong>fuite de mémoire</strong>.</p></div></aside>
+<h2 class="lx-h2">Comparer les deux implémentations</h2>
+<table>
+<thead><tr><th scope="col"></th><th scope="col">Tableau</th><th scope="col">Chaînée</th></tr></thead>
+<tbody>
+<tr><td>empiler, dépiler, sommet</td><td>O(1)</td><td>O(1), mais un <code>malloc</code> ou un <code>free</code> à chaque fois</td></tr>
+<tr><td>taille</td><td>O(1) : on lit <code>nb</code></td><td>O(n) par parcours, sauf si l'on tient un compteur</td></tr>
+<tr><td>capacité</td><td>fixée à la compilation</td><td>limitée par la mémoire disponible</td></tr>
+<tr><td>mémoire</td><td><code>CAPACITE</code> entiers, même pile vide</td><td>une cellule (valeur et pointeur) par élément</td></tr>
+<tr><td>risques</td><td>débordement si l'on ne teste pas</td><td>fuites, accès après <code>free</code>, <code>malloc</code> qui échoue</td></tr>
+</tbody>
+</table>
+<p>Pour l'utilisateur, le type abstrait est le même : seuls les noms des fonctions diffèrent ici. Quand on connaît une borne raisonnable sur le nombre d'éléments, le tableau est plus simple et plus rapide. Sinon, on choisit la version chaînée, ou un tableau agrandi par <code>realloc</code>, une variante que ce site ne traite pas.</p>
+
+<div class="lx-exo" id="exo-taille">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Écrivez <code>int taille_liste(Cellule *pile)</code>, qui renvoie le nombre d'éléments d'une pile chaînée sans la modifier. Pour une pile vide (<code>NULL</code>), elle renvoie 0.</p></div>
+<pre data-fichier="taille.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include "pile.h"
+
+int taille_liste(Cellule *pile)
+{
+    int n = 0;
+    if (pile != NULL) {
+        n = 1;
+    }
+    return n;
+}
+</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Le code de départ ne regarde que la première cellule. Comment passer à la suivante ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Tant que le pointeur n'est pas <code>NULL</code>, comptez une cellule, puis avancez avec <code>pile = pile-&gt;suivant</code>.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>On parcourt la chaîne en avançant d'une cellule à chaque tour, et on s'arrête sur <code>NULL</code>. Modifier <code>pile</code> dans la fonction est sans danger : c'est une copie locale du pointeur de l'appelant. Pour une pile vide, la boucle ne tourne pas et on renvoie 0. Le parcours coûte O(n).</p>
+<pre data-fichier="taille.c" data-extrait="../code/05-taille.c"><code class="language-c">int taille_liste(Cellule *pile)
+{
+    int n = 0;
+    while (pile != NULL) {     /* pile est une copie locale : la modifier ne change pas la pile de l'appelant */
+        n++;
+        pile = pile-&gt;suivant;
+    }
+    return n;
+}</code></pre>
+<p><a href="../code/05-taille.c" download>Télécharger le programme de test 05-taille.c</a></p></details>
+</div>
+</section>
+
+<section id="labo" data-etape="labo" data-titre="Manipuler">
+<h1 class="lx-h1 lx-h1--s">Ce que fait chaque opération</h1>
+<p><strong>Empiler</strong> appelle <code>empiler_liste(&amp;pile, v)</code> : une cellule est allouée par <code>malloc</code>, reçoit la valeur, pointe vers l'ancien sommet, puis <code>pile</code> pointe vers elle. <strong>Dépiler</strong> appelle <code>depiler_liste(&amp;pile)</code> et affiche la valeur du sommet. <code>pile</code> passe à la cellule du dessous, et l'ancienne cellule du sommet est libérée par <code>free</code>. Sur une pile vide, la simulation s'arrête, car la précondition est violée. <strong>Consulter le sommet</strong> appelle <code>sommet_liste(pile)</code> et affiche la valeur de la cellule pointée, sans rien modifier. Le programme commence par afficher 1, car la pile est vide au départ.</p>
+<p>Sans JavaScript, la figure en trois états de la section précédente montre un empilement complet.</p>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>Ce programme empile trois valeurs, en dépile une, puis libère toutes les cellules restantes. Compilé avec GCC, il affiche <code>sommet : 30</code> puis <code>depile : 30</code>. Retirez la boucle finale et exécutez le programme jusqu'au bout : la vue montre les cellules jamais libérées.</p>
+<pre data-fichier="main.c" data-source="../code/05-demo.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include "pile.h"
+
+int main(void)
+{
+    Cellule *pile = NULL;              /* pile vide : aucune cellule, aucun malloc */
+    empiler_liste(&amp;pile, 10);
+    empiler_liste(&amp;pile, 20);
+    empiler_liste(&amp;pile, 30);          /* pile -&gt; 30 -&gt; 20 -&gt; 10 -&gt; NULL */
+    printf("sommet : %d\n", sommet_liste(pile));
+    printf("depile : %d\n", depiler_liste(&amp;pile));
+    while (!est_vide_liste(pile)) {    /* libérer les cellules restantes */
+        depiler_liste(&amp;pile);
+    }
+    return 0;
+}
+</code></pre>
+<p><a href="../code/05-demo.c" download>Télécharger 05-demo.c</a></p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : tout libérer">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Tout libérer</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Écrivez <code>void liberer_liste(Cellule *c)</code>, qui libère <strong>toutes</strong> les cellules de la chaîne qui commence en <code>c</code>. Si <code>c</code> vaut <code>NULL</code>, elle ne fait rien. <strong>Contrainte</strong> : n'appelez pas <code>depiler_liste</code>, utilisez <code>free</code> directement. Après l'appel, l'appelant remet lui-même son pointeur à <code>NULL</code>. On vérifie qu'aucune cellule ne reste allouée et qu'aucune mémoire libérée n'est lue.</p></div>
+<pre data-fichier="liberer.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include "pile.h"
+
+void liberer_liste(Cellule *c)
+{
+    free(c);
+}
+</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Il faut une boucle qui avance de cellule en cellule.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p><code>free(c); c = c-&gt;suivant;</code> lit une mémoire déjà libérée. Que faut-il faire avant <code>free</code> ?</p></details>
+<details class="lx-indice"><summary>Indice 3</summary><p>Déclarez <code>Cellule *suivant = c-&gt;suivant;</code> avant de libérer <code>c</code>.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>À chaque tour, on sauvegarde l'adresse de la cellule suivante, <em>puis</em> on libère la cellule courante, et l'on passe à la suivante. Ainsi, on ne lit jamais une cellule libérée. Si <code>c</code> vaut <code>NULL</code>, la boucle ne tourne pas. Chaque cellule est libérée exactement une fois, ce qui fait n appels à <code>free</code> : O(n). L'appelant écrit ensuite <code>pile = NULL;</code>, car son pointeur contient toujours l'ancienne adresse, devenue invalide.</p>
+<pre data-fichier="solution.c" data-extrait="../code/05-defi.c"><code class="language-c">void liberer_liste(Cellule *c)
+{
+    while (c != NULL) {
+        Cellule *suivant = c-&gt;suivant;  /* sauvegarder le lien AVANT free */
+        free(c);
+        c = suivant;
+    }
+}</code></pre>
+<p><a href="../code/05-defi.c" download>Télécharger le programme de test 05-defi.c</a></p></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

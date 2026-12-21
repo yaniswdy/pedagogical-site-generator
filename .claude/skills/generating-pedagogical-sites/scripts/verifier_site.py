@@ -293,7 +293,7 @@ vu.labo.forEach(function(x){var w=ou(x.hote),o=x.o,dep=o.avant+(o.apres||FIN),r=
 vu.defi.forEach(function(x){var w=ou(x.hote),o=x.o,corr=x.hote.querySelector('.lx-correction pre'),txt=corr?corr.textContent:'',ext=corr&&(corr.getAttribute('data-extrait')||'').replace(/^(\.\.\/)+/,''),r;
  if(o.cas){if(!corr){E.push(w+' : correction sans code');return;}
   o.cas.forEach(function(k){r=jouer(txt.replace(/\s*$/,'\n')+(k.suite||''),o.notion);
-   if(r.erreur)E.push(w+' : la correction échoue sur « '+k.nom+' » ('+msg(r)+')');
+   if(r.erreur)E.push(w+' : la correction échoue sur « '+k.nom+' » ('+msg(r)+')'+(/#include/.test(msg(r))?' : la correction affichée doit reprendre les #include du code de départ':''));
    else{if(k.sortie!==undefined&&nl(r.fin.sortie)!==nl(k.sortie))E.push(w+' : la correction donne «'+nl(r.fin.sortie)+'» sur « '+k.nom+' », attendu «'+k.sortie+'»');
     if(k.verifier&&k.verifier(r.fin).length)E.push(w+' : la correction est refusée par verifier sur « '+k.nom+' »');
     if(k.sortie!==undefined&&ext&&__ATTENDUS[ext]!==undefined&&__ATTENDUS[ext].indexOf(String(k.sortie).trim())<0)A.push(w+' : la sortie de « '+k.nom+' » n\u2019apparaît pas dans la sortie GCC de '+ext);}});

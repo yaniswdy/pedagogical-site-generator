@@ -1,0 +1,34 @@
+# À TITRE D'INFORMATION, HORS NOTE — copie C:\claude-exp\info\EXP-006\site = site de l'essai + socle copié par preparer.py (commande refusée pendant l'essai). 2026-12-21T00:40:30Z
+$ python -X utf8 verifier_site.py site
+ERREUR         chapitres/02-tableau.html : navigateur : #exo-deuxieme : la correction échoue sur « pile 1, 2, 3 » (invalide, ligne 1 : `Pile` demande `#include "pile.h"`.)
+ERREUR         chapitres/02-tableau.html : navigateur : #exo-deuxieme : la correction échoue sur « pile 7, 9 » (invalide, ligne 1 : `Pile` demande `#include "pile.h"`.)
+ERREUR         chapitres/03-limites.html : navigateur : #defi : la correction échoue sur « pile 4, 5, 6 » (invalide, ligne 1 : `Pile` demande `#include "pile.h"`.)
+ERREUR         chapitres/03-limites.html : navigateur : #defi : la correction échoue sur « pile vide » (invalide, ligne 1 : `Pile` demande `#include "pile.h"`.)
+ERREUR         chapitres/03-limites.html : navigateur : #defi : la correction échoue sur « pile -3 » (invalide, ligne 1 : `Pile` demande `#include "pile.h"`.)
+ERREUR         chapitres/04-usages.html : navigateur : #defi : la correction échoue sur « a = 1, 2, 3 » (invalide, ligne 1 : `Pile` demande `#include "pile.h"`.)
+ERREUR         chapitres/04-usages.html : navigateur : #defi : la correction échoue sur « a vide » (invalide, ligne 1 : `Pile` demande `#include "pile.h"`.)
+ERREUR         chapitres/04-usages.html : navigateur : #defi : la correction échoue sur « a = 5 » (invalide, ligne 1 : `Pile` demande `#include "pile.h"`.)
+ERREUR         chapitres/05-chainee.html : navigateur : #exo-taille : la correction échoue sur « trois cellules » (invalide, ligne 1 : `Cellule` demande `#include "pile.h"`.)
+ERREUR         chapitres/05-chainee.html : navigateur : #exo-taille : la correction échoue sur « pile vide » (invalide, ligne 1 : `Cellule` demande `#include "pile.h"`.)
+ERREUR         chapitres/05-chainee.html : navigateur : #defi : la correction échoue sur « trois cellules » (invalide, ligne 1 : `Cellule` demande `#include "pile.h"`.)
+ERREUR         chapitres/05-chainee.html : navigateur : #defi : la correction échoue sur « pile vide » (invalide, ligne 1 : `Cellule` demande `#include "pile.h"`.)
+ERREUR         chapitres/05-chainee.html : navigateur : #defi : la correction échoue sur « une cellule » (invalide, ligne 1 : `Cellule` demande `#include "pile.h"`.)
+ERREUR         chapitres/06-final.html : navigateur : #defi : la correction échoue sur « pile 3, 1, 2 » (invalide, ligne 1 : `Pile` demande `#include "pile.h"`.)
+ERREUR         chapitres/06-final.html : navigateur : #defi : la correction échoue sur « pile vide » (invalide, ligne 1 : `Pile` demande `#include "pile.h"`.)
+ERREUR         chapitres/06-final.html : navigateur : #defi : la correction échoue sur « doublons 5, 1, 9, 5 » (invalide, ligne 1 : `Pile` demande `#include "pile.h"`.)
+ERREUR         chapitres/06-final.html : navigateur : #defi : la correction échoue sur « pile pleine, croissante » (invalide, ligne 1 : `Pile` demande `#include "pile.h"`.)
+ERREUR         chapitres/06-final.html : navigateur : #defi : la correction échoue sur « pile pleine, décroissante » (invalide, ligne 1 : `Pile` demande `#include "pile.h"`.)
+AVERTISSEMENT  chapitres/01-lifo.html : navigateur : #labo : opération « Dépiler » impossible depuis l’état de départ (execution, ligne 8 : `depiler` sur une pile vide : la précondition est violée. Dans `pile.c`, `assert` arrête le programme ; sans lui, on lirait `donnees[-1]`, un comportement indéfini.)
+AVERTISSEMENT  chapitres/01-lifo.html : navigateur : #labo : opération « Consulter le sommet » impossible depuis l’état de départ (execution, ligne 8 : `sommet` sur une pile vide : la précondition est violée. Dans `pile.c`, `assert` arrête le programme ; sans lui, on lirait `donnees[-1]`, un comportement indéfini.)
+AVERTISSEMENT  chapitres/05-chainee.html : navigateur : #labo : opération « Dépiler » impossible depuis l’état de départ (execution, ligne 9 : `depiler_liste` sur une pile vide : `pile` vaut `NULL`. Dans `pile.c`, `assert` arrête le programme ; sans lui, on lirait `NULL->valeur`, un comportement indéfini.)
+AVERTISSEMENT  chapitres/05-chainee.html : navigateur : #labo : opération « Consulter le sommet » impossible depuis l’état de départ (execution, ligne 9 : `sommet_liste` sur une pile vide : le pointeur vaut `NULL`. Dans `pile.c`, `assert` arrête le programme ; sans lui, on lirait `NULL->valeur`, un comportement indéfini.)
+NOTE           chapitres/01-lifo.html : simulateurs 0, laboratoires 1, defis 2, figures 1, erreurs JavaScript 0
+NOTE           chapitres/02-tableau.html : simulateurs 1, laboratoires 0, defis 2, figures 3, erreurs JavaScript 0
+NOTE           chapitres/03-limites.html : simulateurs 1, laboratoires 0, defis 2, figures 1, erreurs JavaScript 0
+NOTE           chapitres/04-usages.html : simulateurs 1, laboratoires 0, defis 2, figures 1, erreurs JavaScript 0
+NOTE           chapitres/05-chainee.html : simulateurs 1, laboratoires 1, defis 2, figures 2, erreurs JavaScript 0
+NOTE           chapitres/06-final.html : simulateurs 0, laboratoires 0, defis 1, figures 1, erreurs JavaScript 0
+NOTE           index.html : carte montée, erreurs JavaScript 0
+NOTE           Navigateur utilisé : C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe
+
+7 page(s), 18 erreur(s), 4 avertissement(s).

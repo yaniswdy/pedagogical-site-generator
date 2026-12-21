@@ -1,0 +1,19 @@
+01-lifo : sections intuition:cours definition:cours labo:labo defi:defi
+  exo-compter (definition) : pas d'éditeur (question ou suite d'appels), non joué ici
+  defi (defi) : pas d'éditeur (question ou suite d'appels), non joué ici
+02-tableau : sections structure:cours operations:cours code:code defi:defi
+  exo-deuxieme (operations) : correction collée sous les #include du départ → Bonne réponseOn retire provisoirement le sommet, on lit le nouveau sommet, puis on remet l’ancien. Le dernier empiler réussit toujours : il réoccupe la place qu
+  defi (defi) : pas d'éditeur (question ou suite d'appels), non joué ici
+03-limites : sections bornes:cours pieges:cours code:code defi:defi
+  exo-capacite (pieges) : pas d'éditeur (question ou suite d'appels), non joué ici
+  defi (defi) : correction collée sous les #include du départ → Défi réussiLa condition !est_vide(p) est évaluée avant chaque depiler : la précondition est donc toujours respectée, même pour une pile vide au départ.
+04-usages : sections inverser:cours postfixe:cours parentheses:cours code:code defi:defi
+  exo-postfixe (postfixe) : pas d'éditeur (question ou suite d'appels), non joué ici
+  exo-parentheses (parentheses) : pas d'éditeur (question ou suite d'appels), non joué ici
+  defi (defi) : correction collée sous les #include du départ → Défi réussiUn premier transvasement vers aux inverse l’ordre. Le second, vers src et dst à la fois, le rétablit dans les deux piles.
+05-chainee : sections cellules:cours operations:cours labo:labo code:code defi:defi
+  exo-taille (operations) : correction collée sous les #include du départ → Bonne réponseLe parcours suit chaque lien suivant jusqu’à NULL : il coûte O(n), contre O(1) pour taille dans la version tableau.
+  defi (defi) : correction collée sous les #include du départ → Défi réussiLa variable suivant garde le lien avant que free ne rende la cellule : on ne lit jamais une mémoire libérée.
+06-final : sections synthese:cours defi:defi
+  defi (defi) : correction collée sous les #include du départ → Défi réussiL’invariant « aux est décroissante du fond au sommet » est maintenu à chaque insertion. Le transvasement final met le plus petit au fond de p et le p
+erreurs JS : []

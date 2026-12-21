@@ -10,6 +10,23 @@ Chaque règle cite son origine (protocole, ADR-009).
 
 Les expériences EXP-004 et EXP-005 ne sont l'origine d'aucune règle.
 
+## 1.1.0 — 21/12/2026, correction ciblée après EXP-006 (non encore testée en génération)
+
+Origine : EXP-006, erreur bloquante n° 1 ; demande de l'étudiant du 21/12/2026. La V1.0 reste le commit `0f8fbf0`.
+
+| Changement | Où | Origine |
+|---|---|---|
+| Scripts Python lancés avec l'outil Bash, une commande `python -X utf8 …` par appel, jamais avec PowerShell ni enchaînée à d'autres commandes | SKILL.md, règles permanentes | EXP-006 : `preparer.py` lancé avec PowerShell, refusé deux fois (seul `Bash(python:*)` est autorisé, ADR-007) |
+| Règle sur les refus reformulée : une commande refusée ne se relance pas sous une autre forme ni avec un autre outil | SKILL.md, règles permanentes | demande de l'étudiant (respecter les refus sans les contourner) |
+| Préparation du dossier avancée en étape 2, avant la lecture des références et l'écriture de tout fichier ; le plan devient l'étape 3 | SKILL.md § 2 et § 3, tableau des références | EXP-006 : 15 min et 4,13 $ dépensés pour un site sans socle |
+| `preparer.py` contrôle la copie (chaque fichier du socle présent, à la même taille ; `index.html` et `site.js` ; chaque fichier du socle chargé par les modèles de pages, ce qui détecte aussi un socle source incomplet) et termine par `SOCLE OK`, ou sort en erreur avec `SOCLE ABSENT OU INCOMPLET` | `scripts/preparer.py` | demande de l'étudiant (vérifier le socle immédiatement) |
+| Arrêt propre si la préparation est refusée, échoue ou n'affiche pas `SOCLE OK` : aucun fichier écrit, rapport court avec la commande et l'action attendue de l'utilisateur | SKILL.md § 2 | demande de l'étudiant (ne pas consommer de tokens inutilement) |
+| Correction d'un exercice « code à écrire » : elle reprend les `#include` du code de départ, car la vérification la rejoue telle quelle | `references/activites.md` | EXP-006 (copie avec socle, hors note) : 18 corrections refusées par la sonde. Diagnostic : le défaut est dans le site ; la consigne était ambiguë ; le site d'essai du skill suivait déjà cette convention |
+| Message de la sonde : une correction refusée pour un `#include` manquant indique quoi corriger | `scripts/verifier_site.py` | même origine |
+| Tests : `SOCLE OK` affiché ; défaut injecté « correction sans les #include du code de départ » détecté | `tests/skill/tester_skill.py` (23 vérifications, 0 échec ; socle incomplet testé sur une copie temporaire du skill) | — |
+
+Non changé : socle et design system, grilles, autres règles.
+
 ## 1.0.0 — 21/12/2026, première version, avant le premier essai V1
 
 | Règle | Où | Origine |

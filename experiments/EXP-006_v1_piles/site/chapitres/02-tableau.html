@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Une pile dans un tableau · Les piles</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="tableau">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Une pile dans un tableau</p></header>
+<main class="lx-main">
+
+<section class="lx-article" id="structure" data-etape="cours" data-titre="La structure" data-min="8">
+<h1 class="lx-h1">Ranger une pile dans un tableau</h1>
+<p class="lx-lead">La façon la plus simple de réaliser une pile en C : un tableau de taille fixe et un compteur d'éléments.</p>
+<h2 class="lx-h2">Objectif</h2>
+<p>À la fin de ce chapitre, vous saurez <strong>écrire chaque opération</strong> d'une pile rangée dans un tableau, justifier qu'elle s'exécute en <strong>temps constant</strong>, et combiner ces opérations dans une fonction.</p>
+<h2 class="lx-h2">Le type <code>Pile</code></h2>
+<p>Le fichier <code>pile.h</code> fixe la capacité à <code>CAPACITE</code>, soit 6, et définit la structure :</p>
+<pre data-fichier="pile.h" data-extrait="../code/pile.h"><code class="language-c">typedef struct {
+    int donnees[CAPACITE]; /* donnees[0] est le fond, donnees[nb - 1] le sommet */
+    int nb;                /* nombre d'éléments : 0 &lt;= nb &lt;= CAPACITE */
+} Pile;</code></pre>
+<p>Le fond de la pile est toujours la case 0. On n'a donc jamais besoin de déplacer les éléments : la pile grandit et rétrécit vers la droite du tableau.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Le tableau donnees de six cases, d'indices 0 à 5. Les cases 0, 1 et 2 contiennent 10, 20 et 30. Les cases 3 à 5 ont un contenu sans importance. nb vaut 3 : le sommet est la case 2, et la case 3 est la première case libre." viewBox="0 0 420 180" width="100%">
+<g font-size="16" fill="currentColor" text-anchor="middle">
+<text x="210" y="22">donnees, avec nb = 3</text>
+<rect x="30" y="60" width="60" height="40" fill="var(--_raised)" stroke="currentColor"/><text x="60" y="86">10</text>
+<rect x="90" y="60" width="60" height="40" fill="var(--_raised)" stroke="currentColor"/><text x="120" y="86">20</text>
+<rect x="150" y="60" width="60" height="40" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/><text x="180" y="86">30</text>
+<rect x="210" y="60" width="60" height="40" fill="var(--_sunk)" stroke="var(--_rule)"/><text x="240" y="86" fill="var(--_muted)">?</text>
+<rect x="270" y="60" width="60" height="40" fill="var(--_sunk)" stroke="var(--_rule)"/><text x="300" y="86" fill="var(--_muted)">?</text>
+<rect x="330" y="60" width="60" height="40" fill="var(--_sunk)" stroke="var(--_rule)"/><text x="360" y="86" fill="var(--_muted)">?</text>
+<g fill="var(--_muted)"><text x="60" y="52">0</text><text x="120" y="52">1</text><text x="180" y="52">2</text><text x="240" y="52">3</text><text x="300" y="52">4</text><text x="360" y="52">5</text></g>
+<path d="M180 138 V108" stroke="var(--_acc)" stroke-width="2"/><path d="M173 115 L180 105 L187 115" stroke="var(--_acc)" stroke-width="2" fill="none"/>
+<text x="180" y="158">sommet</text>
+<path d="M240 138 V108" stroke="currentColor" stroke-width="2"/><path d="M233 115 L240 105 L247 115" stroke="currentColor" stroke-width="2" fill="none"/>
+<text x="275" y="158">case libre : nb</text>
+</g>
+</svg>
+<figcaption>Seules les cases 0 à <code>nb - 1</code> font partie de la pile. Les autres peuvent contenir n'importe quoi.</figcaption>
+</figure>
+<h2 class="lx-h2">L'invariant</h2>
+<p>Un <strong>invariant</strong> est une propriété vraie avant et après chaque opération. Ici :</p>
+<ul>
+<li><code>0 &lt;= nb &lt;= CAPACITE</code> ;</li>
+<li>les éléments de la pile sont <code>donnees[0]</code>, …, <code>donnees[nb - 1]</code>, du fond au sommet ;</li>
+<li>le sommet, s'il existe, est <code>donnees[nb - 1]</code>, et <code>donnees[nb]</code> est la première case libre.</li>
+</ul>
+<p>Chaque opération doit <strong>préserver</strong> cet invariant. C'est ce qui permet de raisonner sur le code.</p>
+<p>Les prototypes, dans <code>pile.h</code> :</p>
+<pre data-fichier="pile.h" data-extrait="../code/pile.h"><code class="language-c">void initialiser(Pile *p);
+bool est_vide(Pile *p);
+bool est_pleine(Pile *p);
+int taille(Pile *p);
+bool empiler(Pile *p, int v);
+int depiler(Pile *p);
+int sommet(Pile *p);</code></pre>
+<p><a href="../code/pile.h" download>Télécharger pile.h</a> · <a href="../code/pile.c" download>Télécharger pile.c</a></p>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>Les fonctions reçoivent un pointeur <code>Pile *</code>, même celles qui ne modifient rien. Passer la structure par valeur copierait tout le tableau à chaque appel. Dans un code professionnel, on écrirait <code>const Pile *p</code> pour les fonctions de lecture. Ce site s'en passe pour rester compatible avec la simulation.</p></div></aside>
+</section>
+
+<section class="lx-article" id="operations" data-etape="cours" data-titre="Les opérations" data-min="12">
+<h1 class="lx-h1">Les opérations, une à une</h1>
+<p class="lx-lead">Chaque opération se réduit à quelques lignes, car tout se joue autour de <code>nb</code>.</p>
+<h2 class="lx-h2">Initialiser et consulter</h2>
+<pre data-fichier="pile.c" data-extrait="../code/pile.c"><code class="language-c">void initialiser(Pile *p)
+{
+    p-&gt;nb = 0; /* inutile d'effacer donnees : seules les nb premières cases comptent */
+}
+
+bool est_vide(Pile *p)
+{
+    return p-&gt;nb == 0;
+}
+
+bool est_pleine(Pile *p)
+{
+    return p-&gt;nb == CAPACITE;
+}
+
+int taille(Pile *p)
+{
+    return p-&gt;nb;
+}</code></pre>
+<h2 class="lx-h2">Empiler</h2>
+<p>On écrit la valeur dans la première case libre, d'indice <code>nb</code>, puis on incrémente <code>nb</code>. Avant cela, on vérifie qu'il reste de la place.</p>
+<pre data-fichier="pile.c" data-extrait="../code/pile.c"><code class="language-c">bool empiler(Pile *p, int v)
+{
+    if (est_pleine(p)) {
+        return false;          /* refus : écrire donnees[CAPACITE] sortirait du tableau */
+    }
+    p-&gt;donnees[p-&gt;nb] = v;     /* la première case libre a pour indice nb */
+    p-&gt;nb++;
+    return true;
+}</code></pre>
+<figure class="lx-figure">
+<svg role="img" aria-label="Empiler 30. Avant : donnees contient 10 et 20, nb vaut 2. Après : 30 est écrit dans la case 2 et nb vaut 3." viewBox="0 0 420 200" width="100%">
+<g font-size="16" fill="currentColor" text-anchor="middle">
+<text x="60" y="44" text-anchor="start">avant</text>
+<rect x="110" y="20" width="50" height="36" fill="var(--_raised)" stroke="currentColor"/><text x="135" y="44">10</text>
+<rect x="160" y="20" width="50" height="36" fill="var(--_raised)" stroke="currentColor"/><text x="185" y="44">20</text>
+<rect x="210" y="20" width="50" height="36" fill="var(--_sunk)" stroke="var(--_rule)"/><text x="235" y="44" fill="var(--_muted)">?</text>
+<rect x="260" y="20" width="50" height="36" fill="var(--_sunk)" stroke="var(--_rule)"/>
+<rect x="310" y="20" width="50" height="36" fill="var(--_sunk)" stroke="var(--_rule)"/>
+<rect x="360" y="20" width="50" height="36" fill="var(--_sunk)" stroke="var(--_rule)"/>
+<text x="235" y="80">nb = 2</text>
+<text x="210" y="112" fill="var(--_muted)">empiler(&amp;p, 30)</text>
+<text x="60" y="154" text-anchor="start">après</text>
+<rect x="110" y="130" width="50" height="36" fill="var(--_raised)" stroke="currentColor"/><text x="135" y="154">10</text>
+<rect x="160" y="130" width="50" height="36" fill="var(--_raised)" stroke="currentColor"/><text x="185" y="154">20</text>
+<rect x="210" y="130" width="50" height="36" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/><text x="235" y="154">30</text>
+<rect x="260" y="130" width="50" height="36" fill="var(--_sunk)" stroke="var(--_rule)"/>
+<rect x="310" y="130" width="50" height="36" fill="var(--_sunk)" stroke="var(--_rule)"/>
+<rect x="360" y="130" width="50" height="36" fill="var(--_sunk)" stroke="var(--_rule)"/>
+<text x="285" y="190">nb = 3</text>
+</g>
+</svg>
+<figcaption>Empiler : écrire dans <code>donnees[nb]</code>, puis incrémenter <code>nb</code>.</figcaption>
+</figure>
+<h2 class="lx-h2">Dépiler et lire le sommet</h2>
+<p>Dépiler fait l'inverse : on décrémente <code>nb</code>, et <code>donnees[nb]</code> est alors la valeur retirée. La case n'est pas effacée, mais elle ne fait plus partie de la pile : le prochain empilement l'écrasera. La précondition « pile non vide » est vérifiée par <code>assert</code> (de <code>&lt;assert.h&gt;</code>), qui arrête le programme avec un message si elle est fausse.</p>
+<pre data-fichier="pile.c" data-extrait="../code/pile.c"><code class="language-c">int depiler(Pile *p)
+{
+    assert(!est_vide(p));      /* précondition : la pile n'est pas vide */
+    p-&gt;nb--;
+    return p-&gt;donnees[p-&gt;nb];  /* la case n'est pas effacée : elle sera réécrite */
+}
+
+int sommet(Pile *p)
+{
+    assert(!est_vide(p));      /* même précondition que depiler */
+    return p-&gt;donnees[p-&gt;nb - 1];
+}</code></pre>
+<figure class="lx-figure">
+<svg role="img" aria-label="Dépiler. Avant : 10, 20, 30 et nb vaut 3. Après : nb vaut 2, la fonction renvoie 30. La case 2 contient encore 30 mais ne fait plus partie de la pile." viewBox="0 0 420 200" width="100%">
+<g font-size="16" fill="currentColor" text-anchor="middle">
+<text x="60" y="44" text-anchor="start">avant</text>
+<rect x="110" y="20" width="50" height="36" fill="var(--_raised)" stroke="currentColor"/><text x="135" y="44">10</text>
+<rect x="160" y="20" width="50" height="36" fill="var(--_raised)" stroke="currentColor"/><text x="185" y="44">20</text>
+<rect x="210" y="20" width="50" height="36" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/><text x="235" y="44">30</text>
+<rect x="260" y="20" width="50" height="36" fill="var(--_sunk)" stroke="var(--_rule)"/>
+<rect x="310" y="20" width="50" height="36" fill="var(--_sunk)" stroke="var(--_rule)"/>
+<rect x="360" y="20" width="50" height="36" fill="var(--_sunk)" stroke="var(--_rule)"/>
+<text x="285" y="80">nb = 3</text>
+<text x="210" y="112" fill="var(--_muted)">x = depiler(&amp;p) : x vaut 30</text>
+<text x="60" y="154" text-anchor="start">après</text>
+<rect x="110" y="130" width="50" height="36" fill="var(--_raised)" stroke="currentColor"/><text x="135" y="154">10</text>
+<rect x="160" y="130" width="50" height="36" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/><text x="185" y="154">20</text>
+<rect x="210" y="130" width="50" height="36" fill="var(--_sunk)" stroke="var(--_rule)" stroke-dasharray="5 4"/><text x="235" y="154" fill="var(--_muted)">30</text>
+<rect x="260" y="130" width="50" height="36" fill="var(--_sunk)" stroke="var(--_rule)"/>
+<rect x="310" y="130" width="50" height="36" fill="var(--_sunk)" stroke="var(--_rule)"/>
+<rect x="360" y="130" width="50" height="36" fill="var(--_sunk)" stroke="var(--_rule)"/>
+<text x="235" y="190">nb = 2</text>
+</g>
+</svg>
+<figcaption>Dépiler : décrémenter <code>nb</code>. La valeur 30 reste en mémoire, mais hors de la pile.</figcaption>
+</figure>
+<h2 class="lx-h2">Complexité</h2>
+<p>Aucune opération ne contient de boucle. Chacune fait un nombre fixe de comparaisons, de lectures et d'écritures, quel que soit le nombre d'éléments. Toutes s'exécutent donc en <strong>temps constant, O(1)</strong>. L'espace occupé, lui, est toujours celui de <code>CAPACITE</code> entiers, même quand la pile est presque vide.</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Inverser les deux lignes de <code>empiler</code> (incrémenter <code>nb</code> avant d'écrire) laisse la case <code>nb - 1</code> sans valeur et écrit une case trop loin. Dans <code>depiler</code>, c'est l'inverse : décrémenter d'abord, puis lire. Pour retrouver l'ordre, revenez à l'invariant : <code>nb</code> est l'indice de la première case libre.</p></div></aside>
+
+<div class="lx-exo" id="exo-deuxieme">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Écrivez <code>int deuxieme(Pile *p)</code>, qui renvoie l'élément situé juste sous le sommet. Vous ne pouvez utiliser que les opérations de <code>pile.h</code>. <strong>Contraintes</strong> : la pile contient au moins deux éléments, et elle doit être <strong>exactement la même</strong> à la fin de l'appel. Par exemple, avec 1, 2, 3 du fond au sommet, la fonction renvoie 2 et la pile contient toujours 1, 2, 3.</p></div>
+<pre data-fichier="deuxieme.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+#include "pile.h"
+
+int deuxieme(Pile *p)
+{
+    return sommet(p);
+}
+</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>On n'accède qu'au sommet. Comment faire apparaître l'élément du dessous au sommet ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Retirez le sommet en gardant sa valeur dans une variable, lisez le nouveau sommet, puis remettez la pile dans son état d'origine.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>On dépile le sommet dans <code>s</code>. L'élément cherché est maintenant au sommet : <code>sommet(p)</code> le lit sans le retirer. Il reste à rempiler <code>s</code>. Cet <code>empiler</code> ne peut pas échouer, car il réoccupe la place que <code>depiler</code> vient de libérer. La précondition « au moins deux éléments » garantit que les deux appels sont permis. Coût : O(1).</p>
+<pre data-fichier="deuxieme.c" data-extrait="../code/02-deuxieme.c"><code class="language-c">int deuxieme(Pile *p)
+{
+    int s = depiler(p);   /* on retire provisoirement le sommet */
+    int d = sommet(p);    /* l'élément du dessous est maintenant au sommet */
+    empiler(p, s);        /* on remet l'ancien sommet : la pile est inchangée */
+    return d;
+}</code></pre>
+<p><a href="../code/02-deuxieme.c" download>Télécharger le programme de test 02-deuxieme.c</a></p></details>
+</div>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>Exécutez ce programme pas à pas et suivez <code>p.nb</code> et le tableau dans la vue. Essayez ensuite d'ajouter quatre appels à <code>empiler</code> pour dépasser la capacité, ou d'appeler <code>sommet</code> avant le premier empilement. La sortie de ce programme, compilé avec GCC, est : <code>taille : 3</code>, <code>sommet : 30</code>, <code>depile : 30</code>, <code>taille : 2</code>.</p>
+<pre data-fichier="main.c" data-source="../code/02-demo.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "pile.h"
+
+int main(void)
+{
+    Pile p;
+    initialiser(&amp;p);          /* p.nb = 0 : la pile est vide */
+    empiler(&amp;p, 10);
+    empiler(&amp;p, 20);
+    empiler(&amp;p, 30);          /* 30 est au sommet, dans donnees[2] */
+    printf("taille : %d\n", taille(&amp;p));
+    printf("sommet : %d\n", sommet(&amp;p));
+    int x = depiler(&amp;p);      /* x reçoit 30, nb repasse à 2 */
+    printf("depile : %d\n", x);
+    printf("taille : %d\n", taille(&amp;p));
+    return 0;
+}
+</code></pre>
+<p><a href="../code/02-demo.c" download>Télécharger 02-demo.c</a></p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : atteindre une pile">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Atteindre une pile donnée</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>La pile <code>p</code> contient 4 puis 9, du fond au sommet. Ajoutez des appels à <code>empiler</code> et <code>depiler</code> pour qu'elle contienne <strong>4, 7, 2</strong>, du fond au sommet, avec le moins d'appels possible.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>4 est déjà à la bonne place, au fond. Que faut-il faire de 9 ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Le premier élément empilé finit plus bas que le second.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>9 est au-dessus de 4 : un dépilement le retire sans toucher à 4. Il reste à empiler 7, puis 2, puisque 7 doit être sous 2. Il faut au moins 3 appels : 9 doit sortir, et 7 et 2 doivent entrer. Ces appels figurent dans le programme de test, qui affiche ensuite 2, 7, 4 en vidant la pile :</p>
+<pre data-fichier="solution.c" data-extrait="../code/02-defi.c"><code class="language-c">depiler(&amp;p);
+empiler(&amp;p, 7);
+empiler(&amp;p, 2);</code></pre>
+<p><a href="../code/02-defi.c" download>Télécharger 02-defi.c</a></p></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cas limites et erreurs · Les piles</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="limites">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Cas limites et erreurs</p></header>
+<main class="lx-main">
+
+<section class="lx-article" id="bornes" data-etape="cours" data-titre="Vide et pleine" data-min="8">
+<h1 class="lx-h1">Les deux bornes : vide et pleine</h1>
+<p class="lx-lead">Une pile rangée dans un tableau a deux états extrêmes. À chacun correspond une opération interdite.</p>
+<h2 class="lx-h2">Objectif</h2>
+<p>À la fin de ce chapitre, vous saurez <strong>repérer les appels dangereux</strong> (pile vide, pile pleine, pile non initialisée), dire ce que le C fait réellement dans chaque cas, et <strong>écrire du code qui ne les commet jamais</strong>.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="En haut, une pile vide : nb vaut 0, aucune case ne fait partie de la pile, et dépiler lirait donnees[-1], avant le tableau. En bas, une pile pleine : nb vaut 6, les six cases sont occupées, et empiler écrirait donnees[6], après le tableau." viewBox="0 0 420 220" width="100%">
+<g font-size="16" fill="currentColor" text-anchor="middle">
+<text x="210" y="20">pile vide : nb = 0</text>
+<rect x="60" y="34" width="50" height="36" fill="var(--_sunk)" stroke="var(--_rule)"/><rect x="110" y="34" width="50" height="36" fill="var(--_sunk)" stroke="var(--_rule)"/><rect x="160" y="34" width="50" height="36" fill="var(--_sunk)" stroke="var(--_rule)"/><rect x="210" y="34" width="50" height="36" fill="var(--_sunk)" stroke="var(--_rule)"/><rect x="260" y="34" width="50" height="36" fill="var(--_sunk)" stroke="var(--_rule)"/><rect x="310" y="34" width="50" height="36" fill="var(--_sunk)" stroke="var(--_rule)"/>
+<rect x="10" y="34" width="50" height="36" fill="none" stroke="var(--_danger)" stroke-dasharray="5 4"/><text x="35" y="58" fill="var(--_danger)">-1</text>
+<text x="130" y="96" fill="var(--_danger)">depiler lirait donnees[-1]</text>
+<text x="210" y="130">pile pleine : nb = 6</text>
+<rect x="60" y="144" width="50" height="36" fill="var(--_raised)" stroke="currentColor"/><text x="85" y="168">10</text>
+<rect x="110" y="144" width="50" height="36" fill="var(--_raised)" stroke="currentColor"/><text x="135" y="168">20</text>
+<rect x="160" y="144" width="50" height="36" fill="var(--_raised)" stroke="currentColor"/><text x="185" y="168">30</text>
+<rect x="210" y="144" width="50" height="36" fill="var(--_raised)" stroke="currentColor"/><text x="235" y="168">40</text>
+<rect x="260" y="144" width="50" height="36" fill="var(--_raised)" stroke="currentColor"/><text x="285" y="168">50</text>
+<rect x="310" y="144" width="50" height="36" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/><text x="335" y="168">60</text>
+<rect x="360" y="144" width="50" height="36" fill="none" stroke="var(--_danger)" stroke-dasharray="5 4"/><text x="385" y="168" fill="var(--_danger)">6</text>
+<text x="290" y="206" fill="var(--_danger)">empiler écrirait donnees[6]</text>
+</g>
+</svg>
+<figcaption>Les cases en pointillés n'appartiennent pas au tableau : y lire ou y écrire est un comportement indéfini.</figcaption>
+</figure>
+<h2 class="lx-h2">Ce que fait le C réel</h2>
+<p>Le C ne vérifie <strong>jamais</strong> les indices d'un tableau. Accéder à <code>donnees[-1]</code> ou à <code>donnees[6]</code> est un <strong>comportement indéfini</strong> : la norme ne dit rien de ce qui se passe. Le programme peut sembler fonctionner, renvoyer une valeur absurde, écraser une autre variable (ici, <code>nb</code>, rangé juste après le tableau) ou s'arrêter brutalement. Un test qui « passe » ne prouve donc rien. Voici deux versions fautives, à ne pas imiter :</p>
+<pre data-fichier="03-erreurs.c" data-extrait="../code/03-erreurs.c"><code class="language-c">/* NE PAS FAIRE : aucune vérification de capacité. */
+void empiler_sans_test(Pile *p, int v)
+{
+    p-&gt;donnees[p-&gt;nb] = v;    /* si nb == CAPACITE : écriture hors du tableau */
+    p-&gt;nb++;
+}
+
+/* NE PAS FAIRE : aucune vérification de pile vide. */
+int depiler_sans_test(Pile *p)
+{
+    p-&gt;nb--;                  /* si nb valait 0, il vaut maintenant -1 */
+    return p-&gt;donnees[p-&gt;nb]; /* lecture de donnees[-1] : comportement indéfini */
+}</code></pre>
+<h2 class="lx-h2">Deux stratégies, deux opérations</h2>
+<p>Notre bibliothèque traite les deux bornes différemment, et ce choix est délibéré :</p>
+<ul>
+<li><strong>Pile pleine</strong> : <code>empiler</code> renvoie <code>false</code> et ne modifie rien. C'est un cas normal d'utilisation, que l'appelant ne peut pas toujours prévoir. Il suffit de tester la valeur renvoyée.</li>
+<li><strong>Pile vide</strong> : <code>depiler</code> et <code>sommet</code> ont une <strong>précondition</strong>, vérifiée par <code>assert</code>. L'appelant peut toujours la tester avec <code>est_vide</code>. La violer est une erreur de programmation, et <code>assert</code> arrête le programme pour la signaler.</li>
+</ul>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Compter sur <code>assert</code> pour gérer la pile vide en production. Compilé avec l'option <code>-DNDEBUG</code>, <code>assert</code> disparaît complètement : on revient au comportement indéfini. <code>assert</code> sert à <em>détecter</em> les erreurs pendant le développement, pas à les traiter.</p></div></aside>
+<p>Quand une pile vide est un cas attendu, on teste avant d'agir et on décide quoi renvoyer :</p>
+<pre data-fichier="03-erreurs.c" data-extrait="../code/03-erreurs.c"><code class="language-c">/* Bonne pratique : tester avant d'agir, et dire quoi faire si c'est impossible. */
+int depiler_ou(Pile *p, int defaut)
+{
+    if (est_vide(p)) {
+        return defaut;
+    }
+    return depiler(p);
+}</code></pre>
+<p><a href="../code/03-erreurs.c" download>Télécharger 03-erreurs.c</a></p>
+</section>
+
+<section class="lx-article" id="pieges" data-etape="cours" data-titre="Autres pièges" data-min="7">
+<h1 class="lx-h1">Les autres pièges</h1>
+<p class="lx-lead">Trois erreurs reviennent souvent, même chez des programmeurs expérimentés.</p>
+<h2 class="lx-h2">La pile non initialisée</h2>
+<p>Une variable locale <code>Pile p;</code> n'est pas initialisée : son champ <code>nb</code> contient une valeur indéterminée. L'utiliser avant <code>initialiser(&amp;p)</code> est un comportement indéfini. La simulation refuse donc toute opération sur une pile non initialisée.</p>
+<h2 class="lx-h2">Ignorer le résultat de <code>empiler</code></h2>
+<p>Écrire <code>empiler(&amp;p, v);</code> sans tester le résultat compile sans avertissement. Mais si la pile est pleine, la valeur est perdue sans aucun message. Ce n'est acceptable que si l'on sait que la pile ne peut pas être pleine, par exemple juste après un <code>depiler</code>.</p>
+<h2 class="lx-h2">Dépiler dans une condition de boucle mal placée</h2>
+<p>Pour vider une pile, la condition <code>!est_vide(&amp;p)</code> doit être évaluée <strong>avant</strong> chaque <code>depiler</code>. Une boucle qui dépile d'abord et teste ensuite échoue dès que la pile est vide au départ.</p>
+<pre data-fichier="03-vider.c" data-extrait="../code/03-vider.c"><code class="language-c">    while (!est_vide(&amp;p)) {                   /* tester AVANT de dépiler */
+        printf("%d\n", depiler(&amp;p));
+    }</code></pre>
+
+<div class="lx-exo" id="exo-capacite">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Avec <code>CAPACITE</code> égale à 6, un programme part d'une pile initialisée et vide. Il appelle <code>empiler(&amp;p, i)</code> pour <code>i</code> allant de 1 à 8, <strong>sans tester</strong> la valeur renvoyée. Il vide ensuite la pile en affichant chaque valeur dépilée. Combien de valeurs sont affichées ?</p></div>
+<p><label>Nombre de valeurs : <input name="r" type="text" inputmode="numeric" size="6"></label></p>
+<details class="lx-indice"><summary>Indice 1</summary><p>Que renvoie et que fait <code>empiler</code> quand <code>nb</code> vaut déjà <code>CAPACITE</code> ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Les six premiers appels réussissent : la pile contient 1 à 6 et <code>nb</code> vaut 6. Les appels avec 7 et 8 trouvent une pile pleine. Ils renvoient <code>false</code> sans rien ranger. Le programme affiche donc <strong>6</strong> valeurs : 6, 5, 4, 3, 2, 1. Grâce au test dans <code>empiler</code>, il n'y a aucun débordement. Mais comme le résultat est ignoré, la perte de 7 et 8 passe inaperçue. Le programme de la section suivante teste ce résultat.</p></details>
+</div>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>Ce programme essaie d'empiler 7 valeurs dans une pile de capacité 6 et signale le refus. Il vide ensuite la pile en respectant la précondition. Avec GCC, il affiche <code>refus : 70</code>, puis les valeurs de 60 à 10. Essayez de remplacer la boucle <code>while</code> par sept appels à <code>depiler</code> : la simulation s'arrête au septième et explique pourquoi.</p>
+<pre data-fichier="main.c" data-source="../code/03-vider.c"><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+#include "pile.h"
+
+int main(void)
+{
+    Pile p;
+    initialiser(&amp;p);
+    for (int i = 1; i &lt;= 7; i++) {
+        if (!empiler(&amp;p, i * 10)) {          /* le 7e empilement est refusé */
+            printf("refus : %d\n", i * 10);
+        }
+    }
+    while (!est_vide(&amp;p)) {                   /* tester AVANT de dépiler */
+        printf("%d\n", depiler(&amp;p));
+    }
+    return 0;
+}
+</code></pre>
+<p><a href="../code/03-vider.c" download>Télécharger 03-vider.c</a></p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : vider et sommer">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Vider et sommer</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Écrivez <code>int vider_et_sommer(Pile *p)</code>. La fonction dépile <strong>tous</strong> les éléments d'une pile initialisée et renvoie leur somme. À la fin, la pile est vide. Pour une pile vide, elle renvoie 0 sans jamais appeler <code>depiler</code>. Exemples : 4, 5, 6 donne 15 ; une pile vide donne 0 ; -3 donne -3.</p></div>
+<pre data-fichier="vider.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+#include "pile.h"
+
+int vider_et_sommer(Pile *p)
+{
+    int somme = 0;
+    somme += depiler(p);
+    return somme;
+}
+</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Le nombre d'éléments n'est pas connu à l'avance : il faut une boucle.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>La condition de la boucle doit garantir la précondition de <code>depiler</code> à chaque tour, y compris au premier.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Une boucle <code>while</code> évalue sa condition <em>avant</em> chaque tour. Avec <code>!est_vide(p)</code>, chaque <code>depiler</code> trouve donc une pile non vide. Si la pile est vide au départ, la boucle ne tourne pas et on renvoie 0. La fonction fait n tours pour n éléments : elle est en O(n). Remarquez que <code>p</code> est déjà un pointeur : on écrit <code>depiler(p)</code>, et non <code>depiler(&amp;p)</code>.</p>
+<pre data-fichier="solution.c" data-extrait="../code/03-defi.c"><code class="language-c">int vider_et_sommer(Pile *p)
+{
+    int somme = 0;
+    while (!est_vide(p)) {      /* la condition protège chaque appel à depiler */
+        somme += depiler(p);
+    }
+    return somme;               /* pile vide au départ : la boucle ne tourne pas, on renvoie 0 */
+}</code></pre>
+<p><a href="../code/03-defi.c" download>Télécharger le programme de test 03-defi.c</a></p></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

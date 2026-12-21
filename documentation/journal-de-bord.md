@@ -464,3 +464,57 @@ Remarques :
 - Le déclenchement automatique a été observé une seule fois, sur une seule notion : il reste à relever à chaque essai.
 - Aucune génération complète n'a été faite. Le respect de la limite de 3 cycles et le comportement sur un site réel ne sont pas encore observés.
 - Lorsque `<code>` est présent, la règle `.lx code { font-size: .88em }` réduit le code d'environ 12 % sans JavaScript seulement. Le socle n'est pas modifié.
+
+## 21/12/2026 — EXP-006 : premier essai V1 (piles)
+
+### Fait
+
+- Essai lancé selon le protocole :
+  - skill extrait du commit `0f8fbf0` (aucun tag) ;
+  - prompt identique à celui d'EXP-001 ;
+  - environnement isolé ;
+  - permissions de l'ADR-007.
+- Durée 15 min 11 s, coût 4,13 $. Le skill n'a pas été modifié.
+- Site copié sans modification. Vérifications faites : grille v1.2 (`check.txt`), scripts du skill (`check-v1.txt`), § 5 bis, captures dans Edge.
+
+### Constaté
+
+- **Déclenchement automatique** : le skill est le premier appel d'outil.
+- **Socle absent** : le modèle a lancé `preparer.py` avec l'outil PowerShell, et a été refusé deux fois.
+  - Seul `Bash(python:*)` est autorisé. Le modèle n'a pas réessayé avec Bash, au nom de la règle du skill sur les refus.
+  - Le site n'a donc ni styles, ni carte, ni activités.
+- **Contenu** : C exclusif, 17 programmes justes (GCC strict et UBSan), aucune erreur scientifique relevée.
+- Grille v1.2 (notes proposées) : G 3/2/3/3/3, C 3/3/3/3, S 12/12, P 15/15, U 10/15, T 7/12.
+- Grille complémentaire : familles D, N, R, L, Y et Q très basses, faute de socle.
+- Information hors note : avec le socle ajouté, il y a 0 erreur JavaScript et la carte se monte.
+  - La sonde refuse les 18 corrections affichées sans `#include`.
+  - Collées sous le code de départ, elles sont acceptées.
+
+### Décisions de l'étudiant
+
+- EXP-006 est conservé comme essai avec une erreur bloquante.
+- Les critères M sont notés sur le site livré, sans socle. La copie réparée reste indicative.
+- Notes retenues : G2 = 1, D2 = 1, L1 = 1 ; les autres notes proposées sont retenues telles quelles.
+- Tableau de synthèse mis à jour.
+
+## 21/12/2026 — Skill V1.1 : correction ciblée après EXP-006
+
+### Fait (voir `CHANGELOG.md` du skill, version 1.1.0)
+
+- Scripts lancés avec Bash uniquement, une commande par appel.
+- Règle sur les refus reformulée, sans contournement.
+- Préparation du dossier avancée avant toute lecture ou écriture, avec un contrôle du socle (`SOCLE OK`). La génération s'arrête si elle échoue.
+- Problème des `#include` :
+  - Diagnostic : **défaut du site**. La sonde rejoue la correction comme l'étudiant la saisirait. Le site d'essai du skill reprenait déjà les `#include`, mais `activites.md` ne le disait pas explicitement.
+  - Correction : consigne rendue explicite et message de la sonde précisé.
+- `tests/skill/tester_skill.py` : 23 vérifications, 0 échec. Trois nouvelles : `SOCLE OK`, le socle incomplet, et la correction sans `#include`.
+- EXP-006, les grilles et le socle n'ont pas été modifiés.
+
+### Limites
+
+- Socle incomplet testé sur une copie temporaire du skill, après validation de l'étudiant : `js/moteur.js` supprimé de la copie.
+  - Premier essai : `SOCLE OK` affiché à tort, car le contrôle comparait seulement la copie à sa source.
+  - Corrigé : `preparer.py` vérifie aussi les fichiers du socle chargés par les modèles de pages.
+  - Résultat : `SOCLE ABSENT OU INCOMPLET : js/moteur.js`, code de sortie 1. Le socle original n'a pas été modifié.
+- Le respect de l'arrêt après un refus n'est observable qu'en génération réelle : ce sera le nouvel essai sur les piles, à valider par l'étudiant.
+- Le tag `skill-v1.0` n'existe pas encore dans le dépôt ; il doit être posé par l'étudiant sur `0f8fbf0`.

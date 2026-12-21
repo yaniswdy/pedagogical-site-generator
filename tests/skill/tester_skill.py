@@ -41,6 +41,7 @@ DEFAUTS = [
     ("bloc de code sans langage déclaré", "chapitres/02-labo.html", '<code class="language-c">deposer', '<code>deposer', r"language-c", "verifier_site.py", ("--sans-navigateur",)),
     ("niveau incomplet dans site.js", "site.js", '{ "id": "fonction"', '{ "x": 1 }, { "id": "fonction"', r"« id » manque", "verifier_site.py", ("--sans-navigateur",)),
     ("C : sortie différente de .attendu", "code/03-defi.attendu", "10", "11", r"sortie différente", "verifier_c.py", ()),
+    ("correction sans les #include du code de départ", "chapitres/03-fonction.html", 'data-extrait="../code/03-defi.c"><code class="language-c">#include &lt;stdio.h&gt;\n#include "compte.h"\n\n', 'data-extrait="../code/03-defi.c"><code class="language-c">', r"reprendre les #include", "verifier_site.py", ()),
     ("C : avertissement de GCC", "code/03-defi.c", "    Compte b;\n", "    Compte b;\n    int inutile;\n", r"compilation", "verifier_c.py", ()),
 ]
 
@@ -54,6 +55,11 @@ with tempfile.TemporaryDirectory() as tmp:
         shutil.copytree(ICI / "site-essai", d, dirs_exist_ok=True)
         return d
     base = site_neuf("base")
+    r = subprocess.run([sys.executable, "-X", "utf8", str(skill / "scripts" / "preparer.py"), str(base)], capture_output=True, text=True, encoding="utf-8")
+    noter("preparer.py contrôle le socle copié et affiche SOCLE OK", r.returncode == 0 and r.stdout.strip().endswith("SOCLE OK"), r.stdout.strip()[-80:])
+    bris = tmp / "skill-bris"; shutil.copytree(skill, bris); (bris / "assets" / "socle" / "js" / "moteur.js").unlink()  # copie temporaire, socle original intact
+    r = subprocess.run([sys.executable, "-X", "utf8", str(bris / "scripts" / "preparer.py"), str(tmp / "site-bris")], capture_output=True, text=True, encoding="utf-8")
+    noter("preparer.py détecte un fichier indispensable absent du socle", r.returncode != 0 and "SOCLE ABSENT OU INCOMPLET" in r.stderr and "js/moteur.js" in r.stderr, r.stderr.strip()[-80:])
     c, out = lancer("verifier_c.py", base); noter("site d'essai : verifier_c.py sans échec", c == 0, out.strip().splitlines()[-2] if out.strip() else "")
     c, out = lancer("verifier_site.py", base); noter("site d'essai : verifier_site.py sans erreur", c == 0 and "Navigateur utilisé" in out, out.strip().splitlines()[-1])
     noter("site d'essai : chaque activité montée dans le navigateur", "simulateurs 1, laboratoires 0, defis 1" in out and "simulateurs 0, laboratoires 1, defis 1" in out and "carte montée" in out)

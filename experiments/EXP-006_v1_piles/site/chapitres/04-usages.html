@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Résoudre des problèmes avec une pile · Les piles</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="usages">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Résoudre des problèmes avec une pile</p></header>
+<main class="lx-main">
+
+<section class="lx-article" id="inverser" data-etape="cours" data-titre="Inverser" data-min="6">
+<h1 class="lx-h1">Quand faut-il une pile ?</h1>
+<p class="lx-lead">Une pile s'impose dès qu'il faut traiter en premier ce qui est arrivé en dernier.</p>
+<h2 class="lx-h2">Objectif</h2>
+<p>À la fin de ce chapitre, vous saurez <strong>reconnaître un problème de pile</strong>, évaluer une expression postfixée, vérifier un parenthésage et utiliser une <strong>pile auxiliaire</strong>.</p>
+<h2 class="lx-h2">Inverser un ordre</h2>
+<p>L'usage le plus direct : empiler une suite, puis tout dépiler, rend la suite à l'envers. Le programme de la section « Modifier le code » empile 1 à 5 et affiche 5, 4, 3, 2, 1. Retenez-en la conséquence : <strong>transvaser</strong> une pile dans une autre, en dépilant l'une pour empiler l'autre, inverse l'ordre de ses éléments. Le défi de ce chapitre s'en sert.</p>
+<h2 class="lx-h2">Le signe d'un problème de pile</h2>
+<p>On reconnaît un problème de pile à une structure <strong>imbriquée</strong>. Chaque élément ouvert doit être fermé avant celui qui l'englobe : parenthèses, appels de fonctions, actions à annuler dans l'ordre inverse. Le dernier élément ouvert est le premier à refermer, et c'est exactement la règle LIFO.</p>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>Les implémentations courantes du C gèrent les appels de fonctions avec une <strong>pile d'appels</strong>. Chaque appel empile un bloc qui contient ses variables locales et l'endroit où revenir. Chaque <code>return</code> dépile ce bloc. Une récursion sans cas d'arrêt empile sans fin, jusqu'au <em>débordement de pile</em> (<em>stack overflow</em>), qui arrête le programme. La norme du C n'impose pas ce mécanisme, mais c'est celui de presque toutes les machines.</p></div></aside>
+</section>
+
+<section class="lx-article" id="postfixe" data-etape="cours" data-titre="Expressions postfixées" data-min="10">
+<h1 class="lx-h1">Évaluer une expression postfixée</h1>
+<p class="lx-lead">En notation postfixée, l'opérateur suit ses deux opérandes : <code>3 4 +</code> signifie 3 + 4. Cette notation n'a besoin ni de parenthèses ni de règles de priorité.</p>
+<h2 class="lx-h2">L'algorithme</h2>
+<p>On lit l'expression de gauche à droite, avec une pile d'opérandes :</p>
+<ol>
+<li>un nombre est empilé ;</li>
+<li>un opérateur dépile <strong>d'abord l'opérande de droite</strong>, puis celui de gauche, calcule et empile le résultat ;</li>
+<li>à la fin, l'expression est correcte si et seulement si la pile contient exactement un élément : le résultat.</li>
+</ol>
+<p>Par exemple, <code>5 1 2 + 4 * + 3 -</code> s'écrit (5 + (1 + 2) × 4) - 3 en notation habituelle :</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Évaluation de 5 1 2 + 4 * + 3 -, symbole par symbole. Contenu de la pile, du fond au sommet, après chaque symbole : 5 ; 5, 1 ; 5, 1, 2 ; 5, 3 ; 5, 3, 4 ; 5, 12 ; 17 ; 17, 3 ; 14." viewBox="0 0 450 230" width="100%">
+<g font-size="17" fill="currentColor" text-anchor="middle">
+<g font-family="var(--_mono)" fill="var(--_acc)"><text x="25" y="24">5</text><text x="75" y="24">1</text><text x="125" y="24">2</text><text x="175" y="24">+</text><text x="225" y="24">4</text><text x="275" y="24">*</text><text x="325" y="24">+</text><text x="375" y="24">3</text><text x="425" y="24">-</text></g>
+<line x1="0" y1="190" x2="450" y2="190" stroke="var(--_rule)" stroke-width="2"/>
+<g stroke="currentColor" fill="var(--_raised)">
+<rect x="4" y="158" width="42" height="30" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="54" y="158" width="42" height="30"/><rect x="54" y="126" width="42" height="30" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="104" y="158" width="42" height="30"/><rect x="104" y="126" width="42" height="30"/><rect x="104" y="94" width="42" height="30" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="154" y="158" width="42" height="30"/><rect x="154" y="126" width="42" height="30" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="204" y="158" width="42" height="30"/><rect x="204" y="126" width="42" height="30"/><rect x="204" y="94" width="42" height="30" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="254" y="158" width="42" height="30"/><rect x="254" y="126" width="42" height="30" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="304" y="158" width="42" height="30" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="354" y="158" width="42" height="30"/><rect x="354" y="126" width="42" height="30" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="404" y="158" width="42" height="30" stroke="var(--_acc)" stroke-width="2"/>
+</g>
+<text x="25" y="179">5</text>
+<text x="75" y="179">5</text><text x="75" y="147">1</text>
+<text x="125" y="179">5</text><text x="125" y="147">1</text><text x="125" y="115">2</text>
+<text x="175" y="179">5</text><text x="175" y="147">3</text>
+<text x="225" y="179">5</text><text x="225" y="147">3</text><text x="225" y="115">4</text>
+<text x="275" y="179">5</text><text x="275" y="147">12</text>
+<text x="325" y="179">17</text>
+<text x="375" y="179">17</text><text x="375" y="147">3</text>
+<text x="425" y="179">14</text>
+<text x="225" y="218" fill="var(--_muted)">pile après chaque symbole (sommet en haut)</text>
+</g>
+</svg>
+<figcaption>Au symbole <code>+</code>, 2 puis 1 sont dépilés et 3 est empilé. À la fin, il reste un seul élément : 14.</figcaption>
+</figure>
+<h2 class="lx-h2">Le code</h2>
+<p>Ce programme lit une chaîne de caractères. Il est compilé et exécuté avec GCC, mais il n'est pas simulé : la simulation ne connaît pas les chaînes. Les opérandes sont des chiffres seuls. Une version complète lirait des nombres de plusieurs chiffres et contrôlerait le dépassement de capacité des <code>int</code>.</p>
+<pre data-fichier="04-postfixe.c" data-extrait="../code/04-postfixe.c"><code class="language-c">        } else if (c == '+' || c == '-' || c == '*') {
+            if (taille(&amp;p) &lt; 2) {
+                return false;             /* opérateur sans ses deux opérandes */
+            }
+            int droite = depiler(&amp;p);     /* dépilé en premier : l'opérande de DROITE */
+            int gauche = depiler(&amp;p);
+            int r;
+            if (c == '+') {
+                r = gauche + droite;
+            } else if (c == '-') {
+                r = gauche - droite;
+            } else {
+                r = gauche * droite;
+            }
+            empiler(&amp;p, r);               /* toujours possible : deux places viennent d'être libérées */</code></pre>
+<p><a href="../code/04-postfixe.c" download>Télécharger le programme complet 04-postfixe.c</a></p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Calculer <code>depiler(&amp;p) - depiler(&amp;p)</code> en une seule expression. Le C ne fixe pas l'ordre d'évaluation des deux opérandes de <code>-</code> : le résultat peut être 7 - 2 ou 2 - 7 selon le compilateur. Il faut dépiler dans deux instructions séparées, comme ci-dessus.</p></div></aside>
+
+<div class="lx-exo" id="exo-postfixe">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Quelle est la valeur de l'expression postfixée <code>7 2 - 3 *</code> ?</p></div>
+<p><label>Valeur : <input name="r" type="text" inputmode="numeric" size="6"></label></p>
+<details class="lx-indice"><summary>Indice 1</summary><p>Écrivez la pile après chaque symbole.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Au symbole <code>-</code>, le premier élément dépilé est l'opérande de droite.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Piles successives : [7], puis [7, 2]. Le <code>-</code> dépile 2 (à droite) puis 7 (à gauche) et empile 7 - 2 = 5 : [5]. Viennent ensuite [5, 3], puis le <code>*</code> donne [15]. La valeur est <strong>15</strong>, soit (7 - 2) × 3. Le programme <code>04-postfixe.c</code> l'affiche sur sa deuxième ligne.</p></details>
+</div>
+</section>
+
+<section class="lx-article" id="parentheses" data-etape="cours" data-titre="Parenthèses" data-min="10">
+<h1 class="lx-h1">Vérifier un parenthésage</h1>
+<p class="lx-lead">Un texte est bien parenthésé si chaque fermante correspond à la <em>dernière</em> ouvrante encore ouverte, et si aucune ouvrante ne reste seule à la fin.</p>
+<p>Par exemple, <code>{a[i] + (b * c)}</code> est correct. <code>(]</code> ne l'est pas, car la fermante ne correspond pas. <code>(()</code> non plus, car une ouvrante reste seule. Ni <code>())</code>, où une fermante n'a pas d'ouvrante. Le texte vide est correct.</p>
+
+<div class="lx-exo" id="exo-parentheses">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Écrivez <code>bool bien_parenthesee(const char *s)</code>, qui renvoie <code>true</code> si les caractères <code>( ) [ ] { }</code> de la chaîne <code>s</code> sont bien imbriqués. Les autres caractères sont ignorés. Utilisez une <code>Pile</code> : un <code>char</code> se range dans un <code>int</code>. Si l'imbrication dépasse <code>CAPACITE</code>, la fonction renvoie <code>false</code>. Cet exercice manipule des chaînes, il n'est donc pas simulé : compilez-le avec GCC.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Que faut-il retenir des ouvrantes rencontrées, et laquelle doit être comparée à la prochaine fermante ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Empilez chaque ouvrante. À chaque fermante, la pile ne doit pas être vide, et l'ouvrante dépilée doit lui correspondre.</p></details>
+<details class="lx-indice"><summary>Indice 3</summary><p>Une fois la chaîne parcourue, il reste une vérification à faire sur la pile.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>La pile contient les ouvrantes encore ouvertes, la plus récente au sommet. Trois cas d'échec, un par exemple incorrect :</p>
+<ul><li>une fermante arrive sur une pile vide : <code>())</code> ;</li><li>l'ouvrante dépilée ne correspond pas : <code>(]</code> ;</li><li>la pile n'est pas vide à la fin : <code>(()</code>.</li></ul>
+<p>Le <code>return est_vide(&amp;p)</code> final traite ce dernier cas, et rend <code>true</code> pour la chaîne vide. Chaque caractère coûte O(1), donc la fonction est en O(n) pour une chaîne de n caractères. Les parenthèses autour de chaque <code>&amp;&amp;</code> ne changent pas le sens, puisque <code>&amp;&amp;</code> est prioritaire sur <code>||</code>. Mais elles rendent la condition lisible et évitent un avertissement de GCC avec <code>-Wall</code>.</p>
+<pre data-fichier="parentheses.c" data-extrait="../code/04-parentheses.c"><code class="language-c">bool bien_parenthesee(const char *s)
+{
+    Pile p;
+    initialiser(&amp;p);
+    for (int i = 0; s[i] != '\0'; i++) {
+        char c = s[i];
+        if (c == '(' || c == '[' || c == '{') {
+            if (!empiler(&amp;p, c)) {        /* on empile le code du caractère ouvrant */
+                return false;
+            }
+        } else if (c == ')' || c == ']' || c == '}') {
+            if (est_vide(&amp;p)) {
+                return false;             /* fermante sans ouvrante */
+            }
+            int o = depiler(&amp;p);
+            if ((c == ')' &amp;&amp; o != '(') || (c == ']' &amp;&amp; o != '[') || (c == '}' &amp;&amp; o != '{')) {
+                return false;             /* la fermante ne correspond pas à la dernière ouvrante */
+            }
+        }
+    }
+    return est_vide(&amp;p);                  /* une ouvrante restée seule : incorrect */
+}</code></pre>
+<p>Le programme de test affiche 1, 0, 0, 0, 1 pour les cinq exemples ci-dessus. <a href="../code/04-parentheses.c" download>Télécharger 04-parentheses.c</a></p></details>
+</div>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>Ce programme empile 1 à 5, puis vide la pile : il affiche 5, 4, 3, 2, 1. Modifiez-le pour transvaser la pile dans une seconde pile <code>q</code> avant de l'afficher : l'ordre affiché redevient 1, 2, 3, 4, 5.</p>
+<pre data-fichier="main.c" data-source="../code/04-inverser.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "pile.h"
+
+int main(void)
+{
+    Pile p;
+    initialiser(&amp;p);
+    for (int i = 1; i &lt;= 5; i++) {
+        empiler(&amp;p, i);                /* 1 au fond, 5 au sommet */
+    }
+    while (!est_vide(&amp;p)) {
+        printf("%d\n", depiler(&amp;p));   /* le dernier entré sort le premier */
+    }
+    return 0;
+}
+</code></pre>
+<p><a href="../code/04-inverser.c" download>Télécharger 04-inverser.c</a></p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : copier une pile">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Copier une pile</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Écrivez <code>void copier(Pile *src, Pile *dst)</code>. <code>dst</code> est initialisée et vide. À la fin, <code>dst</code> contient les mêmes éléments que <code>src</code>, <strong>dans le même ordre</strong>, et <code>src</code> est revenue à son état de départ. N'utilisez que les opérations de <code>pile.h</code> et, au besoin, des piles locales. Le programme de vérification affiche les tailles, puis vide <code>src</code> (lignes <code>a</code>) et <code>dst</code> (lignes <code>b</code>).</p></div>
+<pre data-fichier="copier.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+#include "pile.h"
+
+void copier(Pile *src, Pile *dst)
+{
+    while (!est_vide(src)) {
+        empiler(dst, depiler(src));
+    }
+}
+</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Le code de départ transvase <code>src</code> dans <code>dst</code>. Quels sont les deux défauts du résultat ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Un transvasement inverse l'ordre ; deux transvasements le rétablissent. Déclarez une pile locale <code>Pile aux;</code>, sans oublier de l'initialiser.</p></details>
+<details class="lx-indice"><summary>Indice 3</summary><p>Pendant le second transvasement, chaque valeur dépilée de <code>aux</code> peut être empilée à deux endroits.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Le code de départ inverse l'ordre et vide <code>src</code>. On passe donc par <code>aux</code>. Le premier transvasement range <code>src</code> à l'envers dans <code>aux</code>. Le second dépile <code>aux</code>, ce qui remet l'ordre d'origine, et empile chaque valeur <em>à la fois</em> dans <code>src</code> et dans <code>dst</code>. Les deux piles ont alors le contenu initial de <code>src</code>. Aucun <code>empiler</code> ne peut échouer : <code>aux</code> et <code>dst</code> ne reçoivent jamais plus d'éléments que <code>src</code> n'en avait. Il faut cependant que <code>dst</code> soit vide au départ, comme l'énoncé le garantit. Coût : 2n dépilements et 3n empilements, soit O(n). La pile vide passe sans aucun tour de boucle.</p>
+<pre data-fichier="solution.c" data-extrait="../code/04-defi.c"><code class="language-c">void copier(Pile *src, Pile *dst)
+{
+    Pile aux;
+    initialiser(&amp;aux);
+    while (!est_vide(src)) {          /* 1. src vers aux : l'ordre s'inverse */
+        empiler(&amp;aux, depiler(src));
+    }
+    while (!est_vide(&amp;aux)) {         /* 2. aux vers src ET dst : l'ordre est rétabli */
+        int v = depiler(&amp;aux);
+        empiler(src, v);
+        empiler(dst, v);
+    }
+}</code></pre>
+<p><a href="../code/04-defi.c" download>Télécharger le programme de test 04-defi.c</a></p></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

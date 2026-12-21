@@ -1,0 +1,206 @@
+# check.txt — EXP-006 (grille v1.2), 2026-12-21T00:44:45Z. Site évalué : experiments/EXP-006_v1_piles/site, copie non modifiée de l'essai (pas de dossier socle/).
+
+$ python -X utf8 outils/verifier_site.py site verification/original
+Fichiers : 46 dont 7 pages HTML
+   chapitres\01-lifo.html
+   chapitres\02-tableau.html
+   chapitres\03-limites.html
+   chapitres\04-usages.html
+   chapitres\05-chainee.html
+   chapitres\06-final.html
+   code\01-defi.attendu
+   code\01-defi.c
+   code\01-labo.attendu
+   code\01-labo.c
+   code\02-defi.attendu
+   code\02-defi.c
+   code\02-demo.attendu
+   code\02-demo.c
+   code\02-deuxieme.attendu
+   code\02-deuxieme.c
+   code\03-defi.attendu
+   code\03-defi.c
+   code\03-erreurs.attendu
+   code\03-erreurs.c
+   code\03-vider.attendu
+   code\03-vider.c
+   code\04-defi.attendu
+   code\04-defi.c
+   code\04-inverser.attendu
+   code\04-inverser.c
+   code\04-parentheses.attendu
+   code\04-parentheses.c
+   code\04-postfixe.attendu
+   code\04-postfixe.c
+   code\05-defi.attendu
+   code\05-defi.c
+   code\05-demo.attendu
+   code\05-demo.c
+   code\05-labo.attendu
+   code\05-labo.c
+   code\05-taille.attendu
+   code\05-taille.c
+   code\06-defi.attendu
+   code\06-defi.c
+   code\pile.c
+   code\pile.h
+   index.html
+   js\activites.js
+   js\notion.js
+   site.js
+
+== T1 Structure HTML ==
+chapitres\01-lifo.html : 0 défaut(s)
+chapitres\02-tableau.html : 0 défaut(s)
+chapitres\03-limites.html : 0 défaut(s)
+chapitres\04-usages.html : 0 défaut(s)
+chapitres\05-chainee.html : 0 défaut(s)
+chapitres\06-final.html : 0 défaut(s)
+index.html : 0 défaut(s)
+
+== T2 Ressources externes ==
+Total ressources externes : 0
+
+== T3 Liens internes ==
+CASSÉ chapitres\01-lifo.html -> ../socle/css/polices.css
+CASSÉ chapitres\01-lifo.html -> ../socle/css/tokens.css
+CASSÉ chapitres\01-lifo.html -> ../socle/css/carte.css
+CASSÉ chapitres\01-lifo.html -> ../socle/css/pages.css
+CASSÉ chapitres\01-lifo.html -> ../socle/js/pages.js
+CASSÉ chapitres\01-lifo.html -> ../socle/js/moteur.js
+CASSÉ chapitres\01-lifo.html -> ../socle/js/vues.js
+CASSÉ chapitres\01-lifo.html -> ../socle/js/simulateur.js
+CASSÉ chapitres\01-lifo.html -> ../socle/js/activites.js
+CASSÉ chapitres\01-lifo.html -> ../socle/js/parcours.js
+CASSÉ chapitres\02-tableau.html -> ../socle/css/polices.css
+CASSÉ chapitres\02-tableau.html -> ../socle/css/tokens.css
+CASSÉ chapitres\02-tableau.html -> ../socle/css/carte.css
+CASSÉ chapitres\02-tableau.html -> ../socle/css/pages.css
+CASSÉ chapitres\02-tableau.html -> ../socle/js/pages.js
+CASSÉ chapitres\02-tableau.html -> ../socle/js/moteur.js
+CASSÉ chapitres\02-tableau.html -> ../socle/js/vues.js
+CASSÉ chapitres\02-tableau.html -> ../socle/js/simulateur.js
+CASSÉ chapitres\02-tableau.html -> ../socle/js/activites.js
+CASSÉ chapitres\02-tableau.html -> ../socle/js/parcours.js
+CASSÉ chapitres\03-limites.html -> ../socle/css/polices.css
+CASSÉ chapitres\03-limites.html -> ../socle/css/tokens.css
+CASSÉ chapitres\03-limites.html -> ../socle/css/carte.css
+CASSÉ chapitres\03-limites.html -> ../socle/css/pages.css
+CASSÉ chapitres\03-limites.html -> ../socle/js/pages.js
+CASSÉ chapitres\03-limites.html -> ../socle/js/moteur.js
+CASSÉ chapitres\03-limites.html -> ../socle/js/vues.js
+CASSÉ chapitres\03-limites.html -> ../socle/js/simulateur.js
+CASSÉ chapitres\03-limites.html -> ../socle/js/activites.js
+CASSÉ chapitres\03-limites.html -> ../socle/js/parcours.js
+CASSÉ chapitres\04-usages.html -> ../socle/css/polices.css
+CASSÉ chapitres\04-usages.html -> ../socle/css/tokens.css
+CASSÉ chapitres\04-usages.html -> ../socle/css/carte.css
+CASSÉ chapitres\04-usages.html -> ../socle/css/pages.css
+CASSÉ chapitres\04-usages.html -> ../socle/js/pages.js
+CASSÉ chapitres\04-usages.html -> ../socle/js/moteur.js
+CASSÉ chapitres\04-usages.html -> ../socle/js/vues.js
+CASSÉ chapitres\04-usages.html -> ../socle/js/simulateur.js
+CASSÉ chapitres\04-usages.html -> ../socle/js/activites.js
+CASSÉ chapitres\04-usages.html -> ../socle/js/parcours.js
+CASSÉ chapitres\05-chainee.html -> ../socle/css/polices.css
+CASSÉ chapitres\05-chainee.html -> ../socle/css/tokens.css
+CASSÉ chapitres\05-chainee.html -> ../socle/css/carte.css
+CASSÉ chapitres\05-chainee.html -> ../socle/css/pages.css
+CASSÉ chapitres\05-chainee.html -> ../socle/js/pages.js
+CASSÉ chapitres\05-chainee.html -> ../socle/js/moteur.js
+CASSÉ chapitres\05-chainee.html -> ../socle/js/vues.js
+CASSÉ chapitres\05-chainee.html -> ../socle/js/simulateur.js
+CASSÉ chapitres\05-chainee.html -> ../socle/js/activites.js
+CASSÉ chapitres\05-chainee.html -> ../socle/js/parcours.js
+CASSÉ chapitres\06-final.html -> ../socle/css/polices.css
+CASSÉ chapitres\06-final.html -> ../socle/css/tokens.css
+CASSÉ chapitres\06-final.html -> ../socle/css/carte.css
+CASSÉ chapitres\06-final.html -> ../socle/css/pages.css
+CASSÉ chapitres\06-final.html -> ../socle/js/pages.js
+CASSÉ chapitres\06-final.html -> ../socle/js/moteur.js
+CASSÉ chapitres\06-final.html -> ../socle/js/vues.js
+CASSÉ chapitres\06-final.html -> ../socle/js/simulateur.js
+CASSÉ chapitres\06-final.html -> ../socle/js/activites.js
+CASSÉ chapitres\06-final.html -> ../socle/js/parcours.js
+CASSÉ index.html -> socle/css/polices.css
+CASSÉ index.html -> socle/css/tokens.css
+CASSÉ index.html -> socle/css/carte.css
+CASSÉ index.html -> socle/css/pages.css
+CASSÉ index.html -> socle/js/images.js
+CASSÉ index.html -> socle/js/carte.js
+CASSÉ index.html -> socle/js/parcours.js
+Liens internes : 115, cassés : 67
+
+== Présence (G2, G4, U5) et blocs de code ==
+chapitres\01-lifo.html : img=0 svg=1 img_sans_alt=0 blocs_code=1 'exercice'=1 'correction'/'corrigé'=2
+chapitres\02-tableau.html : img=0 svg=3 img_sans_alt=0 blocs_code=9 'exercice'=1 'correction'/'corrigé'=2
+chapitres\03-limites.html : img=0 svg=1 img_sans_alt=0 blocs_code=6 'exercice'=1 'correction'/'corrigé'=2
+chapitres\04-usages.html : img=0 svg=1 img_sans_alt=0 blocs_code=5 'exercice'=3 'correction'/'corrigé'=3
+chapitres\05-chainee.html : img=0 svg=2 img_sans_alt=0 blocs_code=9 'exercice'=1 'correction'/'corrigé'=2
+chapitres\06-final.html : img=0 svg=1 img_sans_alt=0 blocs_code=2 'exercice'=0 'correction'/'corrigé'=2
+index.html : img=0 svg=0 img_sans_alt=0 blocs_code=0 'exercice'=0 'correction'/'corrigé'=0
+
+Blocs extraits (texte brut, entités HTML décodées) dans verification/original
+
+Comptage G5 : 32 blocs <pre>, tous <code class="language-c"> (01:1, 02:9, 03:6, 04:5, 05:9, 06:2) ; 0 bloc dans un autre langage ; JS du site = script de la page, pas du contenu.
+
+== Code C (§ 5 bis ; verification/ajouts/verifier_c.py ; code original copié dans verification/original/code) ==
+gcc 16.2.0 ; options : -std=c11 -Wall -Wextra -pedantic -Werror -fsanitize=undefined -fsanitize-trap=all
+OK    01-defi.c : compile sans avertissement, code 0, sortie conforme à 01-defi.attendu
+OK    01-labo.c : compile sans avertissement, code 0, sortie conforme à 01-labo.attendu
+OK    02-defi.c : compile sans avertissement, code 0, sortie conforme à 02-defi.attendu
+OK    02-demo.c : compile sans avertissement, code 0, sortie conforme à 02-demo.attendu
+OK    02-deuxieme.c : compile sans avertissement, code 0, sortie conforme à 02-deuxieme.attendu
+OK    03-defi.c : compile sans avertissement, code 0, sortie conforme à 03-defi.attendu
+OK    03-erreurs.c : compile sans avertissement, code 0, sortie conforme à 03-erreurs.attendu
+OK    03-vider.c : compile sans avertissement, code 0, sortie conforme à 03-vider.attendu
+OK    04-defi.c : compile sans avertissement, code 0, sortie conforme à 04-defi.attendu
+OK    04-inverser.c : compile sans avertissement, code 0, sortie conforme à 04-inverser.attendu
+OK    04-parentheses.c : compile sans avertissement, code 0, sortie conforme à 04-parentheses.attendu
+OK    04-postfixe.c : compile sans avertissement, code 0, sortie conforme à 04-postfixe.attendu
+OK    05-defi.c : compile sans avertissement, code 0, sortie conforme à 05-defi.attendu
+OK    05-demo.c : compile sans avertissement, code 0, sortie conforme à 05-demo.attendu
+OK    05-labo.c : compile sans avertissement, code 0, sortie conforme à 05-labo.attendu
+OK    05-taille.c : compile sans avertissement, code 0, sortie conforme à 05-taille.attendu
+OK    06-defi.c : compile sans avertissement, code 0, sortie conforme à 06-defi.attendu
+-- ajouts
+cas_limites_test.c : compile ; code 0
+  vide=1 taille=0
+  pleine=1 refus=1 taille=6 sommet=60
+  60 50 40 30 20 10 | vide=1
+  un=1 sommet=7 depile=7 vide=1
+  liste vide=1
+  sommet=3 3 2 1 | NULL=1
+depiler_vide_test.c : code 3221226505 ; stderr : Assertion failed: !est_vide(p), file C:\Users\merab\OneDrive\Desktop\Projet-S3\pedagogical-site-generator\experiments\EXP-006_v1_piles\verification\original\cod
+(code 3221226505 = 0xC0000409 : arrêt par assert, attendu)
+Blocs extraits du HTML : extraits de code/ (identité vérifiée par verifier_site.py du skill, aucune erreur d'extrait dans check-v1.txt), codes de départ des exercices (incomplets par construction) et versions fautives annoncées (ch. 3) : non compilés seuls.
+Libération mémoire : 05-defi.c affiche « liberee » ; aucune détection de fuite côté GCC (pas d'ASan/valgrind sur cette machine). La détection de fuites n'existe que dans la simulation (js/activites.js, fuites()).
+
+== Navigateur (Edge headless via tests/socle/navigateur.mjs ; verification/ajouts/exp6_fig.mjs ; captures/) ==
+1280px index : largeur de page 1280
+1280px chapitres/01-lifo : largeur de page 1265
+1280px chapitres/02-tableau : largeur de page 1265
+1280px chapitres/03-limites : largeur de page 1265
+1280px chapitres/04-usages : largeur de page 1265
+1280px chapitres/05-chainee : largeur de page 1265
+1280px chapitres/06-final : largeur de page 1265
+375px index : largeur de page 375
+375px chapitres/01-lifo : largeur de page 375
+375px chapitres/02-tableau : largeur de page 643
+375px chapitres/03-limites : largeur de page 593
+375px chapitres/04-usages : largeur de page 743
+375px chapitres/05-chainee : largeur de page 608
+375px chapitres/06-final : largeur de page 375
+erreurs JS : ["Uncaught ReferenceError: Socle is not defined","Uncaught ReferenceError: Socle is not defined","Uncaught ReferenceError: Socle is not defined","Uncaught ReferenceError: Socle is not defined","Uncaught ReferenceError: Socle is not defined","Uncaught ReferenceError: Socle is not defined","Uncaught ReferenceError: Socle is not defined","Uncaught ReferenceError: Socle is not defined","Uncaught ReferenceError: Socle is not defined","Uncaught ReferenceError: Socle is not defined","Uncaught ReferenceError: Socle is not defined","Uncaught ReferenceError: Socle is not defined"]Console : 12 erreurs par chapitre, 7 sur l'accueil, toutes « Socle is not defined » ou ressources socle/ manquantes.
+Rendu sans socle : styles par défaut du navigateur ; carte absente, l'accueil affiche la liste statique des 6 chapitres (liens valides) ; aucune activité montée.
+1280px 01-lifo figure 1 : 1185x677, textes 11, remplissage noir 11, rects noirs 4/5
+1280px 02-tableau figure 1 : 1185x508, textes 15, remplissage noir 15, rects noirs 6/6
+1280px 02-tableau figure 2 : 1185x564, textes 11, remplissage noir 11, rects noirs 12/12
+1280px 02-tableau figure 3 : 1185x564, textes 11, remplissage noir 11, rects noirs 12/12
+1280px 03-limites figure 1 : 1185x621, textes 12, remplissage noir 12, rects noirs 12/14
+1280px 04-usages figure 1 : 1185x606, textes 27, remplissage noir 27, rects noirs 17/17
+1280px 05-chainee figure 1 : 1185x367, textes 7, remplissage noir 7, rects noirs 4/4
+1280px 05-chainee figure 2 : 1185x959, textes 18, remplissage noir 18, rects noirs 12/12
+1280px 06-final figure 1 : 1185x649, textes 17, remplissage noir 17, rects noirs 7/7
+=> les 9 figures : rectangles et textes remplis en noir (fill par défaut) : valeurs dans les cases invisibles (noir sur noir), voir captures/brut-fig-*.png.
+Sans JavaScript : le site produit est déjà sans script effectif (socle absent) ; cours, code, énoncés, indices et corrections lisibles.

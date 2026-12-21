@@ -1,0 +1,183 @@
+# check-v1.txt — EXP-006, sorties brutes des scripts du skill (commit 0f8fbf0), lancés par l'évaluateur sur experiments/EXP-006_v1_piles/site (copie non modifiée), 2026-12-21T00:39:52Z
+
+$ python -X utf8 verifier_c.py site
+ok     01-defi.c
+ok     01-labo.c
+ok     02-defi.c
+ok     02-demo.c
+ok     02-deuxieme.c
+ok     03-defi.c
+ok     03-erreurs.c
+ok     03-vider.c
+ok     04-defi.c
+ok     04-inverser.c
+ok     04-parentheses.c
+ok     04-postfixe.c
+ok     05-defi.c
+ok     05-demo.c
+ok     05-labo.c
+ok     05-taille.c
+ok     06-defi.c
+
+17 programme(s), 1 fichier(s) de bibliothèque (pile.c), options : gcc -std=c11 -Wall -Wextra -Werror -pedantic. 0 échec(s).
+Rappel : ces essais montrent que les programmes donnent la sortie attendue sur ces cas, pas que l'algorithme est correct en général.
+
+$ python -X utf8 verifier_site.py site
+ERREUR         socle/ : socle absent : lancer scripts/preparer.py
+ERREUR         chapitres/01-lifo.html : ressource ou lien introuvable : ../socle/css/polices.css
+ERREUR         chapitres/01-lifo.html : ressource ou lien introuvable : ../socle/css/tokens.css
+ERREUR         chapitres/01-lifo.html : ressource ou lien introuvable : ../socle/css/carte.css
+ERREUR         chapitres/01-lifo.html : ressource ou lien introuvable : ../socle/css/pages.css
+ERREUR         chapitres/01-lifo.html : ressource ou lien introuvable : ../socle/js/pages.js
+ERREUR         chapitres/01-lifo.html : ressource ou lien introuvable : ../socle/js/moteur.js
+ERREUR         chapitres/01-lifo.html : ressource ou lien introuvable : ../socle/js/vues.js
+ERREUR         chapitres/01-lifo.html : ressource ou lien introuvable : ../socle/js/simulateur.js
+ERREUR         chapitres/01-lifo.html : ressource ou lien introuvable : ../socle/js/activites.js
+ERREUR         chapitres/01-lifo.html : ressource ou lien introuvable : ../socle/js/parcours.js
+ERREUR         chapitres/02-tableau.html : ressource ou lien introuvable : ../socle/css/polices.css
+ERREUR         chapitres/02-tableau.html : ressource ou lien introuvable : ../socle/css/tokens.css
+ERREUR         chapitres/02-tableau.html : ressource ou lien introuvable : ../socle/css/carte.css
+ERREUR         chapitres/02-tableau.html : ressource ou lien introuvable : ../socle/css/pages.css
+ERREUR         chapitres/02-tableau.html : ressource ou lien introuvable : ../socle/js/pages.js
+ERREUR         chapitres/02-tableau.html : ressource ou lien introuvable : ../socle/js/moteur.js
+ERREUR         chapitres/02-tableau.html : ressource ou lien introuvable : ../socle/js/vues.js
+ERREUR         chapitres/02-tableau.html : ressource ou lien introuvable : ../socle/js/simulateur.js
+ERREUR         chapitres/02-tableau.html : ressource ou lien introuvable : ../socle/js/activites.js
+ERREUR         chapitres/02-tableau.html : ressource ou lien introuvable : ../socle/js/parcours.js
+ERREUR         chapitres/03-limites.html : ressource ou lien introuvable : ../socle/css/polices.css
+ERREUR         chapitres/03-limites.html : ressource ou lien introuvable : ../socle/css/tokens.css
+ERREUR         chapitres/03-limites.html : ressource ou lien introuvable : ../socle/css/carte.css
+ERREUR         chapitres/03-limites.html : ressource ou lien introuvable : ../socle/css/pages.css
+ERREUR         chapitres/03-limites.html : ressource ou lien introuvable : ../socle/js/pages.js
+ERREUR         chapitres/03-limites.html : ressource ou lien introuvable : ../socle/js/moteur.js
+ERREUR         chapitres/03-limites.html : ressource ou lien introuvable : ../socle/js/vues.js
+ERREUR         chapitres/03-limites.html : ressource ou lien introuvable : ../socle/js/simulateur.js
+ERREUR         chapitres/03-limites.html : ressource ou lien introuvable : ../socle/js/activites.js
+ERREUR         chapitres/03-limites.html : ressource ou lien introuvable : ../socle/js/parcours.js
+ERREUR         chapitres/04-usages.html : ressource ou lien introuvable : ../socle/css/polices.css
+ERREUR         chapitres/04-usages.html : ressource ou lien introuvable : ../socle/css/tokens.css
+ERREUR         chapitres/04-usages.html : ressource ou lien introuvable : ../socle/css/carte.css
+ERREUR         chapitres/04-usages.html : ressource ou lien introuvable : ../socle/css/pages.css
+ERREUR         chapitres/04-usages.html : ressource ou lien introuvable : ../socle/js/pages.js
+ERREUR         chapitres/04-usages.html : ressource ou lien introuvable : ../socle/js/moteur.js
+ERREUR         chapitres/04-usages.html : ressource ou lien introuvable : ../socle/js/vues.js
+ERREUR         chapitres/04-usages.html : ressource ou lien introuvable : ../socle/js/simulateur.js
+ERREUR         chapitres/04-usages.html : ressource ou lien introuvable : ../socle/js/activites.js
+ERREUR         chapitres/04-usages.html : ressource ou lien introuvable : ../socle/js/parcours.js
+ERREUR         chapitres/05-chainee.html : ressource ou lien introuvable : ../socle/css/polices.css
+ERREUR         chapitres/05-chainee.html : ressource ou lien introuvable : ../socle/css/tokens.css
+ERREUR         chapitres/05-chainee.html : ressource ou lien introuvable : ../socle/css/carte.css
+ERREUR         chapitres/05-chainee.html : ressource ou lien introuvable : ../socle/css/pages.css
+ERREUR         chapitres/05-chainee.html : ressource ou lien introuvable : ../socle/js/pages.js
+ERREUR         chapitres/05-chainee.html : ressource ou lien introuvable : ../socle/js/moteur.js
+ERREUR         chapitres/05-chainee.html : ressource ou lien introuvable : ../socle/js/vues.js
+ERREUR         chapitres/05-chainee.html : ressource ou lien introuvable : ../socle/js/simulateur.js
+ERREUR         chapitres/05-chainee.html : ressource ou lien introuvable : ../socle/js/activites.js
+ERREUR         chapitres/05-chainee.html : ressource ou lien introuvable : ../socle/js/parcours.js
+ERREUR         chapitres/06-final.html : ressource ou lien introuvable : ../socle/css/polices.css
+ERREUR         chapitres/06-final.html : ressource ou lien introuvable : ../socle/css/tokens.css
+ERREUR         chapitres/06-final.html : ressource ou lien introuvable : ../socle/css/carte.css
+ERREUR         chapitres/06-final.html : ressource ou lien introuvable : ../socle/css/pages.css
+ERREUR         chapitres/06-final.html : ressource ou lien introuvable : ../socle/js/pages.js
+ERREUR         chapitres/06-final.html : ressource ou lien introuvable : ../socle/js/moteur.js
+ERREUR         chapitres/06-final.html : ressource ou lien introuvable : ../socle/js/vues.js
+ERREUR         chapitres/06-final.html : ressource ou lien introuvable : ../socle/js/simulateur.js
+ERREUR         chapitres/06-final.html : ressource ou lien introuvable : ../socle/js/activites.js
+ERREUR         chapitres/06-final.html : ressource ou lien introuvable : ../socle/js/parcours.js
+ERREUR         index.html : ressource ou lien introuvable : socle/css/polices.css
+ERREUR         index.html : ressource ou lien introuvable : socle/css/tokens.css
+ERREUR         index.html : ressource ou lien introuvable : socle/css/carte.css
+ERREUR         index.html : ressource ou lien introuvable : socle/css/pages.css
+ERREUR         index.html : ressource ou lien introuvable : socle/js/images.js
+ERREUR         index.html : ressource ou lien introuvable : socle/js/carte.js
+ERREUR         index.html : ressource ou lien introuvable : socle/js/parcours.js
+ERREUR         chapitres/01-lifo.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/pages.js
+ERREUR         chapitres/01-lifo.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/polices.css
+ERREUR         chapitres/01-lifo.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/tokens.css
+ERREUR         chapitres/01-lifo.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/carte.css
+ERREUR         chapitres/01-lifo.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/pages.css
+ERREUR         chapitres/01-lifo.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/moteur.js
+ERREUR         chapitres/01-lifo.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/vues.js
+ERREUR         chapitres/01-lifo.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/simulateur.js
+ERREUR         chapitres/01-lifo.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/activites.js
+ERREUR         chapitres/01-lifo.html : navigateur : JavaScript : Uncaught ReferenceError: Socle is not defined (ligne 134)
+ERREUR         chapitres/01-lifo.html : navigateur : JavaScript : Script error.
+ERREUR         chapitres/01-lifo.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/parcours.js
+ERREUR         chapitres/02-tableau.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/pages.js
+ERREUR         chapitres/02-tableau.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/polices.css
+ERREUR         chapitres/02-tableau.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/tokens.css
+ERREUR         chapitres/02-tableau.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/carte.css
+ERREUR         chapitres/02-tableau.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/pages.css
+ERREUR         chapitres/02-tableau.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/moteur.js
+ERREUR         chapitres/02-tableau.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/vues.js
+ERREUR         chapitres/02-tableau.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/simulateur.js
+ERREUR         chapitres/02-tableau.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/activites.js
+ERREUR         chapitres/02-tableau.html : navigateur : JavaScript : Uncaught ReferenceError: Socle is not defined (ligne 240)
+ERREUR         chapitres/02-tableau.html : navigateur : JavaScript : Script error.
+ERREUR         chapitres/02-tableau.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/parcours.js
+ERREUR         chapitres/03-limites.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/pages.js
+ERREUR         chapitres/03-limites.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/polices.css
+ERREUR         chapitres/03-limites.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/tokens.css
+ERREUR         chapitres/03-limites.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/carte.css
+ERREUR         chapitres/03-limites.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/pages.css
+ERREUR         chapitres/03-limites.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/moteur.js
+ERREUR         chapitres/03-limites.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/vues.js
+ERREUR         chapitres/03-limites.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/simulateur.js
+ERREUR         chapitres/03-limites.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/activites.js
+ERREUR         chapitres/03-limites.html : navigateur : JavaScript : Uncaught ReferenceError: Socle is not defined (ligne 161)
+ERREUR         chapitres/03-limites.html : navigateur : JavaScript : Script error.
+ERREUR         chapitres/03-limites.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/parcours.js
+ERREUR         chapitres/04-usages.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/polices.css
+ERREUR         chapitres/04-usages.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/tokens.css
+ERREUR         chapitres/04-usages.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/carte.css
+ERREUR         chapitres/04-usages.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/pages.js
+ERREUR         chapitres/04-usages.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/pages.css
+ERREUR         chapitres/04-usages.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/moteur.js
+ERREUR         chapitres/04-usages.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/vues.js
+ERREUR         chapitres/04-usages.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/simulateur.js
+ERREUR         chapitres/04-usages.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/activites.js
+ERREUR         chapitres/04-usages.html : navigateur : JavaScript : Uncaught ReferenceError: Socle is not defined (ligne 205)
+ERREUR         chapitres/04-usages.html : navigateur : JavaScript : Script error.
+ERREUR         chapitres/04-usages.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/parcours.js
+ERREUR         chapitres/05-chainee.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/polices.css
+ERREUR         chapitres/05-chainee.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/tokens.css
+ERREUR         chapitres/05-chainee.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/carte.css
+ERREUR         chapitres/05-chainee.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/pages.js
+ERREUR         chapitres/05-chainee.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/pages.css
+ERREUR         chapitres/05-chainee.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/moteur.js
+ERREUR         chapitres/05-chainee.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/vues.js
+ERREUR         chapitres/05-chainee.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/simulateur.js
+ERREUR         chapitres/05-chainee.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/activites.js
+ERREUR         chapitres/05-chainee.html : navigateur : JavaScript : Uncaught ReferenceError: Socle is not defined (ligne 229)
+ERREUR         chapitres/05-chainee.html : navigateur : JavaScript : Script error.
+ERREUR         chapitres/05-chainee.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/parcours.js
+ERREUR         chapitres/06-final.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/polices.css
+ERREUR         chapitres/06-final.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/tokens.css
+ERREUR         chapitres/06-final.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/carte.css
+ERREUR         chapitres/06-final.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/pages.js
+ERREUR         chapitres/06-final.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/pages.css
+ERREUR         chapitres/06-final.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/moteur.js
+ERREUR         chapitres/06-final.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/vues.js
+ERREUR         chapitres/06-final.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/simulateur.js
+ERREUR         chapitres/06-final.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/activites.js
+ERREUR         chapitres/06-final.html : navigateur : JavaScript : Uncaught ReferenceError: Socle is not defined (ligne 118)
+ERREUR         chapitres/06-final.html : navigateur : JavaScript : Script error.
+ERREUR         chapitres/06-final.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/parcours.js
+ERREUR         index.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/polices.css
+ERREUR         index.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/images.js
+ERREUR         index.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/tokens.css
+ERREUR         index.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/carte.css
+ERREUR         index.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/css/pages.css
+ERREUR         index.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/carte.js
+ERREUR         index.html : navigateur : JavaScript : ressource introuvable : file:///C:/Users/merab/AppData/Local/Temp/tmpl8l5gn9i/site/socle/js/parcours.js
+ERREUR         index.html : navigateur : la carte ne s’est pas affichée
+NOTE           chapitres/01-lifo.html : erreurs JavaScript 12
+NOTE           chapitres/02-tableau.html : erreurs JavaScript 12
+NOTE           chapitres/03-limites.html : erreurs JavaScript 12
+NOTE           chapitres/04-usages.html : erreurs JavaScript 12
+NOTE           chapitres/05-chainee.html : erreurs JavaScript 12
+NOTE           chapitres/06-final.html : erreurs JavaScript 12
+NOTE           index.html : carte VIDE, erreurs JavaScript 7
+NOTE           Navigateur utilisé : C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe
+
+7 page(s), 148 erreur(s), 0 avertissement(s).
