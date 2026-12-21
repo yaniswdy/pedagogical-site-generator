@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manipuler un compte · Un compte plafonné</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="labo">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Manipuler un compte</p></header>
+<main class="lx-main">
+<section id="labo" data-etape="labo" data-titre="Manipuler">
+<h1 class="lx-h1 lx-h1--s">Ce que fait chaque opération</h1>
+<p>Déposer ajoute la valeur au solde, sauf si le solde dépasserait alors le plafond : dans ce cas, la fonction renvoie faux et le compte ne change pas. Consulter le solde lit la valeur sans la modifier.</p>
+</section>
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : Atteindre 70">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Atteindre 70</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Le compte contient 20. Amenez le solde à 70 en au plus 2 appels.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary>Il manque 50.</details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Un seul dépôt de 50 suffit.</p>
+<pre data-fichier="solution.c" data-extrait="../code/02-defi.c"><code class="language-c">deposer(&amp;c, 50);</code></pre></details>
+</div>
+</section>
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

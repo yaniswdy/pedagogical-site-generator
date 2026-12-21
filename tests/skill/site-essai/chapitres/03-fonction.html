@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Écrire une fonction · Un compte plafonné</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="fonction">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Écrire une fonction</p></header>
+<main class="lx-main">
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : Ce qu'il reste">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Ce qu'il reste</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Écrivez <code>restant</code> : la somme qu'on peut encore déposer.</p></div>
+<pre data-fichier="reponse.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+#include "compte.h"
+
+int restant(Compte *c)
+{
+    return 0; /* à compléter */
+}
+</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary>C'est la différence entre le plafond et le solde.</details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>On soustrait le solde du plafond.</p>
+<pre data-fichier="solution.c" data-extrait="../code/03-defi.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "compte.h"
+
+int restant(Compte *c)
+{
+    return c-&gt;plafond - solde(c);
+}</code></pre></details>
+</div>
+</section>
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

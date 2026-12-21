@@ -130,6 +130,6 @@ Décisions de l'étudiant, 18/12/2026.
 ## 6. Évaluation
 
 - **Baseline intacte** : les sites, notes et registres d'EXP-001 à EXP-005 ne sont pas modifiés. La [grille v1.2](grille-evaluation.md) reste le **seul** outil de comparaison v0 / V1, avec le même prompt et les mêmes conditions.
-- **Évaluation complémentaire distincte** : la carte, les laboratoires, la simulation et la direction artistique auront leurs propres critères, dans un document séparé, fixé **avant** le premier essai V1. Ces critères ne s'appliquent pas à la v0 et n'entrent dans aucun total comparé.
+- **Évaluation complémentaire distincte** : la carte, les laboratoires, la simulation et la direction artistique auront leurs propres critères, dans un document séparé, fixé **avant** le premier essai V1 : [grille complémentaire V1](grille-complementaire-v1.md) ([ADR-011](decisions/ADR-011-validation-skill-v1.md)). Ces critères ne s'appliquent pas à la v0 et n'entrent dans aucun total comparé.
 - **Vérification du C** : le code livré reste compilé et exécuté par GCC. La simulation ne remplace pas cette vérification.
 - **Contenu verrouillé** : l'évaluation historique porte sur tous les chapitres, donc se fait en mode de révision libre.

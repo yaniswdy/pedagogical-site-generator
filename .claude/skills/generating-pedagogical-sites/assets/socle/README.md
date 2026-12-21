@@ -15,7 +15,7 @@ Ressources communes à tous les sites, copiées telles quelles. Aucune ressource
 | `js/activites.js` | Laboratoires (`Socle.Labo`), exercices et défis (`Socle.Defi`). À charger après `simulateur.js` |
 | `js/parcours.js` | Navigation et progression : relie la carte aux chapitres, enregistre, déverrouille. À charger en dernier |
 
-Ordre de chargement : `tests/socle/activites/` dans le dépôt est un site complet, avec laboratoires et défis, à prendre pour modèle ; `tests/socle/demo.html` montre chaque écran seul.
+Ordre de chargement et modèles de pages : `assets/modeles/` et `references/pages.md` du skill.
 
 Déverrouillage : seul le premier niveau est ouvert au départ, réussir un défi ouvre le niveau suivant. La révision libre ouvre tout.
 
@@ -24,7 +24,7 @@ Déverrouillage : seul le premier niveau est ouvert au départ, réussir un déf
 - `site.js` définit `window.Site` : `id`, `course`, et 3 à 10 `levels` (`id`, `page`, `title`, `kind`, `min`, `text`, `points`). Le dernier est le défi final.
 - `index.html` contient `<div id="carte">` et `<div id="sommaire">`, la liste des chapitres visible sans JavaScript.
 - Chaque chapitre porte `data-racine="../"` sur `body` et `data-chapitre="<id>"` sur la page. Ses sections sont des `<section id data-etape data-titre>` avec l'étape `cours`, `labo`, `code` ou `defi`. Il faut **exactement un `defi`**, placé en dernier.
-- Le code C s'écrit dans `<pre data-fichier="pile.c">`, lisible sans JavaScript et coloré avec.
+- Le code C s'écrit dans `<pre data-fichier="exemple.c">`, lisible sans JavaScript et coloré avec.
 - Le défi vérifie la réponse, puis appelle `Socle.Parcours.valider({ score: '9/10', acquis: ['…'] })`.
 - Les liens internes nomment toujours le fichier (`../index.html`, jamais `../`).
 
@@ -46,7 +46,7 @@ Socle.Simulateur.mount(element, { code: '…', fichier: 'main.c', notion: maNoti
 
 ### Décrire une notion
 
-Le moteur ne connaît aucune notion. Chaque activité lui fournit la sienne (trois exemples : `tests/socle/simulation/notions.js`) :
+Le moteur ne connaît aucune notion. Chaque activité lui fournit la sienne (procédure et exemple : `references/activites.md` du skill) :
 
 ```js
 { entete: 'ma_notion.h', inclut: ['stdio.h'], constantes: { MAX: 6 }, instructions: ['si', 'boucles'],
@@ -62,7 +62,7 @@ Le moteur ne connaît aucune notion. Chaque activité lui fournit la sienne (tro
 
 ## Laboratoires, exercices et défis
 
-Tout passe par un programme C rejoué par le moteur : un bouton de laboratoire ajoute une instruction, un défi juge l'état final. Aucune notion ne recalcule un état de son côté. Modèle complet : `tests/socle/activites/activites.js`.
+Tout passe par un programme C rejoué par le moteur : un bouton de laboratoire ajoute une instruction, un défi juge l'état final. Aucune notion ne recalcule un état de son côté. Procédure et règles de cohérence : `references/activites.md` du skill.
 
 Ordre : `pages.js`, `moteur.js`, `vues.js`, `simulateur.js`, `activites.js`, les notions et activités du site, `site.js`, puis `parcours.js`.
 

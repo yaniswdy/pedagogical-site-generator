@@ -1,0 +1,87 @@
+# Vérification : conventions, contrôles, relecture, rapport
+
+## Conventions du dossier `code/`
+
+| Fichier | Rôle |
+|---|---|
+| `<notion>.h`, `<notion>.c` | version C réelle des types et opérations, **sans `main`** : une bibliothèque liée à chaque programme |
+| `x.c` avec `main` | un programme complet, compilé avec la bibliothèque puis exécuté |
+| `x.attendu` | la sortie exacte de `x.c`, vide s'il n'affiche rien. Les espaces de fin de ligne et les lignes vides finales sont ignorés |
+
+- Chaque bloc de code d'une page est relié à un fichier de `code/` par `data-source` (fichier entier) ou `data-extrait` (lignes contenues). Seul le code de départ d'un défi porte `data-depart`.
+- Chaque correction d'exercice ou de défi qui contient du code a un **programme de test** dans `code/`. Il contient la correction telle qu'affichée et l'exerce sur les cas de l'activité, cas limites compris. Sa sortie attendue est écrite **à la main, d'après le raisonnement**, et non recopiée depuis l'exécution.
+- Les noms sont libres. Préfère `NN-sujet.c` : `NN` est le numéro du chapitre.
+
+## Contrôles automatiques
+
+Lance-les depuis le dossier qui contient le site, avec la commande `python` simple. Ne modifie aucune permission.
+
+### `scripts/verifier_c.py <site>`
+
+- **Compile** chaque programme de `code/` avec `gcc -std=c11 -Wall -Wextra -Werror -pedantic` et la bibliothèque.
+- **Exécute** chaque programme, avec 10 s au plus et un code de sortie 0 exigé.
+- **Compare** la sortie à `x.attendu`.
+
+Un avertissement de GCC est un échec.
+
+### `scripts/verifier_site.py <site>`
+
+**Contrôles statiques**
+
+| Domaine | Contrôle |
+|---|---|
+| `site.js` | JSON strict, 3 à 10 niveaux complets, pages existantes, aucun `{{…}}` restant |
+| `index.html` | `#carte`, et `#sommaire` qui mène à chaque chapitre |
+| Chaque page | `lang` et `title` présents ; identifiants uniques ; liens et ressources présents dans le site ; ancres existantes |
+| Hors ligne | aucune ressource externe (erreur) ; les liens externes donnent un avertissement |
+| Figures | SVG avec `role="img"` et un texte alternatif ; `alt` sur les images |
+| Code | chaque `<pre>` déclare un fichier `.c` ou `.h` et correspond à son fichier de `code/` |
+| Chapitres | `data-racine`, `data-chapitre` connu, étapes valides, un seul défi en dernier, une correction pour chaque exercice ou défi |
+| Sans JavaScript | chaque laboratoire a son explication fixe (au moins 20 mots) |
+| Scripts | ordre de chargement des scripts ; ni `eval` ni `new Function` |
+
+**Dans un navigateur Chromium en mode sans fenêtre**, s'il en trouve un (Edge, Chrome, Chromium, ou la variable `NAVIGATEUR`) :
+- il travaille sur une copie temporaire et ouvre chaque page ;
+- il relève les erreurs JavaScript ;
+- il vérifie que la carte est montée, que le défi est monté et que les figures sont visibles ;
+- il rejoue dans le moteur chaque activité montée, selon les contrôles de `references/activites.md` § 3.
+
+Pour chaque page, il note ce qui a été monté, par exemple « simulateurs 1, laboratoires 1, défis 2 » : compare avec ton plan.
+
+### Erreurs, avertissements et contrôles impossibles
+
+- **ERREUR** : à corriger, puis relance.
+- **AVERTISSEMENT** : à examiner. Corrige-le ou justifie-le dans le rapport.
+- **NON VÉRIFIÉ**, ou un script qui s'arrête parce qu'un outil manque ou qu'une commande est refusée : rapporte-le tel quel. Ne remplace pas le contrôle par une affirmation, et ne cherche pas d'autre moyen d'exécuter ce qui a été refusé.
+
+## Relecture humaine (les scripts ne la font pas)
+
+Relis chaque chapitre contre cette liste avant de livrer :
+
+1. **Exactitude** : définitions, invariants, complexités justifiées, comportement réel du C (comportements indéfinis nommés comme tels), vocabulaire conforme aux documents fournis.
+2. **Cas limites** traités dans le texte, le code et les exercices : vide, un seul élément, premier et dernier, plein ou débordement, `NULL`, libération.
+3. **Analogies** : chacune dit où elle cesse d'être valable.
+4. **Cohérence** :
+   - le texte dit ce que montrent la figure, le code et la simulation ;
+   - les valeurs citées dans le texte sont celles des exemples ;
+   - les noms sont identiques partout.
+5. **Exercices et défis** :
+   - l'énoncé suffit pour répondre ;
+   - les indices progressent ;
+   - la correction explique la démarche ;
+   - chaque retour d'erreur est juste et utile ;
+   - la difficulté monte d'un chapitre à l'autre.
+6. **Noyau** (`references/pedagogie.md`) : chaque partie est couverte dans le site.
+7. **Honnêteté** : nulle part la simulation n'est présentée comme une compilation ou une exécution réelle.
+
+Les cas de test montrent que le code donne la sortie attendue **sur ces cas**. Ils ne prouvent pas qu'un algorithme est correct en général : ne l'affirme pas.
+
+## Rapport final
+
+Écris-le dans ta réponse, sans fichier en plus dans le site. Il contient :
+1. le dossier produit, les chapitres, et pour chacun ses activités ;
+2. le dernier résultat des deux scripts : nombre de programmes, d'échecs, d'erreurs et d'avertissements, et pages contrôlées dans le navigateur ;
+3. les avertissements laissés, avec leur justification ;
+4. les vérifications **non faites** et leur raison ;
+5. les écarts avec les documents fournis, et le sens retenu si la notion était ambiguë ;
+6. les limites connues du site.

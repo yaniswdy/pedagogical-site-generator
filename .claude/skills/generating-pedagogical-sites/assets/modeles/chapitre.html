@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{Titre du chapitre}} · {{Titre du cours}}</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="{{id-court}}">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">{{Titre du chapitre}}</p></header>
+<main class="lx-main">
+
+<!-- Une ou plusieurs sections de cours. Composants : references/pages.md -->
+<section class="lx-article" id="{{intuition}}" data-etape="cours" data-titre="{{Titre court}}" data-min="5">
+<h1 class="lx-h1">{{Titre}}</h1>
+<p class="lx-lead">{{Phrase d'introduction.}}</p>
+<h2 class="lx-h2">{{Sous-titre}}</h2>
+<p>{{Texte.}}</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="{{Ce que montre la figure, en une phrase complète.}}" viewBox="0 0 640 200" width="100%"><!-- couleurs : currentColor et var(--_acc), var(--_rule)… --></svg>
+<figcaption>{{Légende.}}</figcaption>
+</figure>
+<pre data-fichier="{{exemple}}.c" data-source="../code/{{exemple}}.c"><code class="language-c">{{contenu identique à code/exemple.c, avec &lt; &gt; &amp; échappés}}</code></pre>
+<p><a href="../code/{{exemple}}.c" download>Télécharger {{exemple}}.c</a></p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>{{…}}</p></div></aside>
+
+<div class="lx-exo" id="{{exo-1}}">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>{{Énoncé.}}</p></div>
+<details class="lx-indice"><summary>Indice 1</summary>{{…}}</details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>{{Explication.}}</p>
+<pre data-fichier="{{exo-1}}.c" data-extrait="../code/{{programme-qui-contient-la-correction}}.c"><code class="language-c">{{lignes de la correction}}</code></pre></details>
+</div>
+</section>
+
+<!-- Facultatif : laboratoire. Le texte fixe explique chaque opération ; il reste lisible sans JavaScript (K6). -->
+<section id="labo" data-etape="labo" data-titre="Manipuler">
+<h1 class="lx-h1 lx-h1--s">{{Ce que fait chaque opération}}</h1>
+<p>{{Explication fixe de chaque opération du laboratoire, avec une figure si utile.}}</p>
+</section>
+
+<!-- Facultatif : code modifiable, simulé. -->
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>{{Ce qu'il faut essayer de changer.}}</p>
+<pre data-fichier="main.c" data-source="../code/{{programme}}.c"><code class="language-c">{{programme complet, accepté par le moteur}}</code></pre>
+</section>
+
+<!-- Obligatoire, en dernier : le défi qui débloque le niveau suivant. -->
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : {{…}}">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">{{Titre du défi}}</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>{{Énoncé précis.}}</p></div>
+<details class="lx-indice"><summary>Indice 1</summary>{{…}}</details>
+<details class="lx-indice"><summary>Indice 2</summary>{{…}}</details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>{{…}}</p>
+<pre data-fichier="solution.c" data-extrait="../code/{{programme-de-test-du-defi}}.c"><code class="language-c">{{…}}</code></pre></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

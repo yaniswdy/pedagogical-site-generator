@@ -1,0 +1,26 @@
+# Résultats du test des scripts du skill
+
+Produit par `python -X utf8 tests/skill/tester_skill.py`, sur une copie du skill hors du dépôt. **0 échec(s).**
+
+| Vérification | Résultat | Détail |
+|---|---|---|
+| site d'essai : verifier_c.py sans échec | ok | 4 programme(s), 1 fichier(s) de bibliothèque (compte.c), options : gcc -std=c11 -Wall -Wextra -Werror -pedantic. 0 échec(s). |
+| site d'essai : verifier_site.py sans erreur | ok | 4 page(s), 0 erreur(s), 2 avertissement(s). |
+| site d'essai : chaque activité montée dans le navigateur | ok |  |
+| sans navigateur : le contrôle est déclaré non vérifié | ok |  |
+| preparer.py refuse d'écrire dans le dossier du skill | ok |  |
+| défaut détecté : sortie simulée différente de GCC | ok | ERREUR         chapitres/01-bases.html : navigateur : #code : sortie simulée différente de la sortie GCC de code/01-exemple.c : «refus |
+| défaut détecté : correction de défi fausse | ok | ERREUR         chapitres/03-fonction.html : navigateur : #defi : la correction donne «100» sur « plafond 100, dépôt 30 », attendu «70» |
+| défaut détecté : instruction non prise en charge dans l'exemple modifiable | ok | ERREUR         chapitres/01-bases.html : navigateur : #code : l’exemple modifiable ne s’exécute pas jusqu’au bout dans la simulation (non-pris-en-charge, ligne  |
+| défaut détecté : erreur JavaScript | ok | ERREUR         chapitres/01-bases.html : navigateur : JavaScript : Script error. |
+| défaut détecté : opération de laboratoire refusée par le moteur | ok | ERREUR         chapitres/02-labo.html : navigateur : #labo : opération « Déposer » refusée par le moteur (non-pris-en-charge, ligne 9 : `char` n’est pas pris en |
+| défaut détecté : code de départ déjà juste | ok | ERREUR         chapitres/03-fonction.html : navigateur : #defi : le code de départ réussit déjà tous les cas |
+| défaut détecté : défi non monté | ok | ERREUR         chapitres/03-fonction.html : navigateur : #defi : le défi du chapitre n’est pas monté (Socle.Defi.mount) |
+| défaut détecté : extrait absent de son fichier | ok | ERREUR         chapitres/02-labo.html : l'extrait affiché ne figure pas tel quel dans ../code/02-defi.c |
+| défaut détecté : ressource externe | ok | ERREUR         index.html : adresse externe (ressource : le site doit marcher hors ligne) : https://cdn.example.com/x.css |
+| défaut détecté : figure SVG sans texte alternatif | ok | ERREUR         chapitres/01-bases.html : figure SVG sans role="img" et sans texte alternatif (aria-label ou <title>) |
+| défaut détecté : correction absente | ok | ERREUR         chapitres/02-labo.html : exercice ou défi sans details.lx-correction |
+| défaut détecté : bloc de code sans langage déclaré | ok | ERREUR         chapitres/02-labo.html : <pre data-fichier="solution.c"> doit contenir un seul <code class="language-c"> (langage déclaré sans JavaScript) |
+| défaut détecté : niveau incomplet dans site.js | ok | ERREUR         site.js : niveau 3 : « id » manque |
+| défaut détecté : C : sortie différente de .attendu | ok | ÉCHEC  03-defi.c : sortie différente de 03-defi.attendu |
+| défaut détecté : C : avertissement de GCC | ok | ÉCHEC  03-defi.c : compilation |

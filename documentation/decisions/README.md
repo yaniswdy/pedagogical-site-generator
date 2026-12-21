@@ -16,6 +16,7 @@ Règles : une ADR acceptée n'est pas réécrite ; si la décision change, une n
 | [008](ADR-008-langage-c-exclusif.md) | Contenus pédagogiques exclusivement en C | acceptée |
 | [009](ADR-009-cadrage-skill-v1.md) | Cadrage du skill v1 : notion ambiguë, exécution du code, notions réservées | acceptée |
 | [010](ADR-010-carte-interactivite-claude-design.md) | Navigation par carte, interactivité pédagogique et usage ponctuel de Claude Design | acceptée |
+| [011](ADR-011-validation-skill-v1.md) | Validation du skill V1 avant le premier essai : noyau, navigateur, cycles, grille complémentaire | acceptée |
 
 ## Modèle
 

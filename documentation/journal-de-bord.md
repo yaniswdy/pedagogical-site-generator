@@ -372,3 +372,95 @@ Une entrée par séance : ce qui a été fait, appris, décidé, et ce qui reste
 - Les limites de l'étape 6 restent valables. Les défis sont jugés sur quelques cas : ce n'est pas une preuve de correction algorithmique.
 - Le socle garde des noms tirés du Design System : la vue générique `Vues.pile` (pile rangée dans un tableau, paramétrée par les noms de champs) et le nom de fichier par défaut `pile.c` de `codeBlock`, que les pages remplacent par `file`. Non modifiés, pour ne pas toucher aux écrans validés.
 - Le contraste est mesuré sur cinq zones représentatives, pas sur tout le site.
+
+## 21/12/2026 — Phase 3 : skill V1 (`SKILL.md`, références, scripts)
+
+### Fait
+
+- `SKILL.md` (104 lignes) donne les règles permanentes et le processus en 7 étapes : cadrer, construire la progression, préparer, écrire et vérifier le C d'abord, écrire le site, vérifier et corriger, rendre compte.
+- Références chargées à l'étape où elles servent :
+  - `pedagogie.md` : plan de 3 à 10 chapitres, noyau, règles de contenu ;
+  - `pages.md` : structure, balisage, composants, figures SVG ;
+  - `activites.md` : capacités du moteur, description d'une notion, laboratoires, simulateurs, défis, cohérence ;
+  - `verification.md` : conventions de `code/`, contrôles, relecture humaine, rapport.
+- `assets/modeles/` : `index.html`, `site.js` (JSON strict) et `chapitre.html`, avec des champs `{{…}}`.
+- `scripts/` :
+  - `preparer.py` copie le socle dans le site ;
+  - `verifier_c.py` compile avec `gcc -std=c11 -Wall -Wextra -Werror -pedantic`, exécute et compare à `.attendu` ;
+  - `verifier_site.py` fait les contrôles statiques, puis, si un navigateur Chromium est présent, ouvre chaque page en mode sans fenêtre et rejoue dans le moteur les activités montées.
+- `CHANGELOG.md` cite l'origine de chaque règle. Aucune ne vient d'EXP-004 ni d'EXP-005.
+- Le README du socle ne renvoie plus à `tests/`.
+- `tests/skill/` contient un site d'essai sur une notion neutre (« compte plafonné », hors notions évaluées et réservées) et `tester_skill.py`.
+
+### Décisions techniques
+
+- **Python seulement.** Les essais n'autorisent que `gcc`, `javac`, `java` et `python` (ADR-007). Les vérifications sont donc des scripts Python de la bibliothèque standard. Le contrôle dans le navigateur lance Edge ou Chrome depuis Python (`--headless --dump-dom`) sur une copie temporaire du site. Des sondes injectées dans cette copie relèvent les erreurs et rejouent les activités. Sans navigateur, le script l'annonce comme non vérifié.
+- **Relier le code affiché à GCC.** Chaque `<pre>` porte `data-source` (fichier entier) ou `data-extrait` (lignes contenues) vers `code/`. Seul le code de départ d'un défi en est dispensé (`data-depart`).
+- **Options en plus pour la vérification.** `source` d'un laboratoire et `data-extrait` des corrections servent à comparer la simulation avec les sorties GCC. Le socle les ignore et n'a pas été modifié.
+
+### Vérifié
+
+- `tester_skill.py` : aucun échec sur 19 vérifications ([résultats](../tests/skill/resultats.md)).
+  - Le skill copié seul hors du dépôt prépare et vérifie le site d'essai sans erreur.
+  - Les 14 défauts injectés sont tous détectés : sortie simulée différente de GCC, correction fausse, instruction non prise en charge, erreur JavaScript, opération de laboratoire refusée, code de départ déjà juste, défi non monté, extrait absent, ressource externe, SVG sans texte alternatif, correction absente, niveau incomplet, sortie C fausse, avertissement GCC.
+- Sans `gcc` dans le `PATH`, `verifier_c.py` affiche « NON VÉRIFIÉ » et s'arrête en échec.
+- Aucun renvoi vers `tests/`, `experiments/`, `documentation/` ou `outils/` dans le skill.
+- Captures du site d'essai : les composants documentés (encadrés, figure SVG avec les variables du thème, code annoté, listes) s'affichent dans les deux thèmes. La couleur d'un texte SVG suit le thème.
+
+### Limites
+
+- Le noyau obligatoire de `pedagogie.md` (les 8 parties de F4, réparties sur le site) était alors une proposition. Il a été validé le même jour (ADR-011).
+- Le contrôle dans le navigateur n'a été essayé qu'avec Edge sous Windows. Il dépend de `--dump-dom` et `--virtual-time-budget` de Chromium. Firefox n'est pas pris en charge.
+- Une erreur JavaScript d'un script local s'affiche « Script error. » sous `file://` : la page fautive est donnée, pas la ligne.
+- La relecture scientifique, la qualité des figures et la justesse des retours d'erreur restent à la charge de l'agent : aucun script ne les juge.
+- Socle, constaté et non modifié : la règle `.lx figure { padding: 0 }` l'emporte sur le padding de `.lx-figure`, déjà dans le design validé. Les tableaux n'ont pas de style propre.
+- Les scripts n'ont pas encore été lancés dans les conditions d'un essai (`claude -p` avec les permissions de l'ADR-007).
+
+## 21/12/2026 — Validation du skill V1 avant EXP-006
+
+Décisions : [ADR-011](decisions/ADR-011-validation-skill-v1.md).
+
+### Fait
+
+- [Grille complémentaire V1](grille-complementaire-v1.md) : 7 familles et 18 critères notés de 0 à 3. Elle est séparée de la grille v1.2, qui n'est pas modifiée.
+- Skill :
+  - 3 cycles de correction au plus ;
+  - le dossier de sortie est celui demandé par l'utilisateur ;
+  - un outil refusé ou absent est signalé sans contournement ;
+  - noyau K3 validé (`CHANGELOG.md`) ;
+  - chaque bloc de code s'écrit `<pre data-fichier><code class="language-c">`, et `verifier_site.py` l'exige.
+- Site d'essai de `tests/skill/` converti au même balisage, avec un 15ᵉ défaut injecté : un bloc sans langage déclaré.
+
+### Constaté
+
+- Sur le site d'essai V1, `outils/verifier_site.py`, l'outil de la grille v1.2, comptait `blocs_code=0` avec `<pre data-fichier>` seul. Les blocs n'avaient pas d'élément `<code>`, ce qui aurait faussé G5 et l'extraction du code (§ 5 bis).
+- Avec le nouveau balisage, il compte 4, 1 et 2 blocs dans les trois chapitres, classés `language-c`. L'outil n'a pas été modifié.
+
+### Vérifié dans l'environnement isolé
+
+Conditions :
+- CLI 2.1.339 ;
+- `CLAUDE_CONFIG_DIR=C:\claude-exp\config`, environnement vidé par `run.sh` ;
+- `claude -p --model claude-opus-5-5 --effort medium --permission-mode acceptEdits` ;
+- permissions de l'ADR-007 ;
+- dossiers `C:\claude-exp\essais\validation-V1-{A,B,C,D}\`, qui ne contiennent que la copie du skill ;
+- traces dans `C:\claude-exp\runs\VAL-V1-*.jsonl`.
+
+| Test | Réglage en plus | Observé dans la trace | Coût |
+|---|---|---|---|
+| A : découverte (« Réponds uniquement : OK. ») | `--max-turns 1` | message `init` : `generating-pedagogical-sites` en tête des skills, avec les 18 skills intégrés à la CLI ; aucun skill synchronisé, `mcp_servers: []` | 0,05 $ |
+| B : déclenchement automatique, prompt du protocole avec une notion neutre (« le tri par insertion ») | `--max-turns 2`, Write, Edit et NotebookEdit interdits | 1ᵉʳ appel d'outil : `Skill` avec `generating-pedagogical-sites` ; le contenu de `SKILL.md` est injecté ; 2ᵉ tour : lecture des 4 références | 0,09 $ |
+| C : invocation explicite `/generating-pedagogical-sites le tri par insertion` | `--max-turns 1`, mêmes interdictions | le texte du skill n'apparaît pas dans la trace. Indice indirect : le modèle annonce « lire les références du skill » et va dans son dossier exact, que le prompt ne donnait pas | 0,07 $ |
+| D : scripts, sur le site d'essai préparé | `--max-turns 6` | `preparer.py`, `verifier_c.py` (4 programmes, 0 échec) et `verifier_site.py` (Edge trouvé, 4 pages, 0 erreur) exécutés ; `permission_denials: []` | 0,08 $ |
+
+Remarques :
+- B a été lancé avant la correction du dossier de sortie dans `SKILL.md`. La description, qui décide du déclenchement, n'a pas changé.
+- Dans B, le modèle lit les quatre références dès le 2ᵉ tour, et non étape par étape. Ce n'est pas corrigé : environ 30 Ko.
+- Dans C, les commandes de lecture (`cd`, `ls`, `cat`) passent sans être dans `--allowedTools`. C'est le comportement de la CLI pour les commandes en lecture seule ; il valait déjà pour les essais v0.
+- `tester_skill.py` : aucun échec sur 20 vérifications, après le changement de balisage.
+
+### Limites
+
+- Le déclenchement automatique a été observé une seule fois, sur une seule notion : il reste à relever à chaque essai.
+- Aucune génération complète n'a été faite. Le respect de la limite de 3 cycles et le comportement sur un site réel ne sont pas encore observés.
+- Lorsque `<code>` est présent, la règle `.lx code { font-size: .88em }` réduit le code d'environ 12 % sans JavaScript seulement. Le socle n'est pas modifié.
