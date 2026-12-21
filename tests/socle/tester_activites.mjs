@@ -138,6 +138,18 @@ const somme = (c) => mettre('#defi textarea', '#include <stdio.h>\n\nint somme(i
 await somme('return 10;'); v = await valider('#defi'); verifier('réponse codée en dur : rejetée par un autre essai', /somme\(0\) : attendu 0, obtenu 10/.test(v), v);
 await somme('int s = 0; for (int i = 1; i <= n; i++) s += i; return s;'); v = await valider('#defi'); verifier('boucle interdite dans ce défi : signalée', /for/.test(v) && /Non pris en charge/.test(v), v);
 await somme('return n + somme(n - 1);'); v = await valider('#defi'); verifier('cas d’arrêt oublié : arrêt expliqué', /s’arrête/.test(v) && /appels/.test(v), v);
+{ // exigences de méthode (EXP-009, Q1) : jugées par Socle.Defi.examiner, la fonction qu'utilise « Vérifier », sur les essais de ce défi
+  const ex = (exig, fn, code) => n.js(`(() => { const x = Socle.Defi.examiner({ notion: Object.assign({}, Notions.recursivite, { instructions: ['si', 'fonctions'] }), cas: Activites.cas, fonction: ${JSON.stringify(fn)}, exigences: ${JSON.stringify(exig)} }, ${JSON.stringify('#include <stdio.h>\n\n' + code)}); return (x.r.erreur ? 'ERREUR ' : '') + x.raisons.join(' '); })()`);
+  const ACC = (corps) => 'int somme_acc(int n, int acc)\n{\n    if (n == 0) {\n        return acc;\n    }\n    ' + corps + '\n}\n\nint somme(int n)\n{\n    return somme_acc(n, 0);\n}\n';
+  const DIRECT = 'int somme(int n)\n{\n    if (n == 0) {\n        return 0;\n    }\n    return n + somme(n - 1);\n}\n';
+  verifier('exigence « récursive » : solution récursive acceptée', await ex(['recursive'], 'somme', DIRECT) === '');
+  verifier('exigence « récursive » : formule juste sans appel récursif refusée', /ne s’appelle pas elle-même/.test(await ex(['recursive'], 'somme', 'int somme(int n)\n{\n    return n * (n + 1) / 2;\n}\n')));
+  verifier('exigence « terminale » : accumulateur et appel terminal acceptés', await ex(['recursive', 'terminale'], 'somme_acc', ACC('return somme_acc(n - 1, acc + n);')) === '');
+  v = await ex(['recursive', 'terminale'], 'somme_acc', ACC('return n + somme_acc(n - 1, acc);'));
+  verifier('exigence « terminale » : solution juste mais non terminale refusée, ligne indiquée', /Ligne 8 : l’appel à .*somme_acc.* n’est pas terminal/.test(v) && !/ERREUR|attendu/.test(v), v);
+  verifier('exigence « terminale » : récursion directe non terminale refusée (cas d’EXP-009)', /n’est pas terminal/.test(await ex(['terminale'], 'somme', DIRECT)));
+  verifier('exigences : une solution fausse reste jugée d’abord sur les essais', /attendu/.test(await ex(['terminale'], 'somme_acc', ACC('return somme_acc(n - 1, acc);'))));
+}
 await somme('if (n == 0) return 0; return n + somme(n - 1);'); await clic('#defi [data-a=check]'); await attendre('!!document.querySelector("#defi .lx-win")', 12000); verifier('dernier défi : cours terminé', await niveaux() === 'done done done' && /Cours terminé/.test(await texte('#defi .lx-win')), await niveaux());
 images.push(['Défi réussi, relié à la progression', await n.image()]);
 

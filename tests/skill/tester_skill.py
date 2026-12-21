@@ -43,7 +43,40 @@ DEFAUTS = [
     ("C : sortie différente de .attendu", "code/03-defi.attendu", "10", "11", r"sortie différente", "verifier_c.py", ()),
     ("correction sans les #include du code de départ", "chapitres/03-fonction.html", 'data-extrait="../code/03-defi.c"><code class="language-c">#include &lt;stdio.h&gt;\n#include "compte.h"\n\n', 'data-extrait="../code/03-defi.c"><code class="language-c">', r"reprendre les #include", "verifier_site.py", ()),
     ("C : avertissement de GCC", "code/03-defi.c", "    Compte b;\n", "    Compte b;\n    int inutile;\n", r"compilation", "verifier_c.py", ()),
+    # V2 : défauts d'EXP-007 à EXP-009 (affichage à 375 px, tableaux, figures, méthode des défis)
+    ("tableau hors de son cadre défilant", "chapitres/01-bases.html", '<div class="lx-tableau"><table>', '<table>', r"hors de <div class=\"lx-tableau\">", "verifier_site.py", ("--sans-navigateur",)),
+    ("page plus large que 375 px", "chapitres/01-bases.html", 'aria-label="essai texte" viewBox="0 0 300 40" width="100%"', 'aria-label="essai texte" viewBox="0 0 300 40" width="600"', r"à 375 px, la page fait \d+ px .*<svg>", "verifier_site.py", ()),
+    ("contenu coupé à 375 px", "chapitres/01-bases.html", "<p>Changez le plafond et observez le refus.</p>", '<p style="overflow:hidden"><span style="white-space:nowrap">Changez le plafond et observez le refus, puis recommencez avec un dépôt plus grand.</span></p>', r"AVERTISSEMENT.*à 375 px, contenu coupé", "verifier_site.py", ()),
+    ("figure : texte hors du cadre", "chapitres/01-bases.html", '<text x="10" y="25" fill="var(--_text)"', '<text x="250" y="25" fill="var(--_text)"', r"AVERTISSEMENT.*sort du cadre de la figure", "verifier_site.py", ()),
+    ("figure : étiquettes superposées", "chapitres/01-bases.html", "deposer(&amp;c, 40)</text></svg>", 'deposer(&amp;c, 40)</text><text x="16" y="27" font-size="16">solde</text></svg>', r"AVERTISSEMENT.*se recouvrent", "verifier_site.py", ()),
+    ("figure : trait sur une étiquette", "chapitres/01-bases.html", "deposer(&amp;c, 40)</text></svg>", 'deposer(&amp;c, 40)</text><line x1="0" y1="20" x2="300" y2="20" stroke="currentColor"/></svg>', r"AVERTISSEMENT.*un trait traverse", "verifier_site.py", ()),
+    ("défi : correction contraire aux exigences", "chapitres/03-fonction.html", "return c-&gt;plafond - solde(c);", "return c-&gt;plafond - c-&gt;solde;", r"ne respecte pas les exigences", "verifier_site.py", ()),
+    ("défi : contre-exemple accepté", "js/activites.js", "'    return c->plafond - c->solde;\\n}\\n'", "'    return c->plafond - solde(c);\\n}\\n'", r"accepté alors que sa méthode est interdite", "verifier_site.py", ()),
+    ("défi : contre-exemple faux sur les cas", "js/activites.js", "return c->plafond - s;", "return s;", r"AVERTISSEMENT.*échoue déjà sur les cas", "verifier_site.py", ()),
+    ("défi : exigences sans contre-exemples", "js/activites.js", "contreExemples:", "autres:", r"sans contreExemples", "verifier_site.py", ()),
+    ("défi : méthode annoncée mais non vérifiée", "js/activites.js", "exigences: ['appelle:solde'],", "", r"AVERTISSEMENT.*impose une méthode", "verifier_site.py", ()),
+    ("sommaire statique absent", "chapitres/02-labo.html", 'class="lx-toc-statique"', 'class="autre"', r"il faut un <nav class=\"lx-toc-statique\">", "verifier_site.py", ("--sans-navigateur",)),
+    ("sommaire statique : lien manquant", "chapitres/01-bases.html", '<li><a href="#code">Modifier le code</a></li>', "", r"sommaire statique différent des sections", "verifier_site.py", ("--sans-navigateur",)),
+    ("sommaire statique : lien en trop", "chapitres/02-labo.html", '<li><a href="#labo">Manipuler</a></li>', '<li><a href="#labo">Manipuler</a></li><li><a href="#labo">Encore</a></li>', r"sommaire statique différent des sections", "verifier_site.py", ("--sans-navigateur",)),
 ]
+
+# Situations voulues qui ne doivent PAS être signalées (faux positifs) : (nom, fichier, avant, après, motif interdit)
+VOULUS = [
+    ("tableau large dans son cadre : défilement interne, pas de débordement", "chapitres/01-bases.html", "<th>Coût</th>", "<th>Coût</th><th>" + "colonne&nbsp;large&nbsp;" * 12 + "</th>", r"à 375 px|lx-tableau"),
+    ("trait caché sous une forme pleine", "chapitres/01-bases.html", "deposer(&amp;c, 40)</text></svg>", 'deposer(&amp;c, 40)</text></svg>'.replace("</svg>", '<line x1="0" y1="20" x2="300" y2="20" stroke="currentColor"/><rect x="0" y="4" width="300" height="30" fill="white"/><text x="10" y="25" font-size="16">solde</text></svg>'), r"un trait traverse"),
+]
+
+# Textes et modèles du skill (V2) : règles d'outils et de refus, sommaire statique et tableau du modèle de chapitre
+textes = {f.relative_to(SKILL).as_posix(): f.read_text(encoding="utf-8") for f in [SKILL / "SKILL.md", *sorted((SKILL / "references").glob("*.md"))]}
+noter("SKILL.md : règle « Outils » et règle « Refus de permission »", "**Outils**" in textes["SKILL.md"] and "**Refus de permission**" in textes["SKILL.md"] and "aucune exception" in textes["SKILL.md"])
+interdites = [f"{n} : {l.strip()}" for n, t in textes.items() for langue, bloc in re.findall(r"```(\w*)\n(.*?)```", t, re.S) if langue not in ("js", "html")
+              for l in bloc.splitlines() if re.match(r"\s*(cd|cat|ls|wc|grep|sed|powershell|pwsh|msedge|bash)\b", l) or "&&" in l]
+noter("SKILL.md et références : aucune commande autre que python -X utf8 en exemple", not interdites, " ; ".join(interdites))
+modele = (SKILL / "assets" / "modeles" / "chapitre.html").read_text(encoding="utf-8")
+nav = re.search(r'<nav class="lx-toc-statique".*?</nav>', modele, re.S)
+noter("modèle de chapitre : sommaire statique, un lien par section dans l'ordre", bool(nav) and re.findall(r'href="(#[^"]+)"', nav.group(0)) == ["#" + i for i in re.findall(r'<section[^>]*\bid="([^"]+)"[^>]*data-etape', modele)])
+noter("modèle de chapitre : chaque tableau dans .lx-tableau", modele.count("<table") == modele.count('<div class="lx-tableau"><table') >= 1)
+noter("références : data-libre déclaré exceptionnel, jamais pour masquer un défaut", "data-libre" in textes["references/pages.md"] and "exceptionnel" in textes["references/pages.md"] and "jamais" in textes["references/pages.md"].split("data-libre", 1)[1][:600])
 
 with tempfile.TemporaryDirectory() as tmp:
     tmp = pathlib.Path(tmp)
@@ -72,7 +105,14 @@ with tempfile.TemporaryDirectory() as tmp:
         (d / f).write_text(t.replace(a, b, 1), encoding="utf-8")
         c, out = lancer(script, d, *opts)
         m = next((l for l in out.splitlines() if re.search(motif, l)), "")
-        noter(f"défaut détecté : {nom}", c != 0 and bool(m), m.strip() or out[-200:])
+        noter(f"défaut détecté : {nom}", bool(m) and (c != 0 or m.startswith("AVERTISSEMENT")), m.strip() or out[-200:])  # figures : avertissements seulement
+    for i, (nom, f, a, b, motif) in enumerate(VOULUS):
+        d = site_neuf(f"voulu{i}")
+        t = (d / f).read_text(encoding="utf-8"); assert a in t, nom
+        (d / f).write_text(t.replace(a, b, 1), encoding="utf-8")
+        c, out = lancer("verifier_site.py", d)
+        m = next((l for l in out.splitlines() if re.search(motif, l) and not l.startswith("NOTE")), "")
+        noter(f"non signalé : {nom}", c == 0 and not m and "largeur réelle 375 px" in out, m.strip() or out.strip().splitlines()[-1])
 
 (ICI / "resultats.md").write_text("# Résultats du test des scripts du skill\n\nProduit par `python -X utf8 tests/skill/tester_skill.py`, sur une copie du skill hors du dépôt. "
                                   f"**{echecs} échec(s).**\n\n| Vérification | Résultat | Détail |\n|---|---|---|\n" + "\n".join(lignes) + "\n", encoding="utf-8")

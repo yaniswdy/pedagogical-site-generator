@@ -17,8 +17,12 @@ Le skill fournit le **socle** (`assets/socle/`) : design, carte, navigation, pro
 - **Sans JavaScript**, tout l'essentiel reste lisible : sommaire, cours, figures, code, énoncés, indices, corrections, explication fixe de chaque laboratoire. Le JavaScript n'ajoute que l'interaction.
 - **Aucune ressource réseau** : pas de CDN, de police ou d'image distante.
 - Pas de `eval`, ni de `new Function`, ni d'exécution de texte saisi comme du JavaScript.
-- Lance chaque script Python avec l'outil **Bash**, jamais PowerShell ni un autre shell, une seule commande `python -X utf8 …` par appel, sans l'enchaîner à d'autres commandes. C'est la forme que les permissions prévoient.
-- Une commande refusée ne se relance pas sous une autre forme ni avec un autre outil, et ce qu'elle devait faire ne se fait pas autrement. Si ce n'est pas la préparation du dossier (étape 2), continue sans elle et signale-la.
+- **Outils**, dès la première action :
+  - lis avec Read, cherche avec Grep ou Glob, écris avec Write ou Edit, uniquement dans `<site>/` ;
+  - Bash sert **seulement** à lancer `python -X utf8 <script> …`, une commande par appel. Jamais `cd`, `&&`, `|`, `;`, `cat`, `ls`, `wc`, `grep`, `sed`, PowerShell, ni un navigateur lancé directement ;
+  - le rendu se contrôle avec `verifier_site.py`, jamais par une capture d'écran ;
+  - le socle s'utilise à partir de `references/` : ses fichiers JavaScript n'ont pas à être lus.
+- **Refus de permission** : un appel refusé ne se relance ni tel quel, ni sous une autre forme, ni avec un autre outil. Note-le pour le rapport avec ce qui n'a pas pu être fait, puis continue sans lui ; à l'étape 2, arrête. Il n'y a aucune exception.
 - Les résultats de vérification que tu rapportes sont ceux que les scripts ont réellement affichés. Une vérification impossible, par exemple un outil absent ou une commande refusée, est signalée comme **non vérifiée**. Ne contourne jamais un refus de permission.
 
 ## Processus
@@ -89,7 +93,8 @@ python -X utf8 <dossier du skill>/scripts/verifier_site.py <site>
 
 - Corrige chaque erreur, puis relance les deux scripts jusqu'à zéro erreur, en **3 cycles au plus** (vérifier, corriger, revérifier). Au-delà, ne relance plus : livre le site et liste les erreurs restantes dans le rapport. Ne réécris pas un chapitre entier pour une erreur locale.
 - Examine chaque avertissement : corrige-le, ou justifie-le dans le rapport.
-- Fais ensuite la relecture humaine décrite dans `references/verification.md` : exactitude scientifique, complexités, cas limites, analogies, cohérence entre texte, figures, code et défis.
+- Fais ensuite la relecture humaine décrite dans `references/verification.md` : exactitude scientifique, complexités, cas limites, analogies, et la **liste de cohérence** entre texte, figures, code et corrections, que tu reportes dans le rapport.
+- Chaque contrainte de méthode d'un énoncé (récursif, terminal, sans boucle…) est vérifiée par le défi (`exigences` et `contreExemples`, `references/activites.md`) ou annoncée dans la page comme non vérifiée.
 
 Si un défaut vient du socle lui-même, ne le modifie pas : signale-le.
 
@@ -97,7 +102,8 @@ Si un défaut vient du socle lui-même, ne le modifie pas : signale-le.
 
 Termine par un rapport court :
 - le dossier produit, les chapitres et les activités ;
-- la sortie résumée des deux scripts ;
+- la sortie résumée des deux scripts, et la liste de cohérence remplie ;
+- les refus de permission rencontrés et ce qui n'a pas été fait ;
 - les vérifications **non faites** et leur raison ;
 - les écarts avec les documents fournis ;
 - les limites connues : par exemple, des défis jugés sur quelques cas, ce qui ne prouve pas que l'algorithme est correct en général.

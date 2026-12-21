@@ -197,6 +197,7 @@
 .lx-article { display: grid; gap: 22px; min-width: 0; font-family: var(--_read); font-size: 18px; line-height: 1.65; }
 .lx-article > p { max-width: 68ch; }
 .lx-article p > code { white-space: nowrap; }
+.lx-tableau { max-width: 100%; overflow-x: auto; } /* tableau large : il défile dans son cadre (EXP-008, EXP-009 à 375 px) */
 .lx-h1 { font: 600 40px/1.12 var(--_ui); letter-spacing: -.015em; color: var(--_head); margin-top: -12px !important; }
 .lx-h1--s { font-size: 30px; margin: 4px 0 6px !important; }
 .lx-lead { font-size: 21px; line-height: 1.55; color: var(--_head); }
@@ -406,7 +407,10 @@
 @media (max-width: 860px) {
   .lx-course { grid-template-columns: 1fr; gap: 24px; padding: 20px 18px 60px; }
   .lx-toc { position: static; }
-  .lx-toc ol:not(.lx-toc-next) { display: flex; overflow-x: auto; gap: 6px; margin: 0 !important; }
+  /* 375 px (EXP-007 à 009) : la colonne implicite de ces grilles prenait la largeur d'un code insécable, d'un bloc ou d'un tableau */
+  .lx-article, .lx-toc { grid-template-columns: minmax(0, 1fr); }
+  .lx-article p > code { white-space: normal; overflow-wrap: anywhere; }
+  .lx-toc ol:not(.lx-toc-next) { display: flex; overflow-x: auto; gap: 6px; margin: 0 !important; position: relative; } /* garde « (lu) », masqué mais positionné, dans la barre */
   .lx-toc ol:not(.lx-toc-next) a { grid-template-columns: 20px auto; white-space: nowrap; box-shadow: inset 0 0 0 1px var(--_rule); }
   .lx-toc ol:not(.lx-toc-next) em { display: none; }
   .lx-toc-next, .lx-toc-title:nth-of-type(2) { display: none !important; }

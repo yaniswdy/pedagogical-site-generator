@@ -14,6 +14,9 @@
 <div class="lx lx-page" data-theme="archipel-clair" data-chapitre="{{id-court}}">
 <header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">{{Titre du chapitre}}</p></header>
 <main class="lx-main">
+<!-- Sommaire sans JavaScript : un lien par section data-etape, dans l'ordre, avec son data-titre. parcours.js le remplace. -->
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#{{intuition}}">{{Titre court}}</a></li><li><a href="#labo">Manipuler</a></li><li><a href="#code">Modifier le code</a></li><li><a href="#defi">Défi : {{…}}</a></li></ol></nav>
 
 <!-- Une ou plusieurs sections de cours. Composants : references/pages.md -->
 <section class="lx-article" id="{{intuition}}" data-etape="cours" data-titre="{{Titre court}}" data-min="5">
@@ -22,11 +25,13 @@
 <h2 class="lx-h2">{{Sous-titre}}</h2>
 <p>{{Texte.}}</p>
 <figure class="lx-figure">
-<svg role="img" aria-label="{{Ce que montre la figure, en une phrase complète.}}" viewBox="0 0 640 200" width="100%"><!-- couleurs : currentColor et var(--_acc), var(--_rule)… --></svg>
+<svg role="img" aria-label="{{Ce que montre la figure, en une phrase complète.}}" viewBox="0 0 640 200" width="100%"><!-- couleurs : currentColor et var(--_acc), var(--_rule)… ; texte dans le cadre et dans ses boîtes, sans chevauchement ni trait dessus ; traits avant les boîtes --></svg>
 <figcaption>{{Légende.}}</figcaption>
 </figure>
 <pre data-fichier="{{exemple}}.c" data-source="../code/{{exemple}}.c"><code class="language-c">{{contenu identique à code/exemple.c, avec &lt; &gt; &amp; échappés}}</code></pre>
 <p><a href="../code/{{exemple}}.c" download>Télécharger {{exemple}}.c</a></p>
+<!-- Tableau, s'il en faut un : toujours dans son cadre défilant. -->
+<div class="lx-tableau"><table><thead><tr><th>{{Opération}}</th><th>{{Coût}}</th></tr></thead><tbody><tr><td>{{…}}</td><td>{{…}}</td></tr></tbody></table></div>
 <aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>{{…}}</p></div></aside>
 
 <div class="lx-exo" id="{{exo-1}}">
@@ -55,7 +60,7 @@
 <div class="lx-chal-brief">
 <p class="lx-eyebrow">Défi du chapitre</p>
 <h1 class="lx-h1 lx-h1--s">{{Titre du défi}}</h1>
-<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>{{Énoncé précis.}}</p></div>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>{{Énoncé précis. Une méthode imposée est déclarée en exigences dans js/activites.js, sinon annoncée « (non vérifié par la simulation) ».}}</p></div>
 <details class="lx-indice"><summary>Indice 1</summary>{{…}}</details>
 <details class="lx-indice"><summary>Indice 2</summary>{{…}}</details>
 <details class="lx-correction"><summary>Correction détaillée</summary><p>{{…}}</p>

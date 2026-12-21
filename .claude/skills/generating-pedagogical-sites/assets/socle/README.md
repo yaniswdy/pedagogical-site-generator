@@ -86,7 +86,7 @@ Ordre : `pages.js`, `moteur.js`, `vues.js`, `simulateur.js`, `activites.js`, les
 |---|---|
 | Question (champs nommés `r`) | `reponse`, `retours: { 'réponse fausse': 'explication' }`, `programme` à rejouer après la bonne réponse |
 | Suite d'appels | `avant`, `appels: [{ code }]`, `champs`, `max`, `cible`, `verifier(etape)` qui renvoie la liste des raisons d'échec |
-| Code à écrire (`pre[data-depart]`) | `cas: [{ nom, suite, sortie, verifier, aide }]` : `suite` est ajoutée au code de l'élève et contient `main` |
+| Code à écrire (`pre[data-depart]`) | `cas: [{ nom, suite, sortie, verifier, aide }]` : `suite` est ajoutée au code de l'élève et contient `main`. Facultatif : `fonction`, `exigences` (`recursive`, `terminale`, `sans-boucle`, `sans-allocation`, `appelle:x`, `n-appelle-pas:x`, contrôlées sur la forme du code après les cas) et `contreExemples: [{ code, raison }]` (lus par `verifier_site.py`) ; `Socle.Defi.examiner(options, code)` juge un code sans rien afficher |
 
 - Options communes : `notion`, `variables`, `explication`, `acquis`. Pour interdire les boucles, retirer `'boucles'` des `instructions` de la notion.
 - Dans une section `data-etape="defi"`, réussir valide le niveau. Ailleurs, c'est un exercice, sans effet sur la progression.

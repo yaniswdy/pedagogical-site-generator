@@ -45,6 +45,7 @@ Pars de `assets/modeles/chapitre.html` et garde l'en-tête, la structure et l'or
 - Il faut **exactement une** section `defi`, en dernier.
 - `data-titre` est court : il apparaît dans la table des matières du chapitre. `data-min` (minutes) est facultatif.
 - Avec JavaScript, le socle montre une section à la fois et ferme le défi tant que les sections précédentes ne sont pas lues. Sans JavaScript, tout se lit dans l'ordre.
+- **Sommaire statique**, en premier dans `main` : `<nav class="lx-toc-statique" aria-label="Sections du chapitre">` (voir le modèle), avec **un lien par section, dans l'ordre**, vers `#id`, et pour texte son `data-titre`. Il sert sans JavaScript ; avec JavaScript, le socle le remplace par son propre sommaire, sans doublon. `verifier_site.py` compare ses liens aux sections.
 
 ### Composants de cours
 
@@ -60,11 +61,15 @@ Pars de `assets/modeles/chapitre.html` et garde l'en-tête, la structure et l'or
 <pre data-fichier="nom.c" data-source="../code/nom.c"><code class="language-c">…</code></pre>
 <p><a href="../code/nom.c" download>Télécharger nom.c</a></p>
 <div class="lx-annotated"><pre …><code class="language-c">…</code></pre><ol class="lx-notes"><li><b class="lx-n">1</b><span>Explication du repère ① …</span></li></ol></div>
-<table>…</table> <ul>…</ul> <ol>…</ol>
+<div class="lx-tableau"><table>…</table></div> <ul>…</ul> <ol>…</ol>
 </section>
 ```
 
-Les sections `labo` et `code` utilisent `<h1 class="lx-h1 lx-h1--s">`. Les tableaux n'ont pas de style propre dans le socle : réserve-les aux comparaisons courtes.
+Les sections `labo` et `code` utilisent `<h1 class="lx-h1 lx-h1--s">`.
+
+**Tableaux** : chaque `<table>` est l'enfant direct d'un `<div class="lx-tableau">`. Sur un écran étroit, le tableau défile dans ce cadre au lieu d'élargir toute la page ; un tableau hors du cadre est une erreur de `verifier_site.py`. Les tableaux n'ont pas d'autre style : réserve-les aux comparaisons courtes.
+
+**Écran de 375 px** : le socle replie le texte et le code en ligne, et fait défiler dans leur cadre les blocs de code, les tableaux et le sommaire. N'écris aucune largeur fixe (`width="600"`, `style="width: …"`, `white-space: nowrap`) : `verifier_site.py` signale toute section qui élargit la page.
 
 ### Code affiché
 
@@ -109,3 +114,16 @@ Le défi suit le balisage du modèle : `section.lx-chal` contenant `div.lx-chal-
   N'utilise aucune couleur en dur.
 - Polices : `font-family="var(--_mono)"` pour le code, sinon celle de la page.
 - Pour une opération, enchaîne plusieurs petites figures (avant, pendant, après) plutôt qu'une figure surchargée.
+
+### Lisibilité des figures
+
+Une figure se lit sans effort à 375 px comme sur ordinateur. Avant d'écrire les coordonnées, compte la place du texte : en police à chasse fixe, un caractère de taille 16 occupe environ 10 unités du `viewBox`.
+- Tout le texte tient **dans le `viewBox`**, et le texte d'une boîte tient **dans sa boîte**, marge comprise.
+- Deux étiquettes ne se recouvrent jamais, même partiellement.
+- Un trait ou une flèche ne traverse pas une étiquette : il s'arrête avant, ou passe à côté. Une pointe de flèche s'arrête à quelques unités de ce qu'elle désigne.
+- Un trait qui relie deux boîtes est dessiné **avant** elles dans le SVG : les boîtes, pleines, le recouvrent.
+- Les noms d'une figure (fonctions, variables, champs) sont ceux du code, avec la même convention (par exemple ce que désigne « sommet »).
+
+`verifier_site.py` mesure chaque figure dans le navigateur et donne un **avertissement** par défaut trouvé : texte hors du cadre ou de sa boîte, étiquettes superposées, trait ou pointe sur une étiquette. C'est un contrôle géométrique, qui peut se tromper : regarde chaque avertissement, corrige la figure, ou explique dans le rapport pourquoi elle est lisible.
+
+`data-libre` sur un élément d'une figure (ou sur la figure) l'exclut de ce contrôle. Il reste **exceptionnel** : seulement pour un chevauchement voulu et lisible, par exemple une étiquette posée exprès sur une zone colorée. Il ne sert **jamais** à faire taire un défaut de lisibilité. Chaque `data-libre` est cité et justifié dans le rapport.

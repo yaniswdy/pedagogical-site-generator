@@ -147,7 +147,10 @@ Produit par `node tests/socle/tester_parcours.mjs` (Edge sans interface, réseau
 
 | Vérification | Résultat |
 |---|---|
+| Avec JavaScript : un seul sommaire, le sommaire statique est remplacé | ok |
 | Accueil : les 4 chapitres sont en liens | ok |
+| Chapitre : sommaire statique, un lien par section vers une ancre existante | ok |
+| Chapitre : les liens du sommaire statique sont lus, avec le titre des sections | ok |
 | Chapitre : toutes les sections, le code et le défi sont lisibles | ok |
 
 ## Erreurs

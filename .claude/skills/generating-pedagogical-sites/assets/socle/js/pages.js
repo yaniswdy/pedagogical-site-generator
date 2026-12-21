@@ -188,7 +188,7 @@
         if (fresh === i) { c.classList.remove('is-enter'); void c.offsetWidth; c.classList.add('is-enter'); }
       });
       ptr.style.setProperty('--at', size);
-      $(ptr, 'span').innerHTML = 'sommet = <b>' + size + '</b>';
+      $(ptr, 'span').innerHTML = esc(o.compteur || 'sommet') + ' = <b>' + size + '</b>'; /* nom du champ du code (EXP-007) */
       if (memCells) $$(memCells, 'li').forEach(function (li, i) {
         $(li, 'b').textContent = mem[i] === undefined ? '?' : mem[i];
         li.className = i < size ? 'is-on' : (mem[i] === undefined ? 'is-unset' : 'is-stale');
@@ -196,7 +196,7 @@
         li.title = i < size ? 'dans la pile' : mem[i] === undefined ? 'jamais écrite : valeur indéterminée' : 'valeur résiduelle, hors de la pile';
       });
       root.classList.toggle('is-empty', size === 0); root.classList.toggle('is-full', size === cap);
-      pillar.setAttribute('aria-label', size === 0 ? 'Pile vide, sommet = 0' : 'Pile de ' + size + ' élément' + (size > 1 ? 's' : '') + ' sur ' + cap + ', de la base au sommet : ' + mem.slice(0, size).join(', ') + '. Sommet = ' + size + '.');
+      pillar.setAttribute('aria-label', size === 0 ? 'Pile vide, ' + (o.compteur || 'sommet') + ' = 0' : 'Pile de ' + size + ' élément' + (size > 1 ? 's' : '') + ' sur ' + cap + ', de la base au sommet : ' + mem.slice(0, size).join(', ') + '. ' + (o.compteur || 'sommet') + ' = ' + size + '.');
     }
     function pulse(cls, target) { var t = target || root; t.classList.remove(cls); void t.offsetWidth; t.classList.add(cls); setTimeout(function () { t.classList.remove(cls); }, 900); }
     self.size = function () { return size; };

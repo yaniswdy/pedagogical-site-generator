@@ -153,6 +153,24 @@ Produit par `node tests/socle/tester_moteur.mjs` avec gcc (MinGW-W64 x86_64-ucrt
 | factorielle : chaque retour annonce la bonne valeur | ok |
 | liste : relier un maillon ne change que le champ `suivant` concerné | ok |
 
+## Forme du programme (exigences de méthode des défis) : conformes et contre-exemples justes mais interdits
+
+| Vérification | Résultat |
+|---|---|
+| terminale avec accumulateur (conforme) : juste (même sortie que GCC) | ok |
+| terminale avec accumulateur (conforme) : forme reconnue | ok |
+| procédure : appel en dernière instruction (conforme) : juste (même sortie que GCC) | ok |
+| procédure : appel en dernière instruction (conforme) : forme reconnue | ok |
+| récursive non terminale (contre-exemple de « terminale ») : juste (même sortie que GCC) | ok |
+| récursive non terminale (contre-exemple de « terminale ») : forme reconnue | ok |
+| procédure : appel suivi d’une instruction (contre-exemple de « terminale ») : juste (même sortie que GCC) | ok |
+| procédure : appel suivi d’une instruction (contre-exemple de « terminale ») : forme reconnue | ok |
+| boucle (contre-exemple de « récursive » et « sans-boucle ») : juste (même sortie que GCC) | ok |
+| boucle (contre-exemple de « récursive » et « sans-boucle ») : forme reconnue | ok |
+| limite connue : la récursion croisée (f → aux → f) n’est pas vue comme un appel de f à elle-même : juste (même sortie que GCC) | ok |
+| limite connue : la récursion croisée (f → aux → f) n’est pas vue comme un appel de f à elle-même : forme reconnue | ok |
+| programme refusé par le moteur : pas de forme (les cas le signalent déjà) | ok |
+
 ## Affichage synchronisé (Edge)
 
 | Vérification | Résultat |

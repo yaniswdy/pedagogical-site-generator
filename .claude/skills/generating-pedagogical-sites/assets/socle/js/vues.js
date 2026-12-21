@@ -4,7 +4,7 @@
   'use strict';
   var PM = window.Socle, P = PM.Pages, el = P.el, $ = P.$, $$ = P.$$, esc = P.esc, SVG = 'http://www.w3.org/2000/svg', marques = 0;
   function riche(t) { return esc(t).replace(/`([^`]+)`/g, '<code>$1</code>'); }
-  function valeur(v) { return v === undefined ? '?' : v === null ? 'NULL' : v.vers === undefined ? String(v) : (v.perdu ? '\u2192 (perdu)' : '\u2192 ' + (typeof v.vers === 'number' ? 'n° ' + v.vers : v.vers)); }
+  function valeur(v) { return v === undefined ? '?' : v === null ? 'NULL' : v.vers === undefined ? String(v) : '\u2192 ' + (typeof v.vers === 'number' ? 'n° ' + v.vers : v.vers) + (v.libere ? ' (libérée)' : v.perdu ? ' (n\u2019existe plus)' : ''); }
   /* toutes les variables, appel après appel : { chemin, nom, type, valeur | id, champs, appel } */
   function variables(e) {
     var l = [];
@@ -36,7 +36,7 @@
     function vue(i) {
       if (vues[i]) return vues[i];
       var d = el('div', null, '<p class="lx-eyebrow"></p>'); zone.appendChild(d);
-      return (vues[i] = { d: d, v: P.StackView(d, { cap: o.cap, compact: !o.grand, memTitle: o.grand ? undefined : esc(o.donnees) }) });
+      return (vues[i] = { d: d, v: P.StackView(d, { cap: o.cap, compteur: o.taille, compact: !o.grand, memTitle: o.grand ? undefined : esc(o.donnees) }) });
     }
     function afficher(e) {
       var l = variables(e).filter(function (v) { return v.type === o.type; });

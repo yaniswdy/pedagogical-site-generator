@@ -98,7 +98,8 @@ L'exemple ci-dessus, un compte avec dépôt plafonné, ne sert qu'à montrer la 
 
 - `appels[0]` est `main`.
 - Une variable d'un type de la notion a ses `champs`. Une autre a sa `valeur`.
-- Un pointeur vaut `null`, `{ vers: id, perdu }` ou `undefined` s'il n'est pas initialisé.
+- Un pointeur vaut `null`, `{ vers: id, perdu, libere }` ou `undefined` s'il n'est pas initialisé. `libere` : la zone désignée a été rendue par `free` ; `perdu` : elle n'existe plus.
+- Les vues du socle nomment ce qu'elles montrent avec les noms de la notion : la vue `pile` affiche le nom du champ `taille` comme compteur. Le cours emploie le même mot et la même convention.
 
 Écris de petites fonctions d'accès, par exemple `function variable(e, nom) { return e.appels[0].variables.filter(function (v) { return v.nom === nom; })[0]; }`.
 
@@ -165,6 +166,35 @@ Monte-le sur le `div.lx-exo` d'un exercice, ou sur la `section.lx-chal` du défi
 - `verifier` et `retours` **expliquent** l'erreur : ce qui est observé, ce que cela révèle, et où regarder.
 - Prévois **au moins deux cas**, dont un cas limite : un seul cas laisse passer une réponse écrite en dur. Le code de départ doit échouer à au moins un cas.
 - Barème du socle : 10 points, moins 1 par indice consulté, moins 4 si la correction est ouverte avant la réussite, 1 au minimum. Les essais faux ne coûtent rien. Le déverrouillage ne dépend que de la réussite.
+- L'`explication` de réussite n'affirme rien que le défi ne vérifie pas.
+
+### Exigences de méthode d'un défi « code à écrire »
+
+Les `cas` jugent le **résultat**. Quand l'énoncé impose aussi une **méthode** (écrire une fonction récursive, terminale, sans boucle…), déclare-la :
+
+```js
+Socle.Defi.mount($('#defi'), { notion: N, cas: [...], fonction: 'somme_acc', exigences: ['recursive', 'terminale'],
+  contreExemples: [{ raison: 'récursive mais non terminale', code: '#include <stdio.h>\n\nint somme_acc(int n, int acc)\n{\n    if (n == 0) {\n        return acc;\n    }\n    return n + somme_acc(n - 1, acc);\n}\n' }] });
+```
+
+| Exigence | Contrôle sur la fonction `fonction` et celles qu'elle appelle |
+|---|---|
+| `recursive` | `fonction` s'appelle elle-même |
+| `terminale` | chaque appel de `fonction` à elle-même est terminal : l'expression entière d'un `return`, ou la dernière instruction d'une fonction `void` (éventuellement suivie de `return;`) |
+| `sans-boucle` | ni `while` ni `for` |
+| `sans-allocation` | aucun `malloc` |
+| `appelle:<nom>` | `<nom>` est utilisée |
+| `n-appelle-pas:<nom>` | `<nom>` n'est pas utilisée |
+
+- Les exigences sont contrôlées **après** les cas : une solution fausse est d'abord jugée sur ses résultats. Un refus donne la ligne et la raison.
+- `fonction` est la fonction qui porte la méthode. Pour un accumulateur, c'est la fonction auxiliaire récursive, pas celle qui l'appelle.
+- `contreExemples` est **obligatoire** avec `exigences` : chaque entrée est un code complet (avec les `#include` du code de départ) qui **réussit tous les cas** mais viole une exigence. `verifier_site.py` signale une erreur si l'un d'eux est accepté, ou si la correction affichée viole une exigence ; un avertissement si un contre-exemple échoue déjà sur les cas, car il ne teste alors pas la méthode.
+- Une contrainte de méthode écrite dans l'énoncé sans `exigences` donne un avertissement. Si elle ne peut pas être vérifiée, l'énoncé le dit : « (non vérifié par la simulation) ».
+
+**Limites de l'analyse.** Le contrôle lit la **forme** du code, sur l'arbre que construit le moteur ; il ne prouve ni que le code est juste, ni qu'il termine. N'écris jamais qu'il le prouve.
+- Seuls les appels **directs** de `fonction` à elle-même comptent : une récursion croisée (`f` appelle `aux`, qui appelle `f`) n'est pas reconnue comme récursive. Ne pose pas `recursive` ou `terminale` sur une telle solution.
+- Le contrôle ne porte que sur ce que le moteur accepte : un code refusé par le moteur l'est avant tout contrôle de méthode.
+- Il ne juge pas l'efficacité (nombre d'appels, complexité) : les `cas` et `reglages` (étapes, profondeur) en donnent seulement une borne.
 
 ## 3. Cohérence à garantir
 
@@ -175,4 +205,5 @@ Monte-le sur le `div.lx-exo` d'un exercice, ou sur la `section.lx-chal` du défi
 - Chaque opération de laboratoire est acceptée par le moteur depuis l'état de départ.
 - La correction d'un défi ou d'un exercice réussit dans le simulateur. Le code de départ échoue. L'état de départ d'une suite d'appels ne réussit pas déjà.
 - Les sorties des `cas` figurent dans la sortie GCC du programme de test de la correction.
-- La vue montre bien ce que dit le texte : à vérifier en relisant les captures ou en ouvrant la page.
+- La correction respecte les `exigences`, et chaque contre-exemple est refusé.
+- La vue montre bien ce que dit le texte : vérifie-le en relisant la configuration de la vue et le texte du cours, avec les mêmes noms (pas de capture d'écran).

@@ -14,6 +14,8 @@
 <div class="lx lx-page" data-theme="archipel-clair" data-chapitre="bases">
 <header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Ouvrir et déposer</p></header>
 <main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#cours">L'essentiel</a></li><li><a href="#code">Modifier le code</a></li><li><a href="#defi">Défi : Prévoir le solde</a></li></ol></nav>
 <section class="lx-article" id="cours" data-etape="cours" data-titre="L'essentiel">
 <h1 class="lx-h1">Un compte plafonné</h1>
 <p class="lx-lead">Un dépôt qui ferait dépasser le plafond est refusé : le solde ne change pas.</p>
@@ -41,7 +43,7 @@ int main(void)
 <h2 class="lx-h2">Repères</h2>
 <aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Oublier d'appeler <code>ouvrir</code>.</p></div></aside>
 <aside class="lx-callout lx-callout--key" role="note"><p class="lx-callout-title">À retenir</p><div class="lx-callout-body"><p>Le solde ne dépasse jamais le plafond.</p></div></aside>
-<table><thead><tr><th>Opération</th><th>Coût</th></tr></thead><tbody><tr><td><code>deposer</code></td><td>O(1)</td></tr><tr><td><code>solde</code></td><td>O(1)</td></tr></tbody></table>
+<div class="lx-tableau"><table><thead><tr><th>Opération</th><th>Coût</th></tr></thead><tbody><tr><td><code>deposer</code></td><td>O(1)</td></tr><tr><td><code>solde</code></td><td>O(1)</td></tr></tbody></table></div>
 <ul><li>premier point</li><li>second point</li></ul>
 <div class="lx-annotated"><pre data-fichier="exemple.c" data-extrait="../code/compte.c"><code class="language-c">bool deposer(Compte *c, int v)
 {

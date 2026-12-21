@@ -393,7 +393,7 @@
         case 'neg': return borne(-(yield* ev(n.e)), n.ligne);
         case 'non': return (yield* ev(n.e)) ? 0 : 1;
         case 'logique': g = yield* ev(n.g); if (n.op === '&&' ? !g : g) return n.op === '&&' ? 0 : 1; return (yield* ev(n.d)) ? 1 : 0;
-        case 'malloc': v = objet(n.de_type); tas.push(v); notes.push('`malloc` réserve un `' + v.type + '` (n° ' + v.id + '), dont les champs ne sont pas encore initialisés.'); return v;
+        case 'malloc': v = objet(n.de_type); tas.push(v); notes.push('`malloc` réserve la zone n° ' + v.id + ', de type `' + v.type + '`, dont les champs ne sont pas encore initialisés.'); return v;
         case 'bin':
           g = yield* ev(n.g); r = yield* ev(n.d);
           switch (n.op) {
@@ -479,7 +479,7 @@
             if (tas.indexOf(v) < 0) stop(s.ligne, '`free` ne s\u2019applique qu\u2019à une mémoire obtenue par `malloc`.');
             v.mort = true;
           }
-          yield { genre: 'operation', ligne: s.ligne, texte: pris() + (v ? 'La mémoire du `' + v.type + '` n° ' + v.id + ' est rendue. Le pointeur garde son ancienne adresse : ne plus l\u2019utiliser.' : '`free(NULL)` ne fait rien.') }; return;
+          yield { genre: 'operation', ligne: s.ligne, texte: pris() + (v ? 'La zone n° ' + v.id + ' (`' + v.type + '`) est rendue. Le pointeur garde son ancienne adresse : ne plus l\u2019utiliser.' : '`free(NULL)` ne fait rien.') }; return;
         case 'printf':
           r = []; for (i = 0; i < s.args.length; i++) r.push(yield* ev(s.args[i]));
           i = 0; v = s.m.map(function (m) { return m === null ? r[i++] : m; }).join(''); sortie.t += v;
@@ -515,7 +515,7 @@
       prog = analyser(source, N);
     } catch (e) { if (!(e instanceof Arret)) throw e; erreur = { genre: e.genre, ligne: e.ligne, message: e.message }; }
 
-    function copie(v) { return v === undefined || v === null || typeof v === 'number' ? v : Array.isArray(v) ? v.map(copie) : v.champs ? { vers: v.id, perdu: v.mort } : { vers: v.nom, perdu: v.mort }; }
+    function copie(v) { return v === undefined || v === null || typeof v === 'number' ? v : Array.isArray(v) ? v.map(copie) : v.champs ? { vers: v.id, perdu: v.mort, libere: v.mort && E.tas.indexOf(v) >= 0 } : { vers: v.nom, perdu: v.mort }; }
     function champs(o) { var c = {}; Object.keys(o.champs).forEach(function (k) { c[k] = copie(o.champs[k]); }); return c; }
     function etat() {
       return {
@@ -569,5 +569,44 @@
     Object.keys(N.operations || {}).forEach(function (o) { var op = N.operations[o]; l.push('`' + (op.retour || 'void') + ' ' + o + '(' + op.params.join(', ') + ')`' + (op.role ? ' : ' + op.role : '')); });
     return l;
   }
-  PM.Moteur = { creer: creer, capacites: capacites };
+  /* Forme du programme, lue sur son texte analysé (sans l'exécuter) : ce que fait la fonction `nom`, pas ce qu'elle calcule.
+     Sert aux exigences de méthode des défis (EXP-009 : appel terminal exigé mais non vérifié). Ce n'est pas une preuve de correction.
+     Un appel est terminal s'il est l'expression entière d'un `return`, ou, dans une fonction `void`, la dernière instruction exécutée.
+     limite : dernière ligne écrite par l'étudiant ; les fonctions définies après (fournies par l'activité) ne sont pas examinées. */
+  function forme(source, notion, nom, limite) {
+    var prog;
+    try { prog = analyser(source, notion || {}); } catch (e) { if (e instanceof Arret) return null; throw e; }
+    var F = prog.fonctions, f = F[nom], terminaux = [], r = { fonction: nom, appels: [], boucles: [], allocations: [], liberations: [], appelees: [] };
+    if (!f || !f.corps) return null;
+    (function fin(s, auBout) {
+      if (!s) return;
+      if (s.k === 'bloc' || s.k === 'suite') s.l.forEach(function (x, i) { var y = s.l[i + 1]; fin(x, auBout && (!y || (y.k === 'return' && !y.e))); });
+      else if (s.k === 'si') { fin(s.o, auBout); fin(s.n, auBout); }
+      else if (s.k === 'return' && s.e && s.e.k === 'appel') terminaux.push(s.e);
+      else if (s.k === 'faire' && auBout && s.e && s.e.k === 'appel') terminaux.push(s.e);
+    })(f.corps, true);
+    function marcher(n, g) {
+      if (!n || typeof n !== 'object') return;
+      if (Array.isArray(n)) { n.forEach(function (x) { marcher(x, g); }); return; }
+      var ou = { ligne: n.ligne, fonction: g.nom };
+      if (n.k === 'boucle') r.boucles.push(ou);
+      if (n.k === 'malloc') r.allocations.push(ou);
+      if (n.k === 'free') r.liberations.push(ou);
+      if (n.k === 'appel' || n.k === 'op') {
+        if (r.appelees.indexOf(n.nom) < 0) r.appelees.push(n.nom);
+        if (n.k === 'appel' && g.nom === nom && n.nom === nom) r.appels.push({ ligne: n.ligne, terminal: terminaux.indexOf(n) >= 0 });
+        if (n.k === 'appel') file.push(n.nom);
+      }
+      Object.keys(n).forEach(function (c) { if (c !== 'f' && c !== 'v' && c !== 'op') marcher(n[c], g); });
+    }
+    var vus = {}, file = [nom];
+    while (file.length) {
+      var g = F[file.shift()];
+      if (!g || !g.corps || vus[g.nom] || g.nom === 'main' || (g.nom !== nom && limite && g.ligne > limite)) continue;
+      vus[g.nom] = true; marcher(g.corps, g);
+    }
+    r.examinees = Object.keys(vus);
+    return r;
+  }
+  PM.Moteur = { creer: creer, capacites: capacites, forme: forme };
 })(typeof window === 'undefined' ? globalThis : window);

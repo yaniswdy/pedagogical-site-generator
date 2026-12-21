@@ -229,16 +229,25 @@ for (const [l, ht] of [[320, 568], [390, 844], [844, 390], [768, 1024], [1024, 7
 }
 
 groupe('Sans JavaScript');
-await n.taille(1440, 810);
+await n.taille(1440, 810); await n.aller(SITE + 'chapitres/01-principe.html');
+egal('Avec JavaScript : un seul sommaire, le sommaire statique est remplacé', await n.js(`document.querySelectorAll('.lx-toc-statique').length + '/' + document.querySelectorAll('nav.lx-toc').length + '/' + document.querySelectorAll('nav[aria-label="Sections du chapitre"]').length`), '0/1/1');
 await n.cdp('Emulation.setScriptExecutionDisabled', { value: true });
 async function texteVisible(url) { // le DOM est lu par le protocole : aucun script de la page ne tourne
   await n.cdp('Page.navigate', { url }); await pause(900);
   const { nodes } = await n.cdp('Accessibility.getFullAXTree');
-  return { texte: nodes.filter((x) => !x.ignored && x.role?.value === 'StaticText').map((x) => x.name.value).join(' ').replace(/\s+/g, ' '), liens: nodes.filter((x) => !x.ignored && x.role?.value === 'link').length };
+  return { texte: nodes.filter((x) => !x.ignored && x.role?.value === 'StaticText').map((x) => x.name.value).join(' ').replace(/\s+/g, ' '), liens: nodes.filter((x) => !x.ignored && x.role?.value === 'link').length,
+    noms: nodes.filter((x) => !x.ignored && x.role?.value === 'link').map((x) => x.name.value) };
 }
 const s0 = await texteVisible(SITE + 'index.html'); images['Accueil sans JavaScript'] = await n.image();
 egal('Accueil : les 4 chapitres sont en liens', s0.liens, 4);
 const s1 = await texteVisible(SITE + 'chapitres/01-principe.html'); images['Chapitre sans JavaScript'] = await n.image();
+{ // sommaire statique (F1) : visible, un lien par section, chaque ancre existe
+  const { root } = await n.cdp('DOM.getDocument', { depth: -1 }), q = async (sel) => (await n.cdp('DOM.querySelectorAll', { nodeId: root.nodeId, selector: sel })).nodeIds;
+  const ancres = []; for (const id of await q('.lx-toc-statique a')) { const a = (await n.cdp('DOM.getAttributes', { nodeId: id })).attributes; ancres.push(a[a.indexOf('href') + 1]); }
+  const cibles = []; for (const h of ancres) cibles.push((await q(`[data-etape]${h}`)).length);
+  verifier('Chapitre : sommaire statique, un lien par section vers une ancre existante', ancres.join(' ') === '#regle #memoire #code #defi' && cibles.every((x) => x === 1), ancres.join(' ') + ' ' + cibles);
+  verifier('Chapitre : les liens du sommaire statique sont lus, avec le titre des sections', ['La règle', 'En mémoire', 'Lire le sommet', 'Défi : quel élément sort ?'].every((t) => s1.noms.includes(t)), s1.noms.join(' | '));
+}
 verifier('Chapitre : toutes les sections, le code et le défi sont lisibles', ['La règle', 'typedef struct', 'Lire le sommet', 'quel élément sort', 'Correction expliquée'].every((t) => s1.texte.includes(t)), s1.texte.slice(0, 200));
 await n.cdp('Emulation.setScriptExecutionDisabled', { value: false });
 

@@ -37,9 +37,11 @@ Le reste est facultatif, selon la pertinence pour la notion : implémentations c
 - **Figures** :
   - Elles sont en SVG dans le HTML, avec `role="img"` et un `aria-label` qui décrit vraiment ce que la figure montre.
   - Une figure fixe montre chaque étape importante d'une opération (avant, pendant, après).
+  - Elles restent lisibles à 375 px : aucun texte coupé ou superposé, aucun trait sur une étiquette (`references/pages.md`).
   - Les couleurs passent par les variables du thème, pour rester lisibles en clair comme en sombre (`references/pages.md`).
 - **Exercices et défis** :
   - L'énoncé est précis : données, résultat attendu, contraintes.
+  - Une contrainte de méthode (récursif, terminal, sans boucle…) est vérifiée par le défi, ou annoncée comme non vérifiée (`references/activites.md`).
   - Les indices vont du plus général au plus précis ; le dernier met sur la voie sans donner la solution.
   - La correction explique la démarche, pas seulement le résultat. Elle traite les cas limites.
   - Les retours d'erreur expliquent *pourquoi* une réponse est fausse et ce qu'elle révèle.

@@ -670,3 +670,54 @@ Relevés sur EXP-007 et EXP-008. Rien n'est modifié à ce stade.
 
 - La V2 du skill n'est pas commencée : elle attend la validation de l'étudiant.
 - Aucune nouvelle expérimentation sans validation.
+
+## 21/12/2026 — Skill V2 : implémentation, avant la validation finale
+
+### Fait
+
+- Synthèse comparative des essais V1 et plan V2 rédigés (`documentation/synthese-v1-et-plan-v2.md`), puis validés par l'étudiant, avec l'autorisation de modifier le socle pour les seuls défauts constatés.
+- Bloc 1, CSS à 375 px (validé par l'étudiant) :
+  - causes mesurées section par section sur des copies des sites d'EXP-007 à 009 : colonne implicite des grilles `.lx-article` et `.lx-toc`, et texte masqué « (lu) » hors de la barre de sections. L'hypothèse du plan (grille `.lx-course`) était fausse ;
+  - après correction : 0 section trop large sur 24, 28 et 26 ; rien de masqué ; affichage sur ordinateur identique au pixel près (18 pages).
+- Bloc 2, contrôles de `verifier_site.py` (validé par l'étudiant) : 375 px avec la progression, figures en avertissements, tableaux dans `.lx-tableau`, exigences et contre-exemples des défis. Défauts détectés par injection dans des copies temporaires ; sur les copies des archives, le vérificateur retrouve les débordements mesurés au bloc 1.
+- Bloc 3 : sommaire statique des chapitres ; SKILL.md, modèles et références mis à jour ; CHANGELOG 2.0.0.
+
+### Constaté
+
+- Le mode sans fenêtre d'Edge ne descend pas sous 496 px de large : la mesure à 375 px se fait dans un cadre de cette largeur, contrôlée à chaque page.
+- Sous émulation mobile, `innerWidth` grandit avec le contenu : une mesure fondée sur `innerWidth` aurait masqué les débordements.
+- Les tests du socle ont révélé une erreur dans le correctif C1 de `moteur.js` (variable inexistante pour un pointeur vers une zone détruite), corrigée.
+- Contrôle des figures : sur les copies des archives, la plupart des avertissements correspondent à de vrais défauts ; une fausse alerte reste (trait qui part du bord d'une étiquette, EXP-008).
+- L'analyse de forme ne reconnaît pas la récursion croisée : limite documentée et testée.
+
+### Non-régression finale (21/12/2026)
+
+Chaque opération du navigateur bornée (20 à 30 s par opération, 3 à 10 min par suite) ; aucune ne s'est bloquée.
+
+| Contrôle | Résultat |
+|---|---|
+| `tester_moteur.mjs` | 144 vérifications, 0 échec |
+| `tester_activites.mjs` | 83, 0 échec (dont thèmes clair et sombre, 390, 768 et 1180 px) |
+| `tester_parcours.mjs` | 77, 0 échec |
+| `tester_carte.mjs` | 36, 0 échec |
+| `tester_skill.py` | 44, 0 échec |
+| `comparer.py` (9 écrans, socle contre prototype) | 7 identiques au premier passage. `cours-sombre` (600 px) : 6043 pixels, stables sur deux passages, différence **voulue** (A1 : le code en ligne passe à la ligne au lieu de déborder ; la coupure peut tomber après le `-` de `->`). `defi` au premier passage, `cours-clair` au second : écarts dans l'en-tête qui changent d'écran d'un passage à l'autre, donc dus à la capture (déjà vu pour `kit`) |
+| Thème sombre, 768 et 860 px, copies des sites d'EXP-007 à 009 (tableaux placés dans `.lx-tableau` dans la page chargée) | 0 section plus large que la fenêtre sur 24, 28 et 26 ; seuls défilements internes (code, éditeur, listes) ; un seul contenu coupé : le titre de figure d'EXP-009 déjà connu (B1) |
+| Thème sombre, 800 px, CSS V1.1 contre V2 (4 sections d'EXP-009) | identiques ; un écart d'en-tête au premier passage, absent sur deux reprises, y compris V1.1 contre V1.1 |
+| Sommaire statique en cas d'échec de l'initialisation (chapitre absent de `site.js` ; `site.js` introuvable), 1280 et 375 px | resté seul, visible, liens justes ; un clic mène à la section ; aucune section masquée ; page pas trop large. Sans JavaScript : `tester_parcours` |
+| Portabilité : copie du skill V2 dans `C:\claude-exp\essais\VAL-V2_scripts\`, scripts lancés par `C:\claude-exp\runs\run.sh` (environnement vidé des essais), site d'essai des tests | `preparer.py` : `SOCLE OK` ; `verifier_c.py` : 4 programmes, 0 échec ; `verifier_site.py` : 0 erreur, 2 avertissements attendus, largeur réelle 375 px ; écriture dans le dossier du skill refusée ; skill identique au dépôt après les scripts ; aucune session Claude lancée |
+
+Aucune régression trouvée ; aucune correction faite pendant la non-régression. Le skill ne dépend d'aucun chemin du dépôt (seul le CHANGELOG cite des tests).
+
+### Limites restantes
+
+- Analyse de forme limitée aux appels directs (récursion croisée non reconnue) ; détection des méthodes imposées par mots-clés.
+- Contrôle des figures géométrique, en avertissements : une fausse alerte connue (trait qui part du bord d'une étiquette).
+- Non fait : avertissement automatique pour un nom de fonction d'une figure absent du code (E1, point 2) ; coloration du code sans JavaScript.
+- Edge sans fenêtre ne descend pas sous 496 px : la mesure à 375 px passe par un cadre ; un autre navigateur n'a pas été essayé.
+- La V2 n'a pas encore été essayée en génération : ses effets sur les refus de permission (G1) et sur la lisibilité des figures produites restent à mesurer.
+
+### En attente
+
+- Validation finale de la V2 par l'étudiant (gel par un tag), puis essai V2 sur une notion déjà évaluée.
+- Aucune expérimentation archivée, grille, protocole ou permission modifiés ; aucun commit.

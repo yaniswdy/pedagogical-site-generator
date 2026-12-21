@@ -91,6 +91,12 @@ Produit par `node tests/socle/tester_activites.mjs`, sous Edge et avec GCC. **Au
 | réponse codée en dur : rejetée par un autre essai | ok |
 | boucle interdite dans ce défi : signalée | ok |
 | cas d’arrêt oublié : arrêt expliqué | ok |
+| exigence « récursive » : solution récursive acceptée | ok |
+| exigence « récursive » : formule juste sans appel récursif refusée | ok |
+| exigence « terminale » : accumulateur et appel terminal acceptés | ok |
+| exigence « terminale » : solution juste mais non terminale refusée, ligne indiquée | ok |
+| exigence « terminale » : récursion directe non terminale refusée (cas d’EXP-009) | ok |
+| exigences : une solution fausse reste jugée d’abord sur les essais | ok |
 | dernier défi : cours terminé | ok |
 
 ## Affichage, clavier et lecture sans JavaScript

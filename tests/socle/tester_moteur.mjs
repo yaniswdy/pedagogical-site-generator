@@ -162,6 +162,26 @@ groupe('Suivi des états');
 }
 bilan();
 
+groupe('Forme du programme (exigences de méthode des défis) : conformes et contre-exemples justes mais interdits');
+{ // la forme dit comment la fonction est écrite, pas qu'elle est juste : chaque programme est d'abord comparé à GCC
+  const R = Notions.recursivite, G = '\nint main(void)\n{\n    g(3);\n    return 0;\n}\n', M = '\nint main(void)\n{\n    printf("%d\\n", f(5));\n    return 0;\n}\n', I = '#include <stdio.h>\n';
+  const cas = [
+    ['terminale avec accumulateur (conforme)', 'f_acc', I + 'int f_acc(int n, int acc)\n{\n    if (n <= 1) {\n        return acc;\n    }\n    return f_acc(n - 1, n * acc);\n}\nint f(int n)\n{\n    return f_acc(n, 1);\n}' + M, (r) => r.appels.length === 1 && r.appels.every((x) => x.terminal) && !r.boucles.length],
+    ['procédure : appel en dernière instruction (conforme)', 'g', I + 'void g(int n)\n{\n    if (n == 0) {\n        return;\n    }\n    printf("%d\\n", n);\n    g(n - 1);\n}' + G, (r) => r.appels.length === 1 && r.appels[0].terminal, '3\n2\n1\n'],
+    ['récursive non terminale (contre-exemple de « terminale »)', 'f', I + 'int f(int n)\n{\n    if (n <= 1) {\n        return 1;\n    }\n    return n * f(n - 1);\n}' + M, (r) => r.appels.length === 1 && !r.appels[0].terminal && r.appels[0].ligne === 7],
+    ['procédure : appel suivi d’une instruction (contre-exemple de « terminale »)', 'g', I + 'void g(int n)\n{\n    if (n == 0) {\n        return;\n    }\n    printf("%d\\n", n);\n    g(n - 1);\n    n = 0;\n}' + G, (r) => r.appels.length === 1 && !r.appels[0].terminal, '3\n2\n1\n'],
+    ['boucle (contre-exemple de « récursive » et « sans-boucle »)', 'f', I + 'int f(int n)\n{\n    int r = 1;\n    while (n > 1) {\n        r = r * n;\n        n = n - 1;\n    }\n    return r;\n}' + M, (r) => !r.appels.length && r.boucles.length === 1],
+    ['limite connue : la récursion croisée (f → aux → f) n’est pas vue comme un appel de f à elle-même', 'f', I + 'int aux(int n);\nint f(int n)\n{\n    return aux(n);\n}\nint aux(int n)\n{\n    if (n <= 1) {\n        return 1;\n    }\n    return n * f(n - 1);\n}' + M, (r) => !r.appels.length && r.appelees.includes('aux') && r.appelees.includes('f')],
+  ];
+  for (const [nom, fn, src, attendu, sortie = '120\n'] of cas) {
+    const c = compiler(src, '-Wall', '-Wextra', '-Werror'), s = simuler(src, R), g = c.ok && lancer(c.exe);
+    verifier(`${nom} : juste (même sortie que GCC)`, c.ok && !s.erreur && s.sortie === g.sortie && g.sortie === sortie, c.msg + JSON.stringify(s.erreur || s.sortie));
+    const r = Moteur.forme(src, R, fn); verifier(`${nom} : forme reconnue`, !!r && attendu(r), JSON.stringify(r));
+  }
+  verifier('programme refusé par le moteur : pas de forme (les cas le signalent déjà)', Moteur.forme('int main(void) { int x = 2 << 1; return x; }', R, 'f') === null);
+}
+bilan();
+
 groupe('Affichage synchronisé (Edge)');
 const n = await ouvrir(), PAGE = pathToFileURL(join(SIM, 'index.html')).href, images = [];
 const t = (s) => n.js(`document.querySelector(${JSON.stringify(s)})?.textContent ?? ''`), bouton = (b) => n.js(`document.querySelector('[data-c=${b}]').click()`), etat = () => t('.lx-status');

@@ -224,6 +224,7 @@
     window.addEventListener('hashchange', function () { montrer(location.hash.slice(1)); });
     window.addEventListener('storage', function (e) { if (e.key === CLE) { charger(); rendre(); } });
     montrer(location.hash.slice(1), true);
+    var statique = $(page, '.lx-toc-statique'); if (statique) statique.remove(); /* F1 : version sans JavaScript, remplacée par le sommaire construit ci-dessus */
   }
 
   /* retour arrière du navigateur : la page ressort de la mémoire avec un état ancien */

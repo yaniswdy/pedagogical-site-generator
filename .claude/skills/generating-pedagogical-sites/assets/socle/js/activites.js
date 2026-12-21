@@ -126,8 +126,52 @@
        code     : { cas: [{ nom, suite, sortie, verifier(etape) → [html], aide }] }          code de départ dans pre[data-depart]
      et pour tous : { notion, reglages, variables, cible: ['code'], explication, acquis: [html], reussi }.
      Dans une section data-etape="defi", la réussite valide le niveau. */
+  /* Exigences de méthode d'un défi « code à écrire » (o.fonction, o.exigences), contrôlées sur la forme du programme (Moteur.forme).
+     Elles disent comment la fonction est écrite, pas qu'elle est juste : les cas restent le seul contrôle du résultat. */
+  var EXIGENCES = {
+    recursive: 'la fonction `{f}` s\u2019appelle elle-même',
+    terminale: 'chaque appel récursif de `{f}` est terminal (rien n\u2019est fait après son retour)',
+    'sans-boucle': 'ni `while` ni `for`',
+    'sans-allocation': 'aucun `malloc`',
+    appelle: '`{f}` utilise `{x}`',
+    'n-appelle-pas': '`{x}` n\u2019est pas utilisée'
+  };
+  function exigence(t, f) { var m = /^([a-z-]+)(?::(\w+))?$/.exec(t) || [], d = EXIGENCES[m[1]]; if (!d || (/\{x\}/.test(d) !== !!m[2])) throw new Error('Exigence de défi inconnue : ' + t); return { nom: m[1], x: m[2], texte: d.replace(/\{f\}/g, f).replace(/\{x\}/g, m[2]) }; }
+  function exigences(o, programme, limite) {
+    if (!o.exigences || !o.exigences.length) return [];
+    var f = o.fonction, r = PM.Moteur.forme(programme, o.notion, f, limite), l = [];
+    if (!r) return []; /* programme refusé par le moteur : les cas l'ont déjà signalé */
+    function ou(x) { return 'Ligne ' + x.ligne + (x.fonction !== f ? ' (dans `' + x.fonction + '`)' : '') + ' : '; }
+    o.exigences.forEach(function (t) {
+      var e = exigence(t, f);
+      if ((e.nom === 'recursive' || e.nom === 'terminale') && !r.appels.length) l.push('`' + f + '` ne s\u2019appelle pas elle-même : ce défi demande une solution récursive.');
+      else if (e.nom === 'terminale') r.appels.filter(function (a) { return !a.terminal; }).forEach(function (a) { l.push('Ligne ' + a.ligne + ' : l\u2019appel à `' + f + '` n\u2019est pas terminal, car il reste un calcul ou une instruction après son retour. Le défi demande un appel terminal : `return ' + f + '(…);`.'); });
+      else if (e.nom === 'sans-boucle') r.boucles.forEach(function (b) { l.push(ou(b) + 'boucle interdite dans ce défi.'); });
+      else if (e.nom === 'sans-allocation') r.allocations.forEach(function (b) { l.push(ou(b) + '`malloc` interdit dans ce défi.'); });
+      else if (e.nom === 'appelle' && r.appelees.indexOf(e.x) < 0) l.push('`' + f + '` doit utiliser `' + e.x + '`.');
+      else if (e.nom === 'n-appelle-pas' && r.appelees.indexOf(e.x) >= 0) l.push('`' + e.x + '` ne doit pas être utilisée dans ce défi.');
+    });
+    return l;
+  }
+  /* juge un code de défi sans rien afficher : { r (dernière exécution), cas, raisons (HTML) } */
+  function examiner(o, code) {
+    var r, cas, raisons = [];
+    code = code.replace(/\s*$/, '\n');
+    o.cas.every(function (k) {
+      var t = jouer(code + (k.suite || ''), o.notion, o.reglages); if (!r || t.erreur) { r = t; cas = k; }
+      if (t.erreur) return false;
+      if (k.sortie !== undefined && t.fin.sortie.trim() !== String(k.sortie).trim()) raisons.push('Essai <code>' + esc(k.nom) + '</code> : attendu <code>' + esc(String(k.sortie).trim()) + '</code>, obtenu <code>' + esc(t.fin.sortie.trim() || 'rien') + '</code>.');
+      if (k.verifier) raisons = raisons.concat(k.verifier(t.fin));
+      if (raisons.length) { if (k.aide) raisons.push(k.aide); r = t; cas = k; }
+      return !raisons.length;
+    });
+    if (!r.erreur && !raisons.length) raisons = exigences(o, code + (o.cas[0].suite || ''), code.split('\n').length - 1).map(riche);
+    return { r: r, cas: cas, raisons: raisons };
+  }
+
   function defi(hote, o) {
     var N = o.notion, brief = $(hote, '.lx-chal-brief') || hote, but = $(brief, '.lx-goal'), indices = $$(brief, '.lx-indice'), corr = $(brief, '.lx-correction'), pre = $(brief, 'pre[data-depart]');
+    if (o.exigences) { if (!o.cas || !o.fonction) throw new Error('Exigences de défi : il faut un défi « code à écrire » (cas) et le nom de la fonction (fonction).'); o.exigences.forEach(function (t) { exigence(t, o.fonction); }); }
     var genre = o.appels ? 'appels' : o.cas ? 'code' : 'question', prog = [], faux = 0, vus = 0, corrige = false, gagne = false, minuterie = 0, occupe = false, champs = o.champs || [];
     var b = el('div', 'lx-builder'), verdictEl = el('div', 'lx-verdict', null, { role: 'status' }), ed = null, liste = null, vue = null, final = !!hote.closest('[data-etape="defi"]');
     function source(l) { return o.avant + retrait(l) + (o.apres || FIN); }
@@ -136,7 +180,7 @@
     b.innerHTML = (genre === 'appels' ? '<p class="lx-eyebrow">Votre programme</p><ol class="lx-prog" aria-label="Appels du programme"></ol><div class="lx-add">' + o.appels.map(function (a, i) {
       var m = /\{(\w+)\}/.exec(a.code), c = m && champs.filter(function (x) { return x.nom === m[1]; })[0], t = m ? a.code.split(m[0]) : [a.code];
       return '<span class="lx-add-push"><button type="button" class="lx-btn" data-n="' + i + '">' + icon('plus', 9) + '<code>' + esc(t[0]) + '</code></button>' + (c ? '<input type="number" step="1" data-v="' + c.nom + '" value="' + c.valeur + '" aria-label="' + c.titre + '"><code>' + esc(t[1]) + '</code>' : '') + '</span>';
-    }).join('') + '</div>' : genre === 'code' ? '<p class="lx-eyebrow">Votre code</p><div class="lx-ed-host"></div><details class="lx-small"><summary>Vérifié par une simulation pédagogique, pas par un compilateur C : ce qui est pris en charge</summary><ul>' + PM.Moteur.capacites(N).map(function (c) { return '<li>' + riche(c) + '</li>'; }).join('') + '</ul></details>' : '') +
+    }).join('') + '</div>' : genre === 'code' ? '<p class="lx-eyebrow">Votre code</p><div class="lx-ed-host"></div><details class="lx-small"><summary>Vérifié par une simulation pédagogique, pas par un compilateur C : ce qui est pris en charge</summary><ul>' + PM.Moteur.capacites(N).map(function (c) { return '<li>' + riche(c) + '</li>'; }).join('') + (o.exigences ? '<li>Méthode exigée, contrôlée sur le texte de votre code (ce contrôle ne prouve pas que le code est juste) : ' + o.exigences.map(function (t) { return riche(exigence(t, o.fonction).texte); }).join(' ; ') + '.</li>' : '') + '</ul></details>' : '') +
       '<div class="lx-chal-actions"><button type="button" class="lx-btn lx-btn--primary" data-a="check">' + icon('check', 11) + 'Valider</button>' + (genre === 'question' ? '' : '<button type="button" class="lx-btn lx-btn--quiet" data-a="clear">' + icon('reset', 11) + (genre === 'code' ? 'Code de départ' : 'Effacer') + '</button>') +
       (corr ? '<button type="button" class="lx-btn lx-btn--quiet" data-a="corr" hidden>' + icon('eye', 11) + 'Voir la correction</button>' : '') +
       (indices.length ? '<button type="button" class="lx-btn lx-btn--quiet lx-hint-btn" data-a="hint">' + icon('hint', 12) + 'Indice <span></span></button>' : '') + '</div><div class="lx-hints" aria-live="polite"></div>';
@@ -212,15 +256,7 @@
         animer(r.etapes.slice(depart.etapes.length - 1), function () { if (r.erreur) juger(erreur(r.erreur), 'Un appel échoue'); else juger(liste2(o.verifier(r.fin, prog.slice()))); });
         return;
       }
-      var code = ed.value().replace(/\s*$/, '\n'), raisons = [];
-      o.cas.every(function (k) {
-        var t = jouer(code + (k.suite || ''), N, o.reglages); if (!r || t.erreur) { r = t; cas = k; }
-        if (t.erreur) return false;
-        if (k.sortie !== undefined && t.fin.sortie.trim() !== String(k.sortie).trim()) raisons.push('Essai <code>' + esc(k.nom) + '</code> : attendu <code>' + esc(String(k.sortie).trim()) + '</code>, obtenu <code>' + esc(t.fin.sortie.trim() || 'rien') + '</code>.');
-        if (k.verifier) raisons = raisons.concat(k.verifier(t.fin));
-        if (raisons.length) { if (k.aide) raisons.push(k.aide); r = t; cas = k; }
-        return !raisons.length;
-      });
+      var x = examiner(o, ed.value()), raisons = x.raisons; r = x.r; cas = x.cas;
       animer(r.etapes, function () { if (r.erreur) juger(erreur(r.erreur, cas.nom), { 'non-pris-en-charge': 'Non pris en charge par la simulation', syntaxe: 'Erreur de syntaxe', invalide: 'Erreur dans le programme' }[r.erreur.genre] || 'L\u2019exécution s\u2019arrête'); else juger(liste2(raisons)); });
     }
     bouton('check').addEventListener('click', valider);
@@ -238,5 +274,5 @@
     repos(); peindre();
     return { el: hote, editeur: ed, valider: valider };
   }
-  PM.Labo = { mount: labo }; PM.Defi = { mount: defi };
+  PM.Labo = { mount: labo }; PM.Defi = { mount: defi, examiner: examiner };
 })();
