@@ -988,3 +988,15 @@ Aucune régression trouvée ; aucune correction faite pendant la non-régression
 ### En attente
 
 - Commit et push par l'étudiant. Skill, socle et archives EXP-001 à EXP-015 non modifiés.
+
+## 22/12/2026 — Demandes adressées à l'IA complétées
+
+### Fait
+
+- [prompts-conception.md](prompts-conception.md) complété à partir des deux transcriptions locales de Claude Code : validation de l'environnement, phase 2, suite de la phase 3, versions du skill, essais et synthèse.
+- Textes insérés par script, puis comparés aux transcriptions. Prompts des essais non recopiés : renvoi vers leur `prompt.md`.
+- Nom d'utilisateur, nom de machine et chemin personnel masqués dans D5 et D13.
+
+### En attente
+
+- Demandes adressées à Claude Design, que l'étudiant fournira.

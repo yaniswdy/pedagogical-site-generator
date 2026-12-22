@@ -6,9 +6,41 @@ Les prompts des **expérimentations** sont conservés séparément, dans `experi
 Règles :
 - les demandes de l'étudiant sont recopiées **à l'identique**, fautes comprises ;
 - les réalisations sont résumées ; le détail se trouve dans les fichiers produits et le journal de bord ;
-- aucun échange n'est reconstitué : ce qui n'a pas été conservé est signalé comme manquant.
+- aucun échange n'est reconstitué : ce qui n'a pas été conservé est signalé comme manquant ;
+- les passages anonymisés sont remplacés par une mention entre crochets et signalés ;
+- les balises techniques ajoutées par l'application autour d'un texte collé sont retirées.
 
-Outil : Claude Code dans l'application Claude Desktop, modèle Claude Opus 5.5 (`claude-opus-5-5`). Une seule session de travail (17–18/12/2026) pour les phases 0 et 1.
+Source : les deux transcriptions locales de Claude Code, du 17/12/2026 au 22/12/2026. Les heures sont celles de Paris.
+
+Outil : Claude Code dans l'application Claude Desktop. Modèle : Claude Opus 5.5 (`claude-opus-5-5`), puis Claude Opus 5.6 (`claude-opus-5-6`) à partir de l'évaluation d'EXP-013. Le modèle qui génère les sites, lui, n'a pas changé.
+
+Numérotation : B pour la baseline, D pour le reste. Les numéros D1 à D14 déjà attribués sont conservés ; les demandes B, retrouvées ensuite, sont placées à leur date.
+
+Passages anonymisés : D5 (nom d'utilisateur et nom de la machine) et D13 (chemin personnel du fichier joint). Aucun mot de passe, clé ou jeton n'a été trouvé dans les demandes.
+
+## Correspondance entre essais et demandes
+
+Le prompt envoyé à l'IA génératrice se trouve dans le `prompt.md` de chaque essai. Il n'est pas recopié ici.
+
+| Essai | Lancement | Validation |
+|---|---|---|
+| [EXP-001](../experiments/EXP-001_v0_piles/prompt.md) | B6 à B8 | B9 |
+| [EXP-002](../experiments/EXP-002_v0_listes-chainees/prompt.md) | B10 | B11 |
+| [EXP-003](../experiments/EXP-003_v0_recursivite/prompt.md) | B12 | B13 |
+| [EXP-004](../experiments/EXP-004_v0_abr/prompt.md) | B16, B17 | B18 |
+| [EXP-005](../experiments/EXP-005_v0_interfaces/prompt.md) | B19 | B20 |
+| [EXP-006](../experiments/EXP-006_v1_piles/prompt.md) | D26 | D27 |
+| [EXP-007](../experiments/EXP-007_v1.1_piles/prompt.md) | D29 | D31, D32 |
+| [EXP-008](../experiments/EXP-008_v1.1_listes-chainees/prompt.md) | D32 | D33, D34 |
+| [EXP-009](../experiments/EXP-009_v1.1_recursivite/prompt.md) | D34 | D35 |
+| [EXP-010](../experiments/EXP-010_v2.0_abr/prompt.md) | D43 | D45, D46 |
+| [EXP-011](../experiments/EXP-011_v2.0_interfaces/prompt.md) | D46 | D47, D48 |
+| [EXP-012](../experiments/EXP-012_v2.0_files/prompt.md) | D48 | D49 |
+| [EXP-013](../experiments/EXP-013_v2.0_tables-hachage/prompt.md) | D50 | D52 |
+| [EXP-014](../experiments/EXP-014_v2.1_abr/prompt.md) | D55 | D56, D57 |
+| [EXP-015](../experiments/EXP-015_v2.1_tables-hachage/prompt.md) | D57 | D58, D59 |
+| [EXP-016](../experiments/EXP-016_v2.1_arbre/prompt.md) | D60 | D61 |
+| [EXP-017](../experiments/EXP-017_v2.1_photosynthese/prompt.md) | D60 | D61 |
 
 ---
 
@@ -162,7 +194,7 @@ Attends impérativement ma validation avant de passer à la phase suivante.
 ```
 
 Réalisation :
-- Claude a délégué à un sous-agent la lecture de la documentation officielle (pages *skills*, *best practices*, *sub-agents*). Le texte exact de cette demande interne n'a pas été conservé dans le dépôt.
+- Claude a délégué à un sous-agent la lecture de la documentation officielle (pages *skills*, *best practices*, *sub-agents*). Texte exact : voir « Demandes internes aux sous-agents ».
 - Plan en 13 points rédigé en mode planification (fichier de plan hors du dépôt, non conservé ici) : analyse de l'énoncé, explication des skills, cahier des charges, architecture, technologies, protocole, grille, versionnement, sous-agents, feuille de route, risques.
 
 ### D2 — Révision du plan
@@ -217,8 +249,10 @@ Réalisation : Python 3.13.17 et JDK 21 détectés ; GCC absent, l'installation 
 
 ### D5 — Sortie de commande collée
 
+Nom d'utilisateur et nom de la machine anonymisés.
+
 ```text
-merab@DESKTOP-2511LKF:/mnt/c/WINDOWS/system32$ gcc --version
+[utilisateur anonymisé]@[machine anonymisée]:/mnt/c/WINDOWS/system32$ gcc --version
 gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
 Copyright (C) 2025 Free Software Foundation, Inc.
 This is free software; see the source for copying conditions.  There is NO
@@ -297,7 +331,7 @@ Mets en place les fondations du projet conformément à l'architecture validée 
 Arrête-toi ensuite et attends ma validation avant de poursuivre vers la phase 2.
 ```
 
-Réalisation : environnement vérifié et limites relevées ([environnement.md](environnement.md)) ; inventaire des extensions ; création du README, du `.gitignore`, du cahier des charges, du protocole, de la grille, du journal, des ADR 001 à 005 et de la structure `experiments/`. Un sous-agent a consulté la documentation officielle sur `CLAUDE_CONFIG_DIR` et les options de la CLI ; le texte exact de cette demande interne n'a pas été conservé dans le dépôt.
+Réalisation : environnement vérifié et limites relevées ([environnement.md](environnement.md)) ; inventaire des extensions ; création du README, du `.gitignore`, du cahier des charges, du protocole, de la grille, du journal, des ADR 001 à 005 et de la structure `experiments/`. Un sous-agent a consulté la documentation officielle sur `CLAUDE_CONFIG_DIR` et les options de la CLI ; texte exact : voir « Demandes internes aux sous-agents ».
 
 ### D8 — Validation de fin de phase 1
 
@@ -356,7 +390,333 @@ Indique-moi simplement les modifications effectuées, les éventuels points bloq
 
 Réalisation : voir [ADR-006](decisions/ADR-006-corrections-audit-phase1.md) — protocole et grille en v1.1 ; mises à jour de `environnement.md`, de l'ADR-005, du modèle d'évaluation et du journal ; création de ce document.
 
-## Séance 2 — Phase 3 (18–19/12/2026)
+## Séance 2 — Validation de l'environnement et phase 2 : baseline v0 (18/12/2026)
+
+### B1 — Test de l'environnement expérimental
+
+18/12/2026, 00 h 16.
+
+```text
+La phase 1 est terminée, validée et sauvegardée sur GitHub.
+Avant de commencer les expérimentations de la phase 2, réalise uniquement le test de validation de l'environnement expérimental prévu dans les ADR-005 et ADR-006.
+Vérifie notamment :
+
+* La disponibilité de Python, GCC, Java et Javac après le redémarrage.
+* L'isolation du dossier de configuration Claude Code.
+* La neutralisation des plugins, hooks et skills externes.
+* L'absence de contamination par la mémoire automatique.
+* L'isolation des dossiers d'expérimentation.
+* La possibilité de reproduire cet environnement pour chaque essai.
+
+Privilégie la méthode la plus simple, fiable et économique en tokens.
+Ne modifie pas ma configuration personnelle. Si une reconnexion à mon compte ou une intervention manuelle est nécessaire, explique-moi précisément comment procéder.
+N'utilise aucun sous-agent pour cette tâche.
+Documente uniquement les résultats réellement vérifiés dans les fichiers concernés.
+Ne génère encore aucun site pédagogique, ne lance aucune expérimentation et n'effectue aucun commit ni push.
+Présente un bilan synthétique et attends ma validation.
+```
+
+Réalisation : partie du test ne demandant pas de connexion : outils disponibles, configuration isolée, plugins personnels absents. Marche à suivre donnée pour la connexion. Résultats dans [environnement.md](environnement.md).
+
+### B2 — Connexion effectuée
+
+18/12/2026, 00 h 19.
+
+```text
+Connexion faite
+```
+
+Réalisation : seconde partie du test, puis bilan soumis à validation. Fichiers : [environnement.md](environnement.md), [ADR-005](decisions/ADR-005-environnement-experimental-controle.md), [journal](journal-de-bord.md).
+
+### B3 — Validation de l'environnement
+
+18/12/2026, 00 h 21.
+
+```text
+Je valide
+```
+
+Réalisation : validation consignée dans le journal de bord ; la phase 2 peut commencer.
+
+### B4 — Accord pour le commit
+
+18/12/2026, 00 h 21. Réponse à la question de Claude : « Veux-tu que je fasse le commit de ces trois fichiers de documentation avant de commencer la phase 2 ? »
+
+```text
+Oui, commit
+```
+
+Réalisation : commit `82c906f` (trois fichiers de documentation), fait par Claude à la demande de l'étudiant.
+
+### B5 — Accord pour le push
+
+18/12/2026, 00 h 22. Réponse à la question de Claude : « Veux-tu que je pousse ce commit sur `origin/main` ? »
+
+```text
+Oui, push
+```
+
+Réalisation : commit poussé sur GitHub.
+
+### B6 — Lancement de la phase 2, EXP-001
+
+18/12/2026, 00 h 23.
+
+```text
+L'environnement expérimental est validé et les modifications sont sauvegardées sur GitHub.
+Tu peux commencer la phase 2 : Baseline V0, conformément au protocole expérimental v1.1.
+L'objectif est de mesurer les capacités du modèle sans notre skill, sur les trois notions suivantes :
+
+* Les piles.
+* Les listes chaînées.
+* La récursivité.
+
+Respecte strictement les conditions expérimentales validées :
+
+* Modèle et niveau d'effort fixés par le protocole.
+* Dossier vierge et session indépendante pour chaque essai.
+* Configuration expérimentale isolée.
+* Absence de notre skill, de mémoire et de skills personnels.
+* Aucune exposition à la grille d'évaluation ni aux résultats précédents.
+* Conservation des prompts et des productions originales.
+* Traçabilité des paramètres, de la durée et de la consommation de tokens lorsque ces informations sont disponibles.
+
+Commence uniquement par l'expérience sur les piles.
+Ne corrige pas et n'améliore pas le site généré après sa production. Nous devons conserver le résultat original pour garantir l'intégrité de l'expérience.
+Effectue les vérifications et l'évaluation prévues par le protocole, en distinguant les résultats automatiques des appréciations manuelles qui nécessitent ma validation.
+Concernant la consommation de tokens :
+
+* N'utilise aucun sous-agent.
+* Ne réalise aucune vérification redondante.
+* Utilise les scripts et outils locaux lorsque cela est possible.
+* Ne génère pas plusieurs versions du même site.
+* Présente un bilan synthétique.
+
+Si une intervention manuelle dans PowerShell est nécessaire, donne-moi les commandes exactes à exécuter.
+Ne commence pas les deux autres expériences avant ma validation du premier essai.
+Ne commence pas la conception du skill et n'effectue aucun commit ni push. Je continuerai à gérer Git avec GitHub Desktop.
+```
+
+Réalisation : [EXP-001](../experiments/EXP-001_v0_piles/) ([prompt](../experiments/EXP-001_v0_piles/prompt.md), [évaluation](../experiments/EXP-001_v0_piles/evaluation.md)) ; script [verifier_site.py](../outils/verifier_site.py).
+
+### B7 — Effort et permissions des essais
+
+18/12/2026, 00 h 24. Réponses de l'étudiant, par choix proposés, à deux questions de Claude.
+
+```text
+Question de Claude : Le protocole v1.1 fixe le modèle (claude-opus-5-5) mais pas le niveau d'effort : il dit seulement de le relever. Ce niveau devra rester le même pour tous les essais (v0, v1, v2…). Lequel fixer ?
+Réponse choisie : medium (Recommandé)
+
+Question de Claude : L'essai se fait sans intervention : je le lance en mode non interactif (claude -p), mode validé lors du test, ce qui donne la durée et les tokens. Dans ce mode, toute action non autorisée d'avance est refusée. Quelles permissions donner à l'IA (identiques pour tous les essais) ?
+Réponse choisie : Fichiers + compilateurs (Recommandé)
+```
+
+Réalisation : [ADR-007](decisions/ADR-007-effort-et-permissions-des-essais.md), appliquée à tous les essais.
+
+### B8 — Reprise après interruption
+
+18/12/2026, 00 h 29.
+
+```text
+non continue
+```
+
+Réalisation : le premier lancement d'EXP-001 avait été arrêté à l'arrivée de ce message (incident 1 de [meta.md](../experiments/EXP-001_v0_piles/meta.md)). L'essai a été relancé dans un dossier vierge.
+
+### B9 — Validation d'EXP-001
+
+18/12/2026, 00 h 52. Réponse à la question de Claude sur les notes proposées.
+
+```text
+Je valide
+```
+
+Réalisation : notes retenues ; tableau de synthèse ([experiments/README.md](../experiments/README.md)) et journal complétés ; commit `295e3bc`.
+
+### B10 — Lancement d'EXP-002
+
+18/12/2026, 00 h 58.
+
+```text
+Oui, lance EXP-002 sur les listes chaînées dans les mêmes conditions expérimentales. Réutilise les outils existants, minimise la consommation de tokens et attends ma validation à la fin de l'expérience. Aucun commit ni push.
+```
+
+Réalisation : [EXP-002](../experiments/EXP-002_v0_listes-chainees/) ([prompt](../experiments/EXP-002_v0_listes-chainees/prompt.md), [évaluation](../experiments/EXP-002_v0_listes-chainees/evaluation.md)) ; script [resume_session.py](../outils/resume_session.py).
+
+### B11 — Validation d'EXP-002
+
+18/12/2026, 01 h 26. La « revue » est celle de la commande `/ponytail:ponytail-review` (voir « Commandes de l'application »).
+
+```text
+J'ai consulté le site et je suis satisfait du résultat. Il présente une approche différente de celui des piles.
+
+Je valide les notes proposées. Applique les correctifs 1 et 2 de la revue, finalise EXP-002 et mets à jour le journal de bord et le tableau de synthèse.
+
+Ne modifie pas le site original. Aucun nouvel audit. Indique-moi le message de commit.
+```
+
+Réalisation : correctifs demandés appliqués, EXP-002 finalisé, journal et tableau mis à jour ; commit `a047f11`.
+
+### B12 — Lancement d'EXP-003
+
+18/12/2026, 01 h 28.
+
+```text
+Lance EXP-003 sur la récursivité dans les mêmes conditions expérimentales que les précédents essais. Réutilise les outils existants, minimise la consommation de tokens et attends ma validation à la fin. Aucun nouvel audit, aucun sous-agent, aucun commit ni push.
+```
+
+Réalisation : [EXP-003](../experiments/EXP-003_v0_recursivite/) ([prompt](../experiments/EXP-003_v0_recursivite/prompt.md), [évaluation](../experiments/EXP-003_v0_recursivite/evaluation.md)).
+
+### B13 — Validation d'EXP-003
+
+18/12/2026, 01 h 57. Réponse à la question de Claude sur les notes proposées.
+
+```text
+Je valide
+```
+
+Réalisation : notes retenues, tableau et journal complétés ; commit `9a605cc`.
+
+### B14 — Correction du besoin : C exclusif
+
+18/12/2026, 02 h 03.
+
+```text
+Correction importante : toutes les notions abordées dans le cadre de ce projet sont enseignées en C, y compris les interfaces.
+
+Les contenus pédagogiques, exemples de code et exercices doivent donc exclusivement utiliser le langage C. HTML, CSS et JavaScript restent autorisés pour la réalisation technique des sites, ainsi que Python pour nos outils internes de vérification.
+
+Suspends le lancement de nouvelles expérimentations. Analyse les conséquences de cette correction sur notre protocole et propose la démarche la plus rigoureuse et la moins coûteuse en tokens.
+
+Conserve toutes les expérimentations existantes et l'historique Git. Ne modifie aucun fichier pour l'instant.
+```
+
+Réalisation : analyse des conséquences et démarches proposées, dont la démarche A ; aucun fichier modifié à ce stade.
+
+### B15 — Choix de la démarche A
+
+18/12/2026, 02 h 04.
+
+```text
+Je valide A
+```
+
+Réalisation : [ADR-008](decisions/ADR-008-langage-c-exclusif.md) ; critère G5 ajouté à la [grille](grille-evaluation.md) (v1.2) et appliqué a posteriori ; [protocole](protocole-experimental.md) v1.2 ; [cahier des charges](cahier-des-charges.md). Prompt inchangé, aucun essai relancé ; commit `9350072`.
+
+### B16 — Lancement d'EXP-004
+
+18/12/2026, 02 h 07.
+
+```text
+Les modifications sont validées, commitées et pushées.
+
+Lance EXP-004 sur les arbres binaires de recherche, sans skill, conformément au protocole v1.2. Conserve le prompt et les conditions expérimentales établis.
+
+Réutilise les outils existants, minimise la consommation de tokens et attends ma validation à la fin. Aucun nouvel audit, aucun sous-agent, aucun commit ni push.
+```
+
+Réalisation : premier lancement arrêté par la limite d'utilisation du forfait, archivé sans évaluation (voir B17).
+
+### B17 — Reprise
+
+18/12/2026, 18 h 07.
+
+```text
+basy reprend
+```
+
+Réalisation : essai relancé dans un dossier vierge, aux mêmes conditions : [EXP-004](../experiments/EXP-004_v0_abr/) ([prompt](../experiments/EXP-004_v0_abr/prompt.md), [évaluation](../experiments/EXP-004_v0_abr/evaluation.md)).
+
+### B18 — Validation d'EXP-004
+
+18/12/2026, 18 h 28. Réponse à la question de Claude : « Valides-tu ces notes, y compris la gravité « bloquante » pour les figures ? »
+
+```text
+Je valide
+```
+
+Réalisation : notes retenues, dont l'erreur bloquante sur les figures ; journal complété.
+
+### B19 — Périmètre des interfaces en C, EXP-005
+
+18/12/2026, 18 h 35.
+
+```text
+J'ai vérifié mon cours universitaire sur les interfaces en C. Voici précisément le périmètre pédagogique attendu pour EXP-005.
+La notion d'interface désigne ici l'ensemble des opérations permettant de manipuler une structure de données, indépendamment de sa représentation en mémoire.
+Le cours aborde les notions suivantes :
+
+* Distinction entre type abstrait de données, interface, représentation et implémentation.
+* Séparation entre les opérations proposées au programme utilisateur et leur réalisation interne.
+* Encapsulation des données par des fonctions contrôlées.
+* Possibilité d'utiliser une même interface avec différentes représentations, notamment un tableau ou une liste chaînée.
+* Définition des contrats des opérations : paramètres, comportement attendu, réussite, échec et préservation de l'état de l'objet.
+* Vérification des indices et prévention des accès hors limites.
+* Gestion de la mémoire, des allocations, de l'initialisation et des libérations.
+* Distinction entre une valeur manipulée et un statut de réussite ou d'échec.
+* Distinction entre possession et emprunt de données, ainsi que les conséquences de la copie d'un pointeur.
+
+L'exemple central du cours est un vecteur de taille fixe représenté par une structure contenant un pointeur vers les données et un entier représentant la taille. Il ne s'agit pas d'un vecteur redimensionnable.
+Les opérations étudiées dans le TD sont :
+
+* `creation_vecteur(taille)` : crée le vecteur, retourne son adresse ou `NULL` en cas d'échec. Les cases ne sont pas encore initialisées.
+* `modifier_vecteur(v, val, position)` : retourne 1 en cas de réussite et 0 si l'indice est invalide, sans modifier le vecteur en cas de refus.
+* `valeur_vecteur(v, position)` : retourne la valeur de la case ou -1 si l'indice est invalide. Le cours souligne l'ambiguïté de cette convention puisque -1 peut aussi être une valeur stockée.
+* `initialiser_vecteur(v)` : initialise toutes les cases à zéro sans modifier la taille.
+
+Les cas limites importants sont notamment les tailles négatives ou nulles, les indices négatifs ou supérieurs ou égaux à la taille, les échecs d'allocation et la préservation des données après une opération refusée.
+Les types opaques et la dissimulation de la définition d'une structure sont seulement évoqués comme un prolongement possible. Ils ne sont pas demandés dans cet atelier. Les tables de pointeurs de fonctions et la simulation du polymorphisme ne font pas partie du contenu fourni.
+Consignes expérimentales :
+Utilise ces informations exclusivement comme référence pédagogique pour l'évaluation manuelle d'EXP-005, et non comme instructions supplémentaires pour l'agent générateur.
+
+* Ne modifie pas le prompt de la baseline v0.
+* Ne transmets pas ce référentiel à l'agent chargé de générer le site.
+* Conserve les mêmes conditions expérimentales, permissions, modèle et effort de raisonnement.
+* Ne modifie aucun des quatre essais précédents.
+* Distingue les erreurs scientifiques, les omissions pédagogiques et les approfondissements valides dépassant le programme.
+* Ne transforme pas rétroactivement les particularités de mon cours en nouvelles exigences bloquantes de la grille.
+* Vérifie réellement l'affichage des illustrations dans un navigateur, compte tenu de l'erreur constatée dans EXP-004.
+
+Tu peux poursuivre EXP-005 conformément au protocole établi.
+```
+
+Réalisation : [référentiel du cours](../experiments/EXP-005_v0_interfaces/referentiel-cours.md), non transmis à l'IA génératrice ; [EXP-005](../experiments/EXP-005_v0_interfaces/) ([prompt](../experiments/EXP-005_v0_interfaces/prompt.md), [évaluation](../experiments/EXP-005_v0_interfaces/evaluation.md)).
+
+### B20 — Validation d'EXP-005
+
+18/12/2026, 19 h 03. Réponse à la question de Claude : « Valides-tu ces notes pour EXP-005 ? »
+
+```text
+Je valide
+```
+
+Réalisation : notes retenues, tableau et journal complétés ; commit `8a3853e` (EXP-004 et EXP-005).
+
+### B21 — Synthèse de la baseline
+
+18/12/2026, 19 h 04.
+
+```text
+Rédige la synthèse
+```
+
+Réalisation : [synthese-baseline-v0.md](synthese-baseline-v0.md).
+
+### B22 — Validation de la synthèse
+
+18/12/2026, 19 h 06.
+
+```text
+Je valide la synthèse et les deux propositions.
+
+Le script Python devra respecter les permissions existantes. Documente également le fait que les résultats des deux notions réservées à la généralisation ont déjà été consultés.
+
+Ne commence pas encore la conception du skill. Je souhaite d'abord définir précisément mes attentes fonctionnelles, pédagogiques et visuelles.
+```
+
+Réalisation : [ADR-009](decisions/ADR-009-cadrage-skill-v1.md) : notion ambiguë, script Python, notions réservées déjà consultées ; commit `5bd61fd`.
+
+## Séance 3 — Phase 3 : spécifications et socle (18–21/12/2026)
 
 ### D11 — Exigences du skill V1
 
@@ -463,7 +823,7 @@ Réalisation : spécifications et ADR-010 finalisées (K1 à K6 tranchées) ; au
 ### D13 — Plan d'intégration du design system
 
 ```text
-@"zip\Pedagogical Site Generator — Design System.zip"
+@"[chemin personnel anonymisé]\zip\Pedagogical Site Generator — Design System.zip"
 
 La phase de conception artistique avec Claude Design est terminée. Je valide définitivement la direction artistique de l'Archipel des Piliers ainsi que les interfaces pédagogiques.
 Je te fournis l'archive `Pedagogical Site Generator — Design System.zip`, contenant les prototypes, le code JavaScript, les styles CSS, les design tokens, les ressources graphiques originales et leur documentation.
@@ -499,7 +859,7 @@ Ne modifie aucun fichier, ne commence pas l'implémentation du skill et n'effect
 Attends ma validation.
 ```
 
-Réalisation : analyse de l'export et plan en sept étapes, présenté dans la conversation ; aucun fichier modifié. Le chemin personnel de l'archive a été raccourci dans la demande ci-dessus.
+Réalisation : analyse de l'export et plan en sept étapes, présenté dans la conversation ; aucun fichier modifié. Le chemin personnel de l'archive est anonymisé dans la demande ci-dessus.
 
 ### D14 — Validation du plan, révision du simulateur, archivage
 
@@ -532,9 +892,1278 @@ Présente-moi un bilan synthétique et le message de commit recommandé. Je gér
 
 Réalisation : étape 1 seulement : [conception-artistique/](conception-artistique/README.md). Plan retenu et révision du simulateur consignés dans le [journal de bord](journal-de-bord.md).
 
+### D15 — Justification du choix artistique
+
+19/12/2026, 00 h 12.
+
+```text
+La direction C, L'Archipel des Piliers, a été retenue pour les raisons suivantes :
+
+* Une identité visuelle originale, immersive et éloignée des interfaces génériques générées par IA.
+* Une palette de couleurs élégante et cohérente.
+* Une représentation naturelle de la progression pédagogique à travers les îles et les ponts.
+* Un univers fantastique mature, adapté à des étudiants universitaires.
+* Un meilleur équilibre entre esthétique, lisibilité et immersion selon mon appréciation visuelle.
+* La possibilité de réutiliser les ressources graphiques pour différentes notions.
+
+Ce choix résulte d'une comparaison subjective des trois prototypes et ne constitue pas une mesure expérimentale.
+Consigne cette justification dans la documentation de conception artistique.
+```
+
+Réalisation : justification ajoutée à [conception-artistique/README.md](conception-artistique/README.md) ; commit `bc18f7f`.
+
+### D16 — Étape 2 : socle graphique
+
+19/12/2026, 00 h 13.
+
+```text
+L'étape 1 est validée, commitée et pushée.
+Tu peux commencer l'étape 2 : construction du socle graphique autonome, conformément au plan validé.
+
+* Réutilise les ressources graphiques, les styles et les design tokens de l'export.
+* Préserve fidèlement le design original.
+* Intègre les polices localement, en conservant leurs licences.
+* Supprime les dépendances à Claude Design et les ressources réseau indispensables.
+* Vérifie le rendu hors ligne dans Edge et son ouverture par double-clic.
+* Compare visuellement le résultat avec le prototype original.
+
+Privilégie la réutilisation du code et minimise la consommation de tokens.
+Ne commence pas encore la modularisation de la carte, le moteur de progression, le simulateur ou le skill.
+Aucun sous-agent, aucun commit ni push. Présente un bilan synthétique à la fin de l'étape.
+```
+
+Réalisation : [socle](../.claude/skills/generating-pedagogical-sites/assets/socle/README.md), polices locales, comparaison au prototype avec `tests/socle/comparer.py` ; commit `ba797fc`.
+
+### D17 — Étape 3 : carte modulaire
+
+19/12/2026, 00 h 31.
+
+```text
+L'étape 2 est validée, commitée et pushée.
+Tu peux commencer l'étape 3 : modularisation de la carte.
+Respecte les spécifications validées :
+
+* Adaptation automatique de la carte à un nombre de chapitres compris entre 3 et 10.
+* Positionnement cohérent des îles, des ponts et des niveaux.
+* Conservation du sanctuaire pour le défi final.
+* Conservation du marqueur, des animations et de l'identité visuelle.
+* Adaptation aux différentes tailles d'écran, sans niveau inaccessible ni panneau masqué.
+* Navigation accessible au clavier et respect de la réduction des animations.
+
+Réutilise au maximum le moteur et les ressources existants.
+Effectue les tests prévus dans le plan d'intégration et conserve leurs résultats.
+Ne commence pas encore l'étape 4 concernant la navigation et la sauvegarde de la progression.
+Minimise la consommation de tokens. Aucun sous-agent, aucun commit ni push. Présente un bilan synthétique et attends ma validation.
+```
+
+Réalisation : carte de 3 à 10 niveaux, `tests/socle/tester_carte.mjs` ([résultats](../tests/socle/resultats/carte.md)) ; commit `de1d53a`.
+
+### D18 — Étape 4 : navigation et progression
+
+19/12/2026, 01 h 00.
+
+```text
+L'étape 3 est validée, commitée et pushée.
+Tu peux commencer l'étape 4 : navigation et progression.
+Implémente les fonctionnalités prévues dans nos spécifications :
+
+* Navigation réelle entre la carte et les chapitres.
+* Navigation entre les sections pédagogiques.
+* Validation des défis et déverrouillage des niveaux suivants.
+* Déplacement animé du marqueur.
+* Validation du défi final.
+* Sauvegarde et restauration de la progression.
+* Isolation de la progression entre les différents sites générés.
+* Mode de révision libre.
+* Réinitialisation de la progression.
+* Comportement dégradé lorsque le stockage local est indisponible.
+* Accessibilité des contenus essentiels sans JavaScript.
+
+Préserve le design et les animations validés.
+Vérifie notamment la persistance de la progression après fermeture et réouverture du site, ainsi que lors de la navigation entre plusieurs pages ouvertes depuis les fichiers locaux.
+Utilise des défis de démonstration pour tester le parcours, sans anticiper le développement du moteur de simulation.
+Réutilise les composants existants, effectue les tests prévus et conserve leurs résultats.
+Minimise la consommation de tokens. Aucun sous-agent, aucun commit ni push. Ne commence pas l'étape 5.
+Présente un bilan synthétique et attends ma validation.
+```
+
+Réalisation : `parcours.js`, site de démonstration `tests/socle/site/`, `tester_parcours.mjs` ([résultats](../tests/socle/resultats/parcours.md)).
+
+### D19 — Règle de déverrouillage
+
+19/12/2026, 01 h 18.
+
+```text
+Je valide l'étape 4, avec une seule modification concernant le déverrouillage des niveaux.
+
+En mode progression normal, seul le premier niveau est initialement disponible. La réussite du défi d'un niveau débloque le niveau immédiatement suivant.
+
+Le mode révision libre permet toujours d'accéder à tous les chapitres sans restriction.
+
+Je valide les autres règles proposées.
+
+Applique cette modification ciblée, adapte les tests concernés et documente la décision. Préserve le design et les animations existants.
+
+Aucun nouvel audit général, aucun sous-agent, aucun commit ni push. Ne commence pas encore l'étape 5.
+```
+
+Réalisation : seul le premier niveau est ouvert au départ ; tests adaptés, décision au journal ; commit `bd2300d`.
+
+### D20 — Carte sans bandes blanches
+
+19/12/2026, 01 h 28. Une image était jointe ; elle n'est pas reproduite dans le dépôt.
+
+```text
+J'ai testé personnellement le parcours complet et je valide toutes les fonctionnalités.
+
+Il reste cependant un léger défaut visuel sur mon écran : des bandes blanches apparaissent à gauche, à droite et sous la carte.
+
+Identifie la cause et adapte l'affichage pour que la carte et son environnement occupent toute la surface disponible du navigateur.
+
+Préserve les proportions, la netteté du pixel art et la position des panneaux. Aucun niveau ne doit être masqué et l'adaptation aux différentes tailles d'écran doit continuer à fonctionner.
+
+Je souhaite un affichage immersif, sans bandes blanches, et non une déformation ou une refonte du design.
+
+Effectue uniquement cette correction ciblée et les vérifications directement concernées. Aucun nouvel audit général, aucun sous-agent, aucun commit ni push.
+```
+
+Réalisation : `carte.js` : la carte couvre toute la fenêtre, sans déformation ; tests complétés à 18 tailles d'écran ; commit `26e163b`.
+
+### D21 — Étape 5 : moteur de simulation
+
+19/12/2026, 01 h 39.
+
+```text
+L'étape 4 est validée, commitée et pushée.
+Tu peux commencer l'étape 5 : développement du moteur générique de simulation pédagogique.
+Conformément à nos décisions précédentes, ne développe pas un interpréteur C généraliste.
+Construis un moteur modulaire et réutilisable permettant :
+
+* L'analyse d'un sous-ensemble clairement défini d'instructions C.
+* La définition d'opérations propres à chaque notion pédagogique.
+* L'exécution et le suivi des transformations d'état.
+* L'exécution pas à pas.
+* La synchronisation entre les instructions, les variables et les représentations visuelles.
+* La détection des instructions non prises en charge et des opérations invalides.
+* La limitation du nombre d'étapes afin d'éviter les blocages.
+* La réinitialisation de la simulation.
+
+N'exécute pas arbitrairement le texte saisi comme du JavaScript, notamment avec eval ou new Function.
+Teste le moteur sur les piles, les listes chaînées et la récursivité, sans utiliser les notions réservées à la généralisation.
+Compare les résultats simulés aux résultats de programmes C équivalents exécutés avec GCC lorsque cela est possible.
+Le simulateur doit rester transparent sur ses limites et ne jamais être présenté comme un véritable compilateur C.
+Réutilise les composants existants et privilégie la solution la plus simple permettant de respecter nos spécifications V1.
+Ne commence pas encore l'intégration complète des laboratoires et défis prévue à l'étape 6.
+Minimise la consommation de tokens. Aucun sous-agent, aucun commit ni push.
+Présente les tests réalisés, les résultats obtenus et les limites restantes avant ma validation.
+```
+
+Réalisation : `moteur.js`, `simulateur.js`, comparaison à GCC avec `tester_moteur.mjs` ([résultats](../tests/socle/resultats/moteur.md)) ; commit `1d4c1b5`.
+
+### D22 — Étape 6 : laboratoires et défis
+
+19/12/2026, 20 h 38.
+
+```text
+L'étape 5 est validée, commitée et pushée.
+Tu peux commencer l'étape 6 : intégration des laboratoires, des visualisations interactives et des défis pédagogiques.
+Réutilise le moteur de simulation générique développé à l'étape précédente et les composants graphiques du Design System.
+Implémente :
+
+* Les laboratoires permettant de manipuler directement les structures.
+* La synchronisation entre les instructions C modifiables et les illustrations animées.
+* La visualisation des variables, des états, des liens, des pointeurs et des appels lorsque cela est pertinent.
+* Les exercices interactifs avec validation automatique.
+* Les indices progressifs et les retours pédagogiques explicatifs.
+* Les corrections détaillées.
+* La liaison entre la réussite des défis et le système de progression.
+
+Utilise les piles, les listes chaînées et la récursivité comme notions de démonstration et de validation.
+Les composants du socle doivent rester génériques. Les opérations, les données, les règles de validation et les visualisations propres à une notion doivent pouvoir être définies par le futur skill.
+Respecte les limites du sous-ensemble C pris en charge. Toute instruction non prise en charge doit être signalée explicitement. Les exemples de véritable code C restent vérifiés séparément avec GCC.
+Vérifie particulièrement la cohérence entre les manipulations directes, le code simulé, l'état affiché et la validation des défis.
+Préserve intégralement le design, les animations, la navigation et la progression déjà validés.
+Effectue les tests fonctionnels et les vérifications de non-régression nécessaires. Consigne les résultats et les limites réelles.
+Minimise la consommation de tokens. Aucun sous-agent, aucun audit global, aucun commit ni push.
+Ne commence pas encore l'étape 7 ni la rédaction du SKILL.md.
+Présente un bilan synthétique et attends ma validation.
+```
+
+Réalisation : `vues.js`, `activites.js`, site `tests/socle/activites/`, `tester_activites.mjs` ([résultats](../tests/socle/resultats/activites.md)) ; commit `7325b19`.
+
+### D23 — Étape 7 : validation du socle
+
+21/12/2026, 00 h 40.
+
+```text
+L'étape 6 est validée, commitée et pushée.
+Tu peux commencer l'étape 7 : intégration et validation finale du socle pédagogique.
+Je souhaite apporter une modification mineure au barème : ne pénalise pas les tentatives incorrectes, afin d'encourager l'expérimentation. Conserve les pénalités liées aux indices et à la consultation de la correction. Le déverrouillage doit dépendre de la réussite du défi, indépendamment du score.
+Réutilise le site de démonstration existant plutôt que de créer un nouveau site complet inutilement.
+Vérifie que tous les composants fonctionnent ensemble :
+
+* Carte modulaire et transitions.
+* Navigation pédagogique.
+* Laboratoires interactifs.
+* Éditeur C et simulation synchronisée.
+* Exercices, indices et corrections.
+* Défis et progression sauvegardée.
+* Thèmes clair et sombre.
+* Fonctionnement autonome hors ligne.
+* Accessibilité des contenus essentiels sans JavaScript.
+
+Vérifie également que le socle ne contient aucun contenu pédagogique spécifique aux notions testées et que ses interfaces permettront au futur skill de générer de nouvelles activités.
+Conserve les limitations connues dans la documentation. Ne présente pas la validation de quelques cas de test comme une preuve générale de correction algorithmique.
+Corrige uniquement les défauts réellement constatés.
+Minimise la consommation de tokens, réutilise les tests existants et évite les audits redondants.
+Ne lance aucune expérimentation officielle, n'utilise pas les notions réservées à la généralisation et ne commence pas encore la rédaction du SKILL.md.
+Aucun sous-agent, aucun commit ni push.
+Présente un bilan final du socle, les éventuels points bloquants et le message de commit recommandé.
+```
+
+Réalisation : barème sans pénalité pour les essais faux, test des deux thèmes, non-régression ; commit `069a2f2`.
+
+## Séance 4 — Phase 3 : skill V1 et essais de développement (21/12/2026)
+
+### D24 — Conception du skill V1
+
+21/12/2026, 00 h 51.
+
+```text
+L'étape 7 est validée, commitée et pushée. Le socle pédagogique est désormais terminé.
+Nous pouvons commencer la conception et l'implémentation du véritable skill V1 : generating-pedagogical-sites.
+Objectif
+Le skill doit permettre de générer automatiquement un site pédagogique complet à partir d'une notion informatique fournie par l'utilisateur, conformément à l'énoncé universitaire, au cahier des charges et aux spécifications V1 validées.
+Fonctionnement attendu
+Le skill devra :
+
+1. Analyser la notion, le niveau de l'étudiant et les éventuels documents de cours fournis.
+2. Construire une progression pédagogique cohérente de 3 à 10 chapitres.
+3. Générer des explications, illustrations, exemples commentés et exercices corrigés.
+4. Utiliser exclusivement le langage C pour les contenus de programmation pédagogique.
+5. Réutiliser le socle graphique existant sans réinventer son design.
+6. Configurer la carte, les chapitres, les laboratoires et les défis selon la notion.
+7. Exploiter le moteur générique de simulation en respectant strictement ses capacités.
+8. Vérifier les contenus scientifiques, les exemples C, les corrections et les interactions.
+9. Corriger les défauts constatés avant de livrer le site.
+10. Produire un site autonome, consultable hors ligne et compatible avec GitHub Pages.
+
+Structure du skill
+Crée un SKILL.md concis et efficace, contenant les instructions essentielles du processus de génération.
+Répartis les informations complémentaires dans les références, les ressources et les scripts nécessaires, conformément à l'architecture déjà validée.
+Privilégie le chargement progressif des références pour éviter une consommation excessive de contexte.
+Documente précisément les interfaces du socle et la manière dont le skill doit définir les données, les activités, les opérations et les règles de validation.
+Le skill doit être entièrement portable : il ne doit dépendre ni du dossier tests, ni des anciennes expérimentations, ni de la documentation externe à son propre dossier.
+Qualité et vérifications
+Prévois une procédure de validation comprenant :
+
+* Conformité aux exigences pédagogiques.
+* Exactitude scientifique et vérification des exemples C avec GCC lorsque les permissions le permettent.
+* Cohérence entre le code simulé, les illustrations et les défis.
+* Vérification des liens et des ressources.
+* Affichage effectif des illustrations et des interactions lorsqu'un navigateur est disponible.
+* Fonctionnement hors ligne.
+* Accessibilité des contenus essentiels sans JavaScript.
+
+Toute vérification indisponible doit être signalée explicitement.
+N'invente aucun résultat de test et ne contourne aucune permission.
+Généralisation
+N'intègre aucun cours ni aucune activité prédéfinie propre aux notions évaluées.
+Le skill doit apprendre à exploiter des composants génériques plutôt qu'à reproduire les sites de démonstration.
+Respecte les limitations de notre protocole et ne consulte pas les notions réservées à la généralisation pour optimiser le skill.
+Organisation
+Commence par examiner les interfaces existantes du socle, puis implémente le skill et ses ressources nécessaires.
+Vérifie sa structure, ses références, sa portabilité et la validité de ses instructions, sans générer encore de cours complet.
+Minimise la consommation de tokens. Évite de réécrire les composants déjà fonctionnels et de multiplier les documents inutiles.
+Aucun sous-agent, aucun audit global, aucune expérimentation officielle, aucun commit ni push.
+À la fin, présente-moi l'arborescence du skill, son fonctionnement, ses vérifications et ses éventuelles limitations.
+Attends ma validation avant le lancement de la première génération V1.
+```
+
+Réalisation : [SKILL.md](../.claude/skills/generating-pedagogical-sites/SKILL.md), références, modèles, scripts de préparation et de vérification ; tests dans `tests/skill/`.
+
+### D25 — Validation du skill V1 avant essai
+
+21/12/2026, 01 h 12.
+
+```text
+Je valide la structure et le fonctionnement du skill V1.
+Je valide également les huit parties obligatoires de F4 réparties sur l'ensemble du site, sans imposer leur répétition dans chaque chapitre.
+Je valide le lancement d'un navigateur depuis Python pour vérifier les sites locaux, à condition de respecter strictement les permissions de l'environnement expérimental. Si une opération est refusée ou indisponible, signale-le sans contourner les restrictions.
+Avant le premier essai officiel :
+
+1. Définis une grille complémentaire concise permettant d'évaluer :
+   * La fidélité au design system.
+   * La carte et la navigation.
+   * La progression et le déverrouillage.
+   * Les laboratoires interactifs.
+   * La synchronisation entre le code et les visualisations.
+   * La qualité des défis et des retours pédagogiques.
+   * L'autonomie hors ligne.
+2. Conserve intégralement la grille historique v1.2 pour les comparaisons avec la baseline.
+3. Vérifie, par un test minimal dans l'environnement expérimental isolé, que le skill est découvert et peut être invoqué. Vérifie également son déclenchement automatique dans la mesure du possible, en t'appuyant sur les traces plutôt que sur la seule déclaration du modèle.
+4. Vérifie que les scripts peuvent fonctionner avec les permissions expérimentales existantes.
+5. Documente les décisions et les résultats réellement observés.
+
+Prévois une limite raisonnable aux cycles de correction pendant les générations afin d'éviter une consommation excessive de tokens.
+Ne modifie pas le socle graphique pour le moment. Les petites imperfections visuelles seront examinées au cours des expérimentations V1.
+Aucun nouvel audit général, aucun sous-agent et aucune génération complète de site.
+Ne lance pas encore EXP-006 et n'effectue aucun commit ni push.
+Présente-moi un bilan synthétique et indique les éventuels points bloquants.
+```
+
+Réalisation : [grille complémentaire](grille-complementaire-v1.md), [ADR-011](decisions/ADR-011-validation-skill-v1.md), quatre tests courts dans l'environnement isolé (journal) ; commit `0f8fbf0`, tag `skill-v1.0`.
+
+### D26 — Lancement d'EXP-006
+
+21/12/2026, 01 h 21.
+
+```text
+Je valide l'ensemble des décisions, notamment le balisage du code et l'ADR-011.
+
+Le commit et le push sont effectués.
+
+Lance EXP-006 sur les piles avec le skill V1, en respectant strictement le protocole expérimental validé.
+
+Vérifie notamment le déclenchement automatique du skill, la qualité pédagogique, l'exactitude scientifique, l'utilisation exclusive du C, le fonctionnement des activités interactives et la fidélité au Design System.
+
+Applique la grille historique v1.2 et la grille complémentaire V1. Conserve toutes les preuves nécessaires au rapport.
+
+Ne modifie pas le skill pendant l'expérimentation.
+Ne lance pas EXP-007 sans ma validation.
+```
+
+Réalisation : [EXP-006](../experiments/EXP-006_v1_piles/) ([prompt](../experiments/EXP-006_v1_piles/prompt.md), [évaluation](../experiments/EXP-006_v1_piles/evaluation.md)). Le socle n'a pas été installé : erreur bloquante.
+
+### D27 — Finalisation d'EXP-006, correction V1.1
+
+21/12/2026, 01 h 47.
+
+```text
+Je valide la conservation d'EXP-006 comme expérimentation comportant une erreur bloquante.
+
+Pour les critères manuels, évalue le site réellement livré et non la copie réparée. Conserve les résultats de cette dernière à titre indicatif uniquement.
+
+Finalise l'évaluation, le tableau de synthèse et le journal de bord.
+
+Ensuite, propose une correction ciblée du skill V1.1 :
+
+- Utiliser dès le départ Bash pour lancer les scripts Python, conformément aux permissions expérimentales.
+- Vérifier immédiatement que le socle est correctement installé avant de poursuivre la génération.
+- En cas d'échec bloquant de la préparation, arrêter proprement la génération pour éviter de consommer inutilement des tokens.
+- Respecter les refus de permissions sans chercher à les contourner.
+- Identifier si le problème concernant les #include relève du site généré ou du vérificateur.
+- Documenter les corrections dans le CHANGELOG et le journal de bord.
+
+Ne modifie ni EXP-006 ni les grilles d'évaluation ni le design system.
+
+Préserve la version V1.0 avec son tag sur le commit 0f8fbf0.
+
+Nous retesterons les piles avec la V1.1 avant de passer aux listes chaînées.
+
+Ne lance aucune nouvelle génération sans ma validation.
+Limite les relectures inutiles et n'utilise pas de sous-agents.
+```
+
+Réalisation : EXP-006 finalisé ; version 1.1.0 du skill ([CHANGELOG](../.claude/skills/generating-pedagogical-sites/CHANGELOG.md)).
+
+### D28 — Validation de la V1.1
+
+21/12/2026, 01 h 55.
+
+```text
+Je valide les corrections de la V1.1.
+
+Teste simplement le cas d'un socle incomplet dans une copie temporaire du skill, sans modifier le socle original. Vérifie que preparer.py détecte bien l'absence d'un fichier indispensable.
+
+Ne lance aucune génération pour le moment et ne réalise pas d'audit supplémentaire.
+```
+
+Réalisation : le test a d'abord échoué (`SOCLE OK` affiché à tort), `preparer.py` a été corrigé, puis l'absence a été détectée ; commit `273c1e8`, tag `skill-v1.1`.
+
+### D29 — Lancement d'EXP-007
+
+21/12/2026, 02 h 06.
+
+```text
+Les tags skill-v1.0 et skill-v1.1 sont créés et poussés sur GitHub. Le dépôt est commité et poussé.
+
+Lance EXP-007 sur les piles avec le skill V1.1 extrait du tag skill-v1.1.
+
+Respecte strictement les mêmes conditions expérimentales qu'EXP-006 et conserve le prompt original à l'identique.
+
+Vérifie le déclenchement automatique du skill et évalue le site généré avec les deux grilles prévues.
+
+Conserve les traces, les résultats et les preuves nécessaires au rapport.
+
+Ne modifie pas le skill pendant l'expérimentation.
+Ne lance pas d'autre expérimentation sans ma validation.
+N'utilise pas de sous-agents.
+```
+
+Réalisation : [EXP-007](../experiments/EXP-007_v1.1_piles/) ([prompt](../experiments/EXP-007_v1.1_piles/prompt.md), [évaluation](../experiments/EXP-007_v1.1_piles/evaluation.md)).
+
+### D30 — Reprise après interruption
+
+21/12/2026, 02 h 41. La session venait d'être arrêtée par la limite d'utilisation.
+
+```text
+Une erreur s’est produite pendant que vous travailliez. Veuillez reprendre là où vous vous étiez arrêté.
+```
+
+Réalisation : évaluation d'EXP-007 reprise.
+
+### D31 — Finalisation d'EXP-007
+
+21/12/2026, 02 h 59.
+
+```text
+J'ai testé personnellement le site EXP-007 et je suis très satisfait du résultat.
+
+Vérifie les critères N2 et Y2 qui n'ont pas encore été testés. Tranche S1 et U4 en appliquant strictement la grille existante.
+
+Finalise l'évaluation, le tableau de synthèse et le journal de bord. Conserve les défauts mineurs et les limites observées.
+
+Ne modifie ni le site généré ni le skill V1.1.
+
+Ne lance pas EXP-008 avant ma validation.
+```
+
+Réalisation : N2 et Y2 vérifiés, S1 et U4 tranchés ; tableau et journal complétés ; commit `3977bce`.
+
+### D32 — Lancement d'EXP-008
+
+21/12/2026, 03 h 04.
+
+```text
+Je valide l'évaluation finale d'EXP-007. Le commit et le push sont effectués.
+
+Lance EXP-008 sur les listes chaînées avec le skill V1.1 extrait du tag skill-v1.1.
+
+Utilise exactement le prompt d'EXP-002 et respecte les conditions expérimentales validées.
+
+Applique les deux grilles d'évaluation et conserve toutes les preuves nécessaires au rapport.
+
+Ne modifie pas le skill ni le socle pendant l'expérimentation.
+Ne lance pas EXP-009 sans ma validation.
+N'utilise pas de sous-agents.
+```
+
+Réalisation : [EXP-008](../experiments/EXP-008_v1.1_listes-chainees/) ([prompt](../experiments/EXP-008_v1.1_listes-chainees/prompt.md), [évaluation](../experiments/EXP-008_v1.1_listes-chainees/evaluation.md)).
+
+### D33 — Finalisation d'EXP-008
+
+21/12/2026, 03 h 40.
+
+```text
+Je valide les notes proposées pour EXP-008, notamment U2 = 1, D3 = 1 et Y2 = 2.
+
+Finalise l'évaluation, le tableau de synthèse et le journal de bord.
+
+Conserve les défauts constatés pour la prochaine version du skill.
+
+Ne modifie ni le site, ni le skill, ni le socle.
+Ne lance pas encore EXP-009.
+```
+
+Réalisation : notes retenues, défauts conservés pour la version suivante (journal) ; commit `ebd5df8`.
+
+### D34 — Lancement d'EXP-009
+
+21/12/2026, 03 h 42.
+
+```text
+Je valide la finalisation d'EXP-008 et les défauts recensés pour la prochaine version du skill.
+
+Le commit et le push sont effectués.
+
+Lance EXP-009 sur la récursivité avec le skill V1.1 extrait du tag skill-v1.1.
+
+Utilise exactement le prompt d'EXP-003 et respecte les mêmes conditions expérimentales.
+
+Applique les deux grilles d'évaluation et conserve les preuves nécessaires au rapport.
+
+Ne modifie ni le skill ni le socle pendant l'expérimentation.
+Ne lance aucune autre expérimentation sans ma validation.
+N'utilise pas de sous-agents.
+```
+
+Réalisation : [EXP-009](../experiments/EXP-009_v1.1_recursivite/) ([prompt](../experiments/EXP-009_v1.1_recursivite/prompt.md), [évaluation](../experiments/EXP-009_v1.1_recursivite/evaluation.md)).
+
+### D35 — Finalisation d'EXP-009
+
+21/12/2026, 04 h 12.
+
+```text
+Je valide les notes proposées pour EXP-009, avec U2 = 1, D3 = 1, Y2 = 2 et Q1 = 1.
+
+Pour Q1, applique strictement le descripteur de la grille : une solution ne respectant pas l'exigence de récursivité terminale ne doit pas être acceptée.
+
+Finalise l'évaluation, le tableau de synthèse et le journal de bord.
+
+Conserve les défauts et les limites observés.
+
+Ne modifie ni le site, ni le skill, ni le socle.
+Ne commence pas encore la V2.
+```
+
+Réalisation : notes retenues, dont Q1 = 1 ; commit `498227b`.
+
+## Séance 5 — Skill V2.0 (21/12/2026)
+
+### D36 — Synthèse et plan de la V2
+
+21/12/2026, 04 h 17.
+
+```text
+Nous entrons dans la phase de perfectionnement du skill V2.
+
+Rédige une synthèse comparative des expérimentations EXP-001 à EXP-009, en distinguant les résultats sans skill, avec la V1.0 et avec la V1.1.
+
+À partir des défauts réellement constatés dans EXP-007, EXP-008 et EXP-009, propose un plan ciblé de conception de la V2.
+
+Traite notamment :
+
+- Les débordements horizontaux sur mobile, les tableaux larges, les blocs de code et la barre des sections.
+- Les chevauchements d'étiquettes dans les illustrations.
+- La précision des libellés du simulateur : sommet, pointeur pendant, mémoire libérée et accords grammaticaux.
+- La validation des défis : vérifier autant que possible que la solution respecte également la méthode imposée par l'énoncé, et pas uniquement le résultat attendu.
+- La cohérence scientifique et pédagogique entre le texte, les illustrations et le code.
+- La lisibilité du contenu sans JavaScript.
+- La clarification des règles relatives aux outils et aux refus de permissions, sans contourner ces refus.
+
+Pour chaque amélioration, indique :
+- le défaut expérimental qui la justifie ;
+- sa cause ;
+- les fichiers concernés ;
+- la correction proposée ;
+- les tests permettant de vérifier la correction ;
+- les éventuels risques de régression.
+
+Préserve notre direction artistique, les animations, la progression, la généricité du skill et son fonctionnement hors ligne.
+
+Ne modifie pas les expérimentations archivées, les grilles d'évaluation ni les permissions expérimentales.
+
+N'utilise pas les notions réservées à la généralisation pour concevoir les corrections.
+
+Privilégie les modifications ciblées, sans ajouter de dépendances inutiles.
+
+Ne réalise pas de nouvel audit complet.
+N'utilise pas de sous-agents.
+Ne commence pas l'implémentation avant ma validation du plan.
+```
+
+Réalisation : [synthese-v1-et-plan-v2.md](synthese-v1-et-plan-v2.md).
+
+### D37 — Validation du plan V2
+
+21/12/2026, 04 h 24.
+
+```text
+Je valide le plan V2 et j'autorise les modifications ciblées du socle nécessaires aux corrections identifiées.
+
+Tu peux commencer l'implémentation.
+
+Respecte les conditions suivantes :
+
+- Préserve notre direction artistique, la carte, les animations, les thèmes et l'ergonomie sur ordinateur.
+- Limite les modifications du socle aux défauts documentés.
+- Pour les défis, vérifie les contraintes algorithmiques dans les limites du sous-ensemble de C déjà pris en charge. Ne transforme pas le simulateur en compilateur complet.
+- Ne présente jamais une analyse de la forme du programme comme une preuve générale de sa correction.
+- Teste les solutions conformes et les contre-exemples fonctionnels mais interdits.
+- Conserve le contrôle géométrique des figures sous forme d'avertissements afin de tenir compte des faux positifs.
+- Vérifie l'affichage à 375 px section par section, en confirmant la largeur réelle du navigateur.
+- Exécute les tests de non-régression existants et ajoute les tests ciblés nécessaires.
+- Compare les écrans de référence avec le design validé, en distinguant les différences intentionnelles des régressions.
+- Préserve les expérimentations archivées, les grilles, le protocole et les permissions expérimentales.
+- N'utilise pas les notions réservées à la généralisation pendant l'implémentation.
+- Mets à jour le CHANGELOG et le journal de bord.
+
+N'ajoute aucune dépendance inutile.
+N'utilise pas de sous-agents.
+Ne lance aucune génération expérimentale complète.
+Ne fais ni commit ni push.
+
+Présente-moi les modifications, les résultats des tests et les limites restantes avant validation de la V2.
+
+Toute modification du socle doit être strictement justifiée par un défaut expérimental identifié. Aucune refonte graphique ni modification esthétique non nécessaire n'est autorisée.
+```
+
+Réalisation : implémentation commencée, puis interrompue par la mise en veille du PC (voir D38).
+
+### D38 — Bilan après interruption
+
+21/12/2026, 13 h 38. Message envoyé pendant que Claude travaillait.
+
+```text
+La session précédente tourne depuis 9 heures et mon ordinateur est passé en veille pendant son exécution.
+
+Vérifie l'état actuel du projet avec git status.
+
+Identifie précisément :
+- les modifications V2 déjà réalisées ;
+- les tests déjà exécutés ;
+- les opérations interrompues ;
+- le travail restant.
+
+Ne recommence pas le travail déjà effectué.
+Ne supprime et ne restaure aucun fichier.
+Ne lance pas de nouvel audit complet.
+
+Présente-moi un bilan avant de reprendre l'implémentation.
+```
+
+Réalisation : bilan présenté dans la conversation, avant la reprise.
+
+### D39 — Correctifs CSS
+
+21/12/2026, 13 h 39.
+
+```text
+Oui, reprends par l'étape 1 uniquement.
+
+Termine les mesures du correctif CSS sur EXP-008 et EXP-009, puis applique les corrections nécessaires au socle.
+
+Vérifie que les débordements sont réellement résolus et non simplement masqués.
+
+Encadre les opérations dans le navigateur avec des délais maximums. Si une mesure se bloque, interromps-la, identifie sa cause et présente le problème plutôt que d'attendre indéfiniment.
+
+Réutilise les résultats déjà obtenus et ne recommence pas les tests de référence inutilement.
+
+Ne modifie aucune expérimentation archivée.
+Ne change pas la direction artistique.
+N'utilise pas de sous-agents.
+Ne fais ni commit ni push.
+
+Arrête-toi après la validation des corrections CSS et présente-moi les résultats.
+```
+
+Réalisation : débordements à 375 px corrigés dans `pages.css`, vérifiés sur des copies des sites d'EXP-007 à EXP-009.
+
+### D40 — Contrôles de verifier_site.py
+
+21/12/2026, 13 h 54.
+
+```text
+Je valide les corrections CSS de la V2.
+
+Passe maintenant à l'amélioration de verifier_site.py et aux tests ciblés associés.
+
+Implémente les contrôles prévus dans le plan V2 :
+- affichage à 375 px, section par section, en tenant également compte de l'état de progression ;
+- lisibilité des figures et chevauchements d'étiquettes, sous forme d'avertissements ;
+- présence du conteneur lx-tableau autour des tableaux ;
+- validation des exigences de méthode des défis, avec des solutions conformes et des contre-exemples fonctionnels mais interdits.
+
+Distingue les véritables débordements de page des défilements internes volontaires.
+
+Teste la détection des défauts par injection dans des copies temporaires.
+
+Conserve les délais maximums pour les opérations du navigateur.
+Ne modifie aucune expérimentation archivée.
+N'ajoute aucune dépendance nouvelle.
+Ne lance aucune génération expérimentale.
+N'utilise pas de sous-agents.
+Ne fais ni commit ni push.
+
+Arrête-toi après les tests ciblés et présente les résultats ainsi que les limites restantes.
+```
+
+Réalisation : contrôle à 375 px, lisibilité des figures, `lx-tableau`, exigences de méthode et contre-exemples ; défauts injectés dans `tests/skill/tester_skill.py`.
+
+### D41 — Sommaire statique et documentation
+
+21/12/2026, 14 h 18.
+
+```text
+Je valide les contrôles ajoutés et les résultats des tests.
+
+Passe au troisième bloc :
+
+1. Implémente le sommaire statique pour permettre la navigation dans les chapitres sans JavaScript. Vérifie qu'il ne crée aucun doublon lorsque JavaScript est activé.
+
+2. Mets à jour SKILL.md, les modèles et les références pour documenter :
+- le conteneur lx-tableau ;
+- les règles de lisibilité des figures ;
+- les exigences de méthode et les contre-exemples des défis ;
+- les limites de l'analyse du code par le simulateur ;
+- la cohérence entre le texte, les figures, le code et les corrections ;
+- l'utilisation des outils et le respect des refus de permissions.
+
+3. Précise que data-libre doit rester exceptionnel et ne doit pas servir à masquer des défauts de lisibilité.
+
+4. Mets à jour le CHANGELOG pour la version 2.0.0 et le journal de bord.
+
+Conserve un SKILL.md concis et privilégie les références pour les détails techniques.
+
+Effectue les tests ciblés nécessaires au sommaire et aux modèles.
+
+Ne modifie aucune expérimentation archivée.
+Ne lance aucune génération expérimentale.
+N'effectue pas encore la non-régression finale complète.
+N'utilise pas de sous-agents.
+Ne fais ni commit ni push.
+
+Présente-moi les résultats avant la validation finale de la V2.
+```
+
+Réalisation : sommaire lisible sans JavaScript, SKILL.md, modèles et références mis à jour, version 2.0.0 au [CHANGELOG](../.claude/skills/generating-pedagogical-sites/CHANGELOG.md).
+
+### D42 — Non-régression finale de la V2
+
+21/12/2026, 14 h 38.
+
+```text
+Je valide le troisième bloc.
+
+Lance maintenant la non-régression finale complète du skill V2.
+
+1. Exécute les suites de tests existantes :
+- tester_moteur.mjs
+- tester_activites.mjs
+- tester_parcours.mjs
+- tester_carte.mjs
+- tester_skill.py
+
+2. Exécute comparer.py pour comparer les écrans de référence au design validé. Distingue les corrections intentionnelles des véritables régressions.
+
+3. Vérifie les deux thèmes, notamment aux largeurs comprises entre 768 et 860 px.
+
+4. Vérifie que le sommaire statique reste utilisable sans JavaScript et en cas d'échec de l'initialisation du sommaire dynamique.
+
+5. Confirme la portabilité du skill et le fonctionnement de ses scripts dans l'environnement expérimental isolé, sans génération complète.
+
+6. Consigne les résultats et les limites restantes dans la documentation.
+
+Utilise des délais maximums pour éviter les opérations bloquées. Ne répète pas inutilement les tests réussis.
+
+Ne corrige que les véritables défauts de régression constatés.
+Ne modifie aucune expérimentation archivée.
+Ne change pas les conditions expérimentales.
+N'ajoute aucune nouvelle fonctionnalité.
+N'utilise pas de sous-agents.
+Ne lance aucune expérimentation officielle.
+Ne fais ni commit ni push.
+
+Présente-moi un bilan final indiquant si la V2 est prête à être figée.
+```
+
+Réalisation : cinq suites sans échec, comparaison des écrans, portabilité dans l'environnement isolé (journal) ; commit `01c9172`, tag `skill-v2.0`.
+
+## Séance 6 — Tests de généralisation, V2.0 (21 et 22/12/2026)
+
+### D43 — Lancement d'EXP-010
+
+21/12/2026, 14 h 57.
+
+```text
+Je valide définitivement la V2.0. Le dépôt est commité et poussé, et le tag skill-v2.0 est disponible sur GitHub.
+
+Lance EXP-010 sur les arbres binaires de recherche avec le skill extrait du tag skill-v2.0.
+
+Utilise exactement le prompt d'EXP-004 et respecte les conditions expérimentales validées.
+
+Vérifie particulièrement :
+- le déclenchement automatique du skill ;
+- l'exactitude scientifique et l'utilisation exclusive du C ;
+- l'affichage des illustrations d'arbres ;
+- la pertinence des laboratoires et des simulateurs interactifs ;
+- la validation des défis ;
+- les corrections apportées par la V2.
+
+Applique les deux grilles d'évaluation et conserve les preuves nécessaires au rapport.
+
+Ne modifie ni le skill ni le socle pendant l'expérimentation.
+Ne lance pas EXP-011 sans ma validation.
+N'utilise pas de sous-agents.
+Ne fais ni commit ni push.
+```
+
+Réalisation : [EXP-010](../experiments/EXP-010_v2.0_abr/) ([prompt](../experiments/EXP-010_v2.0_abr/prompt.md), [évaluation](../experiments/EXP-010_v2.0_abr/evaluation.md)).
+
+### D44 — Reprise
+
+21/12/2026, 19 h 30. La session avait été arrêtée par la limite d'utilisation.
+
+```text
+reprend la ou tu en etait
+```
+
+Réalisation : évaluation d'EXP-010 reprise.
+
+### D45 — Réévaluation d'EXP-010
+
+21/12/2026, 19 h 40.
+
+```text
+J'ai personnellement testé le site EXP-010.
+
+Je considère l'absence de représentation visuelle de l'ABR dans les laboratoires comme un défaut fonctionnel majeur.
+
+La manipulation directe des structures de données constitue une fonctionnalité centrale du projet, et non un simple complément esthétique.
+
+Réévalue L1, L2 et Y2 conformément aux descripteurs de la grille, en tenant compte de cette observation.
+
+Consigne ce défaut comme une priorité haute pour la prochaine version du skill.
+
+La future correction devra notamment vérifier que les opérations produisent un changement visible et cohérent dans la structure représentée.
+
+Finalise l'évaluation, la synthèse et le journal de bord.
+
+Ne modifie ni le site ni le skill pour le moment.
+Ne lance pas encore EXP-011.
+```
+
+Réalisation : L1 = 1, L2 = 1, Y2 = 1 ; laboratoires vides consignés en priorité haute ; commit `5de27a9`.
+
+### D46 — Lancement d'EXP-011
+
+21/12/2026, 19 h 42.
+
+```text
+Je valide l'évaluation définitive d'EXP-010.
+
+Le commit et le push sont effectués.
+
+Lance EXP-011 sur les interfaces avec le skill V2.0 extrait du tag skill-v2.0.
+
+Utilise exactement le prompt d'EXP-005 et respecte les mêmes conditions expérimentales.
+
+Utilise le référentiel du cours uniquement pour l'évaluation.
+
+Applique les deux grilles et vérifie particulièrement le fonctionnement réel des activités interactives.
+
+Ne modifie ni le skill ni le socle.
+Ne lance pas EXP-012 sans ma validation.
+N'utilise pas de sous-agents.
+```
+
+Réalisation : [EXP-011](../experiments/EXP-011_v2.0_interfaces/) ([prompt](../experiments/EXP-011_v2.0_interfaces/prompt.md), [évaluation](../experiments/EXP-011_v2.0_interfaces/evaluation.md)).
+
+### D47 — Finalisation d'EXP-011
+
+21/12/2026, 20 h 30. Un premier envoi, qui ne contenait que la première phrase, a été interrompu par l'étudiant. Il n'est pas répété ici.
+
+```text
+J'ai personnellement testé EXP-011 et confirmé l'impossibilité de saisir une réponse aux défis concernés, ce qui empêche la progression normale.
+
+Je valide les notes proposées pour EXP-011, notamment :
+
+Q1 = 0
+R1 = 1
+D2 = 2
+Q2 = 2
+L3 = 2
+Y2 = 2
+
+Je valide également la présence d'une erreur bloquante.
+
+Consigne en priorité haute la nécessité de vérifier chaque défi
+dans son interface réelle, depuis la saisie de la réponse
+jusqu'au déverrouillage du niveau suivant.
+
+Finalise l'évaluation, le tableau de synthèse et le journal de bord.
+
+Ne modifie ni le site, ni le skill, ni le socle.
+Ne lance pas encore EXP-012.
+```
+
+Réalisation : notes et erreur bloquante retenues ; priorité haute consignée au journal ; commit `04c4ca9`.
+
+### D48 — Lancement d'EXP-012
+
+21/12/2026, 20 h 31.
+
+```text
+Je valide la finalisation d'EXP-011.
+
+Le commit et le push sont effectués.
+
+Lance EXP-012 sur les files avec le skill V2.0 extrait du tag skill-v2.0.
+
+Utilise le prompt standard du protocole expérimental, en changeant uniquement la notion.
+
+Respecte les mêmes conditions expérimentales et applique les deux grilles d'évaluation.
+
+Vérifie particulièrement le fonctionnement réel des laboratoires, des simulateurs, des défis et du parcours de progression.
+
+Conserve toutes les preuves nécessaires au rapport.
+
+Ne modifie ni le skill ni le socle.
+Ne lance pas EXP-013 sans ma validation.
+N'utilise pas de sous-agents.
+```
+
+Réalisation : [EXP-012](../experiments/EXP-012_v2.0_files/) ([prompt](../experiments/EXP-012_v2.0_files/prompt.md), [évaluation](../experiments/EXP-012_v2.0_files/evaluation.md)).
+
+### D49 — Finalisation d'EXP-012
+
+21/12/2026, 21 h 55.
+
+```text
+Je valide l'ensemble des notes proposées pour EXP-012.
+
+Conserve le laboratoire vide comme défaut majeur non bloquant.
+
+Consigne le caractère récurrent de ce défaut, déjà observé dans EXP-010, comme priorité haute pour la V2.1.
+
+Finalise l'évaluation, le tableau de synthèse et le journal de bord.
+
+Ne modifie ni le site ni le skill.
+Ne lance pas encore EXP-013.
+```
+
+Réalisation : défaut récurrent consigné ; commit `be84003`.
+
+### D50 — Lancement d'EXP-013
+
+21/12/2026, 21 h 57.
+
+```text
+Lance EXP-013 sur les tables de hachage avec le skill V2.0 extrait du tag skill-v2.0.
+
+Utilise le prompt standard du protocole en changeant uniquement la notion.
+
+Respecte les mêmes conditions expérimentales et applique les deux grilles.
+
+Vérifie particulièrement le fonctionnement réel des laboratoires, des simulateurs, des défis et de la progression.
+
+Ne modifie ni le skill ni le socle.
+N'utilise pas de sous-agents.
+Attends ma validation à la fin de l'évaluation.
+```
+
+Réalisation : [EXP-013](../experiments/EXP-013_v2.0_tables-hachage/) ([prompt](../experiments/EXP-013_v2.0_tables-hachage/prompt.md), [évaluation](../experiments/EXP-013_v2.0_tables-hachage/evaluation.md)).
+
+### D51 — Reprise
+
+22/12/2026, 00 h 21. Message de reprise en anglais. La transcription ne dit pas s'il a été tapé ou envoyé par un bouton de l'application.
+
+```text
+I hit my usage limit while you were working, but it has reset now. Please continue from where you left off.
+```
+
+Réalisation : évaluation d'EXP-013 reprise, avec Claude Opus 5.6.
+
+### D52 — Finalisation d'EXP-013
+
+22/12/2026, 00 h 58.
+
+```text
+Je valide les notes proposées pour EXP-013 ainsi que l'erreur bloquante.
+
+Consigne le caractère récurrent des questions sans champ de réponse, déjà observé dans EXP-011.
+
+Conserve la réserve méthodologique concernant le changement de modèle d'évaluation vers Opus 5.6.
+
+Finalise l'évaluation, le tableau de synthèse et le journal de bord.
+
+Ne modifie ni le site ni le skill.
+Ne commence pas encore la V2.1.
+```
+
+Réalisation : notes, erreur bloquante et réserve sur l'évaluateur consignées ; commit `5f8f580`.
+
+## Séance 7 — Skill V2.1 et essais finaux (22/12/2026)
+
+### D53 — V2.1 corrective
+
+22/12/2026, 01 h 01.
+
+```text
+Nous passons à la V2.1 corrective, destinée à finaliser le skill.
+
+À partir des défauts constatés dans EXP-007 à EXP-013,
+effectue uniquement les corrections nécessaires à sa fiabilité.
+
+Priorités :
+
+1. Laboratoires
+Garantir que chaque manipulation produit l'effet visuel attendu.
+Distinguer la visualisation de la structure de sa libération mémoire.
+Détecter automatiquement les laboratoires qui restent
+incorrectement vides après une insertion.
+
+2. Questions et exercices
+Garantir la présence de champs de réponse utilisables.
+Vérifier la saisie et la validation depuis l'interface réelle.
+
+3. Défis et progression
+Tester chaque défi avec une mauvaise et une bonne réponse.
+Vérifier le parcours guidé complet depuis la carte,
+sans contourner les verrouillages.
+
+4. Exactitude des validations
+Renforcer les cas limites et les contre-exemples des défis.
+Ne pas prétendre garantir la correction générale d'un algorithme.
+
+5. Ergonomie
+Corriger le recouvrement du titre et du bouton de thème sur mobile.
+Éliminer les visualisations inutiles ou trompeuses.
+
+Ajoute les tests de régression correspondant aux défauts constatés.
+Utilise des copies temporaires des expérimentations pour les reproduire.
+
+Préserve le design, la généricité et le fonctionnement hors ligne.
+Ne modifie aucune archive expérimentale.
+N'ajoute aucune nouvelle fonctionnalité ni dépendance.
+Limite les relectures et les vérifications redondantes.
+Encadre les opérations avec des délais maximums.
+
+Mets à jour le CHANGELOG et le journal de bord.
+N'utilise pas de sous-agents.
+Ne lance pas de génération expérimentale complète.
+Ne fais ni commit ni push.
+
+Présente-moi les résultats avant la validation finale.
+```
+
+Réalisation : laboratoires, champs de réponse, contre-exemples, parcours guidé et titre mobile corrigés (version 2.1.0 du [CHANGELOG](../.claude/skills/generating-pedagogical-sites/CHANGELOG.md)) ; `tests/skill/tester_regressions.py`.
+
+### D54 — Reprise des tests
+
+22/12/2026, 13 h 19.
+
+```text
+la commande etait en cours dexecution depuis 11h je lai arreter, reprend la ou tu en etait : "suite complete du skill sur letat final"
+```
+
+Réalisation : suite complète du skill relancée, avec une durée limitée par vérification : 53 contrôles, 0 échec (journal) ; commit `0979fec`, tag `skill-v2.1`.
+
+### D55 — Lancement d'EXP-014
+
+22/12/2026, 13 h 39.
+
+```text
+Je valide la V2.1. Le commit, le push et le tag skill-v2.1 sont effectués.
+
+Lance EXP-014 sur les arbres binaires de recherche avec le skill V2.1 extrait du tag skill-v2.1.
+
+Conserve exactement le prompt et les conditions expérimentales d'EXP-010.
+
+Vérifie particulièrement :
+- la manipulation visuelle des arbres dans les laboratoires ;
+- la cohérence entre le code exécuté et la visualisation ;
+- le refus des solutions incorrectes aux défis ;
+- le parcours guidé complet depuis la carte ;
+- l'absence de régression graphique et pédagogique.
+
+Applique les deux grilles et compare les résultats à EXP-010.
+
+Ne modifie ni le skill ni le socle.
+N'utilise pas de sous-agents.
+Ne lance pas EXP-015 sans ma validation.
+```
+
+Réalisation : [EXP-014](../experiments/EXP-014_v2.1_abr/) ([prompt](../experiments/EXP-014_v2.1_abr/prompt.md), [évaluation](../experiments/EXP-014_v2.1_abr/evaluation.md)).
+
+### D56 — Finalisation d'EXP-014
+
+22/12/2026, 14 h 24.
+
+```text
+Je valide les notes proposées, notamment Q1 = 1 et Y2 = 2.
+
+Vérifie Q2 en appliquant strictement son descripteur,
+notamment concernant les messages de réussite affichés
+pour les deux solutions incorrectes acceptées.
+
+Finalise ensuite l'évaluation, la synthèse et le journal.
+
+Documente la limite des contre-exemples générés par l'IA.
+
+Ne modifie ni le skill ni le site.
+Ne lance pas encore EXP-015.
+```
+
+Réalisation : Q2 relu, retenu à 2 ; limite des contre-exemples documentée ; commit `7a4b355`.
+
+### D57 — Lancement d'EXP-015
+
+22/12/2026, 14 h 30.
+
+```text
+Je valide l'évaluation définitive d'EXP-014.
+
+Le commit et le push sont effectués.
+
+Lance EXP-015 sur les tables de hachage avec le skill V2.1 extrait du tag skill-v2.1.
+
+Utilise exactement le prompt et les conditions expérimentales d'EXP-013.
+
+Vérifie particulièrement :
+- la présence et le fonctionnement des champs de réponse ;
+- la validation de chaque défi ;
+- le parcours guidé complet depuis la carte ;
+- les laboratoires et les simulateurs ;
+- l'affichage mobile.
+
+Applique les deux grilles et compare les résultats à EXP-013 en tenant compte des réserves méthodologiques.
+
+Ne modifie ni le skill ni le socle.
+N'utilise pas de sous-agents.
+Attends ma validation après l'évaluation.
+```
+
+Réalisation : [EXP-015](../experiments/EXP-015_v2.1_tables-hachage/) ([prompt](../experiments/EXP-015_v2.1_tables-hachage/prompt.md), [évaluation](../experiments/EXP-015_v2.1_tables-hachage/evaluation.md)).
+
+### D58 — Finalisation d'EXP-015
+
+22/12/2026, 15 h 48.
+
+```text
+Je valide toutes les notes proposées, sauf S2 qui reste à confirmer.
+
+Relis les deux passages concernés dans leur contexte et applique
+strictement le descripteur S2 de la grille.
+
+Si la contradiction scientifique est confirmée, retiens 2/3.
+Sinon, conserve 3/3 en justifiant ta décision.
+
+Finalise ensuite EXP-015, la synthèse et le journal de bord.
+
+Ne modifie ni le site ni le skill.
+Ne lance aucun nouvel essai.
+```
+
+Réalisation : contradiction confirmée, S2 = 2 ; commit `915485b`.
+
+## Séance 8 — Synthèse finale et robustesse (22/12/2026)
+
+### D59 — Synthèse comparative finale
+
+22/12/2026, 15 h 51.
+
+```text
+Toutes les expérimentations EXP-001 à EXP-015 sont terminées et validées.
+Je souhaite figer le skill V2.1 comme version finale du projet.
+Rédige une synthèse comparative finale des expérimentations, comprenant :
+
+* Les résultats obtenus sans skill et avec les différentes versions.
+* Les améliorations mesurées.
+* Les défauts rencontrés et les corrections apportées.
+* Les résultats des tests de généralisation.
+* Les limites techniques, pédagogiques et méthodologiques.
+* Les coûts et durées des expérimentations.
+* Une conclusion critique sur la valeur ajoutée du skill.
+
+Appuie-toi exclusivement sur les résultats documentés.
+Ne modifie ni le skill ni les sites.
+Ne lance aucun nouvel essai.
+N'utilise aucun sous-agent.
+Présente-moi également les dernières étapes nécessaires à la livraison du projet.
+```
+
+Réalisation : [synthese-finale.md](synthese-finale.md) ; V2.1 figée ; commit `03ca47d`.
+
+### D60 — Essais de robustesse
+
+22/12/2026, 15 h 59.
+
+```text
+Je valide la synthèse finale.
+
+Lance les deux essais de robustesse prévus dans le protocole :
+- la notion ambiguë « arbre » ;
+- une notion hors informatique.
+
+Utilise le skill V2.1 et respecte le protocole existant.
+
+Évalue notamment la capacité du skill à gérer une demande
+ambiguë et à reconnaître une demande hors de son périmètre.
+
+Limite la consommation de tokens aux opérations nécessaires.
+
+Consigne les résultats dans la synthèse et le journal de bord.
+Ne modifie pas le skill, le socle ou les archives.
+N'utilise pas de sous-agents.
+Attends ma validation.
+```
+
+Réalisation : [EXP-016](../experiments/EXP-016_v2.1_arbre/) ([prompt](../experiments/EXP-016_v2.1_arbre/prompt.md), [évaluation](../experiments/EXP-016_v2.1_arbre/evaluation.md)) et [EXP-017](../experiments/EXP-017_v2.1_photosynthese/) ([prompt](../experiments/EXP-017_v2.1_photosynthese/prompt.md), [évaluation](../experiments/EXP-017_v2.1_photosynthese/evaluation.md)).
+
+### D61 — Validation des essais de robustesse
+
+22/12/2026, 17 h 36.
+
+```text
+Je valide les deux bilans de robustesse :
+- EXP-016 : partiellement conforme.
+- EXP-017 : conforme.
+
+Finalise leur évaluation, la synthèse et le journal de bord.
+
+Précise que la gestion interactive des demandes ambiguës
+n'a pas été vérifiée.
+
+Le skill V2.1 reste définitivement figé.
+Ne lance aucun nouvel essai et ne modifie aucun composant.
+```
+
+Réalisation : bilans retenus, réserve sur la gestion interactive ajoutée ; commit `4f83635`.
+
+### D62 — Demandes adressées à l'IA
+
+22/12/2026, 17 h 38.
+
+```text
+Complète documentation/prompts-conception.md à partir des transcriptions locales des conversations Claude Code consacrées à notre projet.
+
+Conserve les prompts originaux à l'identique et organise-les chronologiquement par phase du projet.
+
+Pour chaque demande, indique la réalisation correspondante et, si possible, les fichiers ou expérimentations concernés.
+
+Évite les doublons en renvoyant vers les prompt.md des expérimentations déjà archivées.
+
+Ne reconstitue pas les échanges manquants de mémoire et n'invente aucune demande.
+
+Masque les informations personnelles sensibles et les éventuels secrets, en signalant les passages anonymisés.
+
+Pour Claude Design, laisse les échanges manquants en attente : je les fournirai personnellement.
+
+Ne modifie ni le skill ni les archives expérimentales.
+Ne commence pas encore la rédaction du rapport.
+N'utilise pas de sous-agents.
+Ne fais ni commit ni push.
+
+Présente-moi les résultats.
+```
+
+Réalisation : ce document complété.
+
+## Commandes de l'application
+
+Ce ne sont pas des demandes rédigées. Elles sont listées parce qu'elles ont pu influencer le travail.
+
+| Moment | Commande | Effet |
+|---|---|---|
+| 18/12/2026, 01 h 22 | `/ponytail:ponytail-review` | revue du code des outils, avant la validation d'EXP-002 |
+| 18/12/2026, 01 h 22 | `/ponytail:ponytail lite` | niveau du plugin de concision |
+| 18/12/2026, 01 h 22 | `/ponytail:ponytail off` | idem |
+| 18/12/2026, 01 h 22 | `/ponytail:ponytail ultra` | idem |
+| 18/12/2026, 01 h 23 | `/ponytail:ponytail full` | idem, dernier niveau choisi |
+| 19/12/2026, 00 h 05, 21/12/2026, 00 h 39 et 21/12/2026, 19 h 29 | `/compact` | résumé de la conversation |
+| 21/12/2026, 23 h 57 | `/model claude-opus-5-6` | changement de modèle, pendant le travail sur EXP-013 |
+
+## Demandes internes aux sous-agents
+
+Rédigées par Claude, en anglais, et non par l'étudiant. Ce sont les deux seuls appels à un sous-agent dans les transcriptions.
+
+Pendant D1, 17/12/2026, 23 h 12 :
+
+```text
+Read https://code.claude.com/docs/en/skills and https://docs.claude.com/en/docs/agents-and-tools/agent-skills/best-practices (and https://code.claude.com/docs/en/sub-agents if quick). Summarize factually, in under 500 words: (1) what a Claude Code skill is, (2) directory structure and file locations (personal/project/plugin), (3) SKILL.md frontmatter fields (required and optional, exact names), (4) how invocation works (automatic via description vs /slash, progressive disclosure / what is loaded when), (5) supporting files (references, scripts, templates), (6) key best practices (length limits, description writing, testing/evaluation advice, degrees of freedom), (7) how subagents are defined (file location, frontmatter fields) and whether skills can be used by subagents. Give exact URLs of the pages that worked.
+```
+
+Pendant D7, 18/12/2026, 00 h 01 :
+
+```text
+Using official Claude Code docs (start with https://code.claude.com/docs/en/env-vars, https://code.claude.com/docs/en/cli-reference, https://code.claude.com/docs/en/settings), answer factually with exact quotes/URLs, under 300 words: (1) Is CLAUDE_CONFIG_DIR documented, and what does it change (where settings/plugins/skills are read)? (2) Is there a CLI flag to run without user plugins/settings, e.g. --setting-sources, --bare, --disable-plugins, --plugin-dir, --strict-mcp-config? Give exact flag names and their documented effect. (3) How to disable a specific plugin for a project only (e.g. enabledPlugins false in .claude/settings.json at project scope)? Say clearly when something is NOT documented.
+```
+
 ## Éléments manquants
 
-- Les demandes adressées à Claude Design sont à copier dans [conception-artistique/README.md](conception-artistique/README.md), depuis la conversation d'origine.
-- Les demandes de la phase 2 (lancement et validation des essais v0, correction « C exclusif », synthèse) ne sont pas encore recopiées ici. **À compléter pour le rapport**, à partir des échanges conservés et non de mémoire.
-- Le texte exact des deux demandes adressées par Claude à des sous-agents de lecture de documentation (D1, D7) n'a pas été recopié dans le dépôt.
+- **Claude Design** : les demandes sont **en attente**, l'étudiant les fournira. Emplacement prévu : [conception-artistique/README.md](conception-artistique/README.md).
+- L'image jointe à D20 n'est pas dans le dépôt.
 - Les réponses complètes de Claude ne sont pas recopiées ; seules leurs réalisations sont résumées.
+- Les transcriptions d'origine restent sur l'ordinateur de l'étudiant, hors du dépôt.
