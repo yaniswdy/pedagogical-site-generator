@@ -1,5 +1,7 @@
 # pedagogical-site-generator
 
+**▶ [Voir la démonstration en ligne](https://yaniswdy.github.io/pedagogical-site-generator/)**, ou ouvrir directement un cours : [les arbres binaires de recherche](https://yaniswdy.github.io/pedagogical-site-generator/arbres-binaires-de-recherche/) · [les tables de hachage](https://yaniswdy.github.io/pedagogical-site-generator/tables-de-hachage/)
+
 Un skill Claude Code qui génère un site web pédagogique complet sur une notion d'informatique enseignée en C : listes chaînées, piles, files, arbres binaires de recherche, récursivité…
 
 Projet universitaire, L2 MIAGE, Université Paris Nanterre. Version livrée : **skill V2.1** (tag `skill-v2.1`), figée.
@@ -41,14 +43,12 @@ Images des sites générés par le skill V2.1, archivées avec leurs essais.
 
 ## Démonstrations
 
-Les liens GitHub Pages seront ajoutés après la publication. **Aucun site n'est encore en ligne.**
+La [page de démonstration](https://yaniswdy.github.io/pedagogical-site-generator/) est publiée avec GitHub Pages, à partir du dossier `docs/`. Elle donne accès aux deux cours. Hors ligne, cloner le dépôt et ouvrir `docs/index.html`.
 
-Le dossier `docs/` est prêt à être publié : une page d'accueil et deux cours. En attendant, cloner le dépôt et ouvrir `docs/index.html` dans un navigateur.
-
-| Notion | Skill | Dossier | Essai d'origine |
+| Cours en ligne | Skill | Dossier | Essai d'origine |
 |---|---|---|---|
-| Arbres binaires de recherche | V2.1 | `docs/arbres-binaires-de-recherche/` | [EXP-014](experiments/EXP-014_v2.1_abr/evaluation.md) |
-| Tables de hachage | V2.1 | `docs/tables-de-hachage/` | [EXP-015](experiments/EXP-015_v2.1_tables-hachage/evaluation.md) |
+| [Les arbres binaires de recherche](https://yaniswdy.github.io/pedagogical-site-generator/arbres-binaires-de-recherche/) | V2.1 | `docs/arbres-binaires-de-recherche/` | [EXP-014](experiments/EXP-014_v2.1_abr/evaluation.md) |
+| [Les tables de hachage](https://yaniswdy.github.io/pedagogical-site-generator/tables-de-hachage/) | V2.1 | `docs/tables-de-hachage/` | [EXP-015](experiments/EXP-015_v2.1_tables-hachage/evaluation.md) |
 
 Les cours sont ceux des essais, avec les défauts relevés dans leur évaluation. Seule différence : les numéros d'essais ont été retirés de quelques commentaires du code. Les originaux restent dans `experiments/`.
 
@@ -59,7 +59,7 @@ Les cours sont ceux des essais, avec les défauts relevés dans leur évaluation
 | [`.claude/skills/generating-pedagogical-sites/`](.claude/skills/generating-pedagogical-sites/SKILL.md) | Le skill : `SKILL.md` (processus), `references/` (consignes détaillées), `assets/` (socle graphique et interactif, modèles de pages), `scripts/` (préparation et vérifications), `CHANGELOG.md` |
 | [`documentation/`](documentation/) | Guide, cahier des charges, protocole, grilles, synthèses, décisions, conception artistique, journal de bord |
 | [`experiments/`](experiments/README.md) | Un dossier par essai : prompt exact, conditions, site brut, preuves, évaluation |
-| [`docs/`](docs/) | Démonstrations à publier avec GitHub Pages : page d'accueil et deux cours |
+| [`docs/`](docs/) | Démonstrations publiées avec GitHub Pages : page d'accueil et deux cours |
 | [`tests/`](tests/) | `socle/` : tests de la carte, du parcours, du moteur et des activités ; `skill/` : tests des scripts du skill |
 | [`outils/`](outils/) | Outils communs d'évaluation |
 

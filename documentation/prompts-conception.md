@@ -2273,7 +2273,30 @@ Ne fais ni commit ni push.
 Indique-moi comment consulter la page de présentation en local avant publication.
 ```
 
-Réalisation : dossier [docs/](../docs/index.html) créé avec la page d'accueil et les copies des deux sites. Rien n'est publié.
+Réalisation : dossier [docs/](../docs/index.html) créé avec la page d'accueil et les copies des deux sites (commit `8c9d8a1`).
+
+### D68 — Publication des démonstrations
+
+22/12/2026, 20 h 08.
+
+```text
+Le dépôt GitHub est désormais public et GitHub Pages est activé avec succès sur la branche main et le dossier /docs.
+
+La démonstration est accessible à cette adresse :
+https://yaniswdy.github.io/pedagogical-site-generator/
+
+Mets à jour le README.md pour intégrer un lien de démonstration bien visible dès le début du document. Ajoute également les liens directs vers les deux cours.
+
+Supprime les mentions obsolètes indiquant que les sites ne sont pas encore publiés.
+
+Consigne la publication dans le journal de bord et complète le fichier des demandes à l'IA.
+
+Ne modifie ni le skill V2.1, ni le socle, ni les archives expérimentales, ni les sites générés.
+
+Ne fais aucun commit ni push. Présente-moi les modifications et propose un message de commit.
+```
+
+Réalisation : liens ajoutés dans le [README](../README.md), [guide](guide-utilisation.md) et journal de bord mis à jour.
 
 ## Commandes de l'application
 

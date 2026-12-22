@@ -62,7 +62,7 @@ Choisir un dossier de travail, puis :
 git clone https://github.com/yaniswdy/pedagogical-site-generator.git
 ```
 
-Il faut avoir accès au dépôt s'il est privé. Il occupe environ 260 Mo, car il contient tous les essais. Le skill seul fait environ 1 Mo.
+Le dépôt est public. Il occupe environ 260 Mo, car il contient tous les essais. Le skill seul fait environ 1 Mo.
 
 Pour un simple essai, aucune autre installation n'est nécessaire : le skill est actif quand on ouvre Claude Code dans le dossier `pedagogical-site-generator`.
 
@@ -214,6 +214,6 @@ Cas constaté le 22/12/2026 sur le poste de développement : avec Edge 159.0.440
 - **C uniquement**, et uniquement des notions d'informatique. Une demande hors sujet est refusée.
 - **Notion ambiguë** : le skill peut choisir un sens sans que la carte l'indique (EXP-016). La question posée à l'utilisateur en mode interactif n'a pas été vérifiée.
 - **Affichage** : les titres longs peuvent être coupés dans l'en-tête à 1280 px. Sans JavaScript, le cours reste lisible, mais la présentation est dégradée. Aucun essai sur un vrai téléphone.
-- **Publication** : le site est prévu pour GitHub Pages, mais aucun n'y a encore été publié.
+- **Publication** : un site généré se publie tel quel sur GitHub Pages. Deux exemples sont [en ligne](https://yaniswdy.github.io/pedagogical-site-generator/). Le skill ne fait pas la publication lui-même.
 
 Pour les mesures détaillées, voir la [synthèse finale](synthese-finale.md).

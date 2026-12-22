@@ -1064,3 +1064,20 @@ Aucune régression trouvée ; aucune correction faite pendant la non-régression
 
 - Rien n'est publié : le comportement sur GitHub Pages reste à vérifier.
 - Les cours n'ont pas de lien vers la page d'accueil. Il faut utiliser le bouton Retour du navigateur.
+
+## 22/12/2026 — Démonstrations publiées sur GitHub Pages
+
+### Fait
+
+- Dépôt rendu public et GitHub Pages activé par l'étudiant, sur la branche `main` et le dossier `docs/`.
+- Adresses : [page d'accueil](https://yaniswdy.github.io/pedagogical-site-generator/), [arbres binaires de recherche](https://yaniswdy.github.io/pedagogical-site-generator/arbres-binaires-de-recherche/), [tables de hachage](https://yaniswdy.github.io/pedagogical-site-generator/tables-de-hachage/).
+- Liens ajoutés au début du [README](../README.md) et dans sa section Démonstrations. Mentions « pas encore publié » retirées du README et du [guide](guide-utilisation.md).
+
+### Vérifié en ligne
+
+- Les 146 fichiers de `docs/` sont servis et identiques à ceux du commit `8c9d8a1`.
+- La page d'accueil charge ses polices et mène aux deux cours. Leur carte s'affiche, sans erreur dans la console.
+
+### Limite
+
+- Le parcours complet des cours n'a pas été rejoué en ligne. Il avait été vérifié en local sur les mêmes fichiers.
