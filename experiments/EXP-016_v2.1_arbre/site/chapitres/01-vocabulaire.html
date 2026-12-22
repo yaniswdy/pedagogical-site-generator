@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qu'est-ce qu'un arbre ? · Les arbres binaires</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="vocabulaire">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Qu'est-ce qu'un arbre ?</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#intuition">Intuition</a></li><li><a href="#vocabulaire">Vocabulaire</a></li><li><a href="#binaire">Arbre binaire</a></li><li><a href="#defi">Défi : la hauteur</a></li></ol></nav>
+
+<section class="lx-article" id="intuition" data-etape="cours" data-titre="Intuition" data-min="5">
+<h1 class="lx-h1">Une structure hiérarchique</h1>
+<p class="lx-lead">Les listes rangent les éléments les uns derrière les autres. Un arbre les range par niveaux : chaque élément peut avoir plusieurs successeurs, mais un seul prédécesseur.</p>
+<h2 class="lx-h2">Objectifs du chapitre</h2>
+<ul>
+<li>Nommer les éléments d'un arbre : racine, nœud, feuille, parent, enfant, sous-arbre.</li>
+<li>Calculer sur un dessin la profondeur d'un nœud, la hauteur et la taille d'un arbre.</li>
+<li>Reconnaître un arbre binaire et ce qui n'est pas un arbre.</li>
+</ul>
+<p>Prérequis pour l'ensemble du cours : structures, pointeurs, <code>malloc</code> et <code>free</code>, fonctions récursives et listes chaînées en C.</p>
+<h2 class="lx-h2">L'image : l'arborescence des fichiers</h2>
+<p>Sur un disque, le dossier principal contient des dossiers, qui contiennent eux-mêmes des dossiers et des fichiers. Chaque fichier se trouve dans <strong>un seul</strong> dossier, et on l'atteint depuis le dossier principal par <strong>un seul</strong> chemin, comme <code>/home/ana/cours/arbre.c</code>. C'est exactement l'idée d'un arbre : un point de départ unique, la <strong>racine</strong>, et un chemin unique de la racine vers chaque élément.</p>
+<p>On retrouve cette forme partout en informatique : l'organisation d'une page HTML, l'analyse d'une expression comme <code>(2 + 3) * 4</code> par un compilateur, les index des bases de données, ou les arbres de décision.</p>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>L'analogie s'arrête à deux endroits. D'abord, un système de fichiers réel autorise les <strong>liens</strong> (raccourcis, liens symboliques) : un même fichier y devient accessible par deux chemins, ce qu'un arbre interdit. Ensuite, dans un dossier l'ordre des fichiers n'a pas de sens, alors que dans un <strong>arbre binaire</strong> la place à gauche et la place à droite sont distinctes. Enfin, en informatique, on dessine la racine en haut : l'arbre pousse vers le bas.</p></div></aside>
+</section>
+
+<section class="lx-article" id="vocabulaire" data-etape="cours" data-titre="Vocabulaire" data-min="10">
+<h1 class="lx-h1">Le vocabulaire des arbres</h1>
+<p class="lx-lead">Un arbre est formé de <strong>nœuds</strong> reliés par des <strong>arêtes</strong>. Chaque arête relie un <strong>parent</strong> (en haut) à un <strong>enfant</strong> (en bas).</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Un arbre de six nœuds. La racine 1 a deux enfants, 2 et 3. Le nœud 2 a deux enfants, 4 et 5 ; le nœud 3 a un seul enfant, 6. Les nœuds 4, 5 et 6 sont des feuilles ; 1, 2 et 3 sont des nœuds internes." viewBox="0 0 360 220" width="100%">
+<line x1="180" y1="57" x2="90" y2="88" stroke="currentColor" stroke-width="2"/>
+<line x1="180" y1="57" x2="270" y2="88" stroke="currentColor" stroke-width="2"/>
+<line x1="90" y1="122" x2="45" y2="153" stroke="currentColor" stroke-width="2"/>
+<line x1="90" y1="122" x2="135" y2="153" stroke="currentColor" stroke-width="2"/>
+<line x1="270" y1="122" x2="315" y2="153" stroke="currentColor" stroke-width="2"/>
+<circle cx="180" cy="40" r="17" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/><text x="180" y="45" text-anchor="middle" font-size="16" fill="currentColor">1</text>
+<circle cx="90" cy="105" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="90" y="110" text-anchor="middle" font-size="16" fill="currentColor">2</text>
+<circle cx="270" cy="105" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="270" y="110" text-anchor="middle" font-size="16" fill="currentColor">3</text>
+<circle cx="45" cy="170" r="17" fill="var(--_sunk)" stroke="currentColor" stroke-width="2"/><text x="45" y="175" text-anchor="middle" font-size="16" fill="currentColor">4</text>
+<circle cx="135" cy="170" r="17" fill="var(--_sunk)" stroke="currentColor" stroke-width="2"/><text x="135" y="175" text-anchor="middle" font-size="16" fill="currentColor">5</text>
+<circle cx="315" cy="170" r="17" fill="var(--_sunk)" stroke="currentColor" stroke-width="2"/><text x="315" y="175" text-anchor="middle" font-size="16" fill="currentColor">6</text>
+<text x="206" y="36" font-size="15" fill="var(--_acc)">racine</text>
+<text x="64" y="80" text-anchor="end" font-size="15" fill="var(--_muted)">interne</text>
+<text x="45" y="210" text-anchor="middle" font-size="15" fill="var(--_muted)">feuille</text>
+<text x="135" y="210" text-anchor="middle" font-size="15" fill="var(--_muted)">feuille</text>
+<text x="315" y="210" text-anchor="middle" font-size="15" fill="var(--_muted)">feuille</text>
+</svg>
+<figcaption>Un arbre de six nœuds. La racine est 1 ; les feuilles, sans enfant, sont 4, 5 et 6.</figcaption>
+</figure>
+<h2 class="lx-h2">Les mots</h2>
+<ul>
+<li>La <strong>racine</strong> est l'unique nœud sans parent (ici 1).</li>
+<li>Tout autre nœud a <strong>exactement un parent</strong>. Le parent de 5 est 2 ; 4 et 5 sont des <strong>frères</strong>.</li>
+<li>Une <strong>feuille</strong> est un nœud sans enfant (4, 5, 6). Un nœud qui a au moins un enfant est un <strong>nœud interne</strong> (1, 2, 3).</li>
+<li>Le <strong>sous-arbre</strong> issu d'un nœud est formé de ce nœud et de tous ses descendants. Le sous-arbre issu de 2 contient 2, 4 et 5.</li>
+<li>La <strong>taille</strong> d'un arbre est son nombre de nœuds (ici 6).</li>
+</ul>
+<h2 class="lx-h2">Profondeur et hauteur</h2>
+<p>La <strong>profondeur</strong> d'un nœud est le nombre d'arêtes entre la racine et lui : la racine est à la profondeur 0. Les nœuds de même profondeur forment un <strong>niveau</strong>.</p>
+<p>La <strong>hauteur</strong> d'un arbre est, dans ce cours, le <strong>nombre de nœuds</strong> du plus long chemin de la racine à une feuille. L'arbre vide a une hauteur 0, un arbre réduit à une feuille une hauteur 1. L'arbre ci-dessus a une hauteur 3.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Le même arbre, avec ses trois niveaux : profondeur 0 pour la racine 1, profondeur 1 pour 2 et 3, profondeur 2 pour 4, 5 et 6. L'arbre a donc une hauteur 3." viewBox="0 0 360 210" width="100%">
+<line x1="220" y1="57" x2="140" y2="88" stroke="currentColor" stroke-width="2"/>
+<line x1="220" y1="57" x2="300" y2="88" stroke="currentColor" stroke-width="2"/>
+<line x1="140" y1="122" x2="100" y2="153" stroke="currentColor" stroke-width="2"/>
+<line x1="140" y1="122" x2="180" y2="153" stroke="currentColor" stroke-width="2"/>
+<line x1="300" y1="122" x2="335" y2="153" stroke="currentColor" stroke-width="2"/>
+<circle cx="220" cy="40" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="220" y="45" text-anchor="middle" font-size="16" fill="currentColor">1</text>
+<circle cx="140" cy="105" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="140" y="110" text-anchor="middle" font-size="16" fill="currentColor">2</text>
+<circle cx="300" cy="105" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="300" y="110" text-anchor="middle" font-size="16" fill="currentColor">3</text>
+<circle cx="100" cy="170" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="100" y="175" text-anchor="middle" font-size="16" fill="currentColor">4</text>
+<circle cx="180" cy="170" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="180" y="175" text-anchor="middle" font-size="16" fill="currentColor">5</text>
+<circle cx="335" cy="170" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="335" y="175" text-anchor="middle" font-size="16" fill="currentColor">6</text>
+<text x="8" y="45" font-size="15" fill="var(--_acc)">p = 0</text>
+<text x="8" y="110" font-size="15" fill="var(--_acc)">p = 1</text>
+<text x="8" y="175" font-size="15" fill="var(--_acc)">p = 2</text>
+</svg>
+<figcaption>Trois niveaux, de profondeur 0 à 2 : le plus long chemin de la racine à une feuille contient 3 nœuds, la hauteur vaut 3.</figcaption>
+</figure>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Confondre les conventions de hauteur. Beaucoup d'ouvrages comptent les <strong>arêtes</strong> : une feuille a alors une hauteur 0 et l'arbre vide une hauteur −1. Les deux conventions sont correctes, mais elles diffèrent de 1 : annoncez toujours celle que vous utilisez. Ce cours compte les <strong>nœuds</strong> (vide : 0 ; feuille : 1).</p></div></aside>
+<h2 class="lx-h2">Ce qui n'est pas un arbre</h2>
+<p>Deux propriétés définissent un arbre : il n'y a <strong>pas de cycle</strong>, et chaque nœud autre que la racine a <strong>un seul parent</strong>. Il en découle qu'un arbre de n nœuds a exactement n − 1 arêtes.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Deux graphes qui ne sont pas des arbres. À gauche, les nœuds 1, 2 et 3 sont reliés en triangle : il y a un cycle. À droite, le nœud 6 est relié à deux nœuds du dessus, 4 et 5 : il a deux parents." viewBox="0 0 360 170" width="100%">
+<line x1="90" y1="52" x2="45" y2="93" stroke="currentColor" stroke-width="2"/>
+<line x1="90" y1="52" x2="135" y2="93" stroke="currentColor" stroke-width="2"/>
+<line x1="62" y1="110" x2="118" y2="110" stroke="var(--_danger)" stroke-width="2"/>
+<line x1="225" y1="52" x2="271" y2="94" stroke="currentColor" stroke-width="2"/>
+<line x1="325" y1="52" x2="279" y2="94" stroke="var(--_danger)" stroke-width="2"/>
+<circle cx="90" cy="35" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="90" y="40" text-anchor="middle" font-size="16" fill="currentColor">1</text>
+<circle cx="45" cy="110" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="45" y="115" text-anchor="middle" font-size="16" fill="currentColor">2</text>
+<circle cx="135" cy="110" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="135" y="115" text-anchor="middle" font-size="16" fill="currentColor">3</text>
+<circle cx="225" cy="35" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="225" y="40" text-anchor="middle" font-size="16" fill="currentColor">4</text>
+<circle cx="325" cy="35" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="325" y="40" text-anchor="middle" font-size="16" fill="currentColor">5</text>
+<circle cx="275" cy="110" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="275" y="115" text-anchor="middle" font-size="16" fill="currentColor">6</text>
+<text x="90" y="158" text-anchor="middle" font-size="15" fill="var(--_danger)">un cycle</text>
+<text x="275" y="158" text-anchor="middle" font-size="15" fill="var(--_danger)">deux parents</text>
+</svg>
+<figcaption>Deux contre-exemples : un cycle (à gauche) et un nœud à deux parents (à droite). En rouge, l'arête de trop.</figcaption>
+</figure>
+
+<div class="lx-exo" id="exo-aretes">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 1</p><p>Montrer qu'un arbre de n ≥ 1 nœuds possède exactement n − 1 arêtes.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Associez chaque arête à l'un de ses deux nœuds, toujours le même.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Chaque arête relie un parent à un enfant. Combien de nœuds sont l'enfant de quelqu'un ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Associons à chaque arête son nœud du bas, l'enfant. Cette association est une bijection entre les arêtes et les nœuds qui ont un parent : chaque arête a un seul enfant, et chaque nœud qui a un parent n'en a qu'un, donc une seule arête au-dessus de lui. Or tous les nœuds ont un parent, sauf la racine. Il y a donc n − 1 arêtes. Le cas limite n = 1 (une racine seule) donne bien 0 arête. Pour l'arbre vide (n = 0), la formule n'a pas de sens : il n'y a ni nœud ni arête.</p></details>
+</div>
+</section>
+
+<section class="lx-article" id="binaire" data-etape="cours" data-titre="Arbre binaire" data-min="10">
+<h1 class="lx-h1">L'arbre binaire</h1>
+<p class="lx-lead">Dans un arbre binaire, chaque nœud a au plus deux enfants, et ces deux places sont distinguées : l'enfant <strong>gauche</strong> et l'enfant <strong>droit</strong>.</p>
+<h2 class="lx-h2">Une définition récursive</h2>
+<p>Un arbre binaire est :</p>
+<ul>
+<li>soit l'<strong>arbre vide</strong>, qui ne contient aucun nœud ;</li>
+<li>soit un nœud, la racine, accompagné de deux arbres binaires : son <strong>sous-arbre gauche</strong> et son <strong>sous-arbre droit</strong>.</li>
+</ul>
+<p>Cette définition est la clé de tout le cours : chaque fonction sur les arbres traitera le cas de l'arbre vide, puis le cas d'un nœud en s'appelant sur ses deux sous-arbres. Une feuille est alors un nœud dont les deux sous-arbres sont vides.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Deux arbres binaires différents de deux nœuds. À gauche, 2 est le fils gauche de 1. À droite, 2 est le fils droit de 1." viewBox="0 0 360 150" width="100%">
+<line x1="90" y1="52" x2="50" y2="83" stroke="currentColor" stroke-width="2"/>
+<line x1="270" y1="52" x2="310" y2="83" stroke="currentColor" stroke-width="2"/>
+<circle cx="90" cy="35" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="90" y="40" text-anchor="middle" font-size="16" fill="currentColor">1</text>
+<circle cx="50" cy="100" r="17" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/><text x="50" y="105" text-anchor="middle" font-size="16" fill="currentColor">2</text>
+<circle cx="270" cy="35" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="270" y="40" text-anchor="middle" font-size="16" fill="currentColor">1</text>
+<circle cx="310" cy="100" r="17" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/><text x="310" y="105" text-anchor="middle" font-size="16" fill="currentColor">2</text>
+<text x="66" y="142" text-anchor="middle" font-size="15" fill="var(--_muted)">fils gauche</text>
+<text x="294" y="142" text-anchor="middle" font-size="15" fill="var(--_muted)">fils droit</text>
+</svg>
+<figcaption>Comme arbres binaires, ces deux arbres sont différents, alors qu'ils seraient identiques si l'on ne regardait que la relation parent-enfant.</figcaption>
+</figure>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>Un arbre dont les nœuds ont un nombre quelconque d'enfants est un <strong>arbre général</strong> (ou n-aire), comme l'arborescence des fichiers. Il se ramène à un arbre binaire : le lien « gauche » désigne le premier enfant, le lien « droit » le frère suivant. Ce cours se limite aux arbres binaires.</p></div></aside>
+<aside class="lx-callout lx-callout--key" role="note"><p class="lx-callout-title">À retenir</p><div class="lx-callout-body"><p>Un arbre binaire de hauteur h contient au plus 2<sup>h</sup> − 1 nœuds : 1 au niveau 0, 2 au niveau 1, 4 au niveau 2, et ainsi de suite jusqu'à 2<sup>h−1</sup>. Inversement, un arbre de n nœuds a une hauteur comprise entre ⌈log<sub>2</sub>(n + 1)⌉ (arbre bien rempli) et n (une seule branche).</p></div></aside>
+
+<p>L'arbre suivant sert à l'exercice et au défi.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Arbre de sept nœuds. Racine 12 ; enfants 7 à gauche et 20 à droite. 7 a pour enfants 3 à gauche et 9 à droite. 20 a un seul enfant, 25, à droite. 9 a un seul enfant, 8, à gauche." viewBox="0 0 360 265" width="100%">
+<line x1="180" y1="57" x2="90" y2="88" stroke="currentColor" stroke-width="2"/>
+<line x1="180" y1="57" x2="270" y2="88" stroke="currentColor" stroke-width="2"/>
+<line x1="90" y1="122" x2="45" y2="153" stroke="currentColor" stroke-width="2"/>
+<line x1="90" y1="122" x2="135" y2="153" stroke="currentColor" stroke-width="2"/>
+<line x1="270" y1="122" x2="315" y2="153" stroke="currentColor" stroke-width="2"/>
+<line x1="135" y1="187" x2="112" y2="218" stroke="currentColor" stroke-width="2"/>
+<circle cx="180" cy="40" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="180" y="45" text-anchor="middle" font-size="16" fill="currentColor">12</text>
+<circle cx="90" cy="105" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="90" y="110" text-anchor="middle" font-size="16" fill="currentColor">7</text>
+<circle cx="270" cy="105" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="270" y="110" text-anchor="middle" font-size="16" fill="currentColor">20</text>
+<circle cx="45" cy="170" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="45" y="175" text-anchor="middle" font-size="16" fill="currentColor">3</text>
+<circle cx="135" cy="170" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="135" y="175" text-anchor="middle" font-size="16" fill="currentColor">9</text>
+<circle cx="315" cy="170" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="315" y="175" text-anchor="middle" font-size="16" fill="currentColor">25</text>
+<circle cx="112" cy="235" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="112" y="240" text-anchor="middle" font-size="16" fill="currentColor">8</text>
+</svg>
+<figcaption>L'arbre A : sept nœuds, racine 12.</figcaption>
+</figure>
+<div class="lx-exo" id="exo-feuilles">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 2</p><p>Combien l'arbre A a-t-il de feuilles ?</p>
+<p><label>Votre réponse (un entier) : <input name="r" type="text" autocomplete="off"></label></p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Une feuille n'a aucun enfant, ni à gauche ni à droite.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Le nœud 9 a-t-il un enfant ? Et 20 ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>On examine chaque nœud. 12, 7 et 20 ont des enfants. 9 a un enfant, 8, à gauche : ce n'est pas une feuille, même s'il n'a qu'un seul enfant. Restent 3, 8 et 25, sans aucun enfant. L'arbre A a donc <strong>3 feuilles</strong> et 4 nœuds internes.</p></details>
+</div>
+
+<div class="lx-exo" id="exo-max">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 3</p><p>Combien de nœuds au plus un arbre binaire de hauteur 4 peut-il contenir ? Et au moins ?</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Comptez le nombre maximal de nœuds de chaque niveau, de la profondeur 0 à la profondeur 3.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Une hauteur 4 signifie quatre niveaux, de profondeur 0 à 3. Chaque niveau contient au plus deux fois plus de nœuds que le précédent : 1 + 2 + 4 + 8 = 15 = 2<sup>4</sup> − 1 au plus. Au moins, il faut un nœud par niveau, sur une seule branche : 4 nœuds.</p></details>
+</div>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : la hauteur">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">La hauteur de l'arbre A</h1>
+<figure class="lx-figure">
+<svg role="img" aria-label="Rappel de l'arbre A : racine 12 ; 7 et 20 en dessous ; 3 et 9 sous 7 ; 25 à droite de 20 ; 8 à gauche de 9." viewBox="0 0 360 265" width="100%">
+<line x1="180" y1="57" x2="90" y2="88" stroke="currentColor" stroke-width="2"/>
+<line x1="180" y1="57" x2="270" y2="88" stroke="currentColor" stroke-width="2"/>
+<line x1="90" y1="122" x2="45" y2="153" stroke="currentColor" stroke-width="2"/>
+<line x1="90" y1="122" x2="135" y2="153" stroke="currentColor" stroke-width="2"/>
+<line x1="270" y1="122" x2="315" y2="153" stroke="currentColor" stroke-width="2"/>
+<line x1="135" y1="187" x2="112" y2="218" stroke="currentColor" stroke-width="2"/>
+<circle cx="180" cy="40" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="180" y="45" text-anchor="middle" font-size="16" fill="currentColor">12</text>
+<circle cx="90" cy="105" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="90" y="110" text-anchor="middle" font-size="16" fill="currentColor">7</text>
+<circle cx="270" cy="105" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="270" y="110" text-anchor="middle" font-size="16" fill="currentColor">20</text>
+<circle cx="45" cy="170" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="45" y="175" text-anchor="middle" font-size="16" fill="currentColor">3</text>
+<circle cx="135" cy="170" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="135" y="175" text-anchor="middle" font-size="16" fill="currentColor">9</text>
+<circle cx="315" cy="170" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="315" y="175" text-anchor="middle" font-size="16" fill="currentColor">25</text>
+<circle cx="112" cy="235" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="112" y="240" text-anchor="middle" font-size="16" fill="currentColor">8</text>
+</svg>
+<figcaption>L'arbre A.</figcaption>
+</figure>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Avec la convention de ce cours (la hauteur compte les nœuds du plus long chemin de la racine à une feuille ; une feuille seule a une hauteur 1), quelle est la hauteur de l'arbre A ?</p>
+<p><label>Votre réponse (un entier) : <input name="r" type="text" autocomplete="off"></label></p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Cherchez la feuille la plus profonde.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>La feuille 8 est à la profondeur 3. Combien de nœuds le chemin de 12 à 8 contient-il ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Les feuilles sont 3 et 25 (profondeur 2) et 8 (profondeur 3). Le plus long chemin de la racine à une feuille est donc 12 → 7 → 9 → 8. Il contient 4 nœuds (et 3 arêtes) : la hauteur vaut <strong>4</strong>. Avec la convention qui compte les arêtes, on aurait trouvé 3 : c'est pour cela qu'il faut toujours préciser la convention.</p></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Libérer, vérifier, synthétiser · Les arbres binaires</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="final">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Libérer, vérifier, synthétiser</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#liberation">Libérer un arbre</a></li><li><a href="#code">Modifier le code</a></li><li><a href="#synthese">Synthèse</a></li><li><a href="#defi">Défi final : est-ce un ABR ?</a></li></ol></nav>
+
+<section class="lx-article" id="liberation" data-etape="cours" data-titre="Libérer un arbre" data-min="10">
+<h1 class="lx-h1">Rendre toute la mémoire</h1>
+<p class="lx-lead">Chaque nœud a été alloué par <code>malloc</code> : il doit être rendu par <code>free</code>, une fois et une seule. Comme on n'atteint les nœuds qu'en suivant les pointeurs, l'ordre des libérations compte.</p>
+<p>Objectif du chapitre : savoir libérer un arbre sans fuite ni accès à une mémoire rendue, puis réunir toutes les notions du cours pour vérifier qu'un arbre est un ABR.</p>
+<pre data-fichier="arbre.c" data-extrait="../code/arbre.c"><code class="language-c">void liberer_arbre(Noeud *a)
+{
+    if (a == NULL) {
+        return;                 /* arbre vide : rien à libérer */
+    }
+    liberer_arbre(a-&gt;gauche);   /* d'abord les deux sous-arbres... */
+    liberer_arbre(a-&gt;droite);
+    free(a);                    /* ...puis le nœud lui-même */
+}</code></pre>
+<p>C'est un parcours <strong>suffixe</strong> : un nœud n'est libéré qu'après ses deux sous-arbres. Tant que <code>free(a)</code> n'est pas appelé, <code>a-&gt;gauche</code> et <code>a-&gt;droite</code> restent lisibles. Chaque nœud est libéré une fois : O(n).</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="L'ABR 8, 3, 10, 1, 6, 14 avec l'ordre de libération à côté de chaque nœud : 1 en premier, puis 6, puis 3, puis 14, puis 10, et la racine 8 en sixième et dernier." viewBox="0 0 360 200" width="100%">
+<line x1="180" y1="57" x2="90" y2="88" stroke="currentColor" stroke-width="2"/>
+<line x1="180" y1="57" x2="270" y2="88" stroke="currentColor" stroke-width="2"/>
+<line x1="90" y1="122" x2="45" y2="153" stroke="currentColor" stroke-width="2"/>
+<line x1="90" y1="122" x2="135" y2="153" stroke="currentColor" stroke-width="2"/>
+<line x1="270" y1="122" x2="315" y2="153" stroke="currentColor" stroke-width="2"/>
+<circle cx="180" cy="40" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="180" y="45" text-anchor="middle" font-size="16" fill="currentColor">8</text>
+<circle cx="90" cy="105" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="90" y="110" text-anchor="middle" font-size="16" fill="currentColor">3</text>
+<circle cx="270" cy="105" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="270" y="110" text-anchor="middle" font-size="16" fill="currentColor">10</text>
+<circle cx="45" cy="170" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="45" y="175" text-anchor="middle" font-size="16" fill="currentColor">1</text>
+<circle cx="135" cy="170" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="135" y="175" text-anchor="middle" font-size="16" fill="currentColor">6</text>
+<circle cx="315" cy="170" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="315" y="175" text-anchor="middle" font-size="16" fill="currentColor">14</text>
+<text x="204" y="45" font-size="15" font-weight="bold" fill="var(--_acc)">#6</text>
+<text x="114" y="110" font-size="15" font-weight="bold" fill="var(--_acc)">#3</text>
+<text x="294" y="110" font-size="15" font-weight="bold" fill="var(--_acc)">#5</text>
+<text x="69" y="175" font-size="15" font-weight="bold" fill="var(--_acc)">#1</text>
+<text x="159" y="175" font-size="15" font-weight="bold" fill="var(--_acc)">#2</text>
+<text x="339" y="175" font-size="15" font-weight="bold" fill="var(--_acc)">#4</text>
+</svg>
+<figcaption>En couleur, le rang de libération de chaque nœud : 1, 6, 3, 14, 10, puis 8. La racine est rendue en dernier.</figcaption>
+</figure>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p><strong>Libérer le nœud avant ses enfants</strong> : <code>free(a); liberer_arbre(a-&gt;gauche);</code> lit un champ d'une zone déjà rendue. C'est un comportement indéfini : le programme peut sembler marcher, puis échouer ailleurs.</p><p><strong>Ne libérer que la racine</strong> : <code>free(racine);</code> seul rend un nœud, les autres deviennent inaccessibles. C'est une fuite de mémoire.</p><p><strong>Réutiliser le pointeur après la libération</strong> : après <code>liberer_arbre(racine);</code>, <code>racine</code> contient toujours l'ancienne adresse. Affectez-lui <code>NULL</code> pour représenter honnêtement un arbre vide, et pour qu'un second <code>liberer_arbre(racine)</code> ne fasse rien au lieu de libérer deux fois.</p></div></aside>
+<p>Le cas de l'arbre vide est sans danger : <code>liberer_arbre(NULL)</code> ne fait rien, comme <code>free(NULL)</code>.</p>
+
+<div class="lx-exo" id="exo-ordre">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Une fonction de libération récursive doit visiter le nœud courant à quel moment pour ne jamais lire une mémoire rendue ?</p>
+<p><label><input type="radio" name="r" value="prefixe"> en préfixe : <code>free(a)</code> avant les deux appels</label></p>
+<p><label><input type="radio" name="r" value="infixe"> en infixe : <code>free(a)</code> entre les deux appels</label></p>
+<p><label><input type="radio" name="r" value="suffixe"> en suffixe : <code>free(a)</code> après les deux appels</label></p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Après <code>free(a)</code>, a-t-on encore le droit de lire <code>a-&gt;droite</code> ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Les deux appels récursifs lisent <code>a-&gt;gauche</code> et <code>a-&gt;droite</code>. Ces lectures doivent donc précéder <code>free(a)</code>. En préfixe, les deux lectures suivent la libération ; en infixe, celle de <code>a-&gt;droite</code> la suit : dans les deux cas, c'est un comportement indéfini. Seul l'ordre <strong>suffixe</strong> convient. On pourrait sauver les deux pointeurs dans des variables avant <code>free(a)</code>, mais cela revient à lire les champs avant de libérer.</p></details>
+</div>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>Ce programme libère l'arbre en affichant chaque valeur juste avant de la rendre : la sortie est <code>1 6 3 14 10 8</code>. Déplacez <code>free(a);</code> avant les deux appels récursifs et exécutez : la simulation s'arrête au premier accès à une zone libérée et l'explique. Avec un vrai compilateur, rien ne garantirait un tel arrêt. La simulation rejoue un sous-ensemble du C ; ce n'est pas une exécution réelle.</p>
+<pre data-fichier="main.c" data-source="../code/06-liberation.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include "arbre.h"
+
+/* Même algorithme que liberer_arbre, avec un affichage
+   pour voir dans quel ordre les nœuds sont rendus. */
+void liberer_en_affichant(Noeud *a)
+{
+    if (a == NULL) {
+        return;
+    }
+    liberer_en_affichant(a-&gt;gauche);    /* les enfants d'abord : */
+    liberer_en_affichant(a-&gt;droite);    /* a-&gt;gauche et a-&gt;droite sont encore lisibles */
+    printf("%d ", a-&gt;valeur);           /* dernière lecture de a... */
+    free(a);                            /* ...avant de le rendre */
+}
+
+int main(void)
+{
+    Noeud *racine = NULL;
+    inserer(&amp;racine, 8);
+    inserer(&amp;racine, 3);
+    inserer(&amp;racine, 10);
+    inserer(&amp;racine, 1);
+    inserer(&amp;racine, 6);
+    inserer(&amp;racine, 14);
+
+    liberer_en_affichant(racine);
+    printf("\n");
+    racine = NULL;                      /* racine désignait une zone rendue */
+    return 0;
+}</code></pre>
+<p><a href="../code/06-liberation.c" download>Télécharger 06-liberation.c</a>.</p>
+</section>
+
+<section class="lx-article" id="synthese" data-etape="cours" data-titre="Synthèse" data-min="10">
+<h1 class="lx-h1">Ce qu'il faut retenir</h1>
+<p class="lx-lead">Tout le cours repose sur une idée : un arbre binaire est vide, ou un nœud avec deux sous-arbres. Les fonctions suivent cette définition.</p>
+<h2 class="lx-h2">Les opérations et leur coût</h2>
+<p>n désigne le nombre de nœuds et h la hauteur (entre ⌈log<sub>2</sub>(n + 1)⌉ et n).</p>
+<div class="lx-tableau"><table>
+<thead><tr><th>Opération</th><th>Fonction du cours</th><th>Coût</th></tr></thead>
+<tbody>
+<tr><td>créer un nœud</td><td><code>nouveau_noeud</code></td><td>O(1)</td></tr>
+<tr><td>parcours préfixe, infixe, suffixe, largeur</td><td><code>afficher_prefixe</code>…</td><td>O(n)</td></tr>
+<tr><td>taille, hauteur, feuilles, somme</td><td><code>taille</code>, <code>hauteur</code>…</td><td>O(n)</td></tr>
+<tr><td>chercher, insérer dans un ABR</td><td><code>contient</code>, <code>inserer</code></td><td>O(h)</td></tr>
+<tr><td>minimum d'un ABR</td><td><code>minimum</code></td><td>O(h)</td></tr>
+<tr><td>libérer</td><td><code>liberer_arbre</code></td><td>O(n)</td></tr>
+<tr><td>vérifier un ABR</td><td><code>est_abr_entre</code></td><td>O(n)</td></tr>
+</tbody></table></div>
+<h2 class="lx-h2">Les liens entre les chapitres</h2>
+<ul>
+<li>La <strong>définition récursive</strong> du chapitre 1 donne la forme de toutes les fonctions : un cas pour <code>NULL</code>, puis des appels sur <code>a-&gt;gauche</code> et <code>a-&gt;droite</code> (chapitres 3, 4, 6).</li>
+<li>La <strong>représentation par pointeurs</strong> du chapitre 2 explique les pièges : accès par <code>NULL</code>, champs non initialisés, fuites, et le <code>Noeud **</code> de l'insertion (chapitre 5).</li>
+<li>Le parcours <strong>infixe</strong> (chapitre 3) donne les valeurs d'un ABR triées (chapitre 5) ; le parcours <strong>suffixe</strong> est celui de la libération (chapitre 6).</li>
+<li>La <strong>hauteur</strong> (chapitres 1 et 4) mesure à la fois la mémoire de la pile d'appels et le coût des opérations d'un ABR (chapitre 5).</li>
+</ul>
+<h2 class="lx-h2">Les réflexes à garder</h2>
+<ul>
+<li>Traiter l'arbre vide en premier, avant toute lecture d'un champ.</li>
+<li>Distinguer feuille (deux enfants vides) et nœud à un seul enfant.</li>
+<li>Annoncer la convention de hauteur utilisée.</li>
+<li>Pour modifier un pointeur de l'appelant, passer son adresse ou renvoyer la nouvelle valeur.</li>
+<li>Un <code>free</code> par <code>malloc</code>, en ordre suffixe, puis le pointeur remis à <code>NULL</code>.</li>
+</ul>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>Pour aller plus loin : la <strong>suppression</strong> dans un ABR (trois cas : feuille, un enfant, deux enfants ; dans le dernier, on remplace la valeur par le minimum du sous-arbre droit), les arbres <strong>équilibrés</strong> (AVL, rouge-noir), et le <strong>tas binaire</strong>, un arbre rangé dans un tableau qui sert aux files de priorité. Ces sujets ne sont pas traités ici.</p></div></aside>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi final : est-ce un ABR ?">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi final</p>
+<h1 class="lx-h1 lx-h1--s">Vérifier qu'un arbre est un ABR</h1>
+<figure class="lx-figure">
+<svg role="img" aria-label="L'arbre 8, 3, 10, 1, 9 : 9 est le fils droit de 3, lui-même fils gauche de 8. Le nœud 9, en rouge, est plus grand que 8 alors qu'il est dans le sous-arbre gauche de 8 : ce n'est pas un ABR." viewBox="0 0 360 205" width="100%">
+<line x1="180" y1="57" x2="90" y2="88" stroke="currentColor" stroke-width="2"/>
+<line x1="180" y1="57" x2="270" y2="88" stroke="currentColor" stroke-width="2"/>
+<line x1="90" y1="122" x2="45" y2="153" stroke="currentColor" stroke-width="2"/>
+<line x1="90" y1="122" x2="135" y2="153" stroke="currentColor" stroke-width="2"/>
+<circle cx="180" cy="40" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="180" y="45" text-anchor="middle" font-size="16" fill="currentColor">8</text>
+<circle cx="90" cy="105" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="90" y="110" text-anchor="middle" font-size="16" fill="currentColor">3</text>
+<circle cx="270" cy="105" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="270" y="110" text-anchor="middle" font-size="16" fill="currentColor">10</text>
+<circle cx="45" cy="170" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="45" y="175" text-anchor="middle" font-size="16" fill="currentColor">1</text>
+<circle cx="135" cy="170" r="17" fill="var(--_raised)" stroke="var(--_danger)" stroke-width="4"/><text x="135" y="175" text-anchor="middle" font-size="16" fill="currentColor">9</text>
+<text x="162" y="175" font-size="15" fill="var(--_danger)">9 &gt; 8, à gauche de 8</text>
+</svg>
+<figcaption>Chaque nœud est bien placé par rapport à son parent, et pourtant ce n'est pas un ABR.</figcaption>
+</figure>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Écrire une fonction <strong>récursive</strong> <code>bool est_abr_entre(Noeud *a, int min, int max)</code> qui renvoie <code>true</code> si a est un ABR (sans doublon) dont toutes les valeurs v vérifient <code>min &lt; v &lt; max</code>, et <code>false</code> sinon. La fonction <code>est_abr_entre</code> doit s'appeler elle-même : c'est contrôlé sur la forme du code. Votre code est appelé avec <code>min = -1000</code> et <code>max = 1000</code> sur sept arbres : vide, un nœud, l'ABR 8(3(1,6),10(.,14)), 8(3(1,9),10), 8(3,10(7,14)), 8(8,.) et 8(.,8).</p></div>
+<pre data-fichier="est_abr.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdbool.h&gt;
+#include "arbre.h"
+
+/* Vrai si a est un ABR dont toutes les valeurs v vérifient min &lt; v &lt; max. */
+bool est_abr_entre(Noeud *a, int min, int max)
+{
+    /* À compléter */
+    return true;
+}</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Comparer un nœud à ses seuls enfants ne suffit pas (voir la figure). Que doit-on savoir sur toutes les valeurs du sous-arbre gauche de 8 ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>En descendant à gauche d'un nœud de valeur v, l'intervalle permis ]min, max[ devient ]min, v[. Et à droite ?</p></details>
+<details class="lx-indice"><summary>Indice 3</summary><p>Trois étapes : l'arbre vide est un ABR ; la valeur de la racine doit être dans ]min, max[ ; les deux sous-arbres doivent être des ABR, chacun avec son nouvel intervalle.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>L'idée est de transmettre à chaque appel l'intervalle autorisé par <strong>tous</strong> les ancêtres, et pas seulement par le parent. L'arbre vide est un ABR : on renvoie <code>true</code>. Sinon, la racine doit vérifier <code>min &lt; valeur &lt; max</code> ; les inégalités strictes refusent les doublons. Puis le sous-arbre gauche doit être un ABR à valeurs dans ]min, valeur[, et le droit dans ]valeur, max[. Dans l'arbre 8(3(1,9),10), l'appel sur 9 reçoit l'intervalle ]3, 8[ : 9 en sort, la fonction renvoie <code>false</code>. Le sous-arbre droit n'est examiné que si le gauche est correct : inutile de continuer quand une faute est déjà trouvée. On pourrait aussi écrire <code>return est_abr_entre(…gauche…) &amp;&amp; est_abr_entre(…droite…);</code>, qui fait la même chose en C ; la forme avec <code>if</code> est celle qu'accepte la simulation. Chaque nœud est visité au plus une fois : O(n). Le choix de -1000 et 1000 suppose des valeurs dans cet intervalle ; pour tout <code>int</code>, on utiliserait <code>INT_MIN</code> et <code>INT_MAX</code> de <code>&lt;limits.h&gt;</code>, en prenant garde que ces deux valeurs ne pourraient alors plus figurer dans l'arbre.</p>
+<pre data-fichier="est_abr.c" data-extrait="../code/06-defi.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdbool.h&gt;
+#include "arbre.h"
+
+/* Vrai si a est un ABR dont toutes les valeurs v vérifient min &lt; v &lt; max. */
+bool est_abr_entre(Noeud *a, int min, int max)
+{
+    if (a == NULL) {
+        return true;                    /* l'arbre vide est un ABR */
+    }
+    if (a-&gt;valeur &lt;= min || a-&gt;valeur &gt;= max) {
+        return false;                   /* hors de l'intervalle permis */
+    }
+    /* à gauche, tout doit être &lt; a-&gt;valeur ; à droite, tout doit être &gt; a-&gt;valeur */
+    if (!est_abr_entre(a-&gt;gauche, min, a-&gt;valeur)) {
+        return false;                   /* le sous-arbre gauche est fautif */
+    }
+    return est_abr_entre(a-&gt;droite, a-&gt;valeur, max);
+}</code></pre>
+<p><a href="../code/06-defi.c" download>Télécharger le programme de test</a>, qui l'essaie sur les sept arbres de l'énoncé.</p></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

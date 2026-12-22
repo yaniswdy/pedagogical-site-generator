@@ -1,0 +1,29 @@
+ok     02-construction.c
+ok     02-defi.c
+ok     03-defi.c
+ok     03-exo-niveau.c
+ok     03-largeur.c
+ok     03-parcours.c
+ok     04-defi.c
+ok     04-exo-somme.c
+ok     04-mesures.c
+ok     05-abr.c
+ok     05-defi.c
+ok     05-labo.c
+ok     06-defi.c
+ok     06-liberation.c
+
+14 programme(s), 1 fichier(s) de bibliothèque (arbre.c), options : gcc -std=c11 -Wall -Wextra -Werror -pedantic. 0 échec(s).
+Rappel : ces essais montrent que les programmes donnent la sortie attendue sur ces cas, pas que l'algorithme est correct en général.
+NOTE           chapitres/01-vocabulaire.html : simulateurs 0, laboratoires 0, defis 2, avertissements de figures 0, figures 6, activités essayées dans la page 2, 375 px 0 section(s) trop large(s) sur 4, 0 défilement(s) interne(s) voulu(s), largeur réelle 375 px, erreurs JavaScript 0
+NOTE           chapitres/02-representation.html : simulateurs 1, laboratoires 0, defis 1, avertissements de figures 0, figures 3, activités essayées dans la page 1, 375 px 0 section(s) trop large(s) sur 4, 3 défilement(s) interne(s) voulu(s), largeur réelle 375 px, erreurs JavaScript 0
+NOTE           chapitres/03-parcours.html : simulateurs 1, laboratoires 0, defis 2, avertissements de figures 0, figures 3, activités essayées dans la page 2, 375 px 0 section(s) trop large(s) sur 5, 3 défilement(s) interne(s) voulu(s), largeur réelle 375 px, erreurs JavaScript 0
+NOTE           chapitres/04-mesures.html : simulateurs 1, laboratoires 0, defis 2, avertissements de figures 0, figures 2, activités essayées dans la page 2, 375 px 0 section(s) trop large(s) sur 4, 2 défilement(s) interne(s) voulu(s), largeur réelle 375 px, erreurs JavaScript 0
+NOTE           chapitres/05-abr.html : simulateurs 1, laboratoires 1, defis 2, avertissements de figures 0, figures 5, activités essayées dans la page 3, 375 px 0 section(s) trop large(s) sur 7, 3 défilement(s) interne(s) voulu(s), largeur réelle 375 px, erreurs JavaScript 0
+NOTE           chapitres/06-final.html : simulateurs 1, laboratoires 0, defis 2, avertissements de figures 0, figures 2, activités essayées dans la page 2, 375 px 0 section(s) trop large(s) sur 4, 1 défilement(s) interne(s) voulu(s), largeur réelle 375 px, erreurs JavaScript 0
+NOTE           index.html : carte montée, 375 px 0 section(s) trop large(s) sur 1, 0 défilement(s) interne(s) voulu(s), largeur réelle 375 px, erreurs JavaScript 0
+NOTE           parcours guidé : niveaux réussis depuis la carte 6 sur 6
+NOTE           Navigateur utilisé : C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe
+
+7 page(s), 0 erreur(s), 0 avertissement(s).
+exit 0

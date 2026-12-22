@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les arbres binaires</title>
+<link rel="stylesheet" href="socle/css/polices.css">
+<link rel="stylesheet" href="socle/css/tokens.css">
+<link rel="stylesheet" href="socle/css/carte.css">
+<link rel="stylesheet" href="socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body>
+<div id="carte"></div>
+<div class="lx lx-page" id="sommaire" data-theme="archipel-clair">
+<main class="lx-main">
+<h1 class="lx-h1">Les arbres binaires</h1>
+<p>Ce cours s'adresse aux étudiants de deuxième année de licence d'informatique. Il suppose connus les structures, les pointeurs, l'allocation dynamique (<code>malloc</code>, <code>free</code>) et la récursivité en C, ainsi que les listes chaînées. Le mot « arbre » est pris au sens des structures de données : on étudie surtout les <strong>arbres binaires</strong> et les <strong>arbres binaires de recherche</strong>, programmés en C. Les simulations du site rejouent un petit sous-ensemble du C pour montrer l'état de la mémoire ; elles ne remplacent pas un compilateur. Les programmes complets, téléchargeables, ont été compilés et exécutés avec GCC.</p>
+<ol class="lx-sommaire">
+<li><a href="chapitres/01-vocabulaire.html">Qu'est-ce qu'un arbre ?</a> : nommer les éléments d'un arbre et calculer profondeur, hauteur et taille sur un dessin.</li>
+<li><a href="chapitres/02-representation.html">Représenter un arbre en C</a> : construire un arbre binaire en mémoire avec des nœuds alloués et des pointeurs.</li>
+<li><a href="chapitres/03-parcours.html">Parcourir un arbre</a> : dérouler et programmer les parcours préfixe, infixe, suffixe et en largeur.</li>
+<li><a href="chapitres/04-mesures.html">Mesurer un arbre</a> : écrire des fonctions récursives qui calculent taille, hauteur et nombre de feuilles.</li>
+<li><a href="chapitres/05-abr.html">Arbres binaires de recherche</a> : chercher et insérer dans un ABR en exploitant sa propriété d'ordre.</li>
+<li><a href="chapitres/06-final.html">Libérer, vérifier, synthétiser</a> : libérer un arbre sans erreur et vérifier qu'un arbre est un ABR.</li>
+</ol>
+</main>
+</div>
+<script src="socle/js/images.js"></script>
+<script src="socle/js/carte.js"></script>
+<script src="site.js"></script>
+<script src="socle/js/parcours.js"></script>
+</body>
+</html>

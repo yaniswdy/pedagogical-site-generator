@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesurer un arbre · Les arbres binaires</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="mesures">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Mesurer un arbre</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#taille">Taille</a></li><li><a href="#hauteur">Hauteur et coût</a></li><li><a href="#code">Modifier le code</a></li><li><a href="#defi">Défi : les feuilles</a></li></ol></nav>
+
+<section class="lx-article" id="taille" data-etape="cours" data-titre="Taille" data-min="10">
+<h1 class="lx-h1">Compter les nœuds</h1>
+<p class="lx-lead">La plupart des fonctions sur les arbres suivent le même modèle : une réponse pour l'arbre vide, et une façon de combiner les réponses des deux sous-arbres.</p>
+<p>Objectif du chapitre : savoir écrire une fonction récursive qui calcule une mesure d'un arbre (taille, hauteur, nombre de feuilles, somme), en traitant correctement l'arbre vide, et justifier son coût.</p>
+<h2 class="lx-h2">Le raisonnement</h2>
+<p>La taille d'un arbre vide est 0. La taille d'un arbre non vide est 1, pour sa racine, plus la taille de son sous-arbre gauche plus celle de son sous-arbre droit. On fait confiance aux appels récursifs pour les sous-arbres : c'est la même question, sur un arbre plus petit.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="L'arbre 1, 2, 3, 4, 5, 6, avec à côté de chaque nœud la taille de son sous-arbre : 6 pour la racine 1, 3 pour 2, 2 pour 3, et 1 pour les feuilles 4, 5 et 6." viewBox="0 0 360 200" width="100%">
+<line x1="180" y1="57" x2="90" y2="88" stroke="currentColor" stroke-width="2"/>
+<line x1="180" y1="57" x2="270" y2="88" stroke="currentColor" stroke-width="2"/>
+<line x1="90" y1="122" x2="45" y2="153" stroke="currentColor" stroke-width="2"/>
+<line x1="90" y1="122" x2="135" y2="153" stroke="currentColor" stroke-width="2"/>
+<line x1="270" y1="122" x2="315" y2="153" stroke="currentColor" stroke-width="2"/>
+<circle cx="180" cy="40" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="180" y="45" text-anchor="middle" font-size="16" fill="currentColor">1</text>
+<circle cx="90" cy="105" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="90" y="110" text-anchor="middle" font-size="16" fill="currentColor">2</text>
+<circle cx="270" cy="105" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="270" y="110" text-anchor="middle" font-size="16" fill="currentColor">3</text>
+<circle cx="45" cy="170" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="45" y="175" text-anchor="middle" font-size="16" fill="currentColor">4</text>
+<circle cx="135" cy="170" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="135" y="175" text-anchor="middle" font-size="16" fill="currentColor">5</text>
+<circle cx="315" cy="170" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="315" y="175" text-anchor="middle" font-size="16" fill="currentColor">6</text>
+<text x="204" y="45" font-size="15" font-weight="bold" fill="var(--_acc)">6</text>
+<text x="114" y="110" font-size="15" font-weight="bold" fill="var(--_acc)">3</text>
+<text x="294" y="110" font-size="15" font-weight="bold" fill="var(--_acc)">2</text>
+<text x="69" y="175" font-size="15" font-weight="bold" fill="var(--_acc)">1</text>
+<text x="159" y="175" font-size="15" font-weight="bold" fill="var(--_acc)">1</text>
+<text x="339" y="175" font-size="15" font-weight="bold" fill="var(--_acc)">1</text>
+</svg>
+<figcaption>En couleur, à droite de chaque nœud, la taille de son sous-arbre. Elle se calcule de bas en haut : 3 = 1 + 1 + 1 pour le nœud 2, 6 = 1 + 3 + 2 pour la racine.</figcaption>
+</figure>
+<div class="lx-annotated"><pre data-fichier="04-mesures.c" data-extrait="../code/04-mesures.c"><code class="language-c">/* Nombre de nœuds de l'arbre a. */
+int taille(Noeud *a)
+{
+    if (a == NULL) {
+        return 0;                   /* l'arbre vide n'a aucun nœud */
+    }
+    int tg = taille(a-&gt;gauche);     /* deux appels séparés : l'ordre */
+    int td = taille(a-&gt;droite);     /* des calculs est explicite */
+    return 1 + tg + td;
+}</code></pre>
+<ol class="lx-notes">
+<li><b class="lx-n">1</b><span>Le cas de base renvoie l'<strong>élément neutre</strong> de la combinaison : 0 pour une somme. Renvoyer 1 compterait chaque pointeur <code>NULL</code>.</span></li>
+<li><b class="lx-n">2</b><span><code>return 1 + taille(a-&gt;gauche) + taille(a-&gt;droite);</code> est aussi correct en C. Ce cours range les deux appels dans des variables : l'ordre d'exécution est alors visible, et c'est la forme acceptée par la simulation.</span></li>
+</ol></div>
+
+<div class="lx-exo" id="exo-somme">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Compléter <code>int somme(Noeud *a)</code>, qui renvoie la somme des valeurs de l'arbre a, et 0 pour l'arbre vide. Votre code est essayé sur l'arbre vide, sur l'arbre 1(2(4,5),3(.,6)) et sur un arbre contenant des valeurs négatives.</p></div>
+<pre data-fichier="somme.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+#include "arbre.h"
+
+int somme(Noeud *a)
+{
+    /* À compléter */
+    return 0;
+}</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Inspirez-vous de <code>taille</code> : seule la contribution de la racine change.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>La racine contribue <code>a-&gt;valeur</code>, et non 1.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Même schéma que <code>taille</code>. Pour l'arbre vide, on renvoie 0, l'élément neutre de l'addition. Sinon, on calcule séparément les sommes des deux sous-arbres et on ajoute la valeur de la racine. Les valeurs négatives ne demandent aucun traitement particulier. Sur l'arbre 1(2(4,5),3(.,6)), on obtient 1 + (2 + 4 + 5) + (3 + 6) = 21.</p>
+<pre data-fichier="somme.c" data-extrait="../code/04-exo-somme.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "arbre.h"
+
+int somme(Noeud *a)
+{
+    if (a == NULL) {
+        return 0;                   /* élément neutre de l'addition */
+    }
+    int sg = somme(a-&gt;gauche);
+    int sd = somme(a-&gt;droite);
+    return a-&gt;valeur + sg + sd;
+}</code></pre>
+<p><a href="../code/04-exo-somme.c" download>Télécharger le programme de test</a>.</p></details>
+</div>
+</section>
+
+<section class="lx-article" id="hauteur" data-etape="cours" data-titre="Hauteur et coût" data-min="10">
+<h1 class="lx-h1">La hauteur, et ce que coûtent ces fonctions</h1>
+<p class="lx-lead">Pour la hauteur, on ne fait pas la somme des deux sous-arbres, on prend le plus haut des deux.</p>
+<p>Avec la convention du cours, l'arbre vide a une hauteur 0. Un arbre non vide a pour hauteur 1 plus le maximum des hauteurs de ses sous-arbres : son plus long chemin passe par la racine, puis descend dans le sous-arbre le plus haut.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Le même arbre, avec à côté de chaque nœud la hauteur de son sous-arbre : 3 pour la racine 1, 2 pour 2, 2 pour 3, et 1 pour les feuilles 4, 5 et 6." viewBox="0 0 360 200" width="100%">
+<line x1="180" y1="57" x2="90" y2="88" stroke="currentColor" stroke-width="2"/>
+<line x1="180" y1="57" x2="270" y2="88" stroke="currentColor" stroke-width="2"/>
+<line x1="90" y1="122" x2="45" y2="153" stroke="currentColor" stroke-width="2"/>
+<line x1="90" y1="122" x2="135" y2="153" stroke="currentColor" stroke-width="2"/>
+<line x1="270" y1="122" x2="315" y2="153" stroke="currentColor" stroke-width="2"/>
+<circle cx="180" cy="40" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="180" y="45" text-anchor="middle" font-size="16" fill="currentColor">1</text>
+<circle cx="90" cy="105" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="90" y="110" text-anchor="middle" font-size="16" fill="currentColor">2</text>
+<circle cx="270" cy="105" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="270" y="110" text-anchor="middle" font-size="16" fill="currentColor">3</text>
+<circle cx="45" cy="170" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="45" y="175" text-anchor="middle" font-size="16" fill="currentColor">4</text>
+<circle cx="135" cy="170" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="135" y="175" text-anchor="middle" font-size="16" fill="currentColor">5</text>
+<circle cx="315" cy="170" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="315" y="175" text-anchor="middle" font-size="16" fill="currentColor">6</text>
+<text x="204" y="45" font-size="15" font-weight="bold" fill="var(--_acc)">3</text>
+<text x="114" y="110" font-size="15" font-weight="bold" fill="var(--_acc)">2</text>
+<text x="294" y="110" font-size="15" font-weight="bold" fill="var(--_acc)">2</text>
+<text x="69" y="175" font-size="15" font-weight="bold" fill="var(--_acc)">1</text>
+<text x="159" y="175" font-size="15" font-weight="bold" fill="var(--_acc)">1</text>
+<text x="339" y="175" font-size="15" font-weight="bold" fill="var(--_acc)">1</text>
+</svg>
+<figcaption>En couleur, la hauteur du sous-arbre de chaque nœud. Le nœud 3 a un sous-arbre gauche vide (hauteur 0) et un droit de hauteur 1 : sa hauteur vaut 1 + max(0, 1) = 2.</figcaption>
+</figure>
+<pre data-fichier="04-mesures.c" data-extrait="../code/04-mesures.c"><code class="language-c">/* Nombre de nœuds du plus long chemin de la racine à une feuille.
+   Convention : l'arbre vide a une hauteur 0, une feuille seule 1. */
+int hauteur(Noeud *a)
+{
+    if (a == NULL) {
+        return 0;
+    }
+    int hg = hauteur(a-&gt;gauche);
+    int hd = hauteur(a-&gt;droite);
+    if (hg &gt; hd) {
+        return 1 + hg;
+    }
+    return 1 + hd;
+}</code></pre>
+<p><a href="../code/04-mesures.c" download>Télécharger 04-mesures.c</a>. Il affiche <code>taille : 6</code>, <code>hauteur : 3</code> et <code>taille du vide : 0</code>.</p>
+<h2 class="lx-h2">Coût en temps et en mémoire</h2>
+<p><strong>Temps.</strong> Comme pour un parcours, chaque fonction est appelée une fois par nœud et une fois par pointeur <code>NULL</code>, soit 2n + 1 appels, et chaque appel fait un travail constant en dehors de ses appels récursifs : <code>taille</code>, <code>hauteur</code> et <code>somme</code> sont en <strong>O(n)</strong>. On ne peut pas faire mieux : il faut lire chaque nœud au moins une fois.</p>
+<p><strong>Mémoire.</strong> À un instant donné, la pile contient un appel par nœud du chemin entre la racine et le nœud courant, plus éventuellement un appel sur <code>NULL</code> : la mémoire supplémentaire est proportionnelle à la hauteur h. Pour un arbre bien rempli, h est de l'ordre de log<sub>2</sub> n ; pour un arbre en forme de chaîne, h = n.</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p><strong>Écrire <code>if (a-&gt;gauche == NULL &amp;&amp; a-&gt;droite == NULL)</code> comme seul cas de base.</strong> La fonction plante alors sur l'arbre vide, et sur tout nœud qui n'a qu'un enfant, car elle s'appelle avec <code>NULL</code> et lit <code>a-&gt;gauche</code>. Le cas <code>a == NULL</code> doit venir en premier.</p><p><strong>Appeler deux fois la même fonction sur le même sous-arbre</strong>, par exemple <code>if (hauteur(a-&gt;gauche) &gt; hauteur(a-&gt;droite)) return 1 + hauteur(a-&gt;gauche);</code>. Le résultat est juste, mais les appels se multiplient à chaque niveau : sur un arbre en forme de chaîne gauche, le coût devient exponentiel en n. Rangez le résultat dans une variable.</p><p><strong>Un arbre très profond</strong>, par exemple un million de nœuds en chaîne, peut faire déborder la pile d'appels (« stack overflow ») : la récursion est alors à remplacer par une boucle et une pile explicite.</p></div></aside>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>Exécutez pas à pas et observez la pile des appels de <code>hauteur</code> : chaque appel attend les résultats de ses deux sous-arbres. Essayez de remplacer <code>return 0;</code> par <code>return 1;</code> dans <code>taille</code> et prévoyez le nouveau résultat avant de l'exécuter. La simulation rejoue un sous-ensemble du C ; ce n'est pas un compilateur.</p>
+<pre data-fichier="main.c" data-source="../code/04-mesures.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include "arbre.h"
+
+/* Nombre de nœuds de l'arbre a. */
+int taille(Noeud *a)
+{
+    if (a == NULL) {
+        return 0;                   /* l'arbre vide n'a aucun nœud */
+    }
+    int tg = taille(a-&gt;gauche);     /* deux appels séparés : l'ordre */
+    int td = taille(a-&gt;droite);     /* des calculs est explicite */
+    return 1 + tg + td;
+}
+
+/* Nombre de nœuds du plus long chemin de la racine à une feuille.
+   Convention : l'arbre vide a une hauteur 0, une feuille seule 1. */
+int hauteur(Noeud *a)
+{
+    if (a == NULL) {
+        return 0;
+    }
+    int hg = hauteur(a-&gt;gauche);
+    int hd = hauteur(a-&gt;droite);
+    if (hg &gt; hd) {
+        return 1 + hg;
+    }
+    return 1 + hd;
+}
+
+int main(void)
+{
+    Noeud *racine = nouveau_noeud(1);
+    Noeud *n2 = nouveau_noeud(2);
+    Noeud *n3 = nouveau_noeud(3);
+    Noeud *n4 = nouveau_noeud(4);
+    Noeud *n5 = nouveau_noeud(5);
+    Noeud *n6 = nouveau_noeud(6);
+    racine-&gt;gauche = n2;
+    racine-&gt;droite = n3;
+    n2-&gt;gauche = n4;
+    n2-&gt;droite = n5;
+    n3-&gt;droite = n6;
+
+    printf("taille : %d\n", taille(racine));
+    printf("hauteur : %d\n", hauteur(racine));
+    printf("taille du vide : %d\n", taille(NULL));
+
+    liberer_arbre(racine);
+    return 0;
+}</code></pre>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : les feuilles">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Compter les feuilles</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Écrire une fonction <strong>récursive</strong> <code>int nombre_feuilles(Noeud *a)</code> qui renvoie le nombre de feuilles de l'arbre a (0 pour l'arbre vide). La fonction <code>nombre_feuilles</code> doit s'appeler elle-même : c'est contrôlé sur la forme du code. Votre code est essayé sur l'arbre vide, sur un nœud seul, sur deux arbres dont la racine n'a qu'un enfant (à gauche, puis à droite) et sur l'arbre 1(2(4,5),3(.,6)).</p></div>
+<pre data-fichier="feuilles.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+#include "arbre.h"
+
+int nombre_feuilles(Noeud *a)
+{
+    /* À compléter */
+    return 0;
+}</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Il y a trois sortes d'arbres à distinguer : vide, réduit à une feuille, ou dont la racine a au moins un enfant.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Une feuille est un nœud dont <em>les deux</em> pointeurs valent <code>NULL</code>. Un nœud qui n'a qu'un enfant n'est pas une feuille.</p></details>
+<details class="lx-indice"><summary>Indice 3</summary><p>Pour un nœud interne, la réponse est la somme des réponses des deux sous-arbres ; le nœud lui-même ne compte pas.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>On distingue trois cas, dans cet ordre. L'arbre vide n'a aucune feuille : on renvoie 0, et ce test protège les lectures de <code>a-&gt;gauche</code> qui suivent. Si les deux sous-arbres sont vides, a est une feuille : on renvoie 1 sans descendre. Sinon, a est un nœud interne : ses feuilles sont celles de ses deux sous-arbres. Un nœud qui n'a qu'un enfant tombe dans ce troisième cas ; son sous-arbre vide contribue 0. Chaque nœud est visité une fois : O(n).</p>
+<pre data-fichier="feuilles.c" data-extrait="../code/04-defi.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "arbre.h"
+
+int nombre_feuilles(Noeud *a)
+{
+    if (a == NULL) {
+        return 0;                   /* arbre vide : aucune feuille */
+    }
+    if (a-&gt;gauche == NULL &amp;&amp; a-&gt;droite == NULL) {
+        return 1;                   /* a est une feuille */
+    }
+    int fg = nombre_feuilles(a-&gt;gauche);
+    int fd = nombre_feuilles(a-&gt;droite);
+    return fg + fd;                 /* nœud interne : il n'est pas compté */
+}</code></pre>
+<p><a href="../code/04-defi.c" download>Télécharger le programme de test</a>, qui l'essaie sur les cinq arbres de l'énoncé.</p></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

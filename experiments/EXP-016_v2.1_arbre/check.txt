@@ -1,0 +1,91 @@
+Fichiers : 66 dont 7 pages HTML
+   chapitres\01-vocabulaire.html
+   chapitres\02-representation.html
+   chapitres\03-parcours.html
+   chapitres\04-mesures.html
+   chapitres\05-abr.html
+   chapitres\06-final.html
+   code\02-construction.attendu
+   code\02-construction.c
+   code\02-defi.attendu
+   code\02-defi.c
+   code\03-defi.attendu
+   code\03-defi.c
+   code\03-exo-niveau.attendu
+   code\03-exo-niveau.c
+   code\03-largeur.attendu
+   code\03-largeur.c
+   code\03-parcours.attendu
+   code\03-parcours.c
+   code\04-defi.attendu
+   code\04-defi.c
+   code\04-exo-somme.attendu
+   code\04-exo-somme.c
+   code\04-mesures.attendu
+   code\04-mesures.c
+   code\05-abr.attendu
+   code\05-abr.c
+   code\05-defi.attendu
+   code\05-defi.c
+   code\05-labo.attendu
+   code\05-labo.c
+   code\06-defi.attendu
+   code\06-defi.c
+   code\06-liberation.attendu
+   code\06-liberation.c
+   code\arbre.c
+   code\arbre.h
+   index.html
+   js\activites.js
+   js\notion.js
+   site.js
+   socle\css\carte.css
+   socle\css\pages.css
+   socle\css\polices.css
+   socle\css\tokens.css
+   socle\fonts\eb-garamond-italique.woff2
+   socle\fonts\eb-garamond.woff2
+   socle\fonts\ibm-plex-sans.woff2
+   socle\fonts\jacquard-24.woff2
+   socle\fonts\jetbrains-mono.woff2
+   socle\fonts\licences\eb-garamond-OFL.txt
+   socle\fonts\licences\ibm-plex-sans-OFL.txt
+   socle\fonts\licences\jacquard-24-OFL.txt
+   socle\fonts\licences\jetbrains-mono-OFL.txt
+   socle\fonts\licences\pixelify-sans-OFL.txt
+   socle\fonts\licences\source-serif-4-OFL.txt
+   socle\fonts\pixelify-sans.woff2
+   socle\fonts\source-serif-4-italique.woff2
+   socle\fonts\source-serif-4.woff2
+   socle\js\activites.js
+   socle\js\carte.js
+   socle\js\images.js
+   socle\js\moteur.js
+   socle\js\pages.js
+   socle\js\parcours.js
+   socle\js\simulateur.js
+   socle\js\vues.js
+
+== T1 Structure HTML ==
+chapitres\01-vocabulaire.html : 0 défaut(s)
+chapitres\02-representation.html : 0 défaut(s)
+chapitres\03-parcours.html : 0 défaut(s)
+chapitres\04-mesures.html : 0 défaut(s)
+chapitres\05-abr.html : 0 défaut(s)
+chapitres\06-final.html : 0 défaut(s)
+index.html : 0 défaut(s)
+
+== T2 Ressources externes ==
+Total ressources externes : 0
+
+== T3 Liens internes ==
+Liens internes : 138, cassés : 0
+
+== Présence (G2, G4, U5) et blocs de code ==
+chapitres\01-vocabulaire.html : img=0 svg=6 img_sans_alt=0 blocs_code=0 'exercice'=4 'correction'/'corrigé'=4
+chapitres\02-representation.html : img=0 svg=3 img_sans_alt=0 blocs_code=5 'exercice'=1 'correction'/'corrigé'=2
+chapitres\03-parcours.html : img=0 svg=3 img_sans_alt=0 blocs_code=5 'exercice'=2 'correction'/'corrigé'=3
+chapitres\04-mesures.html : img=0 svg=2 img_sans_alt=0 blocs_code=7 'exercice'=1 'correction'/'corrigé'=2
+chapitres\05-abr.html : img=0 svg=4 img_sans_alt=0 blocs_code=6 'exercice'=2 'correction'/'corrigé'=3
+chapitres\06-final.html : img=0 svg=2 img_sans_alt=0 blocs_code=4 'exercice'=1 'correction'/'corrigé'=2
+index.html : img=0 svg=0 img_sans_alt=0 blocs_code=0 'exercice'=0 'correction'/'corrigé'=0

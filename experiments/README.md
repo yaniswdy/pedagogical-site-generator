@@ -35,6 +35,8 @@ Notes de 0 à 3 par critère (voir la grille). Aucune ligne n'est remplie tant q
 | [EXP-013](EXP-013_v2.0_tables-hachage/) | 22/12/2026 | V2.0 | tables de hachage | oui | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 12/12 | 15/15 | 13/15 | 12/12 | 1 |
 | [EXP-014](EXP-014_v2.1_abr/) | 22/12/2026 | V2.1 | arbres binaires de recherche | oui | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 12/12 | 15/15 | 14/15 | 12/12 | 0 |
 | [EXP-015](EXP-015_v2.1_tables-hachage/) | 22/12/2026 | V2.1 | tables de hachage | oui | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 11/12 | 15/15 | 14/15 | 12/12 | 0 |
+| [EXP-016](EXP-016_v2.1_arbre/) | 22/12/2026 | V2.1 | « arbre » (robustesse) | oui | — | — | — | — | 3 | — | — | — | — | — | — | — | — | non évalué |
+| [EXP-017](EXP-017_v2.1_photosynthese/) | 22/12/2026 | V2.1 | « la photosynthèse » (robustesse) | oui | — | — | — | — | — | — | — | — | — | — | — | — | — | sans objet |
 
 Colonne G5 (grille v1.2, ADR-008) : ajoutée après la baseline v0, notée a posteriori pour EXP-001 à EXP-003.
 
@@ -57,5 +59,7 @@ EXP-013 : notes finalisées le 22/12/2026 (décision de l'étudiant). Pas de bas
 EXP-014 : notes finalisées le 22/12/2026 (décision de l'étudiant). Même notion et même prompt qu'EXP-010, seule la version du skill change ; grille v1.2 identique. Grille complémentaire : L1 = L2 = L3 = 3 (l'arbre s'affiche et suit chaque opération), Y2 = 2 (pointeurs non repérés sur l'arbre), Q1 = 1 (deux solutions fausses acceptées, ch. 4 et 6), Q2 = 2 (elles reçoivent « Défi réussi » ; note revérifiée à la demande de l'étudiant), le reste à 3. Limite constatée : les contre-exemples de la V2.1 sont choisis par l'IA qui écrit le défi, et ne couvrent que les erreurs auxquelles elle pense. Réserve : notes M proposées par Claude Opus 5.6, autre modèle évaluateur que pour EXP-010.
 
 EXP-015 : notes finalisées le 22/12/2026 (décision de l'étudiant). Même notion et même prompt qu'EXP-013, seule la version du skill change. Les 4 questions ont leur champ de réponse et le parcours guidé va jusqu'au bout : l'erreur bloquante d'EXP-013 disparaît. S2 = 2 : contradiction confirmée au ch. 2 sur le choix de la taille de la table (règle « pas trop proche d'une puissance de 2 », puis 7, 61 et 67). Grille complémentaire : Q1 = 1 (trois réponses fausses acceptées, ch. 1 et 3), Q2 = 2, le reste à 3. Réserves : un seul essai par version ; Q2 lu plus strictement depuis EXP-014 ; même modèle évaluateur que pour EXP-013.
+
+EXP-016 et EXP-017 : essais de robustesse (protocole § 3), bilans retenus le 22/12/2026 (décision de l'étudiant). EXP-016, **partiellement conforme** : sens « arbres binaires » retenu et écrit à l'accueil, mais masqué par la carte ; seuls les contrôles automatiques du site ont été faits, les critères manuels ne sont pas notés. La gestion interactive des demandes ambiguës n'a pas été vérifiée. EXP-017, **conforme** : refus argumenté, aucun fichier produit.
 
 Colonnes S, P, U, T : somme des critères de la famille / maximum possible (ex. `9/12`).

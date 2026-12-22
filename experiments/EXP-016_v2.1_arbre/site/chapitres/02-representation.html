@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Représenter un arbre en C · Les arbres binaires</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="representation">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Représenter un arbre en C</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#noeud">Le type Noeud</a></li><li><a href="#creation">Créer des nœuds</a></li><li><a href="#code">Modifier le code</a></li><li><a href="#defi">Défi : construire</a></li></ol></nav>
+
+<section class="lx-article" id="noeud" data-etape="cours" data-titre="Le type Noeud" data-min="8">
+<h1 class="lx-h1">Un nœud, trois champs</h1>
+<p class="lx-lead">En C, on représente un arbre binaire comme une liste chaînée à deux suivants : chaque nœud est une structure allouée sur le tas, qui contient une valeur et deux pointeurs.</p>
+<p>Objectif du chapitre : savoir déclarer le type des nœuds, créer un nœud, et construire un arbre donné en accrochant des nœuds les uns sous les autres.</p>
+<h2 class="lx-h2">La déclaration</h2>
+<div class="lx-annotated"><pre data-fichier="arbre.h" data-extrait="../code/arbre.h"><code class="language-c">typedef struct Noeud {
+    int valeur;
+    struct Noeud *gauche;   /* sous-arbre gauche, NULL s'il est vide */
+    struct Noeud *droite;   /* sous-arbre droit, NULL s'il est vide */
+} Noeud;</code></pre>
+<ol class="lx-notes">
+<li><b class="lx-n">1</b><span>La structure porte un nom, <code>struct Noeud</code>, pour pouvoir se désigner elle-même : à l'intérieur des accolades, l'alias <code>Noeud</code> n'existe pas encore.</span></li>
+<li><b class="lx-n">2</b><span>Les champs sont des <strong>pointeurs</strong> vers des nœuds, pas des nœuds : une structure ne peut pas se contenir elle-même, sa taille serait infinie.</span></li>
+<li><b class="lx-n">3</b><span>L'<strong>arbre vide</strong> est représenté par <code>NULL</code>. Un pointeur <code>Noeud *</code> désigne donc soit un arbre vide, soit la racine d'un arbre.</span></li>
+</ol></div>
+<figure class="lx-figure">
+<svg role="img" aria-label="Un nœud en mémoire : trois cases côte à côte. La case valeur contient 8, les cases gauche et droite contiennent NULL. C'est une feuille." viewBox="0 0 360 105" width="100%">
+<text x="100" y="36" text-anchor="middle" font-size="15" font-family="var(--_mono)" fill="var(--_muted)">valeur</text>
+<text x="180" y="36" text-anchor="middle" font-size="15" font-family="var(--_mono)" fill="var(--_muted)">gauche</text>
+<text x="260" y="36" text-anchor="middle" font-size="15" font-family="var(--_mono)" fill="var(--_muted)">droite</text>
+<rect x="60" y="48" width="80" height="40" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="140" y="48" width="80" height="40" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="220" y="48" width="80" height="40" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="100" y="74" text-anchor="middle" font-size="16" font-family="var(--_mono)" fill="currentColor">8</text>
+<text x="180" y="74" text-anchor="middle" font-size="15" font-family="var(--_mono)" fill="currentColor">NULL</text>
+<text x="260" y="74" text-anchor="middle" font-size="15" font-family="var(--_mono)" fill="currentColor">NULL</text>
+</svg>
+<figcaption>Une feuille de valeur 8 : ses deux sous-arbres sont vides, ses deux pointeurs valent <code>NULL</code>.</figcaption>
+</figure>
+<h2 class="lx-h2">Un arbre en mémoire</h2>
+<p>Le programme garde un seul pointeur, ici <code>racine</code>, rangé dans la pile d'exécution. Tous les nœuds sont sur le tas, et on les atteint en suivant les pointeurs depuis la racine : <code>racine-&gt;gauche-&gt;droite</code> désigne le nœud 6.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="L'arbre 8, 3, 10, 1, 6 en mémoire. La variable racine pointe vers le nœud 8. Le champ gauche de 8 pointe vers 3, son champ droite vers 10. Le champ gauche de 3 pointe vers 1, son champ droite vers 6. Les nœuds 10, 1 et 6 ont leurs deux pointeurs à NULL, dessinés comme des cases barrées." viewBox="0 0 360 225" width="100%">
+<line x1="183" y1="37" x2="83" y2="92" stroke="currentColor" stroke-width="2"/>
+<polygon points="76,96 81.1,88.6 84.9,95.6" fill="currentColor"/>
+<line x1="217" y1="37" x2="278" y2="91" stroke="currentColor" stroke-width="2"/>
+<polygon points="284,96 275.4,93.7 280.6,87.7" fill="currentColor"/>
+<line x1="77" y1="117" x2="59.6" y2="168.4" stroke="currentColor" stroke-width="2"/>
+<polygon points="57,176 55.8,167.1 63.4,169.7" fill="currentColor"/>
+<line x1="111" y1="117" x2="185.5" y2="171.3" stroke="currentColor" stroke-width="2"/>
+<polygon points="192,176 183.1,174.5 187.9,168.1" fill="currentColor"/>
+<line x1="112" y1="37" x2="117" y2="37" stroke="var(--_acc)" stroke-width="2"/>
+<polygon points="123,37 116,33 116,41" fill="var(--_acc)"/>
+<text x="108" y="42" text-anchor="end" font-size="15" font-family="var(--_mono)" fill="var(--_acc)">racine</text>
+<rect x="126" y="20" width="40" height="34" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="166" y="20" width="34" height="34" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="200" y="20" width="34" height="34" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="146" y="42" text-anchor="middle" font-size="16" font-family="var(--_mono)" fill="currentColor">8</text>
+<rect x="20" y="100" width="40" height="34" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="60" y="100" width="34" height="34" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="94" y="100" width="34" height="34" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<text x="40" y="122" text-anchor="middle" font-size="16" font-family="var(--_mono)" fill="currentColor">3</text>
+<rect x="232" y="100" width="40" height="34" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="272" y="100" width="34" height="34" fill="var(--_sunk)" stroke="currentColor" stroke-width="2"/>
+<rect x="306" y="100" width="34" height="34" fill="var(--_sunk)" stroke="currentColor" stroke-width="2"/>
+<text x="252" y="122" text-anchor="middle" font-size="16" font-family="var(--_mono)" fill="currentColor">10</text>
+<rect x="2" y="180" width="40" height="34" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="42" y="180" width="34" height="34" fill="var(--_sunk)" stroke="currentColor" stroke-width="2"/>
+<rect x="76" y="180" width="34" height="34" fill="var(--_sunk)" stroke="currentColor" stroke-width="2"/>
+<text x="22" y="202" text-anchor="middle" font-size="16" font-family="var(--_mono)" fill="currentColor">1</text>
+<rect x="140" y="180" width="40" height="34" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="180" y="180" width="34" height="34" fill="var(--_sunk)" stroke="currentColor" stroke-width="2"/>
+<rect x="214" y="180" width="34" height="34" fill="var(--_sunk)" stroke="currentColor" stroke-width="2"/>
+<text x="160" y="202" text-anchor="middle" font-size="16" font-family="var(--_mono)" fill="currentColor">6</text>
+<line x1="272" y1="134" x2="306" y2="100" stroke="var(--_muted)" stroke-width="1.5"/>
+<line x1="306" y1="134" x2="340" y2="100" stroke="var(--_muted)" stroke-width="1.5"/>
+<line x1="42" y1="214" x2="76" y2="180" stroke="var(--_muted)" stroke-width="1.5"/>
+<line x1="76" y1="214" x2="110" y2="180" stroke="var(--_muted)" stroke-width="1.5"/>
+<line x1="180" y1="214" x2="214" y2="180" stroke="var(--_muted)" stroke-width="1.5"/>
+<line x1="214" y1="214" x2="248" y2="180" stroke="var(--_muted)" stroke-width="1.5"/>
+<circle cx="183" cy="37" r="3.5" fill="currentColor"/>
+<circle cx="217" cy="37" r="3.5" fill="currentColor"/>
+<circle cx="77" cy="117" r="3.5" fill="currentColor"/>
+<circle cx="111" cy="117" r="3.5" fill="currentColor"/>
+</svg>
+<figcaption>Chaque nœud a trois cases : <code>valeur</code>, <code>gauche</code>, <code>droite</code>. Une case barrée vaut <code>NULL</code>.</figcaption>
+</figure>
+</section>
+
+<section class="lx-article" id="creation" data-etape="cours" data-titre="Créer des nœuds" data-min="10">
+<h1 class="lx-h1">Créer et accrocher des nœuds</h1>
+<p class="lx-lead">Une seule fonction crée des nœuds : elle alloue la structure et en fait une feuille. On construit ensuite l'arbre en affectant les champs <code>gauche</code> et <code>droite</code>.</p>
+<div class="lx-annotated"><pre data-fichier="arbre.c" data-extrait="../code/arbre.c"><code class="language-c">Noeud *nouveau_noeud(int valeur)
+{
+    Noeud *n = malloc(sizeof(Noeud));
+    if (n == NULL) {
+        return NULL;            /* plus de mémoire : l'appelant doit tester */
+    }
+    n-&gt;valeur = valeur;
+    n-&gt;gauche = NULL;           /* un nouveau nœud est une feuille */
+    n-&gt;droite = NULL;
+    return n;
+}</code></pre>
+<ol class="lx-notes">
+<li><b class="lx-n">1</b><span><code>sizeof(Noeud)</code> : la taille de la structure entière, et non celle d'un pointeur.</span></li>
+<li><b class="lx-n">2</b><span><code>malloc</code> renvoie <code>NULL</code> si la mémoire manque : la fonction le transmet à l'appelant au lieu d'écrire à l'adresse <code>NULL</code>.</span></li>
+<li><b class="lx-n">3</b><span><code>malloc</code> ne met aucune valeur dans la zone : sans ces deux affectations, <code>gauche</code> et <code>droite</code> auraient un contenu indéterminé.</span></li>
+</ol></div>
+<p>Créer un nœud coûte un temps constant, O(1). Le programme complet ci-dessous construit l'arbre de la figure précédente, puis lit quelques valeurs. Chaque nœud est d'abord rangé dans une variable, puis accroché sous son parent. On pourrait écrire directement <code>racine-&gt;gauche = nouveau_noeud(3);</code>, ce qui est correct en C ; ce cours sépare les deux étapes, parce que c'est plus lisible et que la simulation du site l'exige (elle refuse de lire un pointeur et d'appeler une fonction dans la même affectation). Il se termine par <code>liberer_arbre</code>, qui rend tous les nœuds ; son fonctionnement est expliqué au chapitre 6.</p>
+<pre data-fichier="02-construction.c" data-source="../code/02-construction.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include "arbre.h"
+
+int main(void)
+{
+    /* Pour rester court, on ne teste pas ici le cas où
+       nouveau_noeud renvoie NULL (mémoire épuisée). */
+    Noeud *racine = nouveau_noeud(8);
+    Noeud *n3 = nouveau_noeud(3);
+    Noeud *n10 = nouveau_noeud(10);
+    Noeud *n1 = nouveau_noeud(1);
+    Noeud *n6 = nouveau_noeud(6);
+
+    racine-&gt;gauche = n3;        /* chaque nœud est accroché sous son parent */
+    racine-&gt;droite = n10;
+    n3-&gt;gauche = n1;
+    n3-&gt;droite = n6;
+
+    printf("racine : %d\n", racine-&gt;valeur);
+    printf("fils gauche : %d\n", racine-&gt;gauche-&gt;valeur);
+    printf("petit-fils : %d\n", racine-&gt;gauche-&gt;droite-&gt;valeur);
+    if (racine-&gt;droite-&gt;gauche == NULL) {
+        printf("le noeud %d n'a pas de fils gauche\n", racine-&gt;droite-&gt;valeur);
+    }
+
+    liberer_arbre(racine);      /* chaque nouveau_noeud a son free */
+    return 0;
+}</code></pre>
+<p><a href="../code/02-construction.c" download>Télécharger 02-construction.c</a> · <a href="../code/arbre.h" download>arbre.h</a> · <a href="../code/arbre.c" download>arbre.c</a> (à compiler ensemble : <code>gcc -std=c11 -Wall 02-construction.c arbre.c</code>).</p>
+<p>Il affiche quatre lignes : <code>racine : 8</code>, <code>fils gauche : 3</code>, <code>petit-fils : 6</code> et <code>le noeud 10 n'a pas de fils gauche</code>.</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p><strong>Suivre un pointeur <code>NULL</code>.</strong> Ici <code>racine-&gt;droite-&gt;gauche</code> vaut <code>NULL</code> : écrire <code>racine-&gt;droite-&gt;gauche-&gt;valeur</code> est un comportement indéfini, le plus souvent un arrêt brutal (« segmentation fault »). Avant de descendre d'un niveau, testez que le pointeur n'est pas <code>NULL</code>.</p><p><strong>Accrocher sous un parent qui n'existe pas.</strong> <code>racine-&gt;gauche = …</code> alors que <code>racine</code> vaut encore <code>NULL</code> provoque la même erreur : on crée toujours le parent avant ses enfants.</p><p><strong><code>malloc(sizeof(Noeud *))</code></strong> réserve la place d'un pointeur, pas d'un nœud : les écritures dans les champs débordent de la zone.</p></div></aside>
+
+<div class="lx-exo" id="exo-null">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Dans le programme ci-dessus, on ajoute avant <code>liberer_arbre</code> la ligne <code>printf("%d\n", racine-&gt;droite-&gt;droite-&gt;valeur);</code>. Que se passe-t-il ? Comment écrire un affichage sûr ?</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Que vaut <code>racine-&gt;droite-&gt;droite</code> ? Regardez comment le nœud 10 a été créé.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Le nœud 10 a été créé par <code>nouveau_noeud</code>, qui met ses deux champs à <code>NULL</code>, et rien ne les a modifiés. <code>racine-&gt;droite-&gt;droite</code> vaut donc <code>NULL</code>, et lire le champ <code>valeur</code> à cette adresse est un <strong>comportement indéfini</strong> : en pratique, le programme s'arrête presque toujours avec une erreur de segmentation, mais le C ne garantit rien. La version sûre teste d'abord le pointeur, comme le fait le programme pour <code>racine-&gt;droite-&gt;gauche</code> : <code>if (racine-&gt;droite-&gt;droite != NULL) { … }</code>.</p></details>
+</div>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>Exécutez le programme pas à pas et regardez l'arbre se construire. Essayez ensuite d'ajouter le nœud 14 à droite de 10, puis d'afficher <code>racine-&gt;droite-&gt;droite-&gt;valeur</code> <em>avant</em> de l'avoir créé : la simulation s'arrête et explique pourquoi. Elle rejoue un petit sous-ensemble du C ; ce n'est pas une compilation.</p>
+<pre data-fichier="main.c" data-source="../code/02-construction.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include "arbre.h"
+
+int main(void)
+{
+    /* Pour rester court, on ne teste pas ici le cas où
+       nouveau_noeud renvoie NULL (mémoire épuisée). */
+    Noeud *racine = nouveau_noeud(8);
+    Noeud *n3 = nouveau_noeud(3);
+    Noeud *n10 = nouveau_noeud(10);
+    Noeud *n1 = nouveau_noeud(1);
+    Noeud *n6 = nouveau_noeud(6);
+
+    racine-&gt;gauche = n3;        /* chaque nœud est accroché sous son parent */
+    racine-&gt;droite = n10;
+    n3-&gt;gauche = n1;
+    n3-&gt;droite = n6;
+
+    printf("racine : %d\n", racine-&gt;valeur);
+    printf("fils gauche : %d\n", racine-&gt;gauche-&gt;valeur);
+    printf("petit-fils : %d\n", racine-&gt;gauche-&gt;droite-&gt;valeur);
+    if (racine-&gt;droite-&gt;gauche == NULL) {
+        printf("le noeud %d n'a pas de fils gauche\n", racine-&gt;droite-&gt;valeur);
+    }
+
+    liberer_arbre(racine);      /* chaque nouveau_noeud a son free */
+    return 0;
+}</code></pre>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : construire">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Construire un arbre donné</h1>
+<figure class="lx-figure">
+<svg role="img" aria-label="Arbre à construire : racine 5 ; fils gauche 2 ; fils droit 9 ; 9 a un fils gauche, 7." viewBox="0 0 360 205" width="100%">
+<line x1="180" y1="57" x2="90" y2="88" stroke="currentColor" stroke-width="2"/>
+<line x1="180" y1="57" x2="270" y2="88" stroke="currentColor" stroke-width="2"/>
+<line x1="270" y1="122" x2="225" y2="153" stroke="currentColor" stroke-width="2"/>
+<circle cx="180" cy="40" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="180" y="45" text-anchor="middle" font-size="16" fill="currentColor">5</text>
+<circle cx="90" cy="105" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="90" y="110" text-anchor="middle" font-size="16" fill="currentColor">2</text>
+<circle cx="270" cy="105" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="270" y="110" text-anchor="middle" font-size="16" fill="currentColor">9</text>
+<circle cx="225" cy="170" r="17" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="225" y="175" text-anchor="middle" font-size="16" fill="currentColor">7</text>
+</svg>
+<figcaption>L'arbre visé, noté 5(2,9(7,.)) : valeur(gauche,droite), « . » pour un sous-arbre vide.</figcaption>
+</figure>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Le programme part de <code>Noeud *racine = NULL;</code> et <code>Noeud *n = NULL;</code>. Composez au plus huit instructions, choisies parmi celles proposées, pour que <code>racine</code> désigne exactement l'arbre de la figure. Aucun nœud créé ne doit devenir inaccessible, et aucun nœud ne doit être accroché à deux places.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Un parent doit exister avant qu'on lui accroche un enfant.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>La variable <code>n</code> sert de relais : on y crée un nœud, puis on l'accroche, avant de réutiliser <code>n</code> pour le nœud suivant.</p></details>
+<details class="lx-indice"><summary>Indice 3</summary><p>Quatre nœuds : un appel pour la racine, puis trois paires « créer dans <code>n</code>, accrocher <code>n</code> ». Le nœud 7 est le fils gauche de 9, lui-même fils droit de la racine.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>On crée d'abord la racine. Pour chaque autre nœud, on le crée dans <code>n</code>, puis on copie ce pointeur dans le champ du parent : le nœud est alors accroché, et <code>n</code> peut servir au suivant sans rien perdre. Le nœud 7 vient en dernier, car son parent 9 doit déjà être accroché pour que <code>racine-&gt;droite-&gt;gauche</code> ait un sens. Réaffecter <code>n</code> avant d'avoir accroché le nœud qu'il désigne rendrait ce nœud inaccessible (fuite de mémoire) ; accrocher le même <code>n</code> à deux champs donnerait deux parents à un nœud, ce qui n'est plus un arbre.</p>
+<pre data-fichier="solution.c" data-extrait="../code/02-defi.c"><code class="language-c">racine = nouveau_noeud(5);
+n = nouveau_noeud(2);
+racine-&gt;gauche = n;
+n = nouveau_noeud(9);
+racine-&gt;droite = n;
+n = nouveau_noeud(7);
+racine-&gt;droite-&gt;gauche = n;</code></pre></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

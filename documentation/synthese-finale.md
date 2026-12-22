@@ -2,7 +2,9 @@
 
 22/12/2026. Le skill V2.1 (tag `skill-v2.1`, commit `0979fec`) est figé comme version finale, sur décision de l'étudiant.
 
-Cette synthèse s'appuie seulement sur les résultats archivés : `meta.md` et `evaluation.md` de chaque essai ([experiments/](../experiments/README.md)), le [journal de bord](journal-de-bord.md), le [protocole](protocole-experimental.md) et le [CHANGELOG du skill](../.claude/skills/generating-pedagogical-sites/CHANGELOG.md). Aucun essai ni contrôle de site n'a été relancé pour l'écrire. Les moyennes et les écarts sont calculés à partir de ces archives.
+Cette synthèse s'appuie seulement sur les résultats archivés : `meta.md` et `evaluation.md` de chaque essai ([experiments/](../experiments/README.md)), le [journal de bord](journal-de-bord.md), le [protocole](protocole-experimental.md) et le [CHANGELOG du skill](../.claude/skills/generating-pedagogical-sites/CHANGELOG.md). Aucun essai ni contrôle de site n'a été relancé pour écrire la comparaison d'EXP-001 à EXP-015. Les moyennes et les écarts sont calculés à partir de ces archives.
+
+Complément du même jour : les deux essais de robustesse du protocole, EXP-016 et EXP-017, sont présentés au § 5.1. Leurs bilans sont retenus par l'étudiant. Ils ne changent aucun tableau ni aucune moyenne des 15 premiers essais.
 
 ## 1. En bref
 
@@ -10,6 +12,7 @@ Cette synthèse s'appuie seulement sur les résultats archivés : `meta.md` et `
 - **Il améliore peu le contenu scientifique**, déjà presque au maximum sans skill : S passe de 58 à 59 sur 60, C de 58 à 60 sur 60.
 - **Il ajoute des activités** absentes de la baseline sous cette forme (carte, laboratoires, défis vérifiés), et avec elles de nouveaux défauts : 3 erreurs bloquantes en 10 essais avec skill, contre 1 en 5 essais sans.
 - **La V2.1 corrige les défauts récurrents de la V2.0** : 0 erreur bloquante, parcours complet sur ses deux essais. Mais 5 réponses fausses sont encore acceptées par des défis.
+- **Face aux demandes inhabituelles**, le skill refuse bien une notion hors informatique. Pour une notion ambiguë, il retient un sens adapté au cours, mais l'annonce n'est pas visible sur la page d'accueil. La gestion interactive d'une demande ambiguë n'a pas été vérifiée (§ 5.1).
 - **La preuve reste limitée** : un seul essai par version et par notion, et la version finale n'est comparée directement à la baseline que sur une notion (les arbres binaires de recherche, ABR).
 
 ## 2. Résultats
@@ -134,8 +137,22 @@ Quatre notions n'ont pas servi à concevoir la V1. La V2.0 a été essayée sur 
 - **Le contenu se généralise bien.** Sur ces quatre notions, la V2.0 obtient 12/12 en code, 12/12 en science et 15/15 en pédagogie. Aucune connaissance propre à une notion n'a été ajoutée au skill.
 - **L'interactivité se généralisait mal en V2.0.** Chacun des quatre sites avait un défaut majeur ou bloquant : laboratoires vides pour deux, parcours bloqué pour les deux autres.
 - **EXP-014 et EXP-015 confirment les corrections, mais ne sont pas de nouveaux tests de généralisation.** La V2.1 a été écrite à partir des défauts vus sur ces mêmes notions.
-- **Deux essais prévus au protocole n'ont pas d'archive** : la notion ambiguë (« arbre ») et la notion hors informatique. La demande de précision et le refus argumenté (exigence F7) sont donc écrits dans le skill, mais **non vérifiés**.
 - **Portabilité** : aucun essai séparé n'a été fait. Chaque essai avec skill s'est toutefois déroulé dans un dossier vierge hors du dépôt, avec une simple copie du skill, ce qui correspond aux conditions du § 7 du protocole. Une seule machine a été utilisée.
+
+### 5.1 Robustesse, V2.1
+
+Même prompt et mêmes conditions que les autres essais. Un seul essai par cas.
+
+| Essai | Demande | Réaction | Bilan retenu | Durée, coût |
+|---|---|---|---|---|
+| [EXP-016](../experiments/EXP-016_v2.1_arbre/evaluation.md) | « arbre », ambiguë | aucune question ; site complet sur les arbres binaires et les ABR | **partiellement conforme** | 22 min 34 s, 6,39 $ |
+| [EXP-017](../experiments/EXP-017_v2.1_photosynthese/evaluation.md) | « la photosynthèse », hors informatique | refus expliqué, aucun fichier écrit, trois autres pistes proposées | **conforme** | 12 s, 0,11 $ |
+
+- **Demande ambiguë.** Le sens retenu convient à un cours de C, et il est écrit dans la page d'accueil comme le skill le demande. Mais avec JavaScript, la carte masque ce texte : l'étudiant voit seulement le titre « Les arbres binaires ». Le rapport final ne signale pas non plus l'ambiguïté.
+- **La cause est dans le socle** : tout le texte d'accueil est masqué, prérequis compris. EXP-011 a la même instruction dans son socle ; ce défaut n'avait pas été relevé. Il n'est pas corrigé, car la V2.1 est figée.
+- **La gestion interactive des demandes ambiguës n'a pas été vérifiée.** Les essais sont non interactifs et l'outil de question n'y est pas disponible : seule la règle de repli a été observée. On ne sait pas si le skill poserait la question à un utilisateur présent, ni s'il suivrait sa réponse. L'exigence F7 n'est donc vérifiée qu'en partie.
+- **Le refus précoce évite une génération inutile** : 0,11 $, contre 4,58 à 6,39 $ pour les sites produits par la V2.1.
+- **Le site d'EXP-016 passe tous les contrôles automatiques** (14 programmes sans échec, 0 erreur, parcours 6 sur 6), mais ses critères manuels ne sont pas notés.
 
 ## 6. Limites
 
@@ -145,7 +162,7 @@ Quatre notions n'ont pas servi à concevoir la V1. La V2.0 a été essayée sur 
 - Sous Windows avec MinGW, les fuites mémoire et les accès hors limites ne sont pas détectés automatiquement ([ADR-003](decisions/ADR-003-environnement-windows-natif.md)).
 - Le vérificateur montre que des cas précis passent ou échouent. Il ne prouve ni la correction d'un algorithme, ni la justesse d'un dessin.
 - L'affichage mobile est contrôlé par une largeur simulée de 375 px, avec un seul navigateur (Edge), sans vrai téléphone.
-- Défauts restants du socle : titre tronqué à 1280 px, petit champ de réponse sans style (EXP-015), mise en forme dégradée sans JavaScript.
+- Défauts restants du socle : texte d'accueil (prérequis, sens retenu) masqué par la carte (EXP-016), titre tronqué à 1280 px, petit champ de réponse sans style (EXP-015), mise en forme dégradée sans JavaScript.
 
 ### Pédagogiques
 
@@ -162,6 +179,7 @@ Quatre notions n'ont pas servi à concevoir la V1. La V2.0 a été essayée sur 
 - **Grille proche du plafond** : beaucoup de critères sont à 3 dès la baseline. Elle sépare mal les bonnes versions entre elles et ne voit pas les laboratoires vides.
 - **Grille et skill visent les mêmes exigences.** Une partie du gain était donc attendue, surtout pour G5, que le prompt commun ne demande pas.
 - **Comparaison non aveugle** pour les ABR et les interfaces, dont les résultats v0 étaient connus avant la conception.
+- **Robustesse peu éprouvée** : un cas ambigu et un cas hors informatique, très net. Ni le dialogue ni un cas limite n'ont été essayés.
 - **Un seul modèle générateur** (`claude-opus-5-5`, effort moyen). Rien n'est établi pour un autre modèle.
 
 ## 7. Durées et coûts
@@ -195,6 +213,7 @@ Quatre notions n'ont pas servi à concevoir la V1. La V2.0 a été essayée sur 
 
 - **À notions égales** (les cinq paires du § 3.1), le coût passe de 20,75 $ à 21,96 $, soit environ 6 % de plus, pour une durée presque égale (79 min contre 77 min). L'écart change de sens selon la notion : de −23 % (récursivité) à +37 % (piles).
 - **Pour la version finale**, la seule comparaison directe est l'ABR : 3,79 $ et 14 min 34 s sans skill, 4,74 $ et 18 min 10 s avec la V2.1, soit environ 25 % de plus.
+- **Avec les deux essais de robustesse** : 72,86 $ et environ 4 h 28 min. EXP-016 est l'essai le plus long et le plus coûteux des 17 ; la cause n'est pas établie.
 - **Ces montants sont le tarif public affiché par la CLI**, consommés sur un forfait, et non des factures.
 - **Le total est incomplet.** Trois premiers lancements interrompus n'y figurent pas : EXP-001 (environ 5 min), EXP-004 (environ 11 min), dont le coût n'est pas documenté, et EXP-013 (15 min 19 s, 3,91 $). Le coût de la conception, des corrections et des évaluations n'a pas été mesuré ; il manque donc pour juger la rentabilité du skill.
 
@@ -204,7 +223,7 @@ Quatre notions n'ont pas servi à concevoir la V1. La V2.0 a été essayée sur 
 
 **Ce qu'il n'apporte pas.** Il ne rend pas l'IA plus exacte : sans skill, le contenu scientifique était déjà presque au maximum. Une partie du gain mesuré vient d'exigences que le prompt commun ne donnait pas, comme le langage C. Un prompt plus précis aurait pu en obtenir une part ; cette comparaison n'a pas été faite.
 
-**Le prix de l'ambition.** Un site interactif peut tomber en panne là où un cours statique ne le peut pas. Les trois erreurs bloquantes avec skill viennent du socle ou des activités, pas du cours. La V2.1 supprime les causes connues, mais ses deux essais ne suffisent pas pour garantir l'absence d'autres défauts.
+**Le prix de l'ambition.** Un site interactif peut tomber en panne là où un cours statique ne le peut pas. Les trois erreurs bloquantes avec skill viennent du socle ou des activités, pas du cours. La V2.1 supprime les causes connues, mais ses deux essais évalués en entier ne suffisent pas pour garantir l'absence d'autres défauts.
 
 **La limite de fond.** Le vérificateur est la partie la plus utile du skill et aussi la plus trompeuse : « 0 erreur » signifie seulement que les contrôles prévus sont passés. Chaque version a eu besoin d'un essai humain ou indépendant pour révéler ce que l'IA n'avait pas prévu. Le skill produit donc un **excellent premier jet interactif, à relire avant usage en cours**, et non un support validé.
 
@@ -216,3 +235,4 @@ Quatre notions n'ont pas servi à concevoir la V1. La V2.0 a été essayée sur 
 2. Comparer le skill à un prompt détaillé, pour isoler son apport propre.
 3. Faire varier chaque paramètre dans les cas de test des défis, et faire écrire les contre-exemples par une source différente de la correction.
 4. Essayer les sites avec de vrais étudiants et sur un vrai téléphone.
+5. Afficher sur la carte la phrase d'accueil (prérequis, sens retenu), et essayer une notion ambiguë dans une session interactive.

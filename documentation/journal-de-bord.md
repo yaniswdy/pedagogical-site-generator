@@ -958,3 +958,33 @@ Aucune régression trouvée ; aucune correction faite pendant la non-régression
 ### En attente
 
 - Lecture de la synthèse par l'étudiant ; rapport, publication et demandes à l'IA à compléter (`prompts-conception.md`, `conception-artistique/README.md`).
+
+## 22/12/2026 — EXP-016 et EXP-017 : robustesse du skill V2.1
+
+### Fait
+
+- Synthèse finale validée par l'étudiant, qui a fait le commit (`03ca47d`) et demandé les deux essais de robustesse du protocole.
+- Skill extrait du tag `skill-v2.1`, prompt et conditions d'EXP-015 ; seule la notion change. Les deux essais ont tourné en même temps.
+- Notion hors informatique, non fixée par le protocole : « la photosynthèse », choisie par Claude avant le lancement.
+
+### Constaté
+
+- **EXP-017, « la photosynthèse »** : refus expliqué, aucun fichier écrit, trois autres pistes proposées (12 s, 0,11 $). Bilan proposé : conforme.
+- **EXP-016, « arbre »** : aucune question ; site complet sur les arbres binaires et les ABR (22 min 34 s, 6,39 $). Le sens retenu est écrit dans la page d'accueil, mais la carte masque ce texte dès que JavaScript est actif. Le rapport final ne signale pas l'ambiguïté. Bilan proposé : partiellement conforme.
+- **Défaut du socle, nouveau** : tout le texte d'accueil est masqué, prérequis compris. Même instruction dans le socle d'EXP-011. Non corrigé, la V2.1 étant figée.
+
+### Limites
+
+- La demande de précision n'est pas vérifiée : essais non interactifs, sans outil de question.
+- Critères manuels du site d'EXP-016 non notés, pour limiter la consommation. Un seul essai par cas.
+- Précision sur l'entrée précédente : l'exigence F7 est maintenant vérifiée pour le refus, sur un cas, et en partie seulement pour l'ambiguïté.
+
+### Décision de l'étudiant (22/12/2026)
+
+- Bilans retenus : EXP-016 **partiellement conforme**, EXP-017 **conforme**.
+- La gestion interactive des demandes ambiguës **n'a pas été vérifiée** : seule la règle de repli, sans dialogue, a été observée.
+- Le skill V2.1 reste **définitivement figé** : aucun nouvel essai, aucun composant modifié. Le défaut du texte d'accueil masqué reste une limite déclarée.
+
+### En attente
+
+- Commit et push par l'étudiant. Skill, socle et archives EXP-001 à EXP-015 non modifiés.
