@@ -1,0 +1,115 @@
+\section{Analyse comparative des expérimentations}
+\label{sec:analyse-comparative}
+
+\subsection{Protocole et conditions}
+\label{sec:protocole}
+
+\begin{itemize}
+  \item \textbf{Même demande} : les quatre lignes du §~\ref{sec:utilisation}, où seule la notion change. Elle ne cite ni le skill, ni le langage C.
+  \item \textbf{Dossier vierge}, hors du dépôt, dans une session neuve, sans extension ni mémoire. L'IA ne voit ni la grille ni les essais précédents.
+  \item \textbf{Même modèle et mêmes permissions} : Claude Opus 5.5, effort \code{medium}.
+  \item \textbf{Aucune intervention} pendant la génération, aucune retouche du site ensuite.
+  \item \textbf{Notation} : les scripts mesurent ce qui peut l'être ; Claude propose les autres notes, avec des preuves, et je décide de la note retenue.
+\end{itemize}
+
+Selon le protocole, une amélioration est dite \textbf{observée} seulement si les notes changent sur la même notion et dans les mêmes conditions. Sinon, elle est \textbf{supposée}.
+
+\subsection{Les dix-sept expérimentations}
+\label{sec:experimentations}
+
+\begin{tableau}{Résultats des quinze essais notés}{tab:resultats}{@{\hspace{6pt}}l@{\hspace{6pt}}l@{\hspace{6pt}}l*{8}{@{\hspace{9.6pt}}c}@{\hspace{10pt}}c@{\hspace{11pt}}r@{\hspace{11pt}}r@{\hspace{6pt}}}
+  \entete{\et{Essai} & \et{Version} & \et{Notion} & \etd{G}{/12} & \etd{G5}{/3} & \etd{C}{/12} & \etd{S}{/12} & \etd{P}{/15} & \etd{U}{/15} & \etd{T}{/12} & \et{Bl.} & \etd{Int.}{/19} & \et{Durée} & \et{Coût}}
+  EXP-001 & sans skill & piles & 12 & 1 & 12 & 12 & 14 & 11 & 10 & 0 & – & 13~min 50~s & 3,66~\$ \\ \hline
+  EXP-002 & sans skill & listes chaînées & 12 & 2 & 12 & 12 & 14 & 9 & 12 & 0 & – & 17~min 01~s & 4,80~\$ \\ \hline
+  EXP-003 & sans skill & récursivité & 12 & 1 & 12 & 12 & 14 & 9 & 12 & 0 & – & 20~min 29~s & 5,13~\$ \\ \hline
+  EXP-004 & sans skill & ABR & 9 & 1 & 11 & 11 & 14 & 8 & 12 & \textbf{1} & – & 14~min 34~s & 3,79~\$ \\ \hline
+  EXP-005 & sans skill & interfaces & 12 & 0 & 11 & 11 & 14 & 10 & 12 & 0 & – & 13~min 20~s & 3,37~\$ \\ \hline
+  EXP-006 & V1.0 & piles & 10 & 3 & 12 & 12 & 15 & 10 & 7 & \textbf{1} & 3 & 15~min 11~s & 4,13~\$ \\ \hline
+  EXP-007 & V1.1 & piles & 12 & 3 & 12 & 11 & 15 & 13 & 12 & 0 & 17 & 16~min 57~s & 5,02~\$ \\ \hline
+  EXP-008 & V1.1 & listes chaînées & 12 & 3 & 12 & 12 & 15 & 12 & 12 & 0 & 17 & 12~min 36~s & 3,94~\$ \\ \hline
+  EXP-009 & V1.1 & récursivité & 12 & 3 & 12 & 12 & 15 & 12 & 12 & 0 & 16 & 13~min 19~s & 3,93~\$ \\ \hline
+  EXP-010 & V2.0 & ABR & 12 & 3 & 12 & 12 & 15 & 14 & 12 & 0 & 14 & 18~min 31~s & 4,99~\$ \\ \hline
+  EXP-011 & V2.0 & interfaces & 12 & 3 & 12 & 12 & 15 & 14 & 12 & \textbf{1} & 13 & 16~min 21~s & 4,33~\$ \\ \hline
+  EXP-012 & V2.0 & files & 12 & 3 & 12 & 12 & 15 & 14 & 12 & 0 & 14 & 18~min 20~s & 4,94~\$ \\ \hline
+  EXP-013 & V2.0 & tables de hachage & 12 & 3 & 12 & 12 & 15 & 13 & 12 & \textbf{1} & 13 & 19~min 09~s & 5,01~\$ \\ \hline
+  EXP-014 & V2.1 & ABR & 12 & 3 & 12 & 12 & 15 & 14 & 12 & 0 & 16 & 18~min 10~s & 4,74~\$ \\ \hline
+  EXP-015 & V2.1 & tables de hachage & 12 & 3 & 12 & 11 & 15 & 14 & 12 & 0 & 17 & 17~min 35~s & 4,58~\$ \\ \hline
+\end{tableau}
+
+\emph{G : exigences de l'énoncé, G1 à G4. Bl. : erreurs bloquantes. Int. : critères d'interactivité au maximum, sur 19 (seconde grille, essais avec skill). Coût : tarif public affiché par l'outil, et non une facture.}
+
+Les deux derniers essais, EXP-016 et EXP-017, testent la robustesse et ne sont pas notés avec ces grilles (§~\ref{sec:robustesse}). Une ligne isolée doit être lue avec prudence, car il n'y a qu'un essai par version et par notion. L'analyse porte donc sur les écarts qui se répètent. De même, une note maximale en code (C) ou en exactitude (S) signifie qu'aucun défaut notable n'a été relevé par les contrôles et la relecture. Elle ne prouve pas que tout est juste.
+
+\subsection{Avec et sans skill}
+\label{sec:avec-sans-skill}
+
+Cinq notions ont été traitées dans les deux conditions. Pour chacune, on compare l'essai sans skill à la version la plus récente du skill essayée : V1.1 pour les piles, les listes chaînées et la récursivité, V2.0 pour les interfaces, V2.1 pour les ABR.
+
+\begin{figure}[!htb]
+  \centering
+  \input{figures/graphique-comparaison}
+  \caption{Comparaison sans et avec skill sur les cinq notions communes. À gauche, total des points obtenus, en pourcentage du maximum ; à droite, détail de l'ergonomie.}
+  \label{fig:comparaison}
+\end{figure}
+
+\begin{tableau}{Totaux sur les cinq notions}{tab:totaux}{L{.25}*{6}{C{.125}}}
+  \entete{ & \et{G5 /15} & \et{U /75} & \et{P /75} & \et{C /60} & \et{S /60} & \et{Bloquantes}}
+  Sans skill & 5 & 47 & 70 & 58 & 58 & 1 \\ \hline
+  Avec skill & 15 & 65 & 75 & 60 & 59 & 1 \\ \hline
+\end{tableau}
+
+\textbf{Résultats observés.}
+
+\begin{itemize}
+  \item L'ergonomie progresse sur les cinq notions, de 47 à 65 points sur 75. Les contrastes passent de 7 à 15 sur 15.
+  \item Le langage C passe de 5 à 15 sur 15.
+  \item L'exactitude scientifique change peu (58 à 59 sur 60). Un critère recule même : EXP-007 annonce \og cinq opérations \fg{} alors qu'il en présente six.
+  \item Le nombre d'erreurs bloquantes est le même : une de chaque côté.
+\end{itemize}
+
+\textbf{Interprétation.} Le gain d'ergonomie s'explique par la feuille de style commune et les contrôles sur mobile. Celui du langage C était attendu, puisque le skill l'impose et que la demande ne le nomme pas. L'exactitude ne pouvait presque pas augmenter : elle était déjà proche du maximum. Le cas des interfaces montre l'intérêt du cadre. Sans skill, l'IA a compris le mot au sens de Java et produit un site correct, mais inutilisable pour mon cours ; avec le skill, elle a traité les modules C.
+
+\subsection{D'une version à l'autre}
+\label{sec:entre-versions}
+
+\begin{tableau}{Comparaisons entre versions du skill}{tab:comparaison-versions}{L{0.156}L{0.239}L{0.429}L{0.176}}
+  \entete{\et{Passage} & \et{Essais comparés} & \et{Constat} & \et{Statut}}
+  V1.0 $\to$ V1.1 & piles, 006 $\to$ 007 & l'erreur bloquante disparaît ; critères d'interactivité au maximum : 3 $\to$ 17 ; ergonomie 10 $\to$ 13 & observé \\ \hline
+  V1.1 $\to$ V2.0 & aucune notion commune & affichage mobile noté 3 dans trois essais sur quatre, contre 1 ou 2 avant & \textbf{supposé} \\ \hline
+  V2.0 $\to$ V2.1 & ABR, 010 $\to$ 014 & laboratoires de nouveau utilisables ; critères au maximum : 14 $\to$ 16 & observé \\ \hline
+  V2.0 $\to$ V2.1 & tables de hachage, 013~$\to$ 015 & l'erreur bloquante disparaît, parcours complet ; critères au maximum : 13 $\to$ 17 & observé \\ \hline
+\end{tableau}
+
+Les V2.0 ont moins de critères au maximum (13 ou 14) que les V1.1 (16 ou 17). On ne peut pas en conclure que la V2.0 était moins bonne : les notions diffèrent, et les activités ont été testées de plus en plus sévèrement.
+
+\begin{figure}[!htb]
+  \centering
+  \input{figures/graphique-versions}
+  \caption{Erreurs bloquantes, durée et coût moyens des essais notés, par version. Les groupes ne portent pas sur les mêmes notions et comptent de un à cinq essais : l'écart entre deux barres ne mesure pas l'effet d'une version.}
+  \label{fig:versions}
+\end{figure}
+
+À notions égales, le coût total des cinq essais passe de 20,75~\$ sans skill à 21,96~\$ avec skill, soit environ 6~\% de plus, pour une durée presque égale (79~minutes sans skill, 77 avec). L'écart varie de $-$23~\% pour la récursivité à +37~\% pour les piles. Les dix-sept essais ont coûté 72,86~\$ au tarif public. Le coût de la conception, des corrections et des évaluations n'a pas été mesuré : on ne peut donc pas conclure sur la rentabilité du skill.
+
+\subsection{Généralisation}
+\label{sec:generalisation}
+
+Le skill a été mis au point avec les piles, les listes chaînées et la récursivité. Quatre autres notions ont servi de test avec la V2.0 : ABR, interfaces, files et tables de hachage, cette dernière étant absente de la liste de l'énoncé.
+
+\begin{itemize}
+  \item \textbf{Le contenu s'est bien généralisé} : 12/12 en code, 12/12 en science et 15/15 en pédagogie sur les quatre notions, sans rien ajouter au skill.
+  \item \textbf{L'interactivité se généralisait mal} : chacun des quatre sites avait un défaut majeur ou bloquant.
+\end{itemize}
+
+EXP-014 et EXP-015 confirment les corrections de la V2.1, mais n'apportent pas une nouvelle preuve de généralisation : cette version a été écrite à partir des défauts vus sur ces mêmes notions.
+
+\subsection{Robustesse}
+\label{sec:robustesse}
+
+\begin{tableau}{Réaction de la V2.1 à une demande inhabituelle}{tab:robustesse}{L{0.109}L{0.228}L{0.466}L{0.197}}
+  \entete{\et{Essai} & \et{Demande} & \et{Réaction} & \et{Bilan}}
+  EXP-016 & \og arbre \fg{}, ambiguë & aucune question ; site complet sur les arbres binaires et les ABR (22~min 34~s, 6,39~\$) & partiellement conforme \\ \hline
+  EXP-017 & \og la photosynthèse \fg{}, hors sujet & refus expliqué, aucun fichier écrit, trois autres pistes proposées (12~s, 0,11~\$) & conforme \\ \hline
+\end{tableau}
+
+Dans EXP-016, le sens retenu convient à un cours de C et il est écrit sur la page d'accueil, mais la carte masque ce texte. La façon dont le skill dialogue avec un utilisateur \textbf{n'a pas été vérifiée}, car les essais sont non interactifs.

@@ -1,0 +1,150 @@
+\section{Analyse critique}
+\label{sec:analyse-critique}
+
+Cette partie reprend les trois qualités évaluées par l'enseignant, puis examine les erreurs de l'IA et les changements qu'elles ont entraînés.
+
+\subsection{Réussites : qualité, robustesse et réutilisabilité}
+\label{sec:reussites}
+
+\begin{tableau}{Bilan selon les trois qualités attendues}{tab:qualites}{L{0.176}L{0.429}L{0.394}}
+  \entete{\et{Qualité} & \et{Points observés dans les essais} & \et{Réserves}}
+  \textbf{Qualité} & ergonomie et respect du C améliorés sur cinq notions sur cinq ; pédagogie à 15/15 dans les dix essais notés avec skill ; code C compilé et exécuté sur des cas de test & presque aucun gain d'exactitude ; petites erreurs scientifiques encore présentes \\ \hline
+  \textbf{Robustesse} & déclenchement automatique dans tous les essais avec skill ; aucune commande refusée dans les six essais notés V2.0 et V2.1, contre 2 à 9 par essai sans skill ; arrêt propre si le socle manque ; refus d'une notion hors sujet & résultats variables d'un essai à l'autre ; notion ambiguë mal signalée ; défis trompés par certaines réponses fausses \\ \hline
+  \textbf{Réutilisabilité} & sept notions traitées sans connaissance ajoutée au skill ; installation par simple copie d'un dossier ; sites autonomes, publiés presque tels quels & une seule machine sous Windows, un seul modèle ; C uniquement \\ \hline
+\end{tableau}
+
+Une autre réussite est méthodologique : les échecs ont été conservés. EXP-006 aurait pu être relancé sans être compté ; il figure dans les résultats avec son erreur bloquante.
+
+\subsection{Principales erreurs de l'IA}
+\label{sec:erreurs}
+
+\subsubsection{Respecter une consigne et livrer un site inutilisable (EXP-006)}
+
+Au premier essai avec skill, l'IA a lancé la copie du socle avec un outil non autorisé. Refusée deux fois, elle a respecté la consigne de ne pas contourner un refus, puis a continué sans le socle. Le contenu était bon, mais le site n'avait ni style, ni carte, ni activité. Le skill était aussi en cause : il ne disait pas quoi faire en cas d'échec de la préparation.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.476\linewidth,alt={Page sans style : titre, texte et liste de liens}]{exp-006}\hfill
+  \includegraphics[width=0.476\linewidth,alt={Meme page avec la carte de progression}]{exp-007}
+  \caption{Avant et après, page d'accueil sur les piles : à gauche, le site livré par la V1.0 (EXP-006) ; à droite, celui de la V1.1 (EXP-007).}
+  \label{fig:exp006}
+\end{figure}
+
+\subsubsection{Des laboratoires vides (EXP-010 et EXP-012)}
+
+Dans EXP-010, l'arbre restait vide après chaque insertion. Dans EXP-012, un laboratoire sur trois avait le même défaut. Trois causes se sont combinées :
+
+\begin{itemize}
+  \item \textbf{la configuration générée} : l'IA avait placé la libération de la mémoire dans la fin du programme du laboratoire. C'est une bonne pratique en C, mais cette fin est rejouée après chaque opération, ce que le skill ne précisait pas ;
+  \item \textbf{le moment de l'affichage} : le socle dessinait l'état de la structure à la fin du programme, donc une fois la mémoire libérée ;
+  \item \textbf{un vérificateur insuffisant} : il contrôlait que le laboratoire se chargeait et que son programme de départ donnait la bonne sortie. Il ne cliquait sur aucune opération et ne regardait pas le dessin. Il annonçait donc 0 erreur.
+\end{itemize}
+
+La V2.1 agit sur les trois : la règle est documentée, le dessin est pris avant la fin du programme, et le vérificateur utilise les boutons.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.476\linewidth,alt={Laboratoire dont la zone de dessin est vide}]{labo-exp-010}\hfill
+  \includegraphics[width=0.476\linewidth,alt={Laboratoire montrant un arbre de cinq noeuds}]{labo-exp-014}
+  \caption{Avant et après, laboratoire d'insertion dans un ABR : à gauche, EXP-010 (V2.0), \og Aucun nœud en mémoire \fg{} malgré les insertions ; à droite, EXP-014 (V2.1), l'arbre suit les opérations.}
+  \label{fig:laboratoires}
+\end{figure}
+
+Après correction, 70 opérations d'EXP-014 et 90 d'EXP-015 ont été comparées à un programme C compilé avec GCC, sans écart relevé. Ce résultat vaut pour les opérations essayées. De plus, le vérificateur contrôle que le dessin change, pas qu'il est juste.
+
+\subsubsection{Des défis impossibles à valider (EXP-011 et EXP-013)}
+
+Certaines questions n'avaient aucun champ de saisie. Le bouton \og Valider \fg{} répondait \og Réponse manquante \fg{}, et le niveau suivant restait fermé. Le skill était aussi en cause : ses instructions ne montraient pas le champ attendu, et le vérificateur ne signalait pas son absence.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.447\linewidth,alt={Defi sans champ de reponse, message Reponse manquante}]{defi-exp-013}\hfill
+  \includegraphics[width=0.447\linewidth,alt={Defi avec un champ de reponse et un message d'aide}]{defi-exp-015}
+  \caption{Avant et après, question de défi : à gauche, EXP-013 (V2.0), sans champ de réponse ; à droite, EXP-015 (V2.1), avec un champ et un message qui explique l'erreur.}
+  \label{fig:defis}
+\end{figure}
+
+\subsubsection{Des réponses fausses acceptées (EXP-010, EXP-014 et EXP-015)}
+
+C'est le défaut le plus instructif, car il n'est pas résolu. Dans EXP-015, un défi demandait de corriger un indice de tableau négatif. La réponse suivante recevait \og Défi réussi \fg{} :
+
+\begin{codecadre}
+(cle + taille) % taille
+\end{codecadre}
+
+Avec \code{cle = -8} et \code{taille = 7}, elle donne pourtant $-$1 au lieu de 6, donc précisément l'erreur à corriger. Dans EXP-014, un défi sur les feuilles acceptait une fonction qui ne teste que le fils droit. Au total, deux réponses fausses ont été acceptées dans EXP-014 et trois dans EXP-015. Claude les a trouvées par des essais supplémentaires pendant l'évaluation, puis confirmées avec GCC.
+
+\subsection{Corrections apportées}
+\label{sec:corrections}
+
+\begin{tableau}{Défauts suivis, corrections et état final}{tab:defauts}{L{0.301}L{0.156}L{0.311}L{0.232}}
+  \entete{\et{Défaut} & \et{Essais} & \et{Correction} & \et{État}}
+  Contenu en Python ou en Java & 001 à 005 & C imposé (V1.0) & non reproduit dans les dix essais notés avec skill \\ \hline
+  59 figures jamais dessinées (bloquant) & 004 & SVG écrit dans la page (V1.0) & non reproduit \\ \hline
+  Socle graphique absent (bloquant) & 006 & préparation en premier et contrôlée (V1.1) & non reproduit depuis \\ \hline
+  Pages trop larges sur mobile & 001 à 005, 007 à 009 & mise en page et contrôle à 375~px (V2.0) & non reproduit ; titre recouvert corrigé en V2.1 \\ \hline
+  Méthode imposée non vérifiée & 009 & exigences de méthode (V2.0) & confirmé dans 010 \\ \hline
+  Laboratoires vides (majeur) & 010, 012 & règle documentée, dessin pris avant la libération, boutons essayés (V2.1) & corrigé dans 014 \\ \hline
+  Question sans champ (bloquant) & 011, 013 & champ ajouté, parcours rejoué (V2.1) & corrigé dans 015 \\ \hline
+  Réponses fausses acceptées & 010, 014, 015 & contre-exemples obligatoires (V2.1) & \textbf{non résolu} \\ \hline
+  Présentation dégradée sans JavaScript & 006 à 015 & sommaire statique (V2.0) & \textbf{partiel} \\ \hline
+\end{tableau}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.476\linewidth,alt={Titre recouvert par le bouton de theme}]{entete-exp-013}\hfill
+  \includegraphics[width=0.476\linewidth,alt={Titre et bouton separes}]{entete-exp-015}
+  \caption{Avant et après, en-tête à 375~px : à gauche, EXP-013 (V2.0), le bouton de thème recouvre la fin du titre ; à droite, EXP-015 (V2.1).}
+  \label{fig:entete}
+\end{figure}
+
+Trois leçons ressortent de ces corrections.
+
+\begin{itemize}
+  \item \textbf{\og 0 erreur \fg{} ne veut pas dire \og juste \fg{}.} Le vérificateur de la V2.0 annonçait 0 erreur sur les quatre sites de généralisation, alors que tous avaient un défaut important. Il contrôlait la configuration des activités, pas leur usage.
+  \item \textbf{L'IA ne voit pas ses propres oublis.} Elle écrit à la fois l'énoncé, la correction, les tests et les contre-exemples. Ce qu'elle n'a pas imaginé n'est pas testé.
+  \item \textbf{Un même skill donne des résultats variables.} Avec la même V2.0, les laboratoires étaient vides dans EXP-010 et justes dans EXP-013.
+\end{itemize}
+
+\subsection{Défauts et limites de la V2.1}
+\label{sec:limites-v21}
+
+\begin{itemize}
+  \item \textbf{Défis} : une réponse est jugée sur quelques cas de test, écrits par la même IA que la correction. \og Défi réussi \fg{} signifie que ces cas passent, pas que la réponse est juste. Les contre-exemples ne montrent que le refus des erreurs prévues, et le contrôle de la méthode lit seulement la forme du code.
+  \item \textbf{Moteur de simulation} : il ne connaît qu'une petite partie du C (entiers, structures, pointeurs simples, conditions, boucles, fonctions). Les tableaux déclarés dans le code, les chaînes et \code{switch}, par exemple, sont refusés. Les comparaisons avec GCC portent sur des programmes et des opérations choisis : elles n'établissent pas une équivalence générale. Il illustre un programme et ne remplace pas un compilateur.
+  \item \textbf{Exactitude} : des erreurs mineures subsistent, comme une contradiction sur la taille d'une table (EXP-015) ou une profondeur de pile annoncée à \code{h + 1} au lieu de \code{h + 2} (EXP-014). \textbf{Une relecture par un enseignant est nécessaire.}
+  \item \textbf{Mémoire} : le skill compile avec des avertissements stricts, puis compare les sorties. Dans l'environnement utilisé (Windows, GCC MinGW), aucun outil ne recherche les fuites ni les accès hors limites. Un programme peut donc passer tous les contrôles et contenir une erreur mémoire.
+  \item \textbf{Affichage} : la carte masque le texte d'accueil et les prérequis ; un titre long peut être coupé à 1280~px ; sans JavaScript, le cours reste lisible mais sa présentation est dégradée.
+\end{itemize}
+
+\subsection{Limites de la démarche expérimentale}
+\label{sec:limites-demarche}
+
+\begin{itemize}
+  \item \textbf{Un seul essai} par version et par notion : la variabilité du modèle n'est pas mesurée, et un écart d'un point ne s'interprète pas.
+  \item \textbf{Évaluation peu indépendante} : les notes manuelles sont proposées par Claude, de la même famille que le modèle qui génère, puis décidées par une seule personne. J'ai demandé plusieurs lectures plus strictes, mais aucun évaluateur extérieur n'est intervenu.
+  \item \textbf{Changement d'évaluateur} : Claude Opus 5.6 propose les notes à partir d'EXP-013, et le critère Q2, sur les retours des défis, est lu plus strictement depuis EXP-014.
+  \item \textbf{Critères et skill visent les mêmes exigences} : une partie du gain était attendue. Un prompt plus détaillé aurait pu en obtenir une part ; cette comparaison n'a pas été faite.
+  \item \textbf{Grille proche du maximum} dès les essais sans skill : elle distingue mal deux bonnes versions.
+  \item \textbf{Comparaison non aveugle} pour les ABR et les interfaces : leurs résultats sans skill étaient connus avant la conception.
+  \item \textbf{Aucun test organisé avec des étudiants} : les grilles notent le support, pas l'apprentissage. L'affichage mobile a été simulé, sans vrai téléphone.
+\end{itemize}
+
+\begin{tableau}{Ce qui a été observé et ce qui ne l'a pas été}{tab:observe}{L{0.333}L{0.333}L{0.333}}
+  \entete{\et{Observé dans les essais} & \et{Supposé, non démontré} & \et{Non vérifié}}
+  meilleure ergonomie et respect du C sur cinq notions & gain sur mobile dû à la V2.0 & effet sur l'apprentissage \\ \hline
+  laboratoires et champs de réponse utilisables en V2.1 (deux sites) & absence d'autres défauts bloquants & dialogue sur une notion ambiguë \\ \hline
+  refus d'une notion clairement hors sujet & comportement régulier sur d'autres notions & autre modèle, macOS, Linux, vrai téléphone \\ \hline
+  aucun écart sur les opérations comparées à GCC & justesse du moteur et des défis dans les autres cas & fuites mémoire et accès hors limites \\ \hline
+\end{tableau}
+
+\subsection{Améliorations envisageables}
+\label{sec:ameliorations}
+
+\begin{enumerate}
+  \item Répéter chaque essai pour mesurer la variabilité, et faire noter les sites par une personne extérieure.
+  \item Comparer le skill à un prompt détaillé, pour isoler son apport propre.
+  \item Faire écrire les contre-exemples des défis par une source différente de celle de la correction, et varier tous les paramètres des tests.
+  \item Faire essayer les sites par de vrais étudiants, sur ordinateur et sur téléphone.
+  \item Afficher les prérequis et le sens retenu sur la carte, puis essayer une notion ambiguë dans une session interactive.
+\end{enumerate}

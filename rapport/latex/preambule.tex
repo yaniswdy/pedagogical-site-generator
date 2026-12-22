@@ -1,0 +1,125 @@
+% --- Langue et polices (pdfLaTeX, compilateur par défaut d'Overleaf) ---
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{XCharter}
+\usepackage[scaled=.9,lining]{FiraSans}
+\usepackage[varqu,scaled=.95]{inconsolata}
+\usepackage{microtype}
+\usepackage[french]{babel}
+\frenchsetup{StandardLists=true,SmallCapsFigTabCaptions=false}
+\addto\captionsfrench{\renewcommand{\contentsname}{Sommaire}\renewcommand{\tablename}{Tableau}\renewcommand{\refname}{Bibliographie et liens}}
+\newcommand{\titres}{\sffamily}
+
+% --- Page ---
+\usepackage[a4paper,margin=2.1cm,headheight=14pt,includehead=false]{geometry}
+\usepackage[skip=.55\baselineskip plus 2pt]{parskip}
+\usepackage{fancyhdr}
+\usepackage{etoolbox}
+\usepackage{needspace}
+\linespread{1.06}
+\emergencystretch=2em
+\widowpenalty=10000
+\clubpenalty=10000
+
+% --- Couleurs, figures, tableaux ---
+\usepackage[table]{xcolor}
+\definecolor{bleu}{HTML}{17324D}
+\definecolor{ocre}{HTML}{8A5A00}
+\definecolor{gris}{HTML}{5A6470}
+\definecolor{lien}{HTML}{1F5FA8}
+\definecolor{filet}{HTML}{BFC7CF}
+\definecolor{fond}{HTML}{E4EBF1}
+\definecolor{sans}{HTML}{F47230}
+\definecolor{avec}{HTML}{257DE0}
+\definecolor{alerte}{HTML}{C62828}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{float}
+\setlength{\intextsep}{10pt plus 3pt}
+\setlength{\textfloatsep}{12pt plus 4pt}
+\AtEndEnvironment{figure}{\vspace{-5pt}}
+\usepackage{array,tabularx}
+\usepackage{caption}
+\captionsetup{font={small,color=gris},labelfont=bf,labelsep=period,singlelinecheck=false,justification=raggedright}
+\captionsetup[table]{position=top,skip=5pt}
+\captionsetup[figure]{skip=6pt}
+\usepackage{tikz}
+\usetikzlibrary{babel}
+\usepackage[most]{tcolorbox}
+
+% --- Titres et sommaire ---
+\usepackage{titlesec}
+\titleformat{\section}{\titres\Large\bfseries\color{bleu}}{\thesection.}{.5em}{}
+\titleformat{\subsection}{\titres\large\bfseries\color{bleu}}{\thesubsection}{.6em}{}
+\titleformat{\subsubsection}{\titres\normalsize\bfseries\color{ocre}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{20pt plus 4pt}{8pt}
+\titlespacing*{\subsection}{0pt}{13pt plus 3pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{9pt plus 2pt}{2pt}
+\pretocmd{\section}{\Needspace{8\baselineskip}}{}{}  % pas de titre isolé en bas de page
+\pretocmd{\subsection}{\Needspace{4\baselineskip}}{}{}
+\pretocmd{\subsubsection}{\Needspace{9\baselineskip}}{}{}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+\usepackage{tocloft}
+\renewcommand{\cfttoctitlefont}{\titres\Large\bfseries\color{bleu}}
+\renewcommand{\cftsecaftersnum}{.}
+\setlength{\cftbeforesecskip}{3pt}
+\setlength{\cftaftertoctitleskip}{6pt}
+\setlength{\cftbeforesubsecskip}{0pt}
+
+% --- Listes ---
+\usepackage{enumitem}
+\setlist{topsep=2pt,itemsep=2pt,parsep=0pt}
+
+% --- Code : le texte est affiché tel quel, avec retour à la ligne automatique ---
+\usepackage{pmboxdraw}
+\usepackage{fvextra}
+\fvset{breaklines=true,breaksymbolleft={},breakindent=1em,fontsize=\small}
+\DefineVerbatimEnvironment{codecadre}{Verbatim}{frame=leftline,framerule=1.5pt,framesep=8pt,rulecolor=\color{filet},fontsize=\footnotesize}
+\newcommand{\code}[1]{{\NoAutoSpacing\texttt{#1}}}
+
+% --- Liens et références : chargé en dernier ---
+\newcommand{\titrerapport}{Conception d'un skill de génération de contenus pédagogiques}
+\usepackage[colorlinks=true,allcolors=lien,pdflang=fr-FR]{hyperref}
+\usepackage{bookmark}
+\AtBeginDocument{\hypersetup{pdftitle={\titrerapport},pdfauthor={\auteur}}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\titres\footnotesize\color{gris}\titrerapport}
+\fancyfoot[C]{\titres\footnotesize\color{gris}\thepage}
+\renewcommand{\headrule}{{\color{filet}\hrule height .5pt}}
+\fancypagestyle{plain}{}
+
+% --- Composants du rapport ---
+% champ de la page de garde : {intitulé}{texte affiché}{valeur testée}
+\newcommand{\champ}[3]{\ifdefempty{#3}{}{#1#2\par\smallskip}}
+
+% tableau : {légende}{étiquette}{colonnes} ; L{f} et C{f} occupent la fraction f de la ligne
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{\dimexpr #1\linewidth-2\tabcolsep\relax}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{\dimexpr #1\linewidth-2\tabcolsep\relax}}
+\newcommand{\et}[1]{\textcolor{white}{\titres\bfseries #1}}
+\newcommand{\etd}[2]{\et{\shortstack{\rule{0pt}{2.3ex}#1\\[-1pt]#2}}}
+\newcommand{\entete}[1]{\rowcolor{bleu} #1 \\}
+\newenvironment{tableau}[3]
+  {\begin{table}[H]\caption{#1}\label{#2}\small\arrayrulecolor{filet}\renewcommand{\arraystretch}{1.22}\begin{tabular}{#3}}
+  {\end{tabular}\vspace{-5pt}\end{table}}
+
+% question centrale et demande citée en bloc
+\newtcolorbox{question}{enhanced,breakable,frame hidden,colback=white,boxrule=0pt,left=10pt,right=10pt,top=1pt,bottom=1pt,
+  borderline west={1.5pt}{0pt}{ocre!60},fontupper=\itshape,before skip=6pt,after skip=8pt}
+
+% fiche d'une demande adressée à l'IA : {numéro}{titre}
+\newtcolorbox{demande}[2]{enhanced,title={#1. #2},colback=white,colframe=filet,colbacktitle=fond,coltitle=bleu,
+  fonttitle=\titres\bfseries\small,fontupper=\small,arc=1.5pt,boxrule=.5pt,left=6pt,right=6pt,top=3pt,bottom=3pt,
+  toptitle=2pt,bottomtitle=2pt,before skip=6pt,after skip=8pt}
+\newcommand{\ligne}[2]{\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\leavevmode\color{gris}}p{2.3cm}X@{}}#1 & #2\end{tabularx}\par\vspace{1pt}}
+\newcommand{\objectif}[1]{\ligne{Objectif}{#1}}
+\newcommand{\extrait}[1]{\ligne{Demande}{\emph{\og #1 \fg{}}}}
+\newcommand{\resultat}[1]{\ligne{Résultat}{#1}}
+\newcommand{\suites}[1]{\ligne{Validation et suites}{#1}}
+
+% annexes : {titre}{étiquette}
+\newcounter{annexe}
+\newcommand{\annexe}[2]{\refstepcounter{annexe}\subsection*{Annexe \theannexe. #1}\label{#2}%
+  \addcontentsline{toc}{subsection}{Annexe \theannexe. #1}}

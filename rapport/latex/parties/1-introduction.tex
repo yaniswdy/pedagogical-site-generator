@@ -1,0 +1,55 @@
+\section{Introduction et objectifs}
+\label{sec:introduction}
+
+\subsection{Contexte et problématique}
+\label{sec:contexte}
+
+Ce projet est réalisé en Licence 2 MIAGE à l'Université Paris Nanterre. L'énoncé demande de concevoir un \textbf{skill}, c'est-à-dire un ensemble d'instructions et de ressources donné à une intelligence artificielle, capable de générer automatiquement des sites web pédagogiques sur les notions vues en cours : listes chaînées, piles, files, arbres binaires de recherche, interfaces, récursivité, etc.
+
+L'intérêt d'une telle génération est concret. Un bon support de cours réunit des explications progressives, des schémas, du code vérifié et des exercices corrigés, ce qui prend du temps à préparer pour chaque notion. Une IA générative peut produire une première version en quelques minutes. Mais le résultat change d'une fois à l'autre, et rien ne garantit que le code compile, que le cours soit juste ou que la page soit lisible sur un téléphone. Dans un contexte d'apprentissage, une erreur présentée avec assurance est plus gênante qu'une absence de réponse.
+
+La question qui guide ce rapport est la suivante :
+
+\begin{question}
+Dans quelle mesure un skill permet-il d'obtenir, à partir du seul nom d'une notion, un site pédagogique juste, complet et agréable à utiliser, et qu'apporte-t-il réellement par rapport à la même demande faite sans skill ?
+\end{question}
+
+La seconde moitié de la question est la plus importante : un beau site ne prouve rien si l'IA l'aurait produit seule.
+
+\subsection{Objectifs}
+\label{sec:objectifs}
+
+\begin{itemize}
+  \item \textbf{Répondre à l'énoncé} : générer un site à partir d'une notion, avec explications progressives, illustrations, code commenté et exercices corrigés.
+  \item \textbf{Mesurer} l'apport du skill, sur au moins trois notions, au lieu de le supposer.
+  \item \textbf{Améliorer} le skill à partir de défauts constatés, version après version.
+  \item \textbf{Garder un regard critique} sur ce que l'IA produit, y compris quand elle évalue son propre travail.
+\end{itemize}
+
+J'y ai ajouté trois choix personnels, que l'énoncé ne demande pas : une carte de progression en pixel art, des laboratoires où l'on manipule les structures de données, et une simulation pas à pas de programmes C. Je les distingue des exigences dans toute l'évaluation.
+
+\subsection{Résultat livré}
+\label{sec:resultat}
+
+Le travail s'est déroulé du 17 au 22 décembre 2026. Il a produit un skill figé en version 2.1, dix-sept expérimentations archivées et deux sites publiés :
+
+\begin{itemize}
+  \item dépôt GitHub (skill, essais, documentation) : \href{https://github.com/yaniswdy/pedagogical-site-generator}{github.com/yaniswdy/pedagogical-site-generator}
+  \item démonstration GitHub Pages (deux cours) : \href{https://yaniswdy.github.io/pedagogical-site-generator/}{yaniswdy.github.io/pedagogical-site-generator}
+\end{itemize}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.677\linewidth,alt={Carte de progression en pixel art : iles numerotees reliees par des ponts}]{carte}
+  \caption{Page d'accueil d'un site généré par le skill V2.1 (EXP-014, arbres binaires de recherche). Chaque île est un chapitre ; réussir le défi d'un chapitre ouvre le suivant.}
+  \label{fig:carte}
+\end{figure}
+
+Chaque site suit la même organisation : une carte pour naviguer, des pages de cours avec figures et code commenté, des activités à manipuler, puis un défi corrigé par chapitre. Le cours, le code et les corrections restent lisibles sans JavaScript. Le contenu, lui, est écrit par l'IA pour la notion demandée.
+
+\subsection{Organisation du rapport}
+\label{sec:organisation}
+
+Le rapport suit les huit parties de l'énoncé. Les parties~\ref{sec:skills} à~\ref{sec:contenu} expliquent ce qu'est un skill, comment celui-ci a été conçu et comment l'utiliser. La partie~\ref{sec:demandes} présente les demandes adressées à l'IA et mes décisions. Les parties~\ref{sec:analyse-comparative} et~\ref{sec:analyse-critique} comparent les résultats et en font la critique, avant la conclusion.
+
+Les affirmations chiffrées viennent des évaluations archivées dans le dépôt. Quand un point est seulement supposé, ou n'a pas été vérifié, le texte le précise. Les essais sont désignés par leur numéro, de EXP-001 à EXP-017.

@@ -1,0 +1,29 @@
+% !TeX program = pdflatex
+% Rapport de projet. Compilation : voir README.md
+\documentclass[11pt,a4paper]{article}
+\input{preambule}
+
+% Page de garde : valeurs publiques, puis valeurs personnelles si le fichier existe.
+% personnel.tex ne doit jamais être ajouté au dépôt (voir README.md).
+\input{config-publique}
+\InputIfFileExists{personnel.tex}{}{}
+
+\begin{document}
+\input{parties/0-garde}
+\setcounter{page}{2}
+
+{\hypersetup{linkcolor=black}\linespread{.95}\selectfont\tableofcontents}
+\clearpage
+
+\input{parties/1-introduction}
+\input{parties/2-skills}
+\input{parties/3-conception}
+\input{parties/4-contenu-du-skill}
+\input{parties/5-demandes}
+\input{parties/6-analyse-comparative}
+\input{parties/7-analyse-critique}
+\input{parties/8-conclusion}
+\input{parties/bibliographie}
+\clearpage
+\input{parties/annexes}
+\end{document}

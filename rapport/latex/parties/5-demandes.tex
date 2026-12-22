@@ -1,0 +1,143 @@
+\section{Demandes adressées à l'IA et réalisations correspondantes}
+\label{sec:demandes}
+
+\subsection{Demandes conservées}
+\label{sec:demandes-conservees}
+
+Toutes les demandes ont été archivées, y compris celles qui n'ont pas abouti : 93 demandes à Claude Code à la date de ce rapport (numérotées D et B, B désignant les essais sans skill) et 3 à Claude Design (CD). Les textes de Claude Code viennent des conversations enregistrées ; ceux de Claude Design, du journal qu'il a fourni, sans recoupement avec la conversation d'origine.
+
+\begin{itemize}
+  \item Journal complet, Claude Code : \href{https://github.com/yaniswdy/pedagogical-site-generator/blob/main/documentation/prompts-conception.md}{prompts-conception.md}
+  \item Journal complet, Claude Design : \href{https://github.com/yaniswdy/pedagogical-site-generator/blob/main/documentation/conception-artistique/prompts-claude-design.md}{prompts-claude-design.md}
+  \item Demande envoyée à chaque essai : fichier \code{prompt.md} de chaque dossier d'\href{https://github.com/yaniswdy/pedagogical-site-generator/tree/main/experiments}{experiments/}
+\end{itemize}
+
+Les deux journaux sont aussi fournis en annexe numérique. J'ai retenu ici les quatorze demandes qui ont le plus orienté le projet. Elles sont citées mot pour mot ; \code{[…]} signale une coupure.
+
+\subsection{Cadrer et mesurer}
+\label{sec:cadrer}
+
+\begin{demande}{D1}{Cadrer le projet}
+  \objectif{Comprendre l'énoncé et obtenir un plan avant tout code.}
+  \extrait{Proposes un cahier des charges détaillé. […] Définisses un protocole expérimental rigoureux et reproductible. […] Ne crée aucun fichier. […] Attends impérativement ma validation avant de passer à la phase suivante.}
+  \resultat{Analyse de l'énoncé et plan en treize points.}
+  \suites{Plan validé \og globalement \fg{} (D2), avec huit modifications, dont un test de portabilité et le contrôle de mes extensions personnelles.}
+\end{demande}
+
+\begin{demande}{B6}{Mesurer sans skill}
+  \objectif{Connaître le niveau de l'IA seule.}
+  \extrait{L'objectif est de mesurer les capacités du modèle sans notre skill […] Ne corrige pas et n'améliore pas le site généré après sa production. Nous devons conserver le résultat original pour garantir l'intégrité de l'expérience.}
+  \resultat{EXP-001 sur les piles, puis quatre autres essais sans skill.}
+  \suites{Chaque essai a été validé avant le suivant. Les sites sont restés tels quels, même défectueux.}
+\end{demande}
+
+\begin{demande}{B14}{Corriger mon besoin : le C exclusif}
+  \objectif{Aligner les sites sur le cours. J'avais d'abord demandé le C par défaut, avec Java pour les interfaces.}
+  \extrait{Correction importante : toutes les notions abordées dans le cadre de ce projet sont enseignées en C, y compris les interfaces. […] Suspends le lancement de nouvelles expérimentations. Analyse les conséquences de cette correction sur notre protocole […]}
+  \resultat{Plusieurs démarches comparées.}
+  \suites{J'ai choisi la moins coûteuse (B15) : un critère G5, appliqué après coup aux trois premiers essais, sans rien relancer et sans changer la demande.}
+\end{demande}
+
+\subsection{Concevoir l'univers et le socle}
+\label{sec:socle}
+
+\begin{demande}{CD1}{Explorer trois directions (Claude Design)}
+  \objectif{Éviter une interface générique.}
+  \extrait{La plateforme n'est pas un jeu vidéo, mais une plateforme pédagogique dont la navigation principale prend la forme d'une carte d'aventure en pixel art. […] Les trois concepts doivent conserver la même organisation fonctionnelle afin que je puisse comparer leur direction artistique.}
+  \resultat{Trois pages d'accueil complètes et interactives (figure~\ref{fig:directions}).}
+  \suites{Comparaison visuelle des trois prototypes ; direction C retenue.}
+\end{demande}
+
+\begin{demande}{CD2}{Perfectionner l'Archipel (Claude Design)}
+  \objectif{Préparer la carte pour un nombre variable de chapitres.}
+  \extrait{Je retiens officiellement la direction C — L'Archipel des Piliers. […] Elle devra donc pouvoir accueillir un nombre variable de niveaux. […] Évite d'intégrer définitivement les numéros, les titres et les éléments de progression dans les images de fond.}
+  \resultat{Carte modulaire, animations, version mobile, îles et ponts réutilisables.}
+  \suites{Design de la carte validé au début de la troisième demande, avec la consigne de ne plus la modifier.}
+\end{demande}
+
+\begin{demande}{CD3}{Concevoir les pages de cours (Claude Design)}
+  \objectif{Passer de la carte à l'apprentissage.}
+  \extrait{Cependant, les pages pédagogiques doivent être plus sobres que la carte. […] L'interface doit clairement distinguer une simulation pédagogique d'une véritable compilation du langage C.}
+  \resultat{Page de cours, laboratoire, éditeur C simulé, défi et écran de réussite.}
+  \suites{Interfaces validées définitivement (D13), puis transformées en socle avec Claude Code en sept étapes.}
+\end{demande}
+
+\begin{demande}{D14}{Limiter le simulateur}
+  \objectif{Refuser une partie du plan proposé par l'IA.}
+  \extrait{La création d'un interpréteur avancé […] risque d'introduire une complexité excessive, une consommation importante de tokens et des erreurs scientifiques difficiles à détecter. […] Toute instruction non prise en charge devra être explicitement signalée. Ne simule pas silencieusement une instruction dont le comportement n'est pas maîtrisé.}
+  \resultat{Plan révisé : un moteur générique et limité, comparé à GCC sur des cas de test.}
+  \suites{Moteur conservé jusqu'à la version finale. Ses limites sont présentées au §~\ref{sec:limites-v21}.}
+\end{demande}
+
+\begin{demande}{D20}{Signaler un défaut vu sur mon écran}
+  \objectif{Corriger l'affichage de la carte.}
+  \extrait{J'ai testé personnellement le parcours complet et je valide toutes les fonctionnalités. Il reste cependant un léger défaut visuel sur mon écran : des bandes blanches apparaissent à gauche, à droite et sous la carte.}
+  \resultat{Carte étendue à toute la fenêtre, sans déformation, et tests portés à 18 tailles d'écran.}
+  \suites{Défaut repéré en utilisant le site, puis couvert par de nouveaux tests.}
+\end{demande}
+
+\subsection{Créer, corriger et publier le skill}
+\label{sec:publier}
+
+\begin{demande}{D24}{Écrire le skill V1}
+  \objectif{Réunir le socle et la méthode dans un skill autonome.}
+  \extrait{Crée un SKILL.md concis et efficace, contenant les instructions essentielles du processus de génération. […] Le skill doit être entièrement portable : il ne doit dépendre ni du dossier tests, ni des anciennes expérimentations, ni de la documentation externe à son propre dossier.}
+  \resultat{\code{SKILL.md}, quatre références, trois modèles et trois scripts.}
+  \suites{Structure validée (D25), à condition de fixer une seconde grille et de vérifier le déclenchement avant le premier essai.}
+\end{demande}
+
+\begin{demande}{D27}{Accepter un échec et le corriger}
+  \objectif{Traiter EXP-006, livré sans son socle graphique.}
+  \extrait{Je valide la conservation d'EXP-006 comme expérimentation comportant une erreur bloquante. Pour les critères manuels, évalue le site réellement livré et non la copie réparée. […] En cas d'échec bloquant de la préparation, arrêter proprement la génération […]}
+  \resultat{Essai noté tel quel, puis version 1.1.}
+  \suites{J'ai demandé un test avec un socle incomplet (D28). Il a d'abord échoué : le script affichait \code{SOCLE OK} à tort. Il a été corrigé avant la validation.}
+\end{demande}
+
+\begin{demande}{D35}{Appliquer la grille strictement}
+  \objectif{Fixer la note d'un défi trop permissif (EXP-009).}
+  \extrait{Pour Q1, applique strictement le descripteur de la grille : une solution ne respectant pas l'exigence de récursivité terminale ne doit pas être acceptée.}
+  \resultat{Note Q1 fixée à 1 sur 3.}
+  \suites{Le défaut est devenu une priorité de la V2.0 : un défi peut désormais contrôler aussi la méthode demandée, d'après la forme du code.}
+\end{demande}
+
+\begin{demande}{D45}{Requalifier les laboratoires vides}
+  \objectif{Donner son vrai poids à un défaut constaté en utilisant le site (EXP-010).}
+  \extrait{J'ai personnellement testé le site EXP-010. Je considère l'absence de représentation visuelle de l'ABR dans les laboratoires comme un défaut fonctionnel majeur. La manipulation directe des structures de données constitue une fonctionnalité centrale du projet, et non un simple complément esthétique.}
+  \resultat{Critères L1, L2 et Y2 réévalués à 1 sur 3.}
+  \suites{J'ai ensuite confirmé de la même façon, dans EXP-011, que certains défis étaient impossibles à remplir (D47).}
+\end{demande}
+
+\begin{demande}{D53}{Produire la V2.1 corrective}
+  \objectif{Corriger les causes, sans ajouter de fonction.}
+  \extrait{Garantir que chaque manipulation produit l'effet visuel attendu. […] Vérifier le parcours guidé complet depuis la carte, sans contourner les verrouillages. […] Ne pas prétendre garantir la correction générale d'un algorithme. […] N'ajoute aucune nouvelle fonctionnalité ni dépendance.}
+  \resultat{Cinq groupes de corrections et des tests de régression sur des copies des essais défectueux.}
+  \suites{J'ai dû arrêter une suite de tests qui ne finissait pas ; elle a été relancée avec des durées limitées (D54) : 53 contrôles, aucun échec. V2.1 validée (D55).}
+\end{demande}
+
+\begin{demande}{D67}{Préparer GitHub Pages}
+  \objectif{Rendre deux sites consultables sans rien installer.}
+  \extrait{Crée le dossier docs/ et copie les sites d'EXP-014 et d'EXP-015 dans des sous-dossiers distincts. […] Conserve les sites expérimentaux originaux intacts. N'ajoute aucune trace expérimentale, aucun PDF ni aucune donnée personnelle au dossier docs/.}
+  \resultat{Page d'accueil et copies des deux cours.}
+  \suites{J'ai rendu le dépôt public et activé la publication moi-même (D68).}
+\end{demande}
+
+\subsection{Mon rôle et celui de l'IA}
+\label{sec:roles}
+
+L'IA a fait l'essentiel de la \textbf{rédaction} : code du socle, scripts, texte du skill, documentation et propositions de notes. Mon rôle a été de définir le besoin, choisir, tester et décider. Le tableau suivant s'appuie sur les demandes archivées.
+
+Mon rôle dans ce projet a principalement consisté à définir les objectifs, à orienter les choix techniques et artistiques, à encadrer le travail de l'intelligence artificielle et à valider les résultats obtenus.
+
+Bien que Claude ait réalisé l'essentiel de l'implémentation technique, j'ai participé activement à la conception du skill, à la définition du protocole expérimental et aux décisions concernant son évolution. J'ai également testé personnellement les sites générés, notamment la navigation, la progression et les laboratoires interactifs. Ces vérifications m'ont permis de constater certains défauts, comme l'absence de représentation visuelle des arbres binaires dans les laboratoires ou l'impossibilité de répondre à certains défis.
+
+J'ai aussi assuré la gestion du dépôt GitHub, le versionnement du projet et la publication des démonstrations en ligne.
+
+\begin{tableau}{Répartition du travail}{tab:repartition}{L{0.156}L{0.363}L{0.481}}
+  \entete{\et{Domaine} & \et{Réalisé par l'IA} & \et{Décidé ou réalisé par moi}}
+  Besoin & mise en forme, contradictions signalées & exigences de la V1, C exclusif, périmètre des interfaces d'après mon cours \\ \hline
+  Méthode & rédaction du protocole et des grilles & validation, isolement des essais, niveau d'effort, limitation des coûts \\ \hline
+  Design & prototypes et intégration & vision de la carte, choix de la direction C \\ \hline
+  Skill & textes, socle et scripts & refus de l'interpréteur complet, règle d'ouverture des niveaux, priorités de correction, gel de la V2.1 \\ \hline
+  Essais & lancement, contrôles, notes proposées & autorisation de chaque essai, test personnel de certains sites (EXP-007, 010 et 011), notes retenues \\ \hline
+  Livraison & documentation, préparation des pages & commits (sauf un, fait par l'IA à ma demande), tags, publication \\ \hline
+\end{tableau}

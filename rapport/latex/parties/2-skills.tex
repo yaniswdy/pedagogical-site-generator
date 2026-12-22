@@ -1,0 +1,61 @@
+\section{Présentation des skills, fonctionnement et outils}
+\label{sec:skills}
+
+\subsection{Qu'est-ce qu'un skill ?}
+\label{sec:definition-skill}
+
+D'après la documentation de Claude Code~\cite{doc-skills}, un skill est un dossier qui contient au minimum un fichier \code{SKILL.md}. Ce fichier comporte un \textbf{en-tête}, avec le nom du skill et une description qui dit ce qu'il fait et quand l'utiliser, puis un \textbf{corps} en Markdown, qui contient les instructions. Le dossier peut aussi contenir des documents de référence, des scripts et des modèles de fichiers.
+
+Un skill n'est donc ni un programme ni un nouveau modèle d'IA. Il ne change pas les connaissances du modèle : il encadre son travail.
+
+\begin{tableau}{Skill, prompt et application : différences}{tab:skill-prompt}{L{0.228}L{0.257}L{0.257}L{0.257}}
+  \entete{ & \et{Prompt détaillé} & \et{Skill} & \et{Application classique}}
+  Réutilisation & à recopier à chaque fois & installé une fois & installée une fois \\ \hline
+  Contenu & texte seulement & texte, scripts, modèles, ressources & programme \\ \hline
+  Résultat & variable & encadré, mais encore variable & identique à chaque exécution \\ \hline
+  Souplesse & grande & grande : l'IA adapte à la notion & limitée aux cas prévus \\ \hline
+\end{tableau}
+
+La troisième ligne résume la difficulté du projet : l'IA lit le skill et peut mal l'interpréter. Une bonne partie du travail a consisté à remplacer des consignes par des vérifications automatiques.
+
+\subsection{Déclenchement et chargement progressif}
+\label{sec:chargement}
+
+Un skill se déclenche \textbf{automatiquement}, si Claude juge que la demande correspond à la description, ou \textbf{manuellement}, avec \code{/nom-du-skill}. Son contenu n'est pas chargé d'un seul coup, afin de ne pas encombrer le contexte du modèle.
+
+\begin{tableau}{Chargement d'un skill}{tab:chargement}{L{0.405}L{0.595}}
+  \entete{\et{Ce qui est chargé, et quand} & \et{Conséquence pour ce projet}}
+  La description, dès le début de la session & elle cite les mots d'une demande réelle : \og site \fg{}, \og cours en ligne \fg{}, \og notion d'informatique \fg{} \\ \hline
+  Le corps de \code{SKILL.md}, quand le skill est utilisé & il reste court (121~lignes) et décrit seulement le processus \\ \hline
+  Les autres fichiers, quand les instructions le demandent & quatre documents de référence, lus chacun à une étape précise \\ \hline
+\end{tableau}
+
+\subsection{Outils et technologies}
+\label{sec:outils}
+
+L'énoncé laisse le choix des outils. Chacun a été retenu pour un besoin précis du projet.
+
+\begin{tableau}{Outils et technologies utilisés}{tab:outils}{L{0.259}L{0.741}}
+  \entete{\et{Outil} & \et{Utilité concrète dans le projet}}
+  Claude Code & prend en charge les skills, écrit des fichiers et lance des programmes. L'application a servi à concevoir ; la ligne de commande (2.1.339) à lancer des essais isolés \\ \hline
+  Claude Opus 5.5, effort \code{medium} & génère \textbf{tous} les sites évalués : un seul modèle et un seul réglage, pour comparer les essais \\ \hline
+  Claude Design & a servi trois fois, à explorer l'identité visuelle et à produire un prototype. Le skill n'en a pas besoin pour générer un site \\ \hline
+  HTML, CSS, JavaScript & réalisent les sites, sans bibliothèque : ils s'ouvrent par double-clic et fonctionnent hors ligne \\ \hline
+  C et GCC 16.2 & le C est le langage du cours ; GCC compile et exécute réellement les exemples et les corrections \\ \hline
+  Python 3.13 & scripts de préparation et de vérification du skill, sans bibliothèque à installer \\ \hline
+  Edge, puis Chrome & ouvrent les pages générées pendant les vérifications automatiques \\ \hline
+  Git et GitHub & conservent chaque version. Un tag par version du skill permet de savoir exactement ce qui a été testé \\ \hline
+  GitHub Pages & publie gratuitement deux sites générés, sans serveur à gérer \\ \hline
+\end{tableau}
+
+Pour chaque version du skill, ces outils s'enchaînent ainsi :
+
+\begin{enumerate}
+  \item Claude Code rédige ou corrige le skill à partir de ma demande ;
+  \item les scripts Python, GCC et le navigateur contrôlent le résultat ;
+  \item je valide les modifications, puis j'enregistre la version dans Git, avec un tag ;
+  \item l'essai est lancé dans un dossier séparé, avec le skill extrait de ce tag ;
+  \item le site obtenu est évalué, et ses défauts orientent la version suivante.
+\end{enumerate}
+
+Chaque résultat est ainsi rattaché à une version précise du skill, que l'on peut retrouver et réessayer.

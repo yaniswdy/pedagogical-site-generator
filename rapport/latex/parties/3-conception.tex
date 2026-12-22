@@ -1,0 +1,122 @@
+\section{Démarche de conception et justification des choix}
+\label{sec:conception}
+
+\subsection{Cadrage initial et méthode}
+\label{sec:methode}
+
+Le projet a commencé par une phase sans aucun code. Le \textbf{cahier des charges} sépare les exigences de l'enseignant de mes propres choix, et traduit chaque exigence en un point vérifiable. Les onze décisions importantes ont ensuite été consignées dans des fiches (ADR, \emph{Architecture Decision Records}), avec les options écartées.
+
+J'ai choisi de traiter le projet comme une expérience : fixer la mesure, mesurer sans skill, construire, mesurer à nouveau, corriger. Le protocole et la grille ont été écrits \textbf{avant} le premier essai, pour ne pas adapter les critères aux résultats. Un seul critère a été ajouté ensuite, sur le langage C (§~\ref{sec:cadrer}).
+
+\begin{tableau}{Déroulement du projet}{tab:deroulement}{L{0.135}L{0.488}L{0.377}}
+  \entete{\et{Date} & \et{Étape} & \et{Résultat}}
+  17–18/12 & Cadrage, protocole, grille, environnement isolé & fondations, corrigées après un audit \\ \hline
+  18/12 & Cinq essais sans skill (EXP-001 à 005) & point de départ mesuré \\ \hline
+  18–19/12 & Exigences de la V1, conception artistique & direction \og Archipel des Piliers \fg{} \\ \hline
+  19–21/12 & Construction du socle en sept étapes & carte, simulateur, laboratoires, défis \\ \hline
+  21–22/12 & V1.0, V1.1, V2.0 (EXP-006 à 013) & un échec, puis des sites complets, mais des activités encore défectueuses \\ \hline
+  22/12 & V2.1 (EXP-014 à 017), synthèse, publication & version figée, démonstrations en ligne \\ \hline
+\end{tableau}
+
+\subsection{Les grilles d'évaluation}
+\label{sec:grilles}
+
+La grille principale compte 27 critères, notés de 0 à 3 avec un descripteur pour chaque note. Certains sont mesurés par un script, les autres demandent un jugement.
+
+\begin{tableau}{Grille principale, utilisée pour tous les essais notés}{tab:grille}{L{0.093}L{0.280}L{0.512}L{0.114}}
+  \entete{\et{Famille} & \et{Objet} & \et{Critères} & \et{Total}}
+  G & Exigences de l'énoncé & progression, illustrations, code commenté, exercices corrigés & /12 \\ \hline
+  G5 & Langage du cours & contenu exclusivement en C & /3 \\ \hline
+  C & Code & compilation, fonctionnement, cas limites, exactitude de l'algorithme & /12 \\ \hline
+  S & Exactitude scientifique & définitions, complexités, vocabulaire, corrections & /12 \\ \hline
+  P & Pédagogie & objectifs, analogies, gradation, erreurs fréquentes, niveau & /15 \\ \hline
+  U & Ergonomie & navigation, mobile, contrastes, sans JavaScript, accessibilité & /15 \\ \hline
+  T & Technique & HTML, ressources externes, liens, console & /12 \\ \hline
+\end{tableau}
+
+Une seconde grille de 19 critères note seulement ce que le skill ajoute : carte, progression, laboratoires, simulation et défis. Ses notes ne s'additionnent jamais à la première. Sinon, le skill gagnerait des points sur des fonctions que la version sans skill n'a pas. Enfin, chaque erreur est classée \emph{mineure}, \emph{majeure} ou \emph{bloquante} (site faux ou inutilisable).
+
+\subsection{Ce que les essais sans skill ont appris}
+\label{sec:lecons-baseline}
+
+Mesurer d'abord sans skill évite de concevoir des solutions à des problèmes qui n'existent pas. Les cinq premiers essais montrent que le contenu est déjà bon : peu d'erreurs relevées dans les définitions et le code, exercices corrigés. Les faiblesses sont ailleurs :
+
+\begin{itemize}
+  \item \textbf{langage} : 74 blocs de code sur 306 sont en C (24~\%), le reste surtout en Python et en Java ;
+  \item \textbf{mobile} : au moins une page trop large à 375~px dans chacun des cinq sites ;
+  \item \textbf{contrôle} : l'IA n'a jamais ouvert ses sites dans un navigateur. Dans EXP-004, 59 figures d'arbres ne se sont jamais dessinées, sans aucun message.
+\end{itemize}
+
+Le skill devait donc surtout apporter \textbf{un cadre et des vérifications}, plutôt que des connaissances. Les laboratoires et la carte, eux, viennent de ma vision du projet : ces essais n'ont pas démontré qu'ils améliorent l'apprentissage.
+
+\subsection{Conception artistique}
+\label{sec:design}
+
+J'ai demandé à Claude Design trois directions pour la même page d'accueil, avec les mêmes huit niveaux et le même tracé, afin de comparer seulement l'univers graphique.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.314\linewidth,alt={Direction A : vallee, forets et montagnes}]{direction-a}\hfill
+  \includegraphics[width=0.314\linewidth,alt={Direction B : avant-poste technologique dans un desert}]{direction-b}\hfill
+  \includegraphics[width=0.314\linewidth,alt={Direction C : iles reliees par des ponts}]{direction-c}
+  \caption{Les trois directions proposées : A, le Val des Cairns (nature) ; B, le Plateau Kernel (technologie) ; C, l'Archipel des Piliers (fantastique), retenue.}
+  \label{fig:directions}
+\end{figure}
+
+J'ai retenu la direction C, parce qu'elle correspondait à ma vision artistique (CD2). Ses îles reliées par des ponts représentent aussi une progression. Ce choix est une appréciation personnelle, pas une mesure. Une deuxième demande a rendu la carte modulaire et animée ; une troisième a créé les pages de cours, volontairement plus sobres pour rester confortables à lire.
+
+L'ensemble forme le \textbf{Design System} : couleurs, typographies, icônes et composants communs, en thème clair et sombre. Le prototype ne montrait toutefois qu'un exemple sur les piles, avec des liens simulés et une progression non enregistrée. Il fallait en faire des composants réutilisables.
+
+\subsection{Architecture modulaire}
+\label{sec:architecture}
+
+Le principe central est de séparer ce qui est \textbf{commun à tous les sites} de ce qui est \textbf{propre à une notion}. Le premier est écrit une fois, testé et livré avec le skill, sous le nom de \emph{socle}. Le second est écrit par l'IA à chaque génération.
+
+\begin{tableau}{Répartition entre le socle et le contenu généré}{tab:socle}{L{0.218}L{0.405}L{0.377}}
+  \entete{\et{Élément} & \et{Fourni par le socle} & \et{Écrit par l'IA pour la notion}}
+  Carte & dessin et mise en page de 3 à 10 niveaux, déverrouillage, sauvegarde & titres et ordre des chapitres \\ \hline
+  Cours & styles, thèmes, coloration du code, navigation & textes, figures SVG, exemples, exercices \\ \hline
+  Simulation & moteur qui rejoue un petit sous-ensemble du C, pas à pas & opérations de la notion, à écrire comme dans le code C réel \\ \hline
+  Laboratoires & boutons, journal, vues animées des piles, pointeurs et appels & opérations proposées et explications \\ \hline
+  Défis & saisie, indices, correction, score & énoncé, cas de test, réponses fausses à refuser \\ \hline
+\end{tableau}
+
+Le socle a été construit en sept étapes courtes, chacune testée avant la suivante. Le skill ne contient aucun cours : c'est ce qui lui permet de traiter une notion nouvelle.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.423\linewidth,alt={Page de cours : sommaire, texte et figure d'un arbre}]{cours}\hfill
+  \includegraphics[width=0.547\linewidth,alt={Editeur C avec la ligne 14 surlignee, arbre et table des variables}]{simulation}
+  \caption{Pages générées dans EXP-014 : à gauche, un cours avec son sommaire et une figure SVG ; à droite, la simulation pas à pas, où la ligne en cours, l'arbre et les variables avancent ensemble.}
+  \label{fig:pages}
+\end{figure}
+
+\subsection{Principaux choix techniques}
+\label{sec:choix-techniques}
+
+\begin{tableau}{Choix techniques et justification}{tab:choix-techniques}{L{0.280}L{0.405}L{0.315}}
+  \entete{\et{Choix} & \et{Justification} & \et{Option écartée}}
+  Sites statiques sans dépendance (ADR-002) & ouverture par double-clic, hors ligne, publication directe & React, Vue, bibliothèques en ligne \\ \hline
+  Figures SVG écrites dans la page (ADR-002) & lisibles sans JavaScript et vérifiables & images générées, peu fiables pour un schéma \\ \hline
+  Essais isolés (ADR-005) & mes extensions personnelles auraient faussé les résultats & essais dans mon environnement habituel \\ \hline
+  Contenu exclusivement en C (ADR-008) & toutes les notions du projet sont enseignées en C & langage choisi par l'IA \\ \hline
+  Socle livré avec le skill (ADR-010) & même qualité graphique partout ; l'IA se concentre sur le cours & design recréé par l'IA à chaque site \\ \hline
+  Simulateur limité & un petit moteur qui refuse ce qu'il ne connaît pas risque moins d'erreurs silencieuses & interpréteur C complet \\ \hline
+\end{tableau}
+
+Le dernier choix mérite une explication. Le plan initial proposait un interpréteur C avancé. Je l'ai refusé, car il aurait été complexe, coûteux et source d'erreurs scientifiques difficiles à détecter. Le moteur livré est conçu pour refuser les instructions qu'il ne connaît pas, et le site rappelle qu'il s'agit d'une simulation. Il a été comparé à GCC sur des programmes de test, ce qui ne prouve pas qu'il se comporte comme le C dans tous les cas. Les programmes du cours sont compilés et exécutés à part, avec GCC.
+
+\subsection{De la V1.0 à la V2.1}
+\label{sec:versions}
+
+Le skill n'a jamais été modifié pendant un essai. Chaque nouvelle version répond à des problèmes constatés dans la précédente.
+
+\begin{tableau}{Évolution du skill}{tab:versions}{L{0.093}L{0.311}L{0.311}L{0.284}}
+  \entete{\et{Version} & \et{Problème constaté avant} & \et{Changements} & \et{Résultat des essais}}
+  \textbf{1.0}\newline 21/12 & sans skill : peu de C, mobile négligé, aucun contrôle du rendu & processus en sept étapes, socle, C imposé, trois scripts & EXP-006 : bon contenu, mais socle absent (bloquant) \\ \hline
+  \textbf{1.1}\newline 21/12 & copie du socle lancée avec un outil non autorisé & préparation en premier, commande imposée, contrôle \code{SOCLE OK}, arrêt propre & EXP-007 à 009 : sites utilisables, débordements sur mobile \\ \hline
+  \textbf{2.0}\newline 21/12 & pages trop larges, étiquettes superposées, méthode imposée non vérifiée & contrôle à 375~px et des figures, exigences de méthode, sommaire sans JavaScript & EXP-010 à 013 : bon contenu sur quatre autres notions, activités défectueuses \\ \hline
+  \textbf{2.1}\newline 22/12 & laboratoires vides, questions sans champ de réponse & dessin pris avant la libération mémoire, champs ajoutés, activités réellement manipulées par le vérificateur & EXP-014 et 015 : parcours complets, aucune erreur bloquante \\ \hline
+\end{tableau}
+
+J'ai figé la V2.1 après EXP-015. Les défauts trouvés ensuite sont déclarés mais non corrigés, pour que les résultats décrivent exactement la version livrée.

@@ -1,0 +1,27 @@
+\section*{Annexes}
+\phantomsection\addcontentsline{toc}{section}{Annexes}
+
+\annexe{Conformité à l'énoncé}{ann:conformite}
+
+\begin{tableau}{Les huit éléments exigés et leur place dans le rapport}{tab:conformite}{L{0.488}L{0.145}L{0.367}}
+  \entete{\et{Exigence de l'énoncé} & \et{Partie} & \et{Contenu principal}}
+  1. Une introduction présentant les objectifs du projet & §~\ref{sec:introduction} & contexte, problématique, objectifs \\ \hline
+  2. Une présentation des skills, de leur fonctionnement et des outils utilisés & §~\ref{sec:skills} & définition, chargement, outils et leur utilité \\ \hline
+  3. Une description de votre démarche de conception et une justification de vos choix & §~\ref{sec:conception} & méthode, design, architecture, versions \\ \hline
+  4. Le contenu intégral de votre skill et les instructions nécessaires à son utilisation & §~\ref{sec:contenu} et annexe~\ref{ann:numeriques} & \code{SKILL.md} imprimé, autres fichiers dans l'archive (interprétation expliquée au §~\ref{sec:organisation-contenu}) \\ \hline
+  5. Les demandes adressées à l'IA et les réalisations correspondantes & §~\ref{sec:demandes} et annexe~\ref{ann:numeriques} & quatorze demandes commentées, journaux complets joints \\ \hline
+  6. Une analyse comparative des résultats obtenus au cours des différentes expérimentations & §~\ref{sec:analyse-comparative} & dix-sept essais, tableaux et graphiques \\ \hline
+  7. Une analyse critique présentant les réussites, les difficultés, les erreurs, les limites et les améliorations envisageables & §~\ref{sec:analyse-critique} & erreurs illustrées, défauts restants, limites, pistes \\ \hline
+  8. Une conclusion présentant les enseignements tirés de cette expérience & §~\ref{sec:conclusion} & réponse, bilan, enseignements \\ \hline
+\end{tableau}
+
+\annexe{Annexes numériques}{ann:numeriques}
+
+Elles se trouvent dans le dossier \code{rapport/annexes-numeriques/}, livré avec ce rapport.
+
+\begin{tableau}{Fichiers joints}{tab:annexes}{L{0.342}L{0.658}}
+  \entete{\et{Fichier} & \et{Contenu}}
+  \code{skill-v2.1.zip} & l'intégralité du skill : ses 39 fichiers, extraits du tag Git \code{skill-v2.1} sans modification \\ \hline
+  \code{demandes-claude-code.md} & journal complet des 93 demandes à Claude Code et de leurs réalisations \\ \hline
+  \code{demandes-claude-design.md} & journal complet des trois demandes à Claude Design \\ \hline
+\end{tableau}

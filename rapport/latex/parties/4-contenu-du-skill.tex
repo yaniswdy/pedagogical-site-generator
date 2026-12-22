@@ -1,0 +1,89 @@
+\section{Contenu intégral du skill et instructions d'utilisation}
+\label{sec:contenu}
+
+\subsection{Organisation de cette partie}
+\label{sec:organisation-contenu}
+
+L'énoncé demande \og le contenu intégral de votre skill \fg{}. Le skill compte environ 5 000~lignes de texte et de code, dont l'impression rendrait le rapport illisible. J'ai donc retenu l'interprétation suivante, \textbf{qui est la mienne et que l'enseignant n'a pas validée} :
+
+\begin{itemize}
+  \item \code{SKILL.md}, le cœur du skill, est reproduit intégralement au §~\ref{sec:skill-md} ;
+  \item tous les autres fichiers sont présentés au §~\ref{sec:arborescence} et fournis sans modification dans l'annexe numérique \code{skill-v2.1.zip} ;
+  \item le même contenu est consultable en ligne, à un \href{https://github.com/yaniswdy/pedagogical-site-generator/tree/skill-v2.1/.claude/skills/generating-pedagogical-sites}{lien permanent vers le tag skill-v2.1}.
+\end{itemize}
+
+\subsection{Arborescence et rôle des fichiers}
+\label{sec:arborescence}
+
+\begin{codecadre}
+generating-pedagogical-sites/
+├── SKILL.md              règles permanentes et processus en sept étapes
+├── CHANGELOG.md          modifications de chaque version et leur origine
+├── references/           documents lus par l'IA au moment utile
+│   ├── pedagogie.md      plan du cours, parties obligatoires, règles de contenu
+│   ├── pages.md          structure du site, balisage des chapitres, figures SVG
+│   ├── activites.md      capacités du moteur, laboratoires, simulateurs, défis
+│   └── verification.md   conventions du code C, contrôles, relecture, rapport final
+├── scripts/              programmes lancés par l'IA
+│   ├── preparer.py       copie le socle et les modèles, contrôle la copie
+│   ├── verifier_c.py     compile et exécute le C avec GCC, compare les sorties
+│   └── verifier_site.py  liens, figures, mobile, laboratoires, défis, parcours
+└── assets/
+    ├── modeles/          points de départ : index.html, site.js, chapitre.html
+    └── socle/            copié tel quel dans chaque site
+        ├── README.md     interfaces des composants
+        ├── css/          tokens.css, polices.css, carte.css, pages.css
+        ├── js/           parcours.js, pages.js, carte.js, images.js, moteur.js,
+        │                 simulateur.js, vues.js, activites.js
+        └── fonts/        8 polices locales (.woff2) et licences/ (6 textes OFL)
+\end{codecadre}
+
+Deux fichiers jouent un rôle central. \code{moteur.js} rejoue les programmes et alimente toutes les activités : laboratoires, simulations et défis suivent donc les mêmes règles de calcul, avec les mêmes limites. \code{verifier\_site.py} ouvre les pages dans un navigateur, manipule les laboratoires et rejoue le parcours prévu. Il détecte des défauts connus ; il ne prouve pas que le site est juste.
+
+\subsection{Texte intégral de SKILL.md (V2.1)}
+\label{sec:skill-md}
+
+Texte exact du fichier de la version 2.1 (121~lignes), avec son balisage Markdown.
+
+\VerbatimInput[fontsize=\footnotesize]{code/SKILL.md}
+
+\subsection{Installer et utiliser le skill}
+\label{sec:utilisation}
+
+\subsubsection{Prérequis}
+
+Claude Code avec un compte qui y donne accès, une connexion Internet pendant la génération et Python 3 (commande \code{python}). GCC et un navigateur Edge, Chrome ou Chromium sont recommandés : sans eux, le code et l'affichage ne sont pas vérifiés, et le skill le signale. Seul Windows 10 a été essayé.
+
+\subsubsection{Installation dans un projet (PowerShell)}
+
+\begin{codecadre}
+git clone --branch skill-v2.1 https://github.com/yaniswdy/pedagogical-site-generator.git
+New-Item -ItemType Directory -Force ".\mon-projet\.claude\skills" | Out-Null
+Copy-Item -Recurse ".\pedagogical-site-generator\.claude\skills\generating-pedagogical-sites" `
+  ".\mon-projet\.claude\skills\"
+\end{codecadre}
+
+On peut aussi extraire \code{skill-v2.1.zip} et copier le dossier \code{generating-pedagogical-sites} au même endroit. Pour l'utiliser dans tous ses projets, le copier dans \code{\$HOME\textbackslash{}.claude\textbackslash{}skills\textbackslash{}}. Ouvrir ensuite une \textbf{nouvelle session} de Claude Code.
+
+\subsubsection{Exemple d'utilisation}
+
+Il suffit de décrire le site voulu ; le skill se déclenche seul. Voici la demande exacte d'EXP-015 :
+
+\begin{question}
+Génère un site web pédagogique sur la notion suivante : les tables de hachage.\\
+Public : étudiants de deuxième année de licence d'informatique.\\
+Le site doit proposer des explications progressives, des illustrations, des exemples de code commentés et des exercices corrigés.\\
+Écris le site dans le dossier site.
+\end{question}
+
+On peut aussi appeler le skill par son nom : \code{/generating-pedagogical-sites les files, niveau L2, dans le dossier site-files}. Il faut autoriser l'écriture dans le dossier du site et les commandes \code{python}.
+
+\subsubsection{Résultat attendu}
+
+\begin{itemize}
+  \item un dossier autonome, à ouvrir en double-cliquant sur \code{index.html}, avec une carte de 3 à 10 chapitres (six pour EXP-015) ;
+  \item dans chaque chapitre, un cours, des figures, du code C commenté, des exercices corrigés et un défi ;
+  \item un rapport final de l'IA avec les résultats des scripts (\code{0 échec(s)} et \code{0 erreur(s)} attendus) et ce qui n'a pas été vérifié. Ces zéros signifient que les contrôles prévus sont passés, pas que le site est sans erreur.
+\end{itemize}
+
+Les deux essais notés de la V2.1 ont duré environ 18~minutes et coûté environ 4,7~\$ chacun, au tarif public. Une nouvelle génération donnera un site différent. Le \href{https://github.com/yaniswdy/pedagogical-site-generator/blob/main/documentation/guide-utilisation.md}{guide complet} détaille les erreurs courantes.
