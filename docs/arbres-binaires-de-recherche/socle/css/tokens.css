@@ -1,0 +1,246 @@
+/* Design tokens, repris de l’export Claude Design (documentation/conception-artistique), sans les directions A et B. */
+:root, [data-theme="archipel"] {
+  --surface: #10232a; /* Fond des panneaux posés sur la carte (cartouche, aperçu, légende). A : parchemin ; B : console graphite ; C : pierre sombre. */
+  --surface-2: #183139; /* Fond secondaire dans un panneau : segments vides de la barre de progression, liseré intérieur. */
+  --surface-deep: #08151a; /* Fond de page derrière la carte et contour des boutons pixel. */
+  --ink: #f1e6cc; /* Texte principal sur surface et surface-2. */
+  --ink-muted: #b4a98f; /* Texte secondaire sur surface (sur-titres, métadonnées, légende). ≥ 5,6:1 dans les trois thèmes. */
+  --line: #c9a45a; /* Bordures de panneaux et de segments. A : bord crénelé brun ; B : filet fin ; C : double filet d'or. */
+  --accent: #e2b45a; /* Action principale (bouton « Entrer »), puces, équerres de B, titres de C. Pages pédagogiques : fond du bouton principal (or en sombre, bleu nuit en clair). */
+  --accent-ink: #1a1408; /* Texte posé sur accent (bouton principal). */
+  --done: #7fbaa3; /* Niveau terminé : badge, fanion, traces du chemin parcouru, segments pleins. */
+  --current: #ffd27a; /* Niveau en cours : badge, anneau pulsé, flèche sous la tête-marqueur. */
+  --available: #ecdcb8; /* Niveau disponible non commencé : badge clair et anneau pointillé. */
+  --locked: #2c3a3e; /* Niveau verrouillé : badge sombre, cadenas, socle assombri, bouton désactivé. */
+  --on-map: #f1e6cc; /* Équerres de sélection dessinées directement sur la carte. */
+  --page: #0d1d23; /* Pages pédagogiques : fond de lecture. */
+  --page-raised: #132a31; /* Panneaux posés sur la page : figure, laboratoire, variables, défi. */
+  --page-sunken: #0a171c; /* Champs de saisie, code en ligne, cases vides. */
+  --rule: #2a434b; /* Filets et contours fins des pages. */
+  --text: #e9e2d0; /* Texte courant sur page et page-raised (≥ 13:1). */
+  --text-muted: #a3ada5; /* Texte secondaire, légendes, numéros de ligne, sur page et page-raised (≥ 5,6:1). */
+  --heading: #f1e6cc; /* Titres techniques et texte d'accroche, sur page et page-raised. */
+  --accent-text: #e2b45a; /* Or lisible sur page : sur-titres, pointeur sommet, liens (≥ 5,4:1). */
+  --focus: #ffd27a; /* Anneau de focus clavier, 2px, décalé de 3px. */
+  --code-bg: #0a171c; /* Fond des blocs de code, de l'éditeur et de la console. */
+  --code-text: #dcd6c4; /* Code C non coloré, sur code-bg. */
+  --code-keyword: #f0927a; /* Mots-clés C (if, return, typedef, struct…), sur code-bg. */
+  --code-type: #7fd0c4; /* Types (int, char, Pile…), sur code-bg. */
+  --code-number: #e9c37a; /* Littéraux numériques, sur code-bg. */
+  --code-string: #b3d68f; /* Chaînes et caractères, sur code-bg. */
+  --code-comment: #8a9894; /* Commentaires en italique, sur code-bg. */
+  --code-function: #a6dbe6; /* Appels et définitions de fonctions, sur code-bg. */
+  --code-preproc: #d9a8c7; /* Directives #include et #define, sur code-bg. */
+  --code-line: #1d3a42; /* Bandeau de l'instruction en cours dans l'éditeur et le défi. */
+  --info: #7fc6c6; /* Titre de l'encadré « Bon à savoir », bandeau de simulation, sur info-bg et page-raised. */
+  --info-bg: #12323a; /* Fond de l'encadré info. */
+  --danger: #f0927a; /* Erreur fréquente, pile vide ou pleine, échec de validation, sur danger-bg et page-raised. */
+  --danger-bg: #3a1f1b; /* Fond des erreurs. */
+  --success: #8fd1b0; /* Opération réussie, défi validé, sur success-bg et page-raised. */
+  --success-bg: #143429; /* Fond des réussites. */
+  --important: #e2b45a; /* Titre de l'encadré « À retenir » et des indices, sur important-bg. */
+  --important-bg: #2e2a17; /* Fond de l'encadré « À retenir » et des indices. */
+  --block: #cdbb98; /* Bloc de pile (élément), pierre des piliers. */
+  --block-ink: #1a1408; /* Valeur écrite sur un bloc, sur block et block-top. */
+  --block-top: #ffd27a; /* Bloc au sommet de la pile. */
+  --slot: #183139; /* Case libre du tableau, encore hors de la pile. */
+  --shadow-panel: 0 10px 0 0 rgba(4, 12, 16, 0.45); /* Ombre dure, jamais floue, sous les panneaux posés sur la carte. */
+}
+[data-theme="archipel-clair"] {
+  --accent: #10232a;
+  --accent-ink: #f6dfb0;
+  --page: #f6f1e4;
+  --page-raised: #fdfaf2;
+  --page-sunken: #ece4d0;
+  --rule: #d9ceb4;
+  --text: #1d2a2f;
+  --text-muted: #56625f;
+  --heading: #10232a;
+  --accent-text: #83590e;
+  --focus: #1f6f78;
+  --code-bg: #efe8d6;
+  --code-text: #22302f;
+  --code-keyword: #a33a1e;
+  --code-type: #16656d;
+  --code-number: #7f5410;
+  --code-string: #3b6e2c;
+  --code-comment: #6a6757;
+  --code-function: #164a63;
+  --code-preproc: #7a3d63;
+  --code-line: #e2d6b6;
+  --info: #1d6e74;
+  --info-bg: #e3eeea;
+  --danger: #a8361f;
+  --danger-bg: #f6e3dc;
+  --success: #276b4c;
+  --success-bg: #e2eee4;
+  --important: #83590e;
+  --important-bg: #f3e8cc;
+  --block: #d8c49a;
+  --block-ink: #1a1408;
+  --block-top: #e2b45a;
+  --slot: #e8dfc9;
+}
+:root {
+  --space-1: 4px; /* Écart entre segments de progression ; épaisseur du bord crénelé de A. */
+  --space-2: 8px; /* Écart icône-texte, légende. */
+  --space-3: 14px; /* Écart vertical entre blocs de l'aperçu. */
+  --space-4: 18px; /* Écart entre entrées de légende ; marge interne haute de la cartouche. */
+  --space-5: 24px; /* Marge des panneaux au bord de l'écran ; marge interne de l'aperçu. */
+  --radius-0: 0; /* Tout est à angle droit : aucun arrondi dans l'interface. */
+  --radius-pixel: 3px; /* Un pixel de carte à l'échelle x3 : pas des crénelages et décalages d'ombre. */
+  --radius-notch: 4px; /* Coin crénelé des panneaux de A (bordure en box-shadow, coins vides). */
+  --map-width: 480; /* Largeur de la carte en pixels d'art. */
+  --map-height: 270; /* Hauteur de la carte en pixels d'art (16:9). */
+  --map-scale: 3; /* Agrandissement entier, image-rendering: pixelated (1440 × 810). */
+  --font-pixel: "Pixelify Sans", ui-monospace, monospace;
+  --font-jacquard: "Jacquard 24", "Pixelify Sans", serif;
+  --font-garamond: "EB Garamond", Georgia, serif;
+  --font-plexsans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-sourceserif: "Source Serif 4", Georgia, serif;
+  --font-jetbrains: "JetBrains Mono", ui-monospace, monospace;
+  --text-c-title: 400 60px/0.9 var(--font-jacquard); /* Titre du cours dans la cartouche, couleur accent. Mobile : 40px. */
+  --text-c-enter: 400 84px/0.9 var(--font-jacquard); /* Titre du chapitre sur l'écran de transition d'entrée. Mobile : 52px. */
+  --text-c-chapter: 400 42px/0.92 var(--font-jacquard); /* Titre du niveau dans l'aperçu, couleur accent. Mobile : 34px. */
+  --text-c-kicker: 400 12px/1.3 var(--font-pixel); /* Sur-titres en capitales : matière, « Niveau 04 · Cours », durée. */
+  --text-c-meta: 400 13px/1.3 var(--font-pixel); /* Progression, statut, légende, raccourcis. */
+  --text-c-button: 600 16px/1.2 var(--font-pixel); /* Bouton principal (Reprendre, Commencer, Relever le défi). */
+  --text-c-body: 400 18px/1.45 var(--font-garamond); /* Résumé du niveau. */
+  --text-c-points: 400 16.5px/1.35 var(--font-garamond); /* Points clés, puces losanges dorées. */
+  --text-l-ambiance: 400 30px/0.95 var(--font-jacquard); /* Nom du chapitre dans l'en-tête, titre du laboratoire en encart. Jamais pour un texte de plus de 5 mots. */
+  --text-l-success: 400 56px/0.9 var(--font-jacquard); /* Titre de l'écran de réussite. */
+  --text-l-h1: 600 40px/1.12 var(--font-plexsans); /* Titre de section ; 30px pour un titre d'outil (laboratoire, défi) et sur mobile. */
+  --text-l-h2: 600 24px/1.25 var(--font-plexsans); /* Sous-titres techniques. */
+  --text-l-lead: 400 21px/1.55 var(--font-sourceserif); /* Paragraphe d'accroche d'une section. */
+  --text-l-body: 400 18px/1.65 var(--font-sourceserif); /* Explications, 68 caractères par ligne au plus ; 17px sur mobile. */
+  --text-l-ui: 400 16px/1.5 var(--font-plexsans); /* Exercices, retours du laboratoire, consignes, encadrés. */
+  --text-l-small: 400 14px/1.5 var(--font-plexsans); /* Légendes, aides, journal. */
+  --text-l-code: 400 14px/22px var(--font-jetbrains); /* Code C : blocs, éditeur, console. Ligatures désactivées pour que -> et == restent lisibles tels qu'on les tape. */
+  --text-l-eyebrow: 400 12px/1.3 var(--font-pixel); /* Sur-titres en capitales, la seule touche pixel dans le texte. */
+}
+.c-title {
+  font-family: var(--font-jacquard);
+  font-size: 60px;
+  line-height: 0.9;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+}
+.c-enter {
+  font-family: var(--font-jacquard);
+  font-size: 84px;
+  line-height: 0.9;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.c-chapter {
+  font-family: var(--font-jacquard);
+  font-size: 42px;
+  line-height: 0.92;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.c-kicker {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+}
+.c-meta {
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.c-button {
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.c-body {
+  font-family: var(--font-garamond);
+  font-size: 18px;
+  line-height: 1.45;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.c-points {
+  font-family: var(--font-garamond);
+  font-size: 16.5px;
+  line-height: 1.35;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.l-ambiance {
+  font-family: var(--font-jacquard);
+  font-size: 30px;
+  line-height: 0.95;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.l-success {
+  font-family: var(--font-jacquard);
+  font-size: 56px;
+  line-height: 0.9;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.l-h1 {
+  font-family: var(--font-plexsans);
+  font-size: 40px;
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.l-h2 {
+  font-family: var(--font-plexsans);
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.l-lead {
+  font-family: var(--font-sourceserif);
+  font-size: 21px;
+  line-height: 1.55;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.l-body {
+  font-family: var(--font-sourceserif);
+  font-size: 18px;
+  line-height: 1.65;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.l-ui {
+  font-family: var(--font-plexsans);
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.l-small {
+  font-family: var(--font-plexsans);
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.l-code {
+  font-family: var(--font-jetbrains);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.l-eyebrow {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+}

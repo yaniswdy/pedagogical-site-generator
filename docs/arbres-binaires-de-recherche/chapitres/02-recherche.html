@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rechercher une clé · Les arbres binaires de recherche</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="recherche">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Rechercher une clé</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#descente">Une descente guidée</a></li><li><a href="#minmax">Minimum et maximum</a></li><li><a href="#recursif">Version récursive</a></li><li><a href="#code">Modifier le code</a></li><li><a href="#defi">Défi : recherche récursive</a></li></ol></nav>
+
+<section class="lx-article" id="descente" data-etape="cours" data-titre="Une descente guidée" data-min="8">
+<h1 class="lx-h1">Rechercher : une descente guidée</h1>
+<p class="lx-lead">Pour chercher une clé, on part de la racine et on compare : égale, on a trouvé ; plus petite, on descend à gauche ; plus grande, à droite. Si l'on tombe sur <code>NULL</code>, la clé est absente.</p>
+<h2 class="lx-h2">Objectifs</h2>
+<ul><li>Écrire la recherche, le minimum et le maximum dans un ABR.</li><li>Justifier que leur coût est en O(h), où h est la hauteur.</li></ul>
+<h2 class="lx-h2">Deux recherches dans l'arbre exemple</h2>
+<figure class="lx-figure">
+<svg role="img" aria-label="Recherche de 7 dans l'arbre exemple : le chemin 8, 3, 6, 7 est mis en avant. 7 est trouvé à la quatrième comparaison." viewBox="0 0 400 260" width="100%">
+<g font-size="17" text-anchor="middle" fill="currentColor">
+<line x1="200" y1="30" x2="290" y2="95" stroke="currentColor" stroke-width="2"/>
+<line x1="110" y1="95" x2="60" y2="160" stroke="currentColor" stroke-width="2"/>
+<line x1="290" y1="95" x2="340" y2="160" stroke="currentColor" stroke-width="2"/>
+<line x1="160" y1="160" x2="130" y2="225" stroke="currentColor" stroke-width="2"/>
+<line x1="340" y1="160" x2="310" y2="225" stroke="currentColor" stroke-width="2"/>
+<line x1="200" y1="30" x2="110" y2="95" stroke="var(--_acc)" stroke-width="5"/>
+<line x1="110" y1="95" x2="160" y2="160" stroke="var(--_acc)" stroke-width="5"/>
+<line x1="160" y1="160" x2="190" y2="225" stroke="var(--_acc)" stroke-width="5"/>
+<circle cx="200" cy="30" r="18" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/><text x="200" y="36">8</text>
+<circle cx="110" cy="95" r="18" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/><text x="110" y="101">3</text>
+<circle cx="290" cy="95" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="290" y="101">10</text>
+<circle cx="60" cy="160" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="60" y="166">1</text>
+<circle cx="160" cy="160" r="18" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/><text x="160" y="166">6</text>
+<circle cx="340" cy="160" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="340" y="166">14</text>
+<circle cx="130" cy="225" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="130" y="231">4</text>
+<circle cx="190" cy="225" r="18" fill="var(--_acc)" stroke="currentColor" stroke-width="2"/><text x="190" y="231" fill="var(--_raised)">7</text>
+<circle cx="310" cy="225" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="310" y="231">13</text>
+<text x="270" y="36">7 &lt; 8</text>
+<text x="40" y="101">7 &gt; 3</text>
+<text x="230" y="166">7 &gt; 6</text>
+</g>
+</svg>
+<figcaption>Rechercher 7 : 7 &lt; 8, on va à gauche ; 7 &gt; 3, à droite ; 7 &gt; 6, à droite ; 7 = 7, trouvé. Quatre comparaisons, et les noeuds 10, 14, 13 et 1 ne sont jamais regardés.</figcaption>
+</figure>
+<figure class="lx-figure">
+<svg role="img" aria-label="Recherche de 5 dans l'arbre exemple : le chemin 8, 3, 6, 4 est mis en avant, puis on arrive sur le fils droit de 4, qui vaut NULL. 5 est absent." viewBox="0 0 400 300" width="100%">
+<g font-size="17" text-anchor="middle" fill="currentColor">
+<line x1="200" y1="30" x2="290" y2="95" stroke="currentColor" stroke-width="2"/>
+<line x1="110" y1="95" x2="60" y2="160" stroke="currentColor" stroke-width="2"/>
+<line x1="290" y1="95" x2="340" y2="160" stroke="currentColor" stroke-width="2"/>
+<line x1="160" y1="160" x2="190" y2="225" stroke="currentColor" stroke-width="2"/>
+<line x1="340" y1="160" x2="310" y2="225" stroke="currentColor" stroke-width="2"/>
+<line x1="200" y1="30" x2="110" y2="95" stroke="var(--_acc)" stroke-width="5"/>
+<line x1="110" y1="95" x2="160" y2="160" stroke="var(--_acc)" stroke-width="5"/>
+<line x1="160" y1="160" x2="130" y2="225" stroke="var(--_acc)" stroke-width="5"/>
+<line x1="138" y1="242" x2="150" y2="266" stroke="var(--_danger)" stroke-width="3" stroke-dasharray="5 4"/>
+<circle cx="200" cy="30" r="18" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/><text x="200" y="36">8</text>
+<circle cx="110" cy="95" r="18" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/><text x="110" y="101">3</text>
+<circle cx="290" cy="95" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="290" y="101">10</text>
+<circle cx="60" cy="160" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="60" y="166">1</text>
+<circle cx="160" cy="160" r="18" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/><text x="160" y="166">6</text>
+<circle cx="340" cy="160" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="340" y="166">14</text>
+<circle cx="130" cy="225" r="18" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/><text x="130" y="231">4</text>
+<circle cx="190" cy="225" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="190" y="231">7</text>
+<circle cx="310" cy="225" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="310" y="231">13</text>
+<text x="160" y="288" fill="var(--_danger)">NULL</text>
+<text x="55" y="231">5 &gt; 4</text>
+</g>
+</svg>
+<figcaption>Rechercher 5 : 8, 3, 6, puis 4 ; 5 &gt; 4, on descend à droite de 4 et l'on trouve <code>NULL</code>. Si 5 était dans l'arbre, il serait forcément à cet endroit : il est donc absent.</figcaption>
+</figure>
+<h2 class="lx-h2">Le code</h2>
+<div class="lx-annotated"><pre data-fichier="abr.c" data-extrait="../code/abr.c"><code class="language-c">bool rechercher(Noeud *racine, int cle)
+{
+    Noeud *courant = racine;
+    while (courant != NULL) {
+        if (cle == courant-&gt;cle) {
+            return true;
+        }
+        /* La propriété d'ABR dit de quel côté continuer. */
+        if (cle &lt; courant-&gt;cle) {
+            courant = courant-&gt;gauche;
+        } else {
+            courant = courant-&gt;droit;
+        }
+    }
+    return false;               /* on est tombé sur NULL : la clé est absente */
+}</code></pre><ol class="lx-notes"><li><b class="lx-n">1</b><span>Si l'arbre est vide (<code>racine == NULL</code>), on n'entre pas dans la boucle et l'on renvoie <code>false</code> : le cas limite est traité sans code spécial.</span></li><li><b class="lx-n">2</b><span><code>courant</code> est une copie locale : avancer dans l'arbre ne modifie pas la racine de l'appelant.</span></li><li><b class="lx-n">3</b><span>Le test d'égalité vient d'abord ; ensuite un seul test suffit, puisque les clés sont distinctes.</span></li></ol></div>
+<h2 class="lx-h2">Coût</h2>
+<p>Chaque tour de boucle descend d'un niveau. On fait donc au plus h + 1 tours, où h est la hauteur : la recherche est en <strong>O(h)</strong>, et chaque tour est en temps constant. Ce coût ne dépend pas du nombre total de noeuds, mais de la longueur du plus long chemin. Il vaut O(log n) pour un arbre bien équilibré, mais O(n) pour un arbre « en chaîne » (chapitre 6).</p>
+</section>
+
+<section class="lx-article" id="minmax" data-etape="cours" data-titre="Minimum et maximum" data-min="7">
+<h1 class="lx-h1">Minimum et maximum</h1>
+<p class="lx-lead">Toutes les clés plus petites qu'un noeud sont à sa gauche. La plus petite clé est donc le noeud qu'on atteint en descendant à gauche tant que c'est possible.</p>
+<pre data-fichier="abr.c" data-extrait="../code/abr.c"><code class="language-c">int minimum(Noeud *racine)
+{
+    /* Précondition : racine != NULL. */
+    Noeud *courant = racine;
+    while (courant-&gt;gauche != NULL) {
+        courant = courant-&gt;gauche;
+    }
+    return courant-&gt;cle;
+}</code></pre>
+<p>Dans l'arbre exemple, on descend 8, 3, 1 : le minimum est 1. Le minimum n'est pas forcément une feuille : il peut avoir un fils droit (c'est le cas de 10 dans le sous-arbre droit de 8). Le coût est en O(h).</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Appeler <code>minimum</code> sur un arbre vide. Le minimum de l'ensemble vide n'existe pas, et <code>courant-&gt;gauche</code> lirait à travers <code>NULL</code> : comportement indéfini, souvent un arrêt brutal (« Segmentation fault »). La précondition est écrite en commentaire ; c'est à l'appelant de la garantir, par exemple en testant <code>racine != NULL</code>.</p></div></aside>
+
+<div class="lx-exo" id="exo-maximum">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Écrire <code>int maximum(Noeud *racine)</code>, qui renvoie la plus grande clé d'un ABR non vide. Tester sur l'arbre exemple (14), sur un arbre réduit à la clé 5 (5), et sur l'arbre obtenu en insérant 3, 2, 1 (3).</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>C'est la même idée que le minimum, de l'autre côté.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Quand la racine n'a pas de fils droit, quelle est la plus grande clé ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Les clés plus grandes qu'un noeud sont toutes à sa droite : on descend à droite tant que le fils droit existe. Le noeud où l'on s'arrête n'a pas de fils droit, donc aucune clé plus grande que la sienne. Pour l'arbre 3, 2, 1 (une chaîne vers la gauche), la racine n'a pas de fils droit : la boucle ne tourne pas et le maximum est la racine, 3. Le cas « arbre vide » est exclu par la précondition. Programme de test : <a href="../code/02-maximum.c" download>02-maximum.c</a>.</p>
+<pre data-fichier="02-maximum.c" data-extrait="../code/02-maximum.c"><code class="language-c">int maximum(Noeud *racine)
+{
+    /* Précondition : racine != NULL. */
+    Noeud *courant = racine;
+    while (courant-&gt;droit != NULL) {
+        courant = courant-&gt;droit;
+    }
+    return courant-&gt;cle;
+}</code></pre></details>
+</div>
+</section>
+
+<section class="lx-article" id="recursif" data-etape="cours" data-titre="Version récursive" data-min="5">
+<h1 class="lx-h1">Penser la recherche récursivement</h1>
+<p class="lx-lead">La définition récursive d'un arbre donne directement une version récursive de la recherche : on traite l'arbre vide, la racine, puis on se ramène à <strong>un seul</strong> des deux sous-arbres.</p>
+<ol>
+<li>Si l'arbre est vide, la clé est absente.</li>
+<li>Si la clé est celle de la racine, elle est présente.</li>
+<li>Sinon, la réponse est celle de la recherche dans le sous-arbre gauche (clé plus petite) ou dans le sous-arbre droit (clé plus grande).</li>
+</ol>
+<p>Le cas 3 ne fait qu'un appel récursif, et son résultat est renvoyé tel quel : c'est une <strong>récursion terminale</strong>. La version récursive fait exactement les mêmes comparaisons que la boucle. Elle consomme en plus jusqu'à h + 1 cadres de pile, sauf si le compilateur transforme l'appel terminal en boucle, ce que GCC fait souvent avec <code>-O2</code> sans que la norme C l'exige.</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Chercher dans les <strong>deux</strong> sous-arbres (<code>return chercher(gauche) || chercher(droit);</code>). Le résultat est juste, mais on visite tout l'arbre : le coût passe de O(h) à O(n), et l'on n'utilise plus la propriété d'ABR.</p></div></aside>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>Exécutez ce programme pas à pas dans la simulation (un petit sous-ensemble du C rejoué étape par étape, pas une compilation). À chaque appel de <code>rechercher</code>, l'explication donne le chemin suivi. Essayez de chercher 14, puis une clé plus petite que toutes les autres, puis appelez <code>minimum</code> sur un arbre vide en déplaçant la ligne avant les insertions.</p>
+<pre data-fichier="main.c" data-source="../code/02-recherche.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "abr.h"
+
+int main(void)
+{
+    Noeud *racine = NULL;          /* l'arbre vide */
+    inserer(&amp;racine, 8);
+    inserer(&amp;racine, 3);
+    inserer(&amp;racine, 10);
+    inserer(&amp;racine, 1);
+    inserer(&amp;racine, 6);
+    inserer(&amp;racine, 14);
+    printf("%d\n", rechercher(racine, 6));   /* 8, puis 3, puis 6 : trouvé */
+    printf("%d\n", rechercher(racine, 7));   /* 8, 3, 6, puis NULL : absent */
+    printf("%d\n", minimum(racine));         /* toujours à gauche : 1 */
+    liberer_arbre(&amp;racine);
+    return 0;
+}
+</code></pre>
+<p><a href="../code/02-recherche.c" download>Télécharger 02-recherche.c</a> · Sortie attendue : <code>1</code>, <code>0</code>, <code>1</code> (un <code>bool</code> affiché avec <code>%d</code> donne 1 pour vrai, 0 pour faux). La fonction <code>inserer</code> est étudiée au chapitre suivant.</p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : recherche récursive">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Écrire la recherche récursive</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Compléter <code>bool appartient(Noeud *a, int cle)</code>, qui renvoie <code>true</code> si <code>cle</code> est dans l'ABR <code>a</code>, <code>false</code> sinon. La fonction doit être <strong>récursive</strong> et <strong>sans boucle</strong> (ces deux points sont vérifiés), et ne descendre que dans le sous-arbre utile (ce dernier point n'est pas vérifié par la simulation). Elle est testée sur l'arbre exemple (clés présentes à gauche et à droite, clé absente) et sur l'arbre vide.</p></div>
+<pre data-fichier="appartient.c" data-depart><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+#include "abr.h"
+
+bool appartient(Noeud *a, int cle)
+{
+    /* À compléter : version récursive, sans boucle. */
+    return false;
+}
+</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Suivez les trois cas de la section « Version récursive ».</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Le premier test doit être <code>a == NULL</code> : sans lui, <code>a-&gt;cle</code> lit à travers <code>NULL</code> dès qu'une clé est absente.</p></details>
+<details class="lx-indice"><summary>Indice 3</summary><p>Dans le dernier cas, renvoyez directement le résultat de l'appel sur <code>a-&gt;gauche</code> ou sur <code>a-&gt;droit</code>, selon la comparaison entre <code>cle</code> et <code>a-&gt;cle</code>.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Le cas de base est l'arbre vide : rien n'y est présent. Ensuite, si la clé est à la racine, c'est fini. Sinon, la propriété d'ABR garantit que la clé, si elle existe, est dans un seul des deux sous-arbres : on y fait un unique appel récursif, dont on renvoie le résultat. Chaque appel descend d'un niveau ; il y a au plus h + 2 appels (le dernier sur <code>NULL</code>), d'où un coût en O(h). Programme de test : <a href="../code/02-defi.c" download>02-defi.c</a>.</p>
+<pre data-fichier="appartient.c" data-extrait="../code/02-defi.c"><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+#include "abr.h"
+
+bool appartient(Noeud *a, int cle)
+{
+    if (a == NULL) {
+        return false;                       /* arbre vide : rien à trouver */
+    }
+    if (cle == a-&gt;cle) {
+        return true;
+    }
+    if (cle &lt; a-&gt;cle) {
+        return appartient(a-&gt;gauche, cle);  /* seul le côté gauche peut la contenir */
+    }
+    return appartient(a-&gt;droit, cle);
+}</code></pre></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

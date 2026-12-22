@@ -1,0 +1,67 @@
+/* Page d'accueil des démonstrations : panneaux de pierre et double filet d'or de l'Archipel, couleurs de tokens.css. */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--surface-deep); color: var(--ink); font: 400 19px/1.5 var(--font-garamond); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+h1, h2, h3 { font-family: var(--font-jacquard); font-weight: 400; line-height: .95; color: var(--accent); text-wrap: balance; }
+h1 { font-size: 60px; }
+h2 { font-size: 46px; }
+h3 { font-size: 42px; }
+/* IBM Plex Sans : dans Pixelify Sans, le 2 se lit comme un 8 (« V2.1 ») */
+.surtitre, .version, dt { font-family: var(--font-plexsans); color: var(--ink-muted); }
+.surtitre { font-size: 14px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.panneau {
+  position: relative; background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--line), inset 0 0 0 5px var(--surface), inset 0 0 0 6px color-mix(in srgb, var(--line) 50%, transparent), var(--shadow-panel);
+}
+.panneau::before {
+  content: ""; position: absolute; left: 50%; top: -7px; width: 12px; height: 12px; transform: translateX(-50%) rotate(45deg);
+  background: var(--accent); box-shadow: 0 0 0 3px var(--surface);
+}
+
+/* la carte couvre la largeur ; le panneau occupe la mer libre, en bas à droite, comme dans les cours */
+.hero { display: flex; align-items: flex-end; justify-content: flex-end; aspect-ratio: 16 / 9; max-height: 760px; width: 100%; padding: 36px; background: url("archipel.png") center bottom / cover; image-rendering: pixelated; }
+.hero-texte { width: 480px; padding: 28px 32px 26px; display: grid; gap: 14px; }
+.version { font-size: 14px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--line) 45%, transparent); }
+.version b { color: var(--ink); font-weight: 600; }
+
+main { max-width: 1120px; margin: 0 auto; padding: 64px 24px 80px; display: grid; gap: 72px; }
+.cours { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 36px; }
+.carte-cours { padding: 32px; display: flex; flex-direction: column; gap: 14px; }
+.carte-cours svg { display: block; width: 100%; max-width: 380px; margin: 0 auto 6px; }
+.carte-cours ul { list-style: none; display: grid; gap: 6px; }
+.carte-cours li { position: relative; padding-left: 20px; }
+.carte-cours li::before { content: ""; position: absolute; left: 3px; top: .6em; width: 6px; height: 6px; background: var(--accent); transform: rotate(45deg); }
+.trait path { fill: none; stroke: var(--line); stroke-width: 2; }
+.noeud circle, .noeud rect { fill: var(--surface-2); stroke: var(--line); stroke-width: 2; }
+.noeud .actif { fill: var(--accent); }
+.valeur text { font: 400 15px var(--font-jetbrains); fill: var(--ink); text-anchor: middle; }
+.valeur .petit { font-size: 13px; fill: var(--ink-muted); }
+.valeur .sur-actif { fill: var(--accent-ink); }
+dl { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: auto; padding-top: 16px; border-top: 1px solid color-mix(in srgb, var(--line) 45%, transparent); }
+dt { font-size: 14px; }
+dd { font: 600 19px/1.3 var(--font-plexsans); }
+
+.bouton {
+  margin-top: 6px; padding: 15px 16px 14px; text-align: center; text-decoration: none; font: 600 17px/1.2 var(--font-pixel);
+  background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 0 0 2px var(--surface-deep), inset 0 -4px 0 0 rgba(0, 0, 0, .25);
+}
+.bouton:hover { background: var(--current); }
+.bouton:active { transform: translateY(2px); }
+.bouton:focus-visible { outline: 3px solid var(--current); outline-offset: 4px; }
+
+.reperes { display: grid; gap: 14px; }
+.reperes h2 { margin-bottom: 8px; }
+.reperes p { max-width: 68ch; }
+.reperes b { color: var(--accent); font-weight: 600; }
+
+@media (max-width: 860px) {
+  h1 { font-size: 46px; }
+  h2, h3 { font-size: 36px; }
+  .hero { aspect-ratio: auto; max-height: none; display: block; padding: 230px 0 0; background-size: auto 270px; background-position: 0 0; background-repeat: no-repeat; }
+  .hero-texte { width: auto; padding: 26px 22px 24px; }
+  main { padding: 48px 16px 56px; gap: 56px; }
+  .cours { grid-template-columns: 1fr; }
+  .carte-cours { padding: 28px 22px 24px; }
+}

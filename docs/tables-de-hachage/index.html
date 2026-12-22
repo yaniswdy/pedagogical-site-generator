@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les tables de hachage</title>
+<link rel="stylesheet" href="socle/css/polices.css">
+<link rel="stylesheet" href="socle/css/tokens.css">
+<link rel="stylesheet" href="socle/css/carte.css">
+<link rel="stylesheet" href="socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body>
+<div id="carte"></div>
+<div class="lx lx-page" id="sommaire" data-theme="archipel-clair">
+<main class="lx-main">
+<h1 class="lx-h1">Les tables de hachage</h1>
+<p>Cours destiné aux étudiants de deuxième année de licence d'informatique. Prérequis : le langage C (tableaux, structures, pointeurs, <code>malloc</code> et <code>free</code>), les listes chaînées, et la notation O de la complexité. Tout le code est en C11 ; les activités interactives rejouent un petit sous-ensemble du C dans une simulation, qui n'est ni une compilation ni une exécution réelle. Les programmes complets, eux, ont été compilés et exécutés avec GCC.</p>
+<ol class="lx-sommaire">
+<li><a href="chapitres/01-idee.html">L'idée : calculer où ranger</a> : savoir calculer l'indice d'une clé avec une fonction de hachage, y compris pour une clé négative.</li>
+<li><a href="chapitres/02-fonctions.html">Bien choisir sa fonction</a> : savoir juger une fonction de hachage et choisir la taille de la table.</li>
+<li><a href="chapitres/03-chainage.html">Résoudre les collisions par chaînage</a> : savoir insérer, chercher et supprimer dans une table à listes chaînées.</li>
+<li><a href="chapitres/04-sondage.html">Adressage ouvert : le sondage linéaire</a> : savoir prévoir la case où le sondage linéaire range et retrouve une clé.</li>
+<li><a href="chapitres/05-suppression.html">Supprimer en adressage ouvert</a> : savoir supprimer une clé sans rendre les autres introuvables.</li>
+<li><a href="chapitres/06-bilan.html">Performances et défi final</a> : savoir relier facteur de charge et coût, et utiliser une table pour compter des occurrences.</li>
+</ol>
+<p>Fichiers C du cours : <a href="code/hachage.h" download>hachage.h</a> et <a href="code/hachage.c" download>hachage.c</a>.</p>
+</main>
+</div>
+<script src="socle/js/images.js"></script>
+<script src="socle/js/carte.js"></script>
+<script src="site.js"></script>
+<script src="socle/js/parcours.js"></script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qu'est-ce qu'un ABR ? · Les arbres binaires de recherche</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="intro">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Qu'est-ce qu'un ABR ?</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#pourquoi">Pourquoi des ABR ?</a></li><li><a href="#vocabulaire">Vocabulaire</a></li><li><a href="#propriete">La propriété d'ABR</a></li><li><a href="#representation">Représentation en C</a></li><li><a href="#code">Modifier le code</a></li><li><a href="#defi">Défi : reconnaître un ABR</a></li></ol></nav>
+
+<section class="lx-article" id="pourquoi" data-etape="cours" data-titre="Pourquoi des ABR ?" data-min="6">
+<h1 class="lx-h1">Pourquoi des arbres binaires de recherche ?</h1>
+<p class="lx-lead">Un arbre binaire de recherche (ABR) range des clés de façon à pouvoir les retrouver, les ajouter et les retirer en suivant un seul chemin, au lieu de tout parcourir.</p>
+<h2 class="lx-h2">Objectifs du chapitre</h2>
+<ul>
+<li>Employer correctement le vocabulaire des arbres : racine, fils, feuille, sous-arbre, profondeur, hauteur.</li>
+<li>Dire si un arbre donné est un ABR, en vérifiant la propriété sur <strong>tous</strong> les noeuds.</li>
+<li>Représenter un ABR en C avec une structure <code>Noeud</code> et des pointeurs.</li>
+</ul>
+<p>Prérequis : structures et pointeurs en C, <code>malloc</code> et <code>free</code>, fonctions récursives, notation O.</p>
+<h2 class="lx-h2">Le problème : un ensemble de clés qui change</h2>
+<p>On veut gérer un ensemble d'entiers (des numéros d'étudiant, par exemple) avec trois opérations : <strong>rechercher</strong> une clé, en <strong>insérer</strong> une, en <strong>supprimer</strong> une. Les structures déjà connues ont chacune un défaut.</p>
+<div class="lx-tableau"><table><thead><tr><th>Structure</th><th>Rechercher</th><th>Insérer</th><th>Supprimer</th></tr></thead><tbody>
+<tr><td>Tableau non trié</td><td>O(n)</td><td>O(1) à la fin</td><td>O(n) (il faut d'abord trouver)</td></tr>
+<tr><td>Tableau trié</td><td>O(log n) par dichotomie</td><td>O(n) (décalages)</td><td>O(n) (décalages)</td></tr>
+<tr><td>Liste chaînée</td><td>O(n)</td><td>O(1) en tête</td><td>O(n) (il faut d'abord trouver)</td></tr>
+<tr><td>ABR de hauteur h</td><td>O(h)</td><td>O(h)</td><td>O(h)</td></tr>
+</tbody></table></div>
+<p>La hauteur h sera définie dans la section suivante. Quand l'arbre est bien « équilibré », h est de l'ordre de log<sub>2</sub> n ; au pire, h vaut n − 1. Le chapitre 6 revient sur ce point essentiel.</p>
+<h2 class="lx-h2">L'intuition : le jeu du nombre mystère</h2>
+<p>Pour deviner un nombre entre 1 et 100, on demande « plus grand ou plus petit que 50 ? », puis on recommence dans la moitié restante. Chaque réponse élimine tout un côté. La dichotomie sur un tableau trié fait la même chose. Un ABR <strong>fige ces questions dans une structure</strong> : chaque noeud est une question « plus petit ou plus grand que moi ? », et la réponse dit de quel côté descendre.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="En haut, le tableau trié 1, 3, 4, 6, 7, 8, 10, 13, 14. En bas, un arbre qui range les mêmes clés : 8 à la racine, 3 et 10 sous 8, puis 1 et 6 sous 3, 14 sous 10, et enfin 4 et 7 sous 6, 13 sous 14." viewBox="0 0 400 330" width="100%">
+<g font-size="17" text-anchor="middle" fill="currentColor">
+<rect x="20" y="10" width="360" height="36" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/>
+<line x1="60" y1="10" x2="60" y2="46" stroke="currentColor"/><line x1="100" y1="10" x2="100" y2="46" stroke="currentColor"/><line x1="140" y1="10" x2="140" y2="46" stroke="currentColor"/><line x1="180" y1="10" x2="180" y2="46" stroke="currentColor"/><line x1="220" y1="10" x2="220" y2="46" stroke="currentColor"/><line x1="260" y1="10" x2="260" y2="46" stroke="currentColor"/><line x1="300" y1="10" x2="300" y2="46" stroke="currentColor"/><line x1="340" y1="10" x2="340" y2="46" stroke="currentColor"/>
+<text x="40" y="34">1</text><text x="80" y="34">3</text><text x="120" y="34">4</text><text x="160" y="34">6</text><text x="200" y="34">7</text><text x="240" y="34">8</text><text x="280" y="34">10</text><text x="320" y="34">13</text><text x="360" y="34">14</text>
+</g>
+<g font-size="17" text-anchor="middle" fill="currentColor">
+<line x1="200" y1="100" x2="110" y2="165" stroke="currentColor" stroke-width="2"/><line x1="200" y1="100" x2="290" y2="165" stroke="currentColor" stroke-width="2"/>
+<line x1="110" y1="165" x2="60" y2="230" stroke="currentColor" stroke-width="2"/><line x1="110" y1="165" x2="160" y2="230" stroke="currentColor" stroke-width="2"/>
+<line x1="290" y1="165" x2="340" y2="230" stroke="currentColor" stroke-width="2"/>
+<line x1="160" y1="230" x2="130" y2="295" stroke="currentColor" stroke-width="2"/><line x1="160" y1="230" x2="190" y2="295" stroke="currentColor" stroke-width="2"/>
+<line x1="340" y1="230" x2="310" y2="295" stroke="currentColor" stroke-width="2"/>
+<circle cx="200" cy="100" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="200" y="106">8</text>
+<circle cx="110" cy="165" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="110" y="171">3</text>
+<circle cx="290" cy="165" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="290" y="171">10</text>
+<circle cx="60" cy="230" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="60" y="236">1</text>
+<circle cx="160" cy="230" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="160" y="236">6</text>
+<circle cx="340" cy="230" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="340" y="236">14</text>
+<circle cx="130" cy="295" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="130" y="301">4</text>
+<circle cx="190" cy="295" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="190" y="301">7</text>
+<circle cx="310" cy="295" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="310" y="301">13</text>
+</g>
+</svg>
+<figcaption>Les mêmes neuf clés, rangées dans un tableau trié puis dans un ABR. Lu de gauche à droite, l'arbre redonne l'ordre du tableau. C'est l'<strong>arbre exemple</strong> de tout le cours.</figcaption>
+</figure>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p><strong>Où l'analogie cesse d'être valable.</strong> Au jeu du nombre mystère, on choisit toujours la question du milieu, donc chaque réponse élimine la moitié des possibilités. Dans un ABR, les questions sont imposées par la forme de l'arbre, et cette forme dépend de l'ordre dans lequel les clés ont été insérées. Si on insère 1, 2, 3, …, chaque noeud n'a qu'un fils droit : chaque question n'élimine qu'une seule clé et la recherche devient aussi lente que dans une liste (chapitres 3 et 6).</p></div></aside>
+</section>
+
+<section class="lx-article" id="vocabulaire" data-etape="cours" data-titre="Vocabulaire" data-min="6">
+<h1 class="lx-h1">Vocabulaire des arbres binaires</h1>
+<p class="lx-lead">Un arbre binaire se définit récursivement : c'est soit l'<strong>arbre vide</strong>, soit un <strong>noeud</strong> qui porte une clé et deux arbres binaires, son sous-arbre gauche et son sous-arbre droit.</p>
+<p>Cette définition récursive est celle qu'on retrouvera dans presque toutes les fonctions du cours : traiter l'arbre vide, puis traiter un noeud en s'appuyant sur ses deux sous-arbres.</p>
+<ul>
+<li>La <strong>racine</strong> est le noeud de départ, le seul qui n'a pas de parent.</li>
+<li>Les racines des deux sous-arbres d'un noeud sont ses <strong>fils</strong> gauche et droit ; ce noeud est leur <strong>parent</strong>.</li>
+<li>Une <strong>feuille</strong> est un noeud dont les deux sous-arbres sont vides.</li>
+<li>La <strong>profondeur</strong> d'un noeud est le nombre d'arêtes entre la racine et lui : la racine est à la profondeur 0.</li>
+<li>La <strong>hauteur</strong> d'un arbre non vide est la plus grande profondeur de ses noeuds. Par convention, dans ce cours, l'arbre vide a pour hauteur −1 ; un arbre réduit à un noeud a pour hauteur 0.</li>
+<li>La <strong>taille</strong> est le nombre de noeuds.</li>
+</ul>
+<figure class="lx-figure">
+<svg role="img" aria-label="L'arbre exemple. La racine 8 est mise en avant. Les feuilles 1, 4, 7 et 13 ont un contour en pointillés. Le sous-arbre gauche de 8, formé de 3, 1, 6, 4 et 7, est entouré d'un cadre." viewBox="0 0 400 290" width="100%">
+<g font-size="17" text-anchor="middle" fill="currentColor">
+<rect x="34" y="62" width="182" height="200" rx="14" fill="none" stroke="var(--_info)" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="200" y1="30" x2="110" y2="95" stroke="currentColor" stroke-width="2"/><line x1="200" y1="30" x2="290" y2="95" stroke="currentColor" stroke-width="2"/>
+<line x1="110" y1="95" x2="60" y2="160" stroke="currentColor" stroke-width="2"/><line x1="110" y1="95" x2="160" y2="160" stroke="currentColor" stroke-width="2"/>
+<line x1="290" y1="95" x2="340" y2="160" stroke="currentColor" stroke-width="2"/>
+<line x1="160" y1="160" x2="130" y2="225" stroke="currentColor" stroke-width="2"/><line x1="160" y1="160" x2="190" y2="225" stroke="currentColor" stroke-width="2"/>
+<line x1="340" y1="160" x2="310" y2="225" stroke="currentColor" stroke-width="2"/>
+<circle cx="200" cy="30" r="18" fill="var(--_acc)" stroke="currentColor" stroke-width="2"/><text x="200" y="36" fill="var(--_raised)">8</text>
+<circle cx="110" cy="95" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="110" y="101">3</text>
+<circle cx="290" cy="95" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="290" y="101">10</text>
+<circle cx="60" cy="160" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/><text x="60" y="166">1</text>
+<circle cx="160" cy="160" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="160" y="166">6</text>
+<circle cx="340" cy="160" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="340" y="166">14</text>
+<circle cx="130" cy="225" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/><text x="130" y="231">4</text>
+<circle cx="190" cy="225" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/><text x="190" y="231">7</text>
+<circle cx="310" cy="225" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/><text x="310" y="231">13</text>
+<text x="290" y="36">racine</text>
+<text x="120" y="282" fill="var(--_info)">sous-arbre gauche</text>
+</g>
+</svg>
+<figcaption>Racine 8 (pleine), feuilles 1, 4, 7 et 13 (pointillés), et le sous-arbre gauche de 8 (cadre). 6 est à la profondeur 2 ; ses fils 4 et 7 sont à la profondeur 3.</figcaption>
+</figure>
+
+<div class="lx-exo" id="exo-hauteur">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Quelle est la hauteur de l'arbre exemple ci-dessus, avec la convention du cours ?</p>
+<p><label>Votre réponse (un entier) : <input name="r" type="text" autocomplete="off"></label></p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>La hauteur est la plus grande profondeur d'un noeud. Cherchez le noeud le plus bas.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>On compte des <strong>arêtes</strong> (les traits), pas des noeuds. La racine est à la profondeur 0.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Les noeuds les plus bas sont 4, 7 et 13. Le chemin de la racine à 4 est 8 – 3 – 6 – 4 : il contient 4 noeuds mais 3 arêtes. La profondeur de 4 est donc 3, et aucun noeud n'est plus profond : la hauteur vaut <strong>3</strong>. Répondre 4, c'est compter les noeuds du chemin ; certains livres définissent ainsi la hauteur (l'arbre vide a alors une hauteur 0), mais ce cours compte les arêtes.</p></details>
+</div>
+</section>
+
+<section class="lx-article" id="propriete" data-etape="cours" data-titre="La propriété d'ABR" data-min="6">
+<h1 class="lx-h1">La propriété d'arbre binaire de recherche</h1>
+<p class="lx-lead">Un arbre binaire dont les clés sont des entiers deux à deux distincts est un <strong>arbre binaire de recherche</strong> si, pour <strong>chaque</strong> noeud n, toutes les clés du sous-arbre gauche de n sont strictement inférieures à la clé de n, et toutes celles du sous-arbre droit lui sont strictement supérieures.</p>
+<p>Cette propriété est un <strong>invariant</strong> : chaque opération (insertion, suppression) doit la conserver. C'est elle qui permet, à chaque noeud, d'abandonner tout un sous-arbre sans le regarder.</p>
+<aside class="lx-callout lx-callout--key" role="note"><p class="lx-callout-title">À retenir</p><div class="lx-callout-body"><p>La propriété porte sur <strong>tout le sous-arbre</strong>, pas seulement sur les fils. Conséquence : lu dans l'ordre « sous-arbre gauche, noeud, sous-arbre droit » (l'ordre <strong>infixe</strong>, chapitre 4), un ABR donne ses clés triées dans l'ordre croissant.</p></div></aside>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Vérifier seulement que chaque fils gauche est plus petit que son parent et chaque fils droit plus grand. L'arbre ci-dessous passe ce test local, et pourtant ce n'est pas un ABR : 6 est dans le sous-arbre <em>gauche</em> de 5 alors que 6 &gt; 5. Une recherche de 6 partirait à droite de 5 et ne le trouverait jamais.</p></div></aside>
+<figure class="lx-figure">
+<svg role="img" aria-label="Un arbre qui n'est pas un ABR : racine 5, fils gauche 2, fils droit 7, et 6 comme fils droit de 2. Le noeud 6 est signalé comme fautif." viewBox="0 0 300 180" width="100%">
+<g font-size="17" text-anchor="middle" fill="currentColor">
+<line x1="150" y1="30" x2="80" y2="95" stroke="currentColor" stroke-width="2"/><line x1="150" y1="30" x2="220" y2="95" stroke="currentColor" stroke-width="2"/>
+<line x1="80" y1="95" x2="125" y2="155" stroke="currentColor" stroke-width="2"/>
+<circle cx="150" cy="30" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="150" y="36">5</text>
+<circle cx="80" cy="95" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="80" y="101">2</text>
+<circle cx="220" cy="95" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="220" y="101">7</text>
+<circle cx="125" cy="155" r="18" fill="var(--_raised)" stroke="var(--_danger)" stroke-width="3"/><text x="125" y="161">6</text>
+<text x="205" y="161" fill="var(--_danger)">6 &gt; 5 !</text>
+</g>
+</svg>
+<figcaption>Chaque lien parent-fils est bien ordonné (2 &lt; 5, 7 &gt; 5, 6 &gt; 2), mais 6 est à gauche de 5 : la propriété est violée.</figcaption>
+</figure>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>Ce cours interdit les doublons : insérer une clé déjà présente ne fait rien. D'autres présentations les acceptent, par exemple en les rangeant toujours à gauche (« inférieur ou égal »). Il faut alors adapter chaque opération, et la recherche ne s'arrête plus forcément au premier noeud trouvé.</p></div></aside>
+</section>
+
+<section class="lx-article" id="representation" data-etape="cours" data-titre="Représentation en C" data-min="6">
+<h1 class="lx-h1">Représenter un ABR en C</h1>
+<p class="lx-lead">Chaque noeud est une structure allouée sur le tas, qui contient la clé et deux pointeurs vers ses fils. Un sous-arbre vide est représenté par le pointeur <code>NULL</code>, et un arbre tout entier par un pointeur vers sa racine.</p>
+<pre data-fichier="abr.h" data-extrait="../code/abr.h"><code class="language-c">typedef struct Noeud {
+    int cle;                /* la valeur rangée dans le noeud */
+    struct Noeud *gauche;   /* sous-arbre gauche : clés strictement plus petites */
+    struct Noeud *droit;    /* sous-arbre droit : clés strictement plus grandes */
+} Noeud;</code></pre>
+<p>On écrit <code>struct Noeud *</code> dans la structure, car le nom court <code>Noeud</code> n'existe qu'après la fin du <code>typedef</code>. L'arbre vide n'a pas besoin de noeud : la déclaration <code>Noeud *racine = NULL;</code> crée un arbre vide.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="La mémoire d'un petit arbre : la variable racine pointe vers un noeud de clé 8. Son champ gauche pointe vers un noeud de clé 3, son champ droit vers un noeud de clé 10. Les champs gauche et droit de 3 et de 10 valent NULL." viewBox="0 0 400 190" width="100%">
+<defs><marker id="fl-mem" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g font-size="17" text-anchor="middle" fill="currentColor">
+<line x1="120" y1="27" x2="160" y2="56" stroke="currentColor" stroke-width="2" marker-end="url(#fl-mem)"/>
+<line x1="200" y1="82" x2="95" y2="134" stroke="currentColor" stroke-width="2" marker-end="url(#fl-mem)"/>
+<line x1="250" y1="82" x2="305" y2="134" stroke="currentColor" stroke-width="2" marker-end="url(#fl-mem)"/>
+<text x="45" y="33">racine</text>
+<rect x="90" y="14" width="30" height="26" fill="var(--_sunk)" stroke="currentColor" stroke-width="1.5"/><circle cx="105" cy="27" r="4" fill="currentColor"/>
+<rect x="125" y="60" width="150" height="34" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<line x1="175" y1="60" x2="175" y2="94" stroke="currentColor"/><line x1="225" y1="60" x2="225" y2="94" stroke="currentColor"/>
+<text x="150" y="83">8</text><circle cx="200" cy="77" r="4" fill="currentColor"/><circle cx="250" cy="77" r="4" fill="currentColor"/>
+<rect x="10" y="140" width="150" height="34" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<line x1="60" y1="140" x2="60" y2="174" stroke="currentColor"/><line x1="110" y1="140" x2="110" y2="174" stroke="currentColor"/>
+<text x="35" y="163">3</text><text x="85" y="163" font-size="14">NULL</text><text x="135" y="163" font-size="14">NULL</text>
+<rect x="240" y="140" width="150" height="34" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<line x1="290" y1="140" x2="290" y2="174" stroke="currentColor"/><line x1="340" y1="140" x2="340" y2="174" stroke="currentColor"/>
+<text x="265" y="163">10</text><text x="315" y="163" font-size="14">NULL</text><text x="365" y="163" font-size="14">NULL</text>
+</g>
+</svg>
+<figcaption>Chaque noeud a trois cases, dans l'ordre <code>cle</code>, <code>gauche</code>, <code>droit</code>. Un point est une adresse ; <code>NULL</code> marque un sous-arbre vide.</figcaption>
+</figure>
+<p>La fonction <code>nouveau_noeud</code> de la bibliothèque du cours (<a href="../code/abr.h" download>abr.h</a>, <a href="../code/abr.c" download>abr.c</a>) crée une feuille :</p>
+<div class="lx-annotated"><pre data-fichier="abr.c" data-extrait="../code/abr.c"><code class="language-c">Noeud *nouveau_noeud(int cle)
+{
+    Noeud *n = malloc(sizeof(Noeud));
+    if (n == NULL) {
+        return NULL;            /* plus de mémoire : l'appelant doit tester */
+    }
+    n-&gt;cle = cle;
+    n-&gt;gauche = NULL;           /* une feuille n'a aucun fils */
+    n-&gt;droit = NULL;
+    return n;
+}</code></pre><ol class="lx-notes"><li><b class="lx-n">1</b><span><code>malloc</code> peut échouer : on renvoie alors <code>NULL</code>, et c'est à l'appelant de le tester.</span></li><li><b class="lx-n">2</b><span><code>malloc</code> n'initialise pas la mémoire : sans les deux affectations à <code>NULL</code>, les champs <code>gauche</code> et <code>droit</code> auraient un contenu indéterminé, et les suivre serait un comportement indéfini.</span></li></ol></div>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Écrire <code>struct Noeud gauche;</code> au lieu de <code>struct Noeud *gauche;</code>. Une structure ne peut pas se contenir elle-même (sa taille serait infinie) : le compilateur refuse ce « type incomplet ». Seul un <strong>pointeur</strong> vers un noeud peut être un champ.</p></div></aside>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>Ce programme relie trois noeuds à la main. Exécutez-le pas à pas dans la simulation (elle rejoue un petit sous-ensemble du C, ce n'est pas une compilation), puis essayez : remplacer <code>10</code> par <code>5</code> (le programme marche encore, mais l'arbre n'est plus un ABR : personne ne le vérifie à votre place) ; afficher <code>racine-&gt;droit-&gt;gauche-&gt;cle</code> (la simulation s'arrête, car on lit à travers <code>NULL</code>).</p>
+<pre data-fichier="main.c" data-source="../code/01-noeuds.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "abr.h"
+
+int main(void)
+{
+    /* Trois noeuds reliés à la main. Pour rester court, on ne teste
+       pas ici le NULL que renverrait nouveau_noeud si la mémoire
+       manquait : inserer (chapitre 3) le fait. */
+    Noeud *racine = nouveau_noeud(8);
+    racine-&gt;gauche = nouveau_noeud(3);   /* 3 &lt; 8 : à gauche */
+    racine-&gt;droit = nouveau_noeud(10);   /* 10 &gt; 8 : à droite */
+    printf("%d\n", racine-&gt;gauche-&gt;cle);
+    printf("%d\n", taille(racine));
+    liberer_arbre(&amp;racine);              /* racine vaut ensuite NULL */
+    return 0;
+}
+</code></pre>
+<p><a href="../code/01-noeuds.c" download>Télécharger 01-noeuds.c</a> · Sortie attendue : <code>3</code> puis <code>3</code>.</p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : reconnaître un ABR">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Lequel est un ABR ?</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Parmi les trois arbres A, B et C ci-dessous, un seul est un arbre binaire de recherche. Lequel ?</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Arbre A : racine 8, fils gauche 3, fils droit 10, et 9 comme fils droit de 3." viewBox="0 0 300 190" width="100%">
+<g font-size="17" text-anchor="middle" fill="currentColor">
+<line x1="150" y1="40" x2="80" y2="100" stroke="currentColor" stroke-width="2"/><line x1="150" y1="40" x2="220" y2="100" stroke="currentColor" stroke-width="2"/>
+<line x1="80" y1="100" x2="125" y2="160" stroke="currentColor" stroke-width="2"/>
+<circle cx="150" cy="40" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="150" y="46">8</text>
+<circle cx="80" cy="100" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="80" y="106">3</text>
+<circle cx="220" cy="100" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="220" y="106">10</text>
+<circle cx="125" cy="160" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="125" y="166">9</text>
+<text x="30" y="30">A</text>
+</g>
+</svg>
+</figure>
+<figure class="lx-figure">
+<svg role="img" aria-label="Arbre B : racine 8, fils gauche 3, fils droit 10 ; 1 et 6 sont les fils gauche et droit de 3 ; 14 est le fils droit de 10." viewBox="0 0 300 190" width="100%">
+<g font-size="17" text-anchor="middle" fill="currentColor">
+<line x1="150" y1="40" x2="80" y2="100" stroke="currentColor" stroke-width="2"/><line x1="150" y1="40" x2="220" y2="100" stroke="currentColor" stroke-width="2"/>
+<line x1="80" y1="100" x2="40" y2="160" stroke="currentColor" stroke-width="2"/><line x1="80" y1="100" x2="120" y2="160" stroke="currentColor" stroke-width="2"/>
+<line x1="220" y1="100" x2="260" y2="160" stroke="currentColor" stroke-width="2"/>
+<circle cx="150" cy="40" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="150" y="46">8</text>
+<circle cx="80" cy="100" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="80" y="106">3</text>
+<circle cx="220" cy="100" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="220" y="106">10</text>
+<circle cx="40" cy="160" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="40" y="166">1</text>
+<circle cx="120" cy="160" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="120" y="166">6</text>
+<circle cx="260" cy="160" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="260" y="166">14</text>
+<text x="30" y="30">B</text>
+</g>
+</svg>
+</figure>
+<figure class="lx-figure">
+<svg role="img" aria-label="Arbre C : racine 8, fils gauche 10, fils droit 3." viewBox="0 0 300 130" width="100%">
+<g font-size="17" text-anchor="middle" fill="currentColor">
+<line x1="150" y1="40" x2="80" y2="100" stroke="currentColor" stroke-width="2"/><line x1="150" y1="40" x2="220" y2="100" stroke="currentColor" stroke-width="2"/>
+<circle cx="150" cy="40" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="150" y="46">8</text>
+<circle cx="80" cy="100" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="80" y="106">10</text>
+<circle cx="220" cy="100" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="220" y="106">3</text>
+<text x="30" y="30">C</text>
+</g>
+</svg>
+</figure>
+<p><label><input type="radio" name="r" value="A"> Arbre A</label></p>
+<p><label><input type="radio" name="r" value="B"> Arbre B</label></p>
+<p><label><input type="radio" name="r" value="C"> Arbre C</label></p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Pour chaque noeud, regardez <strong>tout</strong> son sous-arbre gauche et tout son sous-arbre droit, pas seulement ses fils.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Dans l'un des arbres, une clé plus grande que la racine se cache dans le sous-arbre gauche de la racine, deux niveaux plus bas.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>On vérifie la propriété noeud par noeud, sur des sous-arbres entiers.</p>
+<ul><li><strong>A</strong> n'est pas un ABR : 9 est le fils droit de 3 (9 &gt; 3, le lien est bien ordonné), mais il est dans le sous-arbre gauche de 8 alors que 9 &gt; 8. C'est le piège du test local.</li>
+<li><strong>C</strong> n'est pas un ABR : 10 &gt; 8 est à gauche de la racine et 3 &lt; 8 à droite. C'est l'image miroir d'un ABR.</li>
+<li><strong>B</strong> est un ABR : le sous-arbre gauche de 8 contient 3, 1, 6, tous &lt; 8 ; le droit contient 10 et 14, tous &gt; 8 ; sous 3, on a 1 &lt; 3 &lt; 6 ; sous 10, on a 14 &gt; 10. Lu en ordre infixe, il donne 1, 3, 6, 8, 10, 14 : la suite est croissante.</li></ul></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

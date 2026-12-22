@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parcourir, mesurer, libérer · Les arbres binaires de recherche</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="parcours">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Parcourir, mesurer, libérer</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#ordres">Trois parcours</a></li><li><a href="#mesures">Taille et hauteur</a></li><li><a href="#liberer">Libérer l'arbre</a></li><li><a href="#code">Modifier le code</a></li><li><a href="#defi">Défi : compter les feuilles</a></li></ol></nav>
+
+<section class="lx-article" id="ordres" data-etape="cours" data-titre="Trois parcours" data-min="10">
+<h1 class="lx-h1">Trois parcours en profondeur</h1>
+<p class="lx-lead">Visiter tous les noeuds d'un arbre se fait naturellement par récursivité : on traite le noeud et ses deux sous-arbres. Seul change le <strong>moment</strong> où l'on traite le noeud.</p>
+<h2 class="lx-h2">Objectifs</h2>
+<ul><li>Donner l'ordre de visite préfixe, infixe et postfixe d'un arbre.</li><li>Écrire une fonction récursive qui parcourt tout l'arbre, et donner son coût.</li><li>Libérer un arbre sans fuite ni accès à une zone libérée.</li></ul>
+<div class="lx-tableau"><table><thead><tr><th>Parcours</th><th>Ordre</th><th>Arbre exemple</th></tr></thead><tbody>
+<tr><td>Préfixe</td><td>noeud, gauche, droite</td><td>8 3 1 6 4 7 10 14 13</td></tr>
+<tr><td>Infixe</td><td>gauche, noeud, droite</td><td>1 3 4 6 7 8 10 13 14</td></tr>
+<tr><td>Postfixe</td><td>gauche, droite, noeud</td><td>1 4 7 6 3 13 14 10 8</td></tr>
+</tbody></table></div>
+<figure class="lx-figure">
+<svg role="img" aria-label="Un arbre de trois noeuds : racine 8, fils gauche 3, fils droit 10. Ordre préfixe 8, 3, 10 ; infixe 3, 8, 10 ; postfixe 3, 10, 8." viewBox="0 0 300 220" width="100%">
+<g font-size="17" fill="currentColor">
+<line x1="150" y1="30" x2="80" y2="95" stroke="currentColor" stroke-width="2"/><line x1="150" y1="30" x2="220" y2="95" stroke="currentColor" stroke-width="2"/>
+<g text-anchor="middle">
+<circle cx="150" cy="30" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="150" y="36">8</text>
+<circle cx="80" cy="95" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="80" y="101">3</text>
+<circle cx="220" cy="95" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="220" y="101">10</text>
+</g>
+<text x="40" y="150">préfixe : 8 3 10</text>
+<text x="40" y="178" fill="var(--_acc)">infixe : 3 8 10</text>
+<text x="40" y="206">postfixe : 3 10 8</text>
+</g>
+</svg>
+<figcaption>Sur le plus petit arbre complet : la racine vient en premier (préfixe), au milieu (infixe) ou en dernier (postfixe).</figcaption>
+</figure>
+<aside class="lx-callout lx-callout--key" role="note"><p class="lx-callout-title">À retenir</p><div class="lx-callout-body"><p>Le parcours <strong>infixe</strong> d'un ABR donne ses clés dans l'ordre croissant. Preuve par récurrence sur la hauteur : l'arbre vide donne la suite vide ; pour un noeud n, le parcours infixe du sous-arbre gauche est croissant (hypothèse de récurrence) et ne contient que des clés &lt; n, puis vient n, puis le parcours croissant du sous-arbre droit, dont toutes les clés sont &gt; n. La suite entière est donc croissante.</p></div></aside>
+<p>La bibliothèque affiche l'arbre en ordre infixe. Le compteur sert uniquement à ne pas écrire d'espace avant la première clé ; il est passé par adresse pour être partagé par tous les appels.</p>
+<pre data-fichier="abr.c" data-extrait="../code/abr.c"><code class="language-c">static void afficher_rec(Noeud *a, int *compte)
+{
+    if (a == NULL) {
+        return;
+    }
+    afficher_rec(a-&gt;gauche, compte);
+    if (*compte &gt; 0) {
+        printf(" ");
+    }
+    printf("%d", a-&gt;cle);
+    (*compte)++;
+    afficher_rec(a-&gt;droit, compte);
+}</code></pre>
+<p>Chaque noeud est visité une fois, et chaque appel sur <code>NULL</code> coûte un temps constant (il y en a n + 1 pour n noeuds) : un parcours complet est en <strong>O(n)</strong>, quelle que soit la forme de l'arbre. La profondeur de récursion, elle, vaut au plus h + 2 appels imbriqués : sur une chaîne d'un million de noeuds, la pile d'exécution peut déborder.</p>
+
+<div class="lx-exo" id="exo-postfixe">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Sans regarder le tableau ci-dessus, quelle est la <strong>troisième</strong> clé affichée par un parcours <strong>postfixe</strong> de l'arbre exemple (racine 8 ; 3 et 10 sous 8 ; 1 et 6 sous 3 ; 4 et 7 sous 6 ; 14 à droite de 10 ; 13 à gauche de 14) ?</p>
+<p><label>Votre réponse (une clé) : <input name="r" type="text" autocomplete="off"></label></p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>En postfixe, un noeud n'est affiché qu'après <strong>tous</strong> ses descendants.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>On commence par le sous-arbre de 3. La première clé affichée est 1, une feuille.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>On applique « gauche, droite, noeud » à partir de 8 : on traite d'abord tout le sous-arbre de 3. Dans celui-ci, le sous-arbre de 1 donne <code>1</code> ; puis le sous-arbre de 6 donne <code>4 7 6</code> ; puis vient 3. Les trois premières clés sont donc 1, 4, 7 : la réponse est <strong>7</strong>. La suite complète est 1 4 7 6 3 13 14 10 8.</p></details>
+</div>
+</section>
+
+<section class="lx-article" id="mesures" data-etape="cours" data-titre="Taille et hauteur" data-min="8">
+<h1 class="lx-h1">Mesurer : taille et hauteur</h1>
+<p class="lx-lead">Une mesure se calcule en combinant les mesures des deux sous-arbres : c'est un parcours (postfixe) qui renvoie une valeur au lieu d'afficher.</p>
+<pre data-fichier="abr.c" data-extrait="../code/abr.c"><code class="language-c">int taille(Noeud *racine)
+{
+    if (racine == NULL) {
+        return 0;
+    }
+    return 1 + taille(racine-&gt;gauche) + taille(racine-&gt;droit);
+}</code></pre>
+<p>La taille d'un arbre est 1 (le noeud) plus la taille de chaque sous-arbre ; l'arbre vide a une taille 0. Coût : O(n).</p>
+
+<div class="lx-exo" id="exo-hauteur">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Écrire <code>int hauteur(Noeud *racine)</code> avec la convention du cours : −1 pour l'arbre vide, 0 pour un noeud seul. Vérifier sur l'arbre exemple (3).</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>La hauteur d'un noeud vaut 1 de plus que la plus grande hauteur de ses deux sous-arbres.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Vérifiez la convention sur une feuille : ses deux sous-arbres sont vides, de hauteur −1, et 1 + (−1) = 0.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Le cas de base est l'arbre vide, de hauteur −1. Pour un noeud, on calcule la hauteur de chaque sous-arbre (une seule fois chacune, dans des variables), puis on ajoute 1 à la plus grande. La convention −1 est ce qui rend la formule juste pour une feuille sans cas particulier. Appeler <code>hauteur</code> deux fois dans le <code>if</code> au lieu de stocker les résultats donnerait un résultat juste mais un coût exponentiel sur une chaîne. Coût : O(n). Programme de test : <a href="../code/04-hauteur.c" download>04-hauteur.c</a> (−1, 0 et 3).</p>
+<pre data-fichier="abr.c" data-extrait="../code/abr.c"><code class="language-c">int hauteur(Noeud *racine)
+{
+    if (racine == NULL) {
+        return -1;              /* convention : l'arbre vide a pour hauteur -1 */
+    }
+    int hg = hauteur(racine-&gt;gauche);
+    int hd = hauteur(racine-&gt;droit);
+    if (hg &gt; hd) {
+        return 1 + hg;
+    }
+    return 1 + hd;
+}</code></pre></details>
+</div>
+</section>
+
+<section class="lx-article" id="liberer" data-etape="cours" data-titre="Libérer l'arbre" data-min="6">
+<h1 class="lx-h1">Libérer l'arbre : un parcours postfixe</h1>
+<p class="lx-lead">Chaque noeud a été obtenu par <code>malloc</code> et doit être rendu par <code>free</code>. L'ordre compte : un noeud ne doit être libéré qu'après ses deux sous-arbres.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Ordre de libération d'un arbre de trois noeuds, racine 8, fils 3 et 10 : on libère d'abord 3, puis 10, et 8 en dernier." viewBox="0 0 300 140" width="100%">
+<g font-size="17" text-anchor="middle" fill="currentColor">
+<line x1="150" y1="35" x2="80" y2="100" stroke="currentColor" stroke-width="2"/><line x1="150" y1="35" x2="220" y2="100" stroke="currentColor" stroke-width="2"/>
+<circle cx="150" cy="35" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="150" y="41">8</text>
+<circle cx="80" cy="100" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="80" y="106">3</text>
+<circle cx="220" cy="100" r="18" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="220" y="106">10</text>
+<text x="30" y="106" fill="var(--_acc)">1er</text>
+<text x="270" y="106" fill="var(--_acc)">2e</text>
+<text x="205" y="41" fill="var(--_acc)">3e</text>
+</g>
+</svg>
+<figcaption>Libérer d'abord les fils, puis le parent : quand on rend 8, on n'a plus besoin de lire ses champs.</figcaption>
+</figure>
+<pre data-fichier="abr.c" data-extrait="../code/abr.c"><code class="language-c">void liberer_arbre(Noeud **racine)
+{
+    if (*racine == NULL) {
+        return;
+    }
+    /* Ordre postfixe : les fils d'abord, sinon on perdrait leur adresse. */
+    liberer_arbre(&amp;(*racine)-&gt;gauche);
+    liberer_arbre(&amp;(*racine)-&gt;droit);
+    free(*racine);
+    *racine = NULL;             /* plus de pointeur pendant */
+}</code></pre>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Libérer le noeud avant ses fils : <code>free(a); liberer(a-&gt;gauche);</code>. Lire <code>a-&gt;gauche</code> après <code>free(a)</code> est un comportement indéfini (la zone ne vous appartient plus). Et ne pas libérer du tout les sous-arbres provoque une fuite de mémoire. Recevoir <code>Noeud **</code> permet en plus de remettre la racine de l'appelant à <code>NULL</code> : une seconde libération ne ferait alors rien, au lieu d'un double <code>free</code>.</p></div></aside>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>La fonction <code>afficher_prefixe</code> est écrite dans le programme. Dans la simulation (rejeu pas à pas d'un sous-ensemble du C, pas une compilation), suivez la pile des appels, puis déplacez le <code>printf</code> entre les deux appels récursifs pour obtenir l'ordre infixe, et après eux pour l'ordre postfixe.</p>
+<pre data-fichier="main.c" data-source="../code/04-parcours.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "abr.h"
+
+/* Parcours préfixe : le noeud, puis son sous-arbre gauche, puis le droit.
+   Déplacez le printf pour obtenir l'ordre infixe ou postfixe. */
+void afficher_prefixe(Noeud *a)
+{
+    if (a == NULL) {
+        return;
+    }
+    printf("%d\n", a-&gt;cle);
+    afficher_prefixe(a-&gt;gauche);
+    afficher_prefixe(a-&gt;droit);
+}
+
+int main(void)
+{
+    Noeud *racine = NULL;
+    inserer(&amp;racine, 8);
+    inserer(&amp;racine, 3);
+    inserer(&amp;racine, 10);
+    inserer(&amp;racine, 1);
+    inserer(&amp;racine, 6);
+    inserer(&amp;racine, 14);
+    afficher_prefixe(racine);
+    printf("%d\n", taille(racine));
+    printf("%d\n", hauteur(racine));
+    liberer_arbre(&amp;racine);
+    return 0;
+}
+</code></pre>
+<p><a href="../code/04-parcours.c" download>Télécharger 04-parcours.c</a> · Sortie attendue : 8, 3, 1, 6, 10, 14 (une clé par ligne), puis la taille 6 et la hauteur 2.</p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : compter les feuilles">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Compter les feuilles</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Compléter <code>int compter_feuilles(Noeud *a)</code>, qui renvoie le nombre de feuilles (noeuds sans aucun fils) de l'arbre <code>a</code>. Tests : arbre vide (0), un seul noeud (1), arbre exemple (4), chaîne 3, 2, 1 (1), et l'arbre obtenu en insérant 5, 8, 7, 9, dont la racine n'a qu'un fils (2).</p></div>
+<pre data-fichier="feuilles.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+#include "abr.h"
+
+int compter_feuilles(Noeud *a)
+{
+    /* À compléter */
+    return 0;
+}
+</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Trois situations : l'arbre vide, une feuille, un noeud qui a au moins un fils.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Une feuille a <strong>ses deux</strong> fils à <code>NULL</code> : le test utilise <code>&amp;&amp;</code>.</p></details>
+<details class="lx-indice"><summary>Indice 3</summary><p>Un noeud qui n'est pas une feuille n'en est pas une lui-même : il compte 0, plus les feuilles de ses deux sous-arbres.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>L'arbre vide n'a aucune feuille : 0. Un noeud dont les deux fils valent <code>NULL</code> est une feuille : 1. Sinon, les feuilles sont toutes dans les sous-arbres : on additionne les deux comptes ; un sous-arbre vide compte 0, ce qui traite le noeud à un seul fils. Deux pièges : tester avec <code>||</code> (un noeud à un seul fils serait compté comme une feuille, et son autre sous-arbre oublié) et renvoyer 1 pour l'arbre vide (on compterait les places <code>NULL</code>). Coût O(n). Programme de test : <a href="../code/04-defi.c" download>04-defi.c</a>.</p>
+<pre data-fichier="feuilles.c" data-extrait="../code/04-defi.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "abr.h"
+
+int compter_feuilles(Noeud *a)
+{
+    if (a == NULL) {
+        return 0;                           /* pas de noeud, pas de feuille */
+    }
+    if (a-&gt;gauche == NULL &amp;&amp; a-&gt;droit == NULL) {
+        return 1;                           /* a est une feuille */
+    }
+    return compter_feuilles(a-&gt;gauche) + compter_feuilles(a-&gt;droit);
+}</code></pre></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

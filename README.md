@@ -43,14 +43,14 @@ Images des sites générés par le skill V2.1, archivées avec leurs essais.
 
 Les liens GitHub Pages seront ajoutés après la publication. **Aucun site n'est encore en ligne.**
 
-En attendant, après avoir cloné le dépôt, ouvrir l'un de ces fichiers dans un navigateur :
+Le dossier `docs/` est prêt à être publié : une page d'accueil et deux cours. En attendant, cloner le dépôt et ouvrir `docs/index.html` dans un navigateur.
 
-| Notion | Fichier | Essai |
-|---|---|---|
-| Arbres binaires de recherche | `experiments/EXP-014_v2.1_abr/site/index.html` | [EXP-014](experiments/EXP-014_v2.1_abr/evaluation.md) |
-| Tables de hachage | `experiments/EXP-015_v2.1_tables-hachage/site/index.html` | [EXP-015](experiments/EXP-015_v2.1_tables-hachage/evaluation.md) |
+| Notion | Skill | Dossier | Essai d'origine |
+|---|---|---|---|
+| Arbres binaires de recherche | V2.1 | `docs/arbres-binaires-de-recherche/` | [EXP-014](experiments/EXP-014_v2.1_abr/evaluation.md) |
+| Tables de hachage | V2.1 | `docs/tables-de-hachage/` | [EXP-015](experiments/EXP-015_v2.1_tables-hachage/evaluation.md) |
 
-Ces sites sont conservés tels que générés, avec les défauts relevés dans leur évaluation.
+Les cours sont ceux des essais, avec les défauts relevés dans leur évaluation. Seule différence : les numéros d'essais ont été retirés de quelques commentaires du code. Les originaux restent dans `experiments/`.
 
 ## Architecture du dépôt
 
@@ -59,6 +59,7 @@ Ces sites sont conservés tels que générés, avec les défauts relevés dans l
 | [`.claude/skills/generating-pedagogical-sites/`](.claude/skills/generating-pedagogical-sites/SKILL.md) | Le skill : `SKILL.md` (processus), `references/` (consignes détaillées), `assets/` (socle graphique et interactif, modèles de pages), `scripts/` (préparation et vérifications), `CHANGELOG.md` |
 | [`documentation/`](documentation/) | Guide, cahier des charges, protocole, grilles, synthèses, décisions, conception artistique, journal de bord |
 | [`experiments/`](experiments/README.md) | Un dossier par essai : prompt exact, conditions, site brut, preuves, évaluation |
+| [`docs/`](docs/) | Démonstrations à publier avec GitHub Pages : page d'accueil et deux cours |
 | [`tests/`](tests/) | `socle/` : tests de la carte, du parcours, du moteur et des activités ; `skill/` : tests des scripts du skill |
 | [`outils/`](outils/) | Outils communs d'évaluation |
 

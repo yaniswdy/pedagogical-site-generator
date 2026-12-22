@@ -2244,7 +2244,36 @@ N'utilise pas de sous-agents.
 Ne fais ni commit ni push.
 ```
 
-Réalisation : [README](../README.md) réécrit, [guide-utilisation.md](guide-utilisation.md) créé, ce fichier et le journal de bord complétés.
+Réalisation : [README](../README.md) réécrit, [guide-utilisation.md](guide-utilisation.md) créé, ce fichier et le journal de bord complétés (commit `112e224`).
+
+### D67 — Préparation de GitHub Pages
+
+22/12/2026, 19 h 40.
+
+```text
+Prépare la publication des démonstrations sur GitHub Pages.
+
+Crée le dossier docs/ et copie les sites d'EXP-014 et d'EXP-015 dans des sous-dossiers distincts.
+
+Crée une page d'accueil de présentation du projet, reprenant notre direction artistique, permettant d'accéder aux deux cours.
+
+Présente clairement la version du skill utilisée et leur notion respective.
+
+Vérifie les chemins relatifs, les ressources graphiques, les polices locales, la navigation et la compatibilité avec un hébergement statique.
+
+Conserve les sites expérimentaux originaux intacts.
+
+N'ajoute aucune trace expérimentale, aucun PDF ni aucune donnée personnelle au dossier docs/.
+
+Ne modifie pas le skill.
+Ne change pas la visibilité du dépôt GitHub.
+N'active pas encore la publication.
+Ne fais ni commit ni push.
+
+Indique-moi comment consulter la page de présentation en local avant publication.
+```
+
+Réalisation : dossier [docs/](../docs/index.html) créé avec la page d'accueil et les copies des deux sites. Rien n'est publié.
 
 ## Commandes de l'application
 

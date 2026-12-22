@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'idée : calculer où ranger · Les tables de hachage</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="idee">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">L'idée : calculer où ranger</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#probleme">Le problème</a></li><li><a href="#hachage">Fonction de hachage</a></li><li><a href="#collisions">Collisions</a></li><li><a href="#code">Modifier le code</a></li><li><a href="#defi">Défi : l'indice d'une clé</a></li></ol></nav>
+
+<section class="lx-article" id="probleme" data-etape="cours" data-titre="Le problème" data-min="8">
+<h1 class="lx-h1">Retrouver vite une information à partir d'une clé</h1>
+<p class="lx-lead">Une table de hachage range des couples (clé, valeur) de sorte qu'on retrouve la valeur d'une clé en un temps constant en moyenne, quel que soit le nombre de couples.</p>
+<h2 class="lx-h2">Objectifs et prérequis</h2>
+<p>À la fin de ce chapitre, vous saurez calculer la case d'une clé avec une fonction de hachage, expliquer ce qu'est une collision et pourquoi elle est inévitable. Il faut connaître les tableaux en C et l'opérateur <code>%</code> (reste de la division entière).</p>
+<h2 class="lx-h2">Un dictionnaire</h2>
+<p>De nombreux programmes ont besoin d'un <strong>dictionnaire</strong> (on dit aussi <strong>tableau associatif</strong>) : une structure qui associe à chaque <strong>clé</strong> une <strong>valeur</strong>. Par exemple, un numéro d'étudiant (la clé) et sa note (la valeur), ou un mot et son nombre d'apparitions dans un texte. Les trois opérations attendues sont :</p>
+<ul>
+<li><strong>insérer</strong> un couple (clé, valeur), ou mettre à jour la valeur si la clé est déjà là ;</li>
+<li><strong>chercher</strong> la valeur associée à une clé ;</li>
+<li><strong>supprimer</strong> une clé et sa valeur.</li>
+</ul>
+<p>Chaque clé apparaît <strong>au plus une fois</strong> dans un dictionnaire. Avec les structures que vous connaissez déjà, ces opérations ont un coût qui grandit avec le nombre <em>n</em> de couples :</p>
+<div class="lx-tableau"><table><thead><tr><th>Structure</th><th>Chercher</th><th>Insérer</th></tr></thead><tbody>
+<tr><td>Tableau non trié</td><td>O(n) : parcours</td><td>O(n) : vérifier que la clé est absente</td></tr>
+<tr><td>Tableau trié</td><td>O(log n) : dichotomie</td><td>O(n) : décaler les éléments</td></tr>
+<tr><td>Liste chaînée</td><td>O(n)</td><td>O(n)</td></tr>
+</tbody></table></div>
+<h2 class="lx-h2">L'adressage direct</h2>
+<p>Si les clés sont des entiers entre 0 et <em>m</em> - 1, avec <em>m</em> petit, il existe une solution idéale : un tableau <code>tab</code> de <em>m</em> cases, où la valeur de la clé <code>cle</code> est rangée dans <code>tab[cle]</code>. La clé sert directement d'indice. Chercher, insérer et supprimer coûtent O(1) : un seul accès au tableau.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Tableau de 10 cases indicées de 0 à 9. La case 2 contient 14, la case 5 contient 9, la case 7 contient 17, les autres sont vides : la clé sert directement d'indice." viewBox="0 0 360 130" width="100%">
+<g font-family="var(--_mono)" font-size="16" text-anchor="middle">
+<text x="21" y="28" fill="var(--_muted)">0</text><text x="56" y="28" fill="var(--_muted)">1</text><text x="91" y="28" fill="var(--_muted)">2</text><text x="126" y="28" fill="var(--_muted)">3</text><text x="161" y="28" fill="var(--_muted)">4</text><text x="196" y="28" fill="var(--_muted)">5</text><text x="231" y="28" fill="var(--_muted)">6</text><text x="266" y="28" fill="var(--_muted)">7</text><text x="301" y="28" fill="var(--_muted)">8</text><text x="336" y="28" fill="var(--_muted)">9</text>
+<rect x="5" y="40" width="33" height="44" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="40" y="40" width="33" height="44" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="75" y="40" width="33" height="44" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="110" y="40" width="33" height="44" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="145" y="40" width="33" height="44" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="180" y="40" width="33" height="44" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="215" y="40" width="33" height="44" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="250" y="40" width="33" height="44" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="285" y="40" width="33" height="44" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="320" y="40" width="33" height="44" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<text x="91" y="68" fill="var(--_text)">14</text><text x="196" y="68" fill="var(--_text)">9</text><text x="266" y="68" fill="var(--_text)">17</text>
+</g>
+<text x="180" y="115" font-size="16" text-anchor="middle" fill="var(--_text)">la valeur de la clé k est dans tab[k]</text>
+</svg>
+<figcaption>Adressage direct : les clés 2, 5 et 7 ont pour valeurs 14, 9 et 17. Les numéros au-dessus des cases sont les indices.</figcaption>
+</figure>
+<p>Le défaut est la <strong>place</strong> : il faut une case pour chaque clé <em>possible</em>, pas seulement pour chaque clé <em>présente</em>. Pour des numéros d'étudiant à 8 chiffres, il faudrait 10<sup>8</sup> cases pour ranger quelques centaines d'étudiants. Et si les clés sont des mots, l'adressage direct est tout simplement impossible.</p>
+
+<div class="lx-exo" id="exo-memoire">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 1</p><p>Une promotion compte 300 étudiants identifiés par un numéro à 8 chiffres (de 00000000 à 99999999). On range leurs notes (des <code>int</code>, de 4 octets sur les machines usuelles) par adressage direct. Quelle quantité de mémoire faut-il, et quelle fraction des cases est utilisée ?</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Combien de clés différentes sont possibles ? C'est le nombre de cases du tableau.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Il y a 10<sup>8</sup> numéros possibles ; multipliez par la taille d'une case.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Le tableau doit avoir une case par numéro <em>possible</em>, soit 10<sup>8</sup> cases. Avec 4 octets par case, cela fait 4 × 10<sup>8</sup> octets, environ 400 Mo. Seules 300 cases sont utilisées : une fraction de 300 / 10<sup>8</sup> = 3 × 10<sup>-6</sup>, soit trois cases sur un million. L'accès est instantané, mais la mémoire est presque entièrement gaspillée. Il faut un tableau dont la taille dépend du nombre de clés <em>présentes</em> : c'est ce que permet le hachage.</p></details>
+</div>
+</section>
+
+<section class="lx-article" id="hachage" data-etape="cours" data-titre="Fonction de hachage" data-min="8">
+<h1 class="lx-h1">Calculer la case à partir de la clé</h1>
+<p class="lx-lead">On garde un petit tableau de <em>m</em> cases, et l'on calcule la case de chaque clé avec une fonction.</p>
+<h2 class="lx-h2">Une image : le vestiaire</h2>
+<p>Dans un vestiaire de 7 casiers, l'employé ne range pas les manteaux au hasard : il calcule le numéro du casier à partir du numéro du ticket, par exemple le reste de sa division par 7. Pour récupérer un manteau, il refait le même calcul et va droit au bon casier, sans ouvrir les autres.</p>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>L'image cesse d'être valable à un endroit précis : un casier réel accueille un seul manteau. Deux tickets peuvent pourtant donner le même numéro de casier (les tickets 23 et 30, par exemple). Une table de hachage doit prévoir ce cas : c'est toute la question des <strong>collisions</strong>, traitée plus bas et aux chapitres 3 à 5.</p></div></aside>
+<h2 class="lx-h2">Définitions</h2>
+<ul>
+<li>Une <strong>table de hachage</strong> est un tableau de <em>m</em> <strong>cases</strong> (on dit aussi <strong>alvéoles</strong>), indicées de 0 à <em>m</em> - 1, qui stocke des couples (clé, valeur).</li>
+<li>Une <strong>fonction de hachage</strong> <em>h</em> associe à toute clé un indice entre 0 et <em>m</em> - 1. Le nombre <em>h</em>(<em>k</em>) est l'<strong>indice de hachage</strong> (ou la case de départ) de la clé <em>k</em>.</li>
+<li><em>h</em> doit être <strong>déterministe</strong> : la même clé donne toujours le même indice. Sinon, on ne retrouverait pas ce qu'on a rangé.</li>
+</ul>
+<p>Pour des clés entières, la fonction la plus simple est la <strong>méthode de la division</strong> : <em>h</em>(<em>k</em>) = <em>k</em> mod <em>m</em>. Dans tout ce cours, la table de l'adressage ouvert a <code>TAILLE</code> = 7 cases, et <code>hacher(cle)</code> calcule <code>cle</code> mod 7.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Les clés 8, 23 et 12 passent par hacher, qui calcule la clé modulo 7 : 8 va dans la case 1, 23 dans la case 2, 12 dans la case 5. Les cases 0, 3, 4 et 6 restent vides." viewBox="0 0 360 300" width="100%">
+<defs><marker id="f1-pointe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--_acc)"/></marker></defs>
+<text x="180" y="24" font-size="16" font-family="var(--_mono)" text-anchor="middle" fill="var(--_text)">hacher(cle) = cle % 7</text>
+<line x1="80" y1="92" x2="222" y2="92" stroke="var(--_acc)" stroke-width="2" marker-end="url(#f1-pointe)"/>
+<line x1="80" y1="160" x2="222" y2="130" stroke="var(--_acc)" stroke-width="2" marker-end="url(#f1-pointe)"/>
+<line x1="80" y1="236" x2="222" y2="236" stroke="var(--_acc)" stroke-width="2" marker-end="url(#f1-pointe)"/>
+<g font-family="var(--_mono)" font-size="16" text-anchor="middle">
+<rect x="10" y="76" width="70" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="45" y="98" fill="var(--_text)">8</text>
+<rect x="10" y="144" width="70" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="45" y="166" fill="var(--_text)">23</text>
+<rect x="10" y="220" width="70" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="45" y="242" fill="var(--_text)">12</text>
+<rect x="228" y="40" width="90" height="32" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="228" y="76" width="90" height="32" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="228" y="112" width="90" height="32" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="228" y="148" width="90" height="32" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="228" y="184" width="90" height="32" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="228" y="220" width="90" height="32" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="228" y="256" width="90" height="32" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<text x="273" y="98" fill="var(--_text)">8</text><text x="273" y="134" fill="var(--_text)">23</text><text x="273" y="242" fill="var(--_text)">12</text>
+<text x="340" y="62" fill="var(--_muted)">0</text><text x="340" y="98" fill="var(--_muted)">1</text><text x="340" y="134" fill="var(--_muted)">2</text><text x="340" y="170" fill="var(--_muted)">3</text><text x="340" y="206" fill="var(--_muted)">4</text><text x="340" y="242" fill="var(--_muted)">5</text><text x="340" y="278" fill="var(--_muted)">6</text>
+</g>
+</svg>
+<figcaption>À gauche les clés, à droite les 7 cases de la table (indices en gris). 8 = 1 × 7 + 1, 23 = 3 × 7 + 2, 12 = 1 × 7 + 5.</figcaption>
+</figure>
+<h2 class="lx-h2">En C : attention aux clés négatives</h2>
+<p>En C, <code>a % b</code> a le <strong>signe de <code>a</code></strong> (la division entière tronque vers zéro depuis C99) : <code>-3 % 7</code> vaut <code>-3</code>, pas 4. Utilisé tel quel comme indice, ce reste négatif ferait lire <code>tab[-3]</code>, hors du tableau : c'est un <strong>comportement indéfini</strong>. La bibliothèque du cours corrige le reste :</p>
+<div class="lx-annotated"><pre data-fichier="hachage.c" data-extrait="../code/hachage.c"><code class="language-c">int reduire(int cle, int taille)
+{
+    /* En C, l'opérateur % garde le signe de la clé : -3 % 7 vaut -3.
+       Ajouter taille ramène le reste entre 0 et taille - 1. */
+    return (cle % taille + taille) % taille;
+}</code></pre>
+<ol class="lx-notes"><li><b class="lx-n">1</b><span><code>cle % taille</code> est entre -(taille - 1) et taille - 1.</span></li><li><b class="lx-n">2</b><span>En ajoutant <code>taille</code>, on obtient un nombre entre 1 et 2 × taille - 1, toujours positif, et congru à <code>cle</code> modulo <code>taille</code>.</span></li><li><b class="lx-n">3</b><span>Le second <code>% taille</code> ramène ce nombre entre 0 et taille - 1. Aucun dépassement de capacité : on ne dépasse jamais 2 × taille.</span></li></ol></div>
+<p>La fonction <code>hacher</code> de la table à 7 cases en découle directement :</p>
+<pre data-fichier="hachage.c" data-extrait="../code/hachage.c"><code class="language-c">int hacher(int cle)
+{
+    return reduire(cle, TAILLE);
+}</code></pre>
+<p>Le calcul ne dépend pas du nombre de clés rangées : il coûte O(1).</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Écrire <code>return cle % TAILLE;</code> et tester seulement avec des clés positives. Le programme semble juste, puis écrit hors du tableau le jour où une clé négative arrive. Remplacer la clé par sa valeur absolue n'est pas une bonne correction non plus : -3 irait en case 3, alors que -3 et 4 sont congrus modulo 7.</p></div></aside>
+
+<div class="lx-exo" id="exo-calcul">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 2</p><p>Avec <code>TAILLE</code> = 7, calculez <code>hacher(15)</code>, <code>hacher(40)</code> et <code>hacher(-8)</code>. Pour la dernière, donnez aussi la valeur de <code>-8 % 7</code> en C.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Écrivez chaque clé sous la forme q × 7 + r avec 0 ≤ r &lt; 7.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>En C, <code>-8 / 7</code> vaut -1 (troncature vers zéro), donc <code>-8 % 7</code> = -8 - (-1 × 7).</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>15 = 2 × 7 + 1, donc <code>hacher(15)</code> = 1. 40 = 5 × 7 + 5, donc <code>hacher(40)</code> = 5. Pour -8 : en C, <code>-8 / 7</code> vaut -1 et <code>-8 % 7</code> vaut -8 + 7 = -1. <code>reduire</code> calcule alors (-1 + 7) % 7 = 6. On vérifie : -8 = -2 × 7 + 6, donc 6 est bien le reste mathématique, entre 0 et 6.</p></details>
+</div>
+</section>
+
+<section class="lx-article" id="collisions" data-etape="cours" data-titre="Collisions" data-min="6">
+<h1 class="lx-h1">Les collisions sont inévitables</h1>
+<p class="lx-lead">Deux clés différentes qui ont le même indice de hachage sont en <strong>collision</strong>.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Les clés 23 et 30 pointent toutes deux vers la case 2 d'une table de 7 cases : c'est une collision. La case 2 contient déjà 23." viewBox="0 0 360 200" width="100%">
+<defs><marker id="f2-pointe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--_danger)"/></marker></defs>
+<line x1="75" y1="52" x2="126" y2="124" stroke="var(--_danger)" stroke-width="2" marker-end="url(#f2-pointe)"/>
+<line x1="215" y1="52" x2="137" y2="124" stroke="var(--_danger)" stroke-width="2" marker-end="url(#f2-pointe)"/>
+<g font-family="var(--_mono)" font-size="16" text-anchor="middle">
+<rect x="40" y="20" width="70" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="75" y="42" fill="var(--_text)">23</text>
+<rect x="180" y="20" width="70" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="215" y="42" fill="var(--_text)">30</text>
+<rect x="10" y="130" width="46" height="40" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="59" y="130" width="46" height="40" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="108" y="130" width="46" height="40" fill="var(--_raised)" stroke="var(--_danger)" stroke-width="2"/>
+<rect x="157" y="130" width="46" height="40" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="206" y="130" width="46" height="40" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="255" y="130" width="46" height="40" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="304" y="130" width="46" height="40" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<text x="131" y="156" fill="var(--_text)">23</text>
+<text x="33" y="192" fill="var(--_muted)">0</text><text x="82" y="192" fill="var(--_muted)">1</text><text x="131" y="192" fill="var(--_muted)">2</text><text x="180" y="192" fill="var(--_muted)">3</text><text x="229" y="192" fill="var(--_muted)">4</text><text x="278" y="192" fill="var(--_muted)">5</text><text x="327" y="192" fill="var(--_muted)">6</text>
+</g>
+<text x="305" y="42" font-size="16" text-anchor="middle" fill="var(--_danger)">collision</text>
+</svg>
+<figcaption>23 et 30 ont le même indice de hachage, 2. La case 2 contient déjà 23 : où ranger 30 ?</figcaption>
+</figure>
+<p>On ne peut pas les éviter : dès qu'il y a plus de clés possibles que de cases, au moins deux clés possibles partagent une case (principe des <strong>tiroirs</strong>). C'est le cas de toute table utile, puisqu'on a choisi <em>m</em> bien plus petit que le nombre de clés possibles.</p>
+<p>Les collisions arrivent même très tôt. C'est le <strong>paradoxe des anniversaires</strong> : dans un groupe de 23 personnes, la probabilité que deux d'entre elles soient nées le même jour dépasse 50 %, alors qu'il y a 365 jours. De même, avec une fonction qui répartit bien les clés sur <em>m</em> cases, une première collision est probable dès qu'on a rangé de l'ordre de √<em>m</em> clés, bien avant que la table soit pleine.</p>
+<p>Une table de hachage se définit donc par deux choix :</p>
+<ol>
+<li>une <strong>fonction de hachage</strong> qui répartit les clés le plus uniformément possible, pour avoir peu de collisions (chapitre 2) ;</li>
+<li>une <strong>méthode de résolution des collisions</strong> : soit chaque case contient une liste de couples (<strong>chaînage</strong>, chapitre 3), soit la clé va dans une autre case libre du tableau (<strong>adressage ouvert</strong>, chapitres 4 et 5).</li>
+</ol>
+<aside class="lx-callout lx-callout--key" role="note"><p class="lx-callout-title">À retenir</p><div class="lx-callout-body"><p>Une table de hachage = un tableau de <em>m</em> cases + une fonction de hachage qui donne la case de départ de chaque clé + une règle pour les collisions. Pour retrouver une clé, on recalcule son indice : il faut donc que la fonction soit déterministe.</p></div></aside>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>Ce programme affiche l'indice de hachage de quelques clés. Dans la simulation, ajoutez un <code>printf</code> pour <code>hacher(-7)</code> et <code>hacher(-1)</code>, et prévoyez le résultat avant de lancer. La simulation rejoue un petit sous-ensemble du C ; le programme original a été compilé et exécuté avec GCC, qui affiche 2, 2, 0 et 4.</p>
+<pre data-fichier="main.c" data-source="../code/01-hacher.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "hachage.h"
+
+int main(void)
+{
+    printf("%d\n", hacher(23));   /* 23 = 3 * 7 + 2 : case 2 */
+    printf("%d\n", hacher(30));   /* 30 = 4 * 7 + 2 : case 2 aussi, collision avec 23 */
+    printf("%d\n", hacher(7));    /* multiple de 7 : case 0 */
+    printf("%d\n", hacher(-3));   /* -3 % 7 vaut -3 en C ; reduire le ramène à 4 */
+    return 0;
+}
+</code></pre>
+<p><a href="../code/01-hacher.c" download>Télécharger 01-hacher.c</a> (à compiler avec <a href="../code/hachage.c" download>hachage.c</a> et <a href="../code/hachage.h" download>hachage.h</a>).</p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : l'indice d'une clé">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">L'indice d'une clé, même négative</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Écrivez la fonction <code>int indice(int cle, int taille)</code> qui renvoie l'unique entier <em>r</em> tel que 0 ≤ <em>r</em> &lt; <code>taille</code> et <code>cle</code> - <em>r</em> est un multiple de <code>taille</code>. On suppose <code>taille</code> &gt; 0. La clé peut être négative. Le code de départ renvoie le reste brut de <code>%</code> : il est faux pour certaines clés. Votre fonction sera essayée sur des clés positives, négatives et multiples de la taille.</p></div>
+<pre data-fichier="indice.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+
+int indice(int cle, int taille)
+{
+    return cle % taille;
+}
+</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Pour quelles clés le reste <code>cle % taille</code> est-il négatif ? Que faut-il lui ajouter pour revenir entre 0 et taille - 1 sans changer sa classe modulo <code>taille</code> ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Calculez d'abord <code>r = cle % taille</code>, puis corrigez <code>r</code> seulement s'il est strictement négatif. Que vaut <code>-14 % 7</code> ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>En C, <code>cle % taille</code> est entre -(taille - 1) et taille - 1 et a le signe de <code>cle</code>. S'il est positif ou nul, c'est déjà le bon indice. S'il est strictement négatif, on lui ajoute <code>taille</code> : le résultat est entre 1 et taille - 1 et reste congru à <code>cle</code>. Le test doit être <code>r &lt; 0</code> et non <code>cle &lt; 0</code> : pour -14, le reste vaut déjà 0, et lui ajouter 7 donnerait 7, hors du tableau. La formule <code>(cle % taille + taille) % taille</code> de <code>reduire</code> fait la même chose sans test.</p>
+<pre data-fichier="indice.c" data-extrait="../code/01-defi-indice.c"><code class="language-c">#include &lt;stdio.h&gt;
+
+int indice(int cle, int taille)
+{
+    int r = cle % taille;     /* entre -(taille - 1) et taille - 1 */
+    if (r &lt; 0) {
+        r = r + taille;       /* on ramène un reste négatif entre 1 et taille - 1 */
+    }
+    return r;
+}</code></pre>
+<p><a href="../code/01-defi-indice.c" download>Télécharger le programme de test</a> (essais sur 23, -3, 14 et -14).</p></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

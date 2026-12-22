@@ -1044,3 +1044,23 @@ Aucune régression trouvée ; aucune correction faite pendant la non-régression
 
 - Non essayés : installation personnelle, macOS et Linux, clonage depuis GitHub.
 - Les liens GitHub Pages seront ajoutés au README après la publication.
+
+## 22/12/2026 — Démonstrations prêtes pour GitHub Pages
+
+### Fait
+
+- Dossier [docs/](../docs/index.html) créé : page d'accueil, et copies des sites d'EXP-014 et d'EXP-015 dans deux sous-dossiers.
+- La page d'accueil reprend l'Archipel : carte, polices et couleurs du socle, sans JavaScript.
+- Dans les copies, numéros d'essais retirés des commentaires de cinq fichiers du socle par site. Aucun autre changement. Les originaux sont intacts.
+- Fichier `.nojekyll` ajouté : GitHub Pages sert les fichiers tels quels.
+
+### Vérifié
+
+- `verifier_site.py` avec Chrome sur les deux copies : 0 erreur, parcours 6 sur 6. `verifier_c.py` : 16 et 17 programmes, 0 échec.
+- Serveur local, dans un sous-dossier comme sur GitHub Pages : 92 fichiers servis, aucun lien cassé, casse des noms comprise, aucune ressource externe.
+- Page d'accueil affichée à 1280 px et à 375 px.
+
+### Limites
+
+- Rien n'est publié : le comportement sur GitHub Pages reste à vérifier.
+- Les cours n'ont pas de lien vers la page d'accueil. Il faut utiliser le bouton Retour du navigateur.
