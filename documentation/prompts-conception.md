@@ -2160,7 +2160,91 @@ Ne commence pas encore le rapport.
 Ne fais ni commit ni push.
 ```
 
-Réalisation : [prompts-claude-design.md](conception-artistique/prompts-claude-design.md), renvois et journal de bord mis à jour.
+Réalisation : [prompts-claude-design.md](conception-artistique/prompts-claude-design.md), renvois et journal de bord mis à jour (commit `a0f563e`).
+
+## Séance 9 — Préparation de la livraison (22/12/2026)
+
+### D64 — Contrôle des informations personnelles
+
+22/12/2026, 18 h 55.
+
+```text
+Effectue un contrôle ciblé des informations personnelles et sensibles présentes dans le dépôt avant sa livraison.
+Vérifie notamment :
+
+* les chemins Windows contenant mon nom d'utilisateur ;
+* les noms de machine et identifiants personnels ;
+* les éventuels tokens, clés API ou identifiants de connexion ;
+* les traces des expérimentations ;
+* les fichiers qui seront publiés sur GitHub Pages.
+
+Distingue les informations sans risque particulier des données nécessitant une anonymisation.
+Présente les fichiers concernés et les corrections recommandées, sans afficher les éventuels secrets.
+Ne modifie aucun fichier ni l'historique Git pour le moment.
+Ne modifie pas le skill ni les archives.
+Ne lance pas d'audit technique supplémentaire.
+N'utilise pas de sous-agents.
+```
+
+Réalisation : contrôle en lecture seule, sans modification. Aucun mot de passe, clé ni jeton trouvé ; cinq fichiers à anonymiser proposés à l'étudiant.
+
+### D65 — Anonymisation de cinq fichiers
+
+22/12/2026, 19 h 28.
+
+```text
+Je valide l'anonymisation des cinq fichiers identifiés.
+
+Retire uniquement les métadonnées personnelles des trois PDF et anonymise les chemins Windows dans environnement.md et resultats.md.
+
+Documente ces modifications sans altérer le contenu visuel des PDF.
+
+Ne modifie ni les archives expérimentales, ni le skill, ni les tags, ni l'historique Git.
+
+Ne relance aucun test.
+Ne fais ni commit ni push.
+```
+
+Réalisation : métadonnées de trois PDF effacées, chemins remplacés dans [environnement.md](environnement.md) et [tests/skill/resultats.md](../tests/skill/resultats.md) (commit `b281fa1`).
+
+### D66 — README définitif et guide d'utilisation
+
+22/12/2026, 19 h 31.
+
+```text
+Prépare le README définitif du dépôt et un guide d'installation et d'utilisation du skill V2.1.
+Le README doit présenter :
+
+* les objectifs du projet ;
+* les fonctionnalités du skill ;
+* quelques captures représentatives ;
+* l'architecture du dépôt ;
+* les principales étapes de conception ;
+* les résultats des 17 expérimentations et leurs limites ;
+* les liens vers la documentation et les évaluations ;
+* les démonstrations, dont les liens GitHub Pages seront ajoutés après publication.
+
+Crée documentation/guide-utilisation.md avec :
+
+* les prérequis réels ;
+* l'installation du skill dans un projet Claude Code ;
+* son installation personnelle pour plusieurs projets ;
+* son déclenchement automatique et manuel ;
+* un exemple concret de demande ;
+* l'ouverture du site généré ;
+* les erreurs courantes et les limites connues.
+
+Utilise des instructions simples, reproductibles et adaptées à un nouvel utilisateur sous Windows, en précisant les autres plateformes réellement prises en charge.
+Mets à jour prompts-conception.md avec les dernières demandes de livraison et complète le journal de bord.
+Ne modifie ni le skill ni les archives.
+N'invente aucun lien de publication ni aucun résultat.
+Ne lance aucune nouvelle génération.
+Ne commence pas encore le rapport.
+N'utilise pas de sous-agents.
+Ne fais ni commit ni push.
+```
+
+Réalisation : [README](../README.md) réécrit, [guide-utilisation.md](guide-utilisation.md) créé, ce fichier et le journal de bord complétés.
 
 ## Commandes de l'application
 

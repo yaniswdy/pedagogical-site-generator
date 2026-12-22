@@ -1021,3 +1021,26 @@ Aucune régression trouvée ; aucune correction faite pendant la non-régression
 
 - Archives expérimentales : 56 fichiers contiennent encore le nom d'utilisateur dans des chemins. Ils ne donnent aucun accès ; l'intégrité des archives a été privilégiée.
 - Historique Git et tags : les anciennes versions des fichiers y restent lisibles.
+
+## 22/12/2026 — README définitif et guide d'utilisation
+
+### Fait
+
+- [README](../README.md) réécrit : objectifs, fonctionnalités, captures, architecture, étapes de conception, résultats des 17 essais, limites et liens. Les captures sont celles déjà archivées dans EXP-014 et EXP-015.
+- [Guide d'utilisation](guide-utilisation.md) créé : prérequis, installation dans un projet ou personnelle, déclenchement, exemple, ouverture du site, erreurs courantes et limites.
+- [prompts-conception.md](prompts-conception.md) complété avec les demandes D64 à D66.
+- Emplacements des skills et priorité de la version personnelle vérifiés dans la documentation officielle de Claude Code.
+
+### Vérifié, sans nouvelle génération
+
+- Dans un dossier temporaire : clonage du dépôt local, installation dans un projet, `preparer.py` (`SOCLE OK`), puis `verifier_c.py` sur une copie du site d'EXP-015 (17 programmes, 0 échec).
+- `verifier_site.py` sur la même copie, avec Chrome 159 : 7 pages, 0 erreur, parcours 6 sur 6.
+
+### Constat
+
+- **Edge 159.0.4402.72 ne répond plus au contrôle automatique sur ce poste** : `verifier_site.py` donne « aucune réponse du navigateur » sur toutes les pages. Cause non trouvée. La variable `NAVIGATEUR`, déjà prévue par le script, permet d'utiliser Chrome. Le skill est figé et n'a pas été modifié ; le cas est décrit dans le guide.
+
+### Limites
+
+- Non essayés : installation personnelle, macOS et Linux, clonage depuis GitHub.
+- Les liens GitHub Pages seront ajoutés au README après la publication.
