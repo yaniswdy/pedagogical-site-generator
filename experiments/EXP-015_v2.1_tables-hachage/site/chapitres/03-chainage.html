@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Résoudre les collisions par chaînage · Les tables de hachage</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="chainage">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Résoudre les collisions par chaînage</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#principe">Le principe</a></li><li><a href="#operations">Les opérations</a></li><li><a href="#limites">Cas limites</a></li><li><a href="#defi">Défi : parcourir une alvéole</a></li></ol></nav>
+
+<section class="lx-article" id="principe" data-etape="cours" data-titre="Le principe" data-min="8">
+<h1 class="lx-h1">Une liste chaînée par alvéole</h1>
+<p class="lx-lead">Dans une table à <strong>chaînage séparé</strong>, chaque alvéole contient une liste chaînée de tous les couples dont la clé a cet indice de hachage.</p>
+<p>Objectif du chapitre : savoir insérer, chercher et supprimer dans une table à chaînage, et libérer toute sa mémoire. Il faut connaître les listes simplement chaînées, <code>malloc</code> et <code>free</code>.</p>
+<p>Une collision n'est plus un problème : la nouvelle clé s'ajoute simplement à la liste de son alvéole. La table ne peut jamais être « pleine » ; seules les listes s'allongent.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Table à chaînage de 5 alvéoles. Les alvéoles 0, 1 et 4 valent NULL. L'alvéole 2 pointe vers la liste 22, 7, 12 puis NULL. L'alvéole 3 pointe vers la liste 8, 3 puis NULL." viewBox="0 0 360 230" width="100%">
+<defs><marker id="f3-pointe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" marker-end="url(#f3-pointe)">
+<line x1="58" y1="116" x2="96" y2="116"/><line x1="154" y1="116" x2="166" y2="116"/><line x1="224" y1="116" x2="236" y2="116"/>
+<line x1="58" y1="160" x2="96" y2="160"/><line x1="154" y1="160" x2="166" y2="160"/>
+</g>
+<g font-family="var(--_mono)" font-size="16" text-anchor="middle">
+<rect x="30" y="10" width="50" height="36" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="30" y="54" width="50" height="36" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="30" y="98" width="50" height="36" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="30" y="142" width="50" height="36" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="30" y="186" width="50" height="36" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<text x="55" y="34" fill="var(--_muted)">NULL</text><text x="55" y="78" fill="var(--_muted)">NULL</text><text x="55" y="210" fill="var(--_muted)">NULL</text>
+<circle cx="55" cy="116" r="4" fill="currentColor"/><circle cx="55" cy="160" r="4" fill="currentColor"/>
+<text x="14" y="34" fill="var(--_muted)">0</text><text x="14" y="78" fill="var(--_muted)">1</text><text x="14" y="122" fill="var(--_muted)">2</text><text x="14" y="166" fill="var(--_muted)">3</text><text x="14" y="210" fill="var(--_muted)">4</text>
+<rect x="100" y="100" width="54" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="127" y="122" fill="var(--_text)">22</text>
+<rect x="170" y="100" width="54" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="197" y="122" fill="var(--_text)">7</text>
+<rect x="240" y="100" width="54" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="267" y="122" fill="var(--_text)">12</text>
+<text x="325" y="122" fill="var(--_muted)">NULL</text>
+<rect x="100" y="144" width="54" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="127" y="166" fill="var(--_text)">8</text>
+<rect x="170" y="144" width="54" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="197" y="166" fill="var(--_text)">3</text>
+<text x="255" y="166" fill="var(--_muted)">NULL</text>
+</g>
+</svg>
+<figcaption>Après l'insertion, dans cet ordre, de 12, 7, 3, 22 et 8 dans 5 alvéoles (indice = clé mod 5). Chaque nouveau maillon est inséré en tête : 22, inséré en dernier dans l'alvéole 2, est en premier. Seules les clés sont dessinées.</figcaption>
+</figure>
+<h2 class="lx-h2">Représentation en C</h2>
+<p>Un <strong>maillon</strong> contient un couple et un pointeur vers le maillon suivant. La table contient un tableau de <code>taille</code> pointeurs de tête, alloué sur le tas, et le nombre <code>nb</code> de couples stockés.</p>
+<pre data-fichier="hachage.h" data-extrait="../code/hachage.h"><code class="language-c">typedef struct Maillon Maillon;
+struct Maillon {
+    int cle;
+    int valeur;
+    Maillon *suivant;
+};
+
+typedef struct {
+    Maillon **alveoles;  /* tableau de taille pointeurs de tête (NULL = liste vide) */
+    int taille;          /* nombre d'alvéoles */
+    int nb;              /* nombre de couples stockés */
+} TableChainee;</code></pre>
+<p><strong>Invariants</strong> : chaque maillon de la liste <code>alveoles[i]</code> a une clé <code>cle</code> telle que <code>reduire(cle, taille)</code> vaut <code>i</code> ; une clé apparaît au plus une fois dans toute la table ; <code>nb</code> est le nombre total de maillons.</p>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>L'image du vestiaire du chapitre 1 se prolonge ici : un casier peut maintenant contenir plusieurs manteaux empilés, et il faut fouiller la pile pour trouver le bon. Elle cesse d'être valable pour le coût : dans un vrai casier on voit tout d'un coup d'œil, alors qu'ici on examine les maillons un à un.</p></div></aside>
+</section>
+
+<section class="lx-article" id="operations" data-etape="cours" data-titre="Les opérations" data-min="15">
+<h1 class="lx-h1">Créer, insérer, chercher, supprimer, détruire</h1>
+<p class="lx-lead">Chaque opération calcule l'alvéole de la clé, puis travaille sur une seule liste.</p>
+<h2 class="lx-h2">Créer</h2>
+<p>On alloue le tableau de pointeurs et on met chaque tête à <code>NULL</code>. Si <code>malloc</code> échoue, on le signale par <code>false</code>. Coût : O(<em>m</em>), avec <em>m</em> = <code>taille</code>.</p>
+<pre data-fichier="hachage.c" data-extrait="../code/hachage.c"><code class="language-c">bool tc_creer(TableChainee *t, int taille)
+{
+    t-&gt;alveoles = malloc(taille * sizeof *t-&gt;alveoles);
+    if (t-&gt;alveoles == NULL) {
+        t-&gt;taille = 0;
+        t-&gt;nb = 0;
+        return false;
+    }
+    for (int i = 0; i &lt; taille; i++) {
+        t-&gt;alveoles[i] = NULL;                 /* chaque liste est vide */
+    }
+    t-&gt;taille = taille;
+    t-&gt;nb = 0;
+    return true;
+}</code></pre>
+<h2 class="lx-h2">Insérer</h2>
+<p>On parcourt d'abord la liste de l'alvéole : si la clé y est, on met sa valeur à jour (une clé n'apparaît qu'une fois). Sinon, on crée un maillon et on l'insère <strong>en tête</strong> : c'est O(1), alors qu'insérer en queue demanderait de parcourir toute la liste.</p>
+<pre data-fichier="hachage.c" data-extrait="../code/hachage.c"><code class="language-c">bool tc_inserer(TableChainee *t, int cle, int valeur)
+{
+    int i = reduire(cle, t-&gt;taille);
+    for (Maillon *m = t-&gt;alveoles[i]; m != NULL; m = m-&gt;suivant) {
+        if (m-&gt;cle == cle) {                   /* clé déjà présente : mise à jour */
+            m-&gt;valeur = valeur;
+            return true;
+        }
+    }
+    Maillon *nouveau = malloc(sizeof *nouveau);
+    if (nouveau == NULL) {
+        return false;
+    }
+    nouveau-&gt;cle = cle;
+    nouveau-&gt;valeur = valeur;
+    nouveau-&gt;suivant = t-&gt;alveoles[i];         /* insertion en tête : O(1) */
+    t-&gt;alveoles[i] = nouveau;
+    t-&gt;nb++;
+    return true;
+}</code></pre>
+<h2 class="lx-h2">Chercher</h2>
+<pre data-fichier="hachage.c" data-extrait="../code/hachage.c"><code class="language-c">int tc_chercher(TableChainee *t, int cle)
+{
+    for (Maillon *m = t-&gt;alveoles[reduire(cle, t-&gt;taille)]; m != NULL; m = m-&gt;suivant) {
+        if (m-&gt;cle == cle) {
+            return m-&gt;valeur;
+        }
+    }
+    return ABSENT;
+}</code></pre>
+<p>Le coût est celui du parcours d'<strong>une seule</strong> liste. On note α = <em>n</em> / <em>m</em> le <strong>facteur de charge</strong> : le nombre moyen de couples par alvéole. Sous l'hypothèse du hachage uniforme, la liste examinée a en moyenne α maillons, et une recherche coûte en moyenne O(1 + α) : 1 pour calculer l'indice, α pour la liste. Si l'on garde α borné (par exemple α ≤ 1, voir le chapitre 6), la recherche est en O(1) en moyenne. Au <strong>pire</strong>, toutes les clés sont dans la même alvéole et la recherche coûte O(<em>n</em>).</p>
+<h2 class="lx-h2">Supprimer</h2>
+<p>Pour retirer un maillon d'une liste simplement chaînée, il faut modifier le pointeur qui le désigne : la tête de liste si c'est le premier, sinon le champ <code>suivant</code> du maillon précédent. Un pointeur de pointeur <code>pp</code> traite les deux cas de la même façon.</p>
+<div class="lx-annotated"><pre data-fichier="hachage.c" data-extrait="../code/hachage.c"><code class="language-c">bool tc_supprimer(TableChainee *t, int cle)
+{
+    /* pp désigne le pointeur à modifier : la tête de liste, puis un champ suivant. */
+    Maillon **pp = &amp;t-&gt;alveoles[reduire(cle, t-&gt;taille)];
+    while (*pp != NULL) {
+        if ((*pp)-&gt;cle == cle) {
+            Maillon *a_liberer = *pp;
+            *pp = a_liberer-&gt;suivant;          /* on raccorde la liste avant de libérer */
+            free(a_liberer);
+            t-&gt;nb--;
+            return true;
+        }
+        pp = &amp;(*pp)-&gt;suivant;
+    }
+    return false;
+}</code></pre>
+<ol class="lx-notes"><li><b class="lx-n">1</b><span>Au départ, <code>pp</code> désigne la case du tableau : supprimer le premier maillon modifie la tête de l'alvéole.</span></li><li><b class="lx-n">2</b><span>On garde l'adresse du maillon dans <code>a_liberer</code>, on raccorde la liste, puis on libère. Libérer d'abord, puis lire <code>(*pp)-&gt;suivant</code>, serait lire de la mémoire libérée : comportement indéfini.</span></li><li><b class="lx-n">3</b><span>Sinon, <code>pp</code> avance vers le champ <code>suivant</code> du maillon courant.</span></li></ol></div>
+<figure class="lx-figure">
+<svg role="img" aria-label="Suppression de la clé 7 dans l'alvéole 2. Avant : 22, puis 7, puis 12, puis NULL. Après : 22 pointe directement vers 12, puis NULL ; le maillon 7 a été libéré." viewBox="0 0 360 160" width="100%">
+<defs><marker id="f4-pointe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<text x="10" y="22" font-size="16" fill="var(--_text)">avant tc_supprimer(&amp;t, 7)</text>
+<text x="10" y="102" font-size="16" fill="var(--_text)">après</text>
+<g stroke="currentColor" stroke-width="2" marker-end="url(#f4-pointe)">
+<line x1="64" y1="50" x2="96" y2="50"/><line x1="154" y1="50" x2="186" y2="50"/>
+<line x1="64" y1="130" x2="186" y2="130"/>
+</g>
+<g font-family="var(--_mono)" font-size="16" text-anchor="middle">
+<rect x="10" y="34" width="54" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="37" y="56" fill="var(--_text)">22</text>
+<rect x="100" y="34" width="54" height="32" rx="4" fill="var(--_raised)" stroke="var(--_danger)" stroke-width="2"/><text x="127" y="56" fill="var(--_danger)">7</text>
+<rect x="190" y="34" width="54" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="217" y="56" fill="var(--_text)">12</text>
+<text x="280" y="56" fill="var(--_muted)">NULL</text>
+<rect x="10" y="114" width="54" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="37" y="136" fill="var(--_text)">22</text>
+<rect x="190" y="114" width="54" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="217" y="136" fill="var(--_text)">12</text>
+<text x="280" y="136" fill="var(--_muted)">NULL</text>
+</g>
+</svg>
+<figcaption>Le champ <code>suivant</code> de 22 reçoit l'adresse de 12, puis le maillon 7 est libéré par <code>free</code>.</figcaption>
+</figure>
+<p>Coût : celui d'une recherche, O(1 + α) en moyenne.</p>
+<h2 class="lx-h2">Détruire</h2>
+<p>Chaque maillon a été alloué par <code>malloc</code> : il faut tous les libérer, puis libérer le tableau. On lit <code>suivant</code> <strong>avant</strong> de libérer le maillon courant. Coût : O(<em>m</em> + <em>n</em>).</p>
+<pre data-fichier="hachage.c" data-extrait="../code/hachage.c"><code class="language-c">void tc_detruire(TableChainee *t)
+{
+    for (int i = 0; i &lt; t-&gt;taille; i++) {
+        Maillon *m = t-&gt;alveoles[i];
+        while (m != NULL) {
+            Maillon *suite = m-&gt;suivant;
+            free(m);
+            m = suite;
+        }
+    }
+    free(t-&gt;alveoles);
+    t-&gt;alveoles = NULL;
+    t-&gt;taille = 0;
+    t-&gt;nb = 0;
+}</code></pre>
+</section>
+
+<section class="lx-article" id="limites" data-etape="cours" data-titre="Cas limites" data-min="8">
+<h1 class="lx-h1">Cas limites et programme complet</h1>
+<p class="lx-lead">Le programme suivant reproduit la figure du début, puis supprime un maillon du milieu d'une liste.</p>
+<pre data-fichier="03-chainage.c" data-source="../code/03-chainage.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "hachage.h"
+
+int main(void)
+{
+    TableChainee t;
+    if (!tc_creer(&amp;t, 5)) {               /* 5 alvéoles, toutes vides */
+        return 1;
+    }
+    tc_inserer(&amp;t, 12, 120);              /* 12 % 5 = 2 */
+    tc_inserer(&amp;t, 7, 70);                /*  7 % 5 = 2 : en tête de l'alvéole 2 */
+    tc_inserer(&amp;t, 3, 30);                /*  3 % 5 = 3 */
+    tc_inserer(&amp;t, 22, 220);              /* 22 % 5 = 2 : alvéole 2 = 22, 7, 12 */
+    tc_inserer(&amp;t, 8, 80);                /*  8 % 5 = 3 : alvéole 3 = 8, 3 */
+
+    printf("chercher(7) = %d\n", tc_chercher(&amp;t, 7));
+    printf("chercher(22) = %d\n", tc_chercher(&amp;t, 22));
+    printf("chercher(5) = %d\n", tc_chercher(&amp;t, 5));       /* alvéole 0 vide : ABSENT */
+    printf("plus longue liste : %d\n", tc_longueur_max(&amp;t));
+
+    tc_supprimer(&amp;t, 7);                  /* maillon du milieu de l'alvéole 2 */
+    printf("chercher(7) = %d\n", tc_chercher(&amp;t, 7));
+    printf("nb = %d, plus longue liste : %d\n", t.nb, tc_longueur_max(&amp;t));
+
+    tc_detruire(&amp;t);                      /* libère tous les maillons et le tableau */
+    return 0;
+}
+</code></pre>
+<p><a href="../code/03-chainage.c" download>Télécharger 03-chainage.c</a>. Compilé et exécuté avec GCC, il affiche successivement 70, 220, -1, une plus longue liste de 3, puis -1, et enfin <code>nb = 4</code> avec une plus longue liste de 2.</p>
+<p>Les cas à vérifier dans tout code de chaînage :</p>
+<ul>
+<li><strong>alvéole vide</strong> (<code>NULL</code>) : chercher et supprimer ne doivent lire aucun champ ;</li>
+<li><strong>premier maillon</strong> : la suppression modifie la tête de l'alvéole ;</li>
+<li><strong>dernier maillon</strong> : son <code>suivant</code> vaut <code>NULL</code>, la boucle doit tout de même l'examiner ;</li>
+<li><strong>clé déjà présente</strong> : on met la valeur à jour, sans créer de doublon ni modifier <code>nb</code> ;</li>
+<li><strong>échec de <code>malloc</code></strong> : la table reste cohérente ;</li>
+<li><strong>libération</strong> : chaque maillon est libéré exactement une fois.</li>
+</ul>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Libérer seulement <code>t-&gt;alveoles</code> à la fin : le tableau de têtes disparaît, mais tous les maillons restent alloués et deviennent inaccessibles. C'est une <strong>fuite de mémoire</strong>. Un outil comme Valgrind la signale.</p></div></aside>
+<div class="lx-exo" id="exo-dessin">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 1</p><p>Dans une table à chaînage de 5 alvéoles vide, on insère dans cet ordre les clés 15, 4, 10, 9 et 20 avec <code>tc_inserer</code>. Décrivez la liste de chaque alvéole, de la tête à la fin. Quelle est la plus longue liste ?</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Calculez chaque clé modulo 5.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>L'insertion se fait en tête : la dernière clé insérée dans une alvéole est la première de sa liste.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>15 → 0, 4 → 4, 10 → 0, 9 → 4, 20 → 0. L'alvéole 0 reçoit 15, puis 10 en tête, puis 20 en tête : 20 → 10 → 15 → NULL. L'alvéole 4 reçoit 4 puis 9 : 9 → 4 → NULL. Les alvéoles 1, 2 et 3 valent NULL. La plus longue liste a 3 maillons. Ces clés sont mal réparties : trois multiples de 5 dans une table de taille 5 (voir le chapitre 2).</p></details>
+</div>
+<div class="lx-exo" id="exo-tete">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 2</p><p>Un étudiant écrit la suppression avec un pointeur <code>prec</code> vers le maillon précédent, initialisé à <code>NULL</code>, et écrit <code>prec-&gt;suivant = m-&gt;suivant;</code> quand il trouve la clé. Pour quelle position de la clé ce code est-il faux, et que se passe-t-il ?</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Que vaut <code>prec</code> quand la clé est dans le tout premier maillon ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Si la clé est dans le <strong>premier</strong> maillon, <code>prec</code> vaut encore <code>NULL</code> : <code>prec-&gt;suivant</code> déréférence le pointeur nul, ce qui est un comportement indéfini (en pratique, souvent un arrêt du programme). Il faut traiter ce cas à part, en modifiant la tête : <code>t-&gt;alveoles[i] = m-&gt;suivant;</code>. Le pointeur de pointeur <code>pp</code> de <code>tc_supprimer</code> évite ce cas particulier : il désigne d'abord la tête, puis les champs <code>suivant</code>.</p></details>
+</div>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : parcourir une alvéole">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Chercher dans la liste d'une alvéole</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Écrivez <code>int valeur_dans_liste(Maillon *tete, int cle)</code>, qui renvoie la valeur associée à <code>cle</code> dans la liste qui commence en <code>tete</code>, ou <code>ABSENT</code> (-1) si la clé n'y est pas. <code>tete</code> peut valoir <code>NULL</code> (alvéole vide). La liste n'est pas modifiée. Votre fonction sera essayée sur la liste 3 → 10 → 17 (valeurs 30, 100, 170) et sur une liste vide.</p></div>
+<pre data-fichier="liste.c" data-depart><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include "hachage.h"
+
+int valeur_dans_liste(Maillon *tete, int cle)
+{
+    return ABSENT;
+}
+</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Utilisez un pointeur <code>m</code> qui part de <code>tete</code> et avance avec <code>m = m-&gt;suivant</code>.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>La condition de boucle porte sur <code>m</code> lui-même, pas sur <code>m-&gt;suivant</code> : sinon le dernier maillon n'est jamais examiné, et une liste vide provoque la lecture d'un champ de <code>NULL</code>.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>On parcourt la liste tant que <code>m</code> n'est pas <code>NULL</code>. Pour une liste vide, la boucle ne s'exécute pas et l'on renvoie directement <code>ABSENT</code>. Dès que la clé est trouvée, on renvoie la <strong>valeur</strong> du maillon (les clés sont uniques, il est inutile de continuer). Si la boucle se termine, la clé n'est pas dans la liste. C'est exactement la boucle de <code>tc_chercher</code>.</p>
+<pre data-fichier="liste.c" data-extrait="../code/03-defi-liste.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include "hachage.h"
+
+int valeur_dans_liste(Maillon *tete, int cle)
+{
+    Maillon *m = tete;            /* m parcourt la liste sans modifier tete */
+    while (m != NULL) {           /* liste vide : on n'entre pas dans la boucle */
+        if (m-&gt;cle == cle) {
+            return m-&gt;valeur;     /* première occurrence : les clés sont uniques */
+        }
+        m = m-&gt;suivant;
+    }
+    return ABSENT;                /* fin de liste atteinte sans trouver cle */
+}</code></pre>
+<p><a href="../code/03-defi-liste.c" download>Télécharger le programme de test</a> (tête, dernier maillon, clé absente, liste vide).</p></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

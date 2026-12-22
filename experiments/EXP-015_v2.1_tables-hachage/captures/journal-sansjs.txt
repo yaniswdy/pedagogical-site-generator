@@ -1,0 +1,29 @@
+== N2 clavier, ch. 05, laboratoire
+  Tab 1 : INPUT «  »
+  Tab 2 : INPUT «  »
+  Tab 3 : BUTTON « Supprimer supprimer(&t, c); »
+    Entrée → . . . 10:100 x 4:40 . nb2
+  Tab 4 : BUTTON « Insérer inserer(&t, c, v); »
+  Tab 5 : BUTTON « Chercher printf("%d\n", chercher(&t, c)) »
+  Tab 6 : BUTTON « Compter les sondages printf("%d\n", sond »
+  Tab 7 : BUTTON « Réinitialiser »
+  Tab 8 : BUTTON « Modifier ce programme »
+  Tab 9 : A « Précédent Pierres tombales »
+  Tab 10 : A « Suivant Modifier le code »
+  Tab 11 : body
+  Tab 12 : A « Carte »
+  Tab 13 : A « 1 Cours »
+  Tab 14 : A « 2 Laboratoire »
+  Tab 15 : A « 3 Code »
+  Tab 16 : A « 4 Défi »
+  Tab 17 : BUTTON « Passer au thème sombre »
+  Tab 18 : INPUT «  »
+  Entrée sur Suivant → #code
+sans JS index : {"sections":0,"cachees":0,"svg":"0/0","corrections":0,"liens":6,"sommaire":false,"labo":0}
+sans JS chapitres/01-idee : {"sections":5,"cachees":0,"svg":"3/3","corrections":3,"liens":1,"sommaire":true,"labo":0}
+sans JS chapitres/02-fonctions : {"sections":5,"cachees":0,"svg":"2/2","corrections":3,"liens":1,"sommaire":true,"labo":0}
+sans JS chapitres/03-chainage : {"sections":4,"cachees":0,"svg":"2/2","corrections":3,"liens":1,"sommaire":true,"labo":0}
+sans JS chapitres/04-sondage : {"sections":5,"cachees":0,"svg":"1/1","corrections":2,"liens":1,"sommaire":true,"labo":844}
+sans JS chapitres/05-suppression : {"sections":5,"cachees":0,"svg":"1/1","corrections":3,"liens":1,"sommaire":true,"labo":850}
+sans JS chapitres/06-bilan : {"sections":4,"cachees":0,"svg":"1/1","corrections":2,"liens":1,"sommaire":true,"labo":0}
+erreurs JS : []

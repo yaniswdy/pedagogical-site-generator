@@ -1,0 +1,6 @@
+chercher(7) = 70
+chercher(22) = 220
+chercher(5) = -1
+plus longue liste : 3
+chercher(7) = -1
+nb = 4, plus longue liste : 2

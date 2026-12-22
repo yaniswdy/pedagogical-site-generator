@@ -916,3 +916,28 @@ Aucune régression trouvée ; aucune correction faite pendant la non-régression
 ### En attente
 
 - EXP-014 finalisée. EXP-015 non lancée, en attente de validation. Site, skill et socle non modifiés.
+
+## 22/12/2026 — EXP-015 : skill V2.1 sur les tables de hachage
+
+### Fait
+
+- Évaluation définitive d'EXP-014 validée par l'étudiant, qui a fait le commit et le push (`7a4b355`).
+- Essai lancé avec le skill extrait du tag `skill-v2.1`, le prompt et les conditions d'EXP-013. 17 min 35 s, 4,58 $, skill déclenché seul, 0 refus de permission.
+- Champs de réponse, défis, parcours depuis la carte, laboratoires, simulateurs et affichage à 375 px essayés dans la page ; deux grilles appliquées et comparées à EXP-013.
+
+### Constaté
+
+- **Champs de réponse** : 4 questions sur 4 en ont un et fonctionnent (0 sur 7 dans EXP-013).
+- **Parcours guidé** : 6 niveaux sur 6 depuis la carte ; EXP-013 bloquait au niveau 01.
+- **Laboratoires** : 90 opérations comparées au programme C, 0 écart.
+- **Défis** : tous faisables, mais trois réponses fausses acceptées (deux au ch. 1, une au ch. 3), confirmées avec GCC. Elles manquaient aux contre-exemples écrits par l'IA, comme dans EXP-014.
+- **Mobile** : plus de titre sur le bouton de thème.
+
+### Décision de l'étudiant (22/12/2026)
+
+- Notes proposées retenues, sauf S2 : grille v1.2 S 11/12, P 15/15, U 14/15, T 12/12, 0 erreur bloquante ; grille complémentaire Q1 = 1, Q2 = 2, le reste à 3.
+- **S2 relu à sa demande : 3 → 2.** Le ch. 2 déconseille une taille proche d'une puissance de 2, en déduit pourtant 7 (2³ − 1), puis propose 61 ou 67 pour remplacer 64. La contradiction est confirmée ; les calculs restent justes. Limite notée : ces passages portent sur le choix de la taille, pas directement sur une complexité.
+
+### En attente
+
+- EXP-015 finalisée ; commit et push par l'étudiant. Aucun nouvel essai lancé. Site, skill et socle non modifiés.

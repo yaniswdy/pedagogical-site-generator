@@ -1,0 +1,35 @@
+02-fonctions #exo-ac champ : 1 champ(s) text 177×21 px, visible true, actif true, étiquette « Votre réponse (un entier) : »
+02-fonctions #exo-ac «  » (saisie ok, Valider ok) → Réponse manquante Donnez une réponse avant de valider.
+02-fonctions #exo-ac « 9 » (saisie ok, Valider ok) → Pas encore 9 est la valeur de la somme des codes (97 + 99 = 196, et 196 mod 11 = 9), pas celle du polynôme. Avec le polynôme, le premier caractère est multiplié par 31. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+02-fonctions #exo-ac « 378 » (saisie ok, Valider ok) → Pas encore C’est la valeur avant la dernière réduction : il reste à prendre 378 modulo 11. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+02-fonctions #exo-ac « 0 » (saisie ok, Valider ok) → Pas encore Vérifiez la première étape : h = 97 mod 11 = 9, puis h = (9 × 31 + 99) mod 11. Modifiez votre réponse et validez à nouveau. Un indice est disponible. La correction est disponible.
+02-fonctions #exo-ac « 3 » (saisie ok, Valider ok) → Pas encore Ce n’est pas la bonne réponse. Modifiez votre réponse et validez à nouveau. Un indice est disponible. La correction est disponible.
+02-fonctions #exo-ac « 7 » (saisie ok, Valider ok) → Pas encore Ce n’est pas la bonne réponse. Modifiez votre réponse et validez à nouveau. Un indice est disponible. La correction est disponible.
+02-fonctions #exo-ac « quatre » (saisie ok, Valider ok) → Pas encore Ce n’est pas la bonne réponse. Modifiez votre réponse et validez à nouveau. Un indice est disponible. La correction est disponible.
+02-fonctions #exo-ac « 4 » (saisie ok, Valider ok) → Bonne réponse h = 97 mod 11 = 9, puis (9 × 31 + 99) mod 11 = 378 mod 11 = 4.
+02-fonctions #defi champ : 1 champ(s) text 177×21 px, visible true, actif true, étiquette « Votre réponse (un entier) : »
+02-fonctions #defi «  » (saisie ok, Valider ok) → Réponse manquante Donnez une réponse avant de valider.
+02-fonctions #defi « 2 » (saisie ok, Valider ok) → Pas encore C’est le résultat avec 10 alvéoles : toutes les clés finissent par 2 ou par 7, et seul le dernier chiffre compte modulo 10. Refaites le calcul modulo 11. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+02-fonctions #defi « 3 » (saisie ok, Valider ok) → Pas encore Vérifiez chaque reste modulo 11 : 12 → 1, 22 → 0, 32 → 10, 47 → 3, 57 → 2. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+02-fonctions #defi « 4 » (saisie ok, Valider ok) → Pas encore Une alvéole a été comptée deux fois ou oubliée : listez les cinq restes modulo 11 et comptez les valeurs différentes. Modifiez votre réponse et validez à nouveau. Un indice est disponible. La correction est disponible.
+02-fonctions #defi « 6 » (saisie ok, Valider ok) → Pas encore Ce n’est pas la bonne réponse. Modifiez votre réponse et validez à nouveau. Un indice est disponible. La correction est disponible.
+02-fonctions #defi « 1 » (saisie ok, Valider ok) → Pas encore Ce n’est pas la bonne réponse. Modifiez votre réponse et validez à nouveau. Un indice est disponible. La correction est disponible.
+02-fonctions #defi « 5 » (saisie ok, Valider ok) → Défi réussi Modulo 11, les cinq clés tombent dans les alvéoles 1, 0, 10, 3 et 2 : aucune collision. Modulo 10, elles n’en occupaient que 2.
+04-sondage #exo-case24 champ : 1 champ(s) text 177×21 px, visible true, actif true, étiquette « Votre réponse (un indice de case) : »
+04-sondage #exo-case24 «  » (saisie ok, Valider ok) → Réponse manquante Donnez une réponse avant de valider.
+04-sondage #exo-case24 « 3 » (saisie ok, Valider ok) → Pas encore 3 est la case de départ, hacher(24). Elle est déjà occupée par 10 : le sondage continue. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+04-sondage #exo-case24 « 4 » (saisie ok, Valider ok) → Pas encore La case 4 est occupée par 17 : le sondage continue. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+04-sondage #exo-case24 « 5 » (saisie ok, Valider ok) → Pas encore La case 5 est occupée par 4 (rangée là parce que sa propre case, 4, était prise) : le sondage continue. Modifiez votre réponse et validez à nouveau. Un indice est disponible. La correction est disponible.
+04-sondage #exo-case24 « 0 » (saisie ok, Valider ok) → Pas encore Le retour à 0 n’arrive qu’après la case 6. Or la case 6 est libre. Modifiez votre réponse et validez à nouveau. Un indice est disponible. La correction est disponible.
+04-sondage #exo-case24 « 2 » (saisie ok, Valider ok) → Pas encore Ce n’est pas la bonne réponse. Modifiez votre réponse et validez à nouveau. Un indice est disponible. La correction est disponible.
+04-sondage #exo-case24 « 6 » (saisie ok, Valider ok) → Bonne réponse hacher(24) = 3 ; les cases 3, 4 et 5 sont occupées, 24 va en case 6 après 4 cases examinées.
+05-suppression #defi champ : 1 champ(s) text 177×21 px, visible true, actif true, étiquette « Votre réponse (un entier) : »
+05-suppression #defi «  » (saisie ok, Valider ok) → Réponse manquante Donnez une réponse avant de valider.
+05-suppression #defi « 1 » (saisie ok, Valider ok) → Pas encore hacher(17) = 3, et la case 3 contient 3, pas 17 : la recherche ne peut pas s’arrêter là. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+05-suppression #defi « 2 » (saisie ok, Valider ok) → Pas encore La pierre tombale de la case 4 est bien examinée : il faut lire son état pour savoir qu’elle n’est pas VIDE et que la recherche doit continuer. Elle compte donc comme une case examinée. Modifiez votre réponse et validez à nouveau. Un indice est disponible.
+05-suppression #defi « 7 » (saisie ok, Valider ok) → Pas encore La recherche ne fait pas le tour complet : elle trouve 17 avant. Modifiez votre réponse et validez à nouveau. Un indice est disponible. La correction est disponible.
+05-suppression #defi « -1 » (saisie ok, Valider ok) → Pas encore C’est ce qui se passerait si supprimer remettait la case 4 à VIDE : la recherche s’arrêterait là et conclurait à tort à l’absence. Avec une pierre tombale, 17 est trouvée. La question porte sur le nombre de cases examinées. Modifiez votre réponse et validez à nouveau. Un indice est disponible. La correction est disponible.
+05-suppression #defi « 4 » (saisie ok, Valider ok) → Pas encore Ce n’est pas la bonne réponse. Modifiez votre réponse et validez à nouveau. Un indice est disponible. La correction est disponible.
+05-suppression #defi « 170 » (saisie ok, Valider ok) → Pas encore Ce n’est pas la bonne réponse. Modifiez votre réponse et validez à nouveau. Un indice est disponible. La correction est disponible.
+05-suppression #defi « 3 » (saisie ok, Valider ok) → Défi réussi La recherche de 17 part de la case 3 (occupée par 3), franchit la pierre tombale de la case 4 et trouve 17 en case 5 : 3 cases examinées.
+erreurs JS : []

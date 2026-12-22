@@ -1,0 +1,30 @@
+gcc 16.2.0 ; options : -std=c11 -Wall -Wextra -pedantic -Werror -fsanitize=undefined -fsanitize-trap=all
+OK    01-defi-indice.c : compile sans avertissement, code 0, sortie conforme à 01-defi-indice.attendu
+OK    01-hacher.c : compile sans avertissement, code 0, sortie conforme à 01-hacher.attendu
+OK    02-chaines.c : compile sans avertissement, code 0, sortie conforme à 02-chaines.attendu
+OK    02-defi.c : compile sans avertissement, code 0, sortie conforme à 02-defi.attendu
+OK    02-taille.c : compile sans avertissement, code 0, sortie conforme à 02-taille.attendu
+OK    03-chainage.c : compile sans avertissement, code 0, sortie conforme à 03-chainage.attendu
+OK    03-defi-liste.c : compile sans avertissement, code 0, sortie conforme à 03-defi-liste.attendu
+OK    04-defi.c : compile sans avertissement, code 0, sortie conforme à 04-defi.attendu
+OK    04-exo.c : compile sans avertissement, code 0, sortie conforme à 04-exo.attendu
+OK    04-labo.c : compile sans avertissement, code 0, sortie conforme à 04-labo.attendu
+OK    04-sondage.c : compile sans avertissement, code 0, sortie conforme à 04-sondage.attendu
+OK    05-defi.c : compile sans avertissement, code 0, sortie conforme à 05-defi.attendu
+OK    05-exo-vide.c : compile sans avertissement, code 0, sortie conforme à 05-exo-vide.attendu
+OK    05-labo.c : compile sans avertissement, code 0, sortie conforme à 05-labo.attendu
+OK    05-suppression.c : compile sans avertissement, code 0, sortie conforme à 05-suppression.attendu
+OK    06-defi-compter.c : compile sans avertissement, code 0, sortie conforme à 06-defi-compter.attendu
+OK    06-redim.c : compile sans avertissement, code 0, sortie conforme à 06-redim.attendu
+-- ajouts
+cas_chainee.c : compile ; code 0
+  table vide : chercher -1, supprimer 0, longueur max 0
+  ecarts : 0, 101 redimensionnements ; double destruction sans effet, taille 0
+  exercice 1 du ch. 3 : 20 10 15 / 9 4 ; plus longue liste 3
+cas_defis_faux.c : compile ; code 0
+  ch. 1, (cle + taille) % taille : indice(-8, 7) = -1 (attendu 6)
+  ch. 1, 7 au lieu de taille : indice(12, 5) = 5 (attendu 2)
+  ch. 3, liste supposee triee : cle 7 dans 22 -> 7 -> 12 = -1 (attendu 70)
+cas_ouvert.c : compile ; code 0
+  ecarts : 0 (insertions refusees, table pleine : 66743 ; etats sans case VIDE : 159266)
+  extremes : reduire(INT_MIN,7) = 5, reduire(INT_MAX,7) = 1 ; valeur -1 stockee : chercher = -1, indiscernable de ABSENT

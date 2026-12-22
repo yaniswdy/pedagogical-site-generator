@@ -1,0 +1,24 @@
+375px index : largeur 375
+  01-idee #probleme figure 1 : 339 px de large, texte ≥ 15.1 px
+  01-idee #hachage figure 1 : 339 px de large, texte ≥ 15.1 px
+  01-idee #collisions figure 1 : 339 px de large, texte ≥ 15.1 px
+375px clair 01-idee : largeur max 375, titre dégagé, hors cadre : LI.is-todo A. SPAN. LI.is-current
+  02-fonctions #qualites figure 1 : 339 px de large, texte ≥ 15.1 px
+  02-fonctions #taille figure 1 : 339 px de large, texte ≥ 15.1 px
+375px clair 02-fonctions : largeur max 375, titre dégagé, hors cadre : LI.is-todo A. I. LI.is-current
+  03-chainage #principe figure 1 : 339 px de large, texte ≥ 15.1 px
+  03-chainage #operations figure 1 : 339 px de large, texte ≥ 15.1 px
+375px clair 03-chainage : largeur max 375, titre dégagé, hors cadre : LI.is-todo A. SPAN. LI.is-current
+  04-sondage #principe figure 1 : 339 px de large, texte ≥ 15.1 px
+375px clair 04-sondage : largeur max 375, titre dégagé
+  05-suppression #piege figure 1 : 339 px de large, texte ≥ 15.1 px
+375px clair 05-suppression : largeur max 375, titre dégagé
+  06-bilan #redim figure 1 : 339 px de large, texte ≥ 15.1 px
+375px clair 06-bilan : largeur max 375, titre dégagé, hors cadre : LI.is-todo A. I. LI.is-current SPAN.
+375px sombre 01-idee : largeur max 375, titre dégagé, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px sombre 02-fonctions : largeur max 375, titre dégagé, hors cadre : LI.is-done A. I. LI.is-current
+375px sombre 03-chainage : largeur max 375, titre dégagé, hors cadre : LI.is-done A. SPAN. LI.is-current
+375px sombre 04-sondage : largeur max 375, titre dégagé
+375px sombre 05-suppression : largeur max 375, titre dégagé
+375px sombre 06-bilan : largeur max 375, titre dégagé, hors cadre : LI.is-done A. I. LI.is-current SPAN.
+erreurs JS : []

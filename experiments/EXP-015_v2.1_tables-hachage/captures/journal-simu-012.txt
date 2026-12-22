@@ -1,0 +1,31 @@
+== 01-idee, pas à pas
+  pas 1 : pas de vue || ligne  || OPÉRATION EN COURS ligne 6 printf("%d\n", hacher(23)); /* 23 = 3 * 7 + 2 : case 2 */ hacher(23) : 23 modulo 7 donne la case 2. printf affiche le texte dans la console. || console : CONSOLE SORTIE SIMULÉE simulation de main.c (non compilé) 2
+  pas 2 : pas de vue || ligne  || OPÉRATION EN COURS ligne 7 printf("%d\n", hacher(30)); /* 30 = 4 * 7 + 2 : case 2 aussi, collision avec 23 */ hacher(30) : 30 modulo 7 donne la case 2. printf affiche le texte dans la console. || console : ONSOLE SORTIE SIMULÉE simulation de main.c (non compilé) 2 2
+  pas 3 : pas de vue || ligne  || OPÉRATION EN COURS ligne 8 printf("%d\n", hacher(7)); /* multiple de 7 : case 0 */ hacher(7) : 7 modulo 7 donne la case 0. printf affiche le texte dans la console. || console : SOLE SORTIE SIMULÉE simulation de main.c (non compilé) 2 2 0
+  pas 4 : pas de vue || ligne  || OPÉRATION EN COURS ligne 9 printf("%d\n", hacher(-3)); /* -3 % 7 vaut -3 en C ; reduire le ramène à 4 */ hacher(-3) : -3 modulo 7 donne la case 4. printf affiche le texte dans la console. || console : LE SORTIE SIMULÉE simulation de main.c (non compilé) 2 2 0 4
+  pas 5 : pas de vue || ligne  || OPÉRATION EN COURS ligne 10 return 0; main se termine et renvoie 0. || console : e main.c (non compilé) 2 2 0 4 main se termine et renvoie 0.
+  fin après 5 pas
+== 02-fonctions, pas à pas
+  pas 1 : pas de vue || ligne  || OPÉRATION EN COURS ligne 8 for (int cle = 10; cle <= 50; cle = cle + 10) { cle est créée et reçoit 10. || console : CONSOLE SORTIE SIMULÉE simulation de main.c (non compilé)
+  pas 2 : pas de vue || ligne  || OPÉRATION EN COURS ligne 8 for (int cle = 10; cle <= 50; cle = cle + 10) { La condition cle <= 50 est vraie : un tour de boucle. || console : CONSOLE SORTIE SIMULÉE simulation de main.c (non compilé)
+  pas 3 : pas de vue || ligne  || OPÉRATION EN COURS ligne 9 printf("%d %d\n", reduire(cle, 10), reduire(cle, 7)); 10 % 10 vaut 0 : indice 0. 10 % 7 vaut 3 : indice 3. printf affiche le texte dans la console. || console : ONSOLE SORTIE SIMULÉE simulation de main.c (non compilé) 0 3
+  pas 4 : pas de vue || ligne  || OPÉRATION EN COURS ligne 8 for (int cle = 10; cle <= 50; cle = cle + 10) { cle reçoit 20. || console : ONSOLE SORTIE SIMULÉE simulation de main.c (non compilé) 0 3
+  pas 5 : pas de vue || ligne  || OPÉRATION EN COURS ligne 8 for (int cle = 10; cle <= 50; cle = cle + 10) { La condition cle <= 50 est vraie : un tour de boucle. || console : ONSOLE SORTIE SIMULÉE simulation de main.c (non compilé) 0 3
+  pas 6 : pas de vue || ligne  || OPÉRATION EN COURS ligne 9 printf("%d %d\n", reduire(cle, 10), reduire(cle, 7)); 20 % 10 vaut 0 : indice 0. 20 % 7 vaut 6 : indice 6. printf affiche le texte dans la console. || console : LE SORTIE SIMULÉE simulation de main.c (non compilé) 0 3 0 6
+  pas 7 : pas de vue || ligne  || OPÉRATION EN COURS ligne 8 for (int cle = 10; cle <= 50; cle = cle + 10) { cle reçoit 30. || console : LE SORTIE SIMULÉE simulation de main.c (non compilé) 0 3 0 6
+  pas 8 : pas de vue || ligne  || OPÉRATION EN COURS ligne 8 for (int cle = 10; cle <= 50; cle = cle + 10) { La condition cle <= 50 est vraie : un tour de boucle. || console : LE SORTIE SIMULÉE simulation de main.c (non compilé) 0 3 0 6
+  pas 9 : pas de vue || ligne  || OPÉRATION EN COURS ligne 9 printf("%d %d\n", reduire(cle, 10), reduire(cle, 7)); 30 % 10 vaut 0 : indice 0. 30 % 7 vaut 2 : indice 2. printf affiche le texte dans la console. || console : ORTIE SIMULÉE simulation de main.c (non compilé) 0 3 0 6 0 2
+  pas 10 : pas de vue || ligne  || OPÉRATION EN COURS ligne 8 for (int cle = 10; cle <= 50; cle = cle + 10) { cle reçoit 40. || console : ORTIE SIMULÉE simulation de main.c (non compilé) 0 3 0 6 0 2
+  pas 11 : pas de vue || ligne  || OPÉRATION EN COURS ligne 8 for (int cle = 10; cle <= 50; cle = cle + 10) { La condition cle <= 50 est vraie : un tour de boucle. || console : ORTIE SIMULÉE simulation de main.c (non compilé) 0 3 0 6 0 2
+  pas 12 : pas de vue || ligne  || OPÉRATION EN COURS ligne 9 printf("%d %d\n", reduire(cle, 10), reduire(cle, 7)); 40 % 10 vaut 0 : indice 0. 40 % 7 vaut 5 : indice 5. printf affiche le texte dans la console. || console : E SIMULÉE simulation de main.c (non compilé) 0 3 0 6 0 2 0 5
+  pas 13 : pas de vue || ligne  || OPÉRATION EN COURS ligne 8 for (int cle = 10; cle <= 50; cle = cle + 10) { cle reçoit 50. || console : E SIMULÉE simulation de main.c (non compilé) 0 3 0 6 0 2 0 5
+  pas 14 : pas de vue || ligne  || OPÉRATION EN COURS ligne 8 for (int cle = 10; cle <= 50; cle = cle + 10) { La condition cle <= 50 est vraie : un tour de boucle. || console : E SIMULÉE simulation de main.c (non compilé) 0 3 0 6 0 2 0 5
+  pas 15 : pas de vue || ligne  || OPÉRATION EN COURS ligne 9 printf("%d %d\n", reduire(cle, 10), reduire(cle, 7)); 50 % 10 vaut 0 : indice 0. 50 % 7 vaut 1 : indice 1. printf affiche le texte dans la console. || console : MULÉE simulation de main.c (non compilé) 0 3 0 6 0 2 0 5 0 1
+  pas 16 : pas de vue || ligne  || OPÉRATION EN COURS ligne 8 for (int cle = 10; cle <= 50; cle = cle + 10) { cle reçoit 60. || console : MULÉE simulation de main.c (non compilé) 0 3 0 6 0 2 0 5 0 1
+  pas 17 : pas de vue || ligne  || OPÉRATION EN COURS ligne 8 for (int cle = 10; cle <= 50; cle = cle + 10) { La condition cle <= 50 est fausse : la boucle s’arrête. || console : MULÉE simulation de main.c (non compilé) 0 3 0 6 0 2 0 5 0 1
+  pas 18 : pas de vue || ligne  || OPÉRATION EN COURS ligne 11 return 0; main se termine et renvoie 0. || console : n compilé) 0 3 0 6 0 2 0 5 0 1 main se termine et renvoie 0.
+  fin après 18 pas
+  [01-idee — hacher(-7) et hacher(-1), attendu 0 et 6] pas de vue || ligne  || OPÉRATION EN COURS ligne 12 return 0; main se termine et renvoie 0. || console : in.c (non compilé) 2 2 0 4 0 6 main se termine et renvoie 0. || message : 
+  [02-fonctions — taille 5, attendu 0 cinq fois] pas de vue || ligne  || OPÉRATION EN COURS ligne 11 return 0; main se termine et renvoie 0. || console : n compilé) 0 0 0 0 0 0 0 0 0 0 main se termine et renvoie 0. || message : 
+  [02-fonctions — taille 11, attendu 10 9 8 7 6] pas de vue || ligne  || OPÉRATION EN COURS ligne 11 return 0; main se termine et renvoie 0. || console :  compilé) 0 10 0 9 0 8 0 7 0 6 main se termine et renvoie 0. || message : 
+erreurs JS : []

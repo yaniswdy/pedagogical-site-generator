@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adressage ouvert : le sondage linéaire · Les tables de hachage</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="sondage">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Adressage ouvert : le sondage linéaire</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#principe">Le principe</a></li><li><a href="#operations">Insérer et chercher</a></li><li><a href="#labo">Manipuler</a></li><li><a href="#code">Modifier le code</a></li><li><a href="#defi">Défi : pousser une clé</a></li></ol></nav>
+
+<section class="lx-article" id="principe" data-etape="cours" data-titre="Le principe" data-min="8">
+<h1 class="lx-h1">Tout ranger dans le tableau</h1>
+<p class="lx-lead">En <strong>adressage ouvert</strong>, il n'y a pas de listes : chaque case contient au plus un couple. En cas de collision, on essaie d'autres cases du tableau, dans un ordre fixé.</p>
+<p>Objectif du chapitre : savoir prévoir dans quelle case le sondage linéaire range une clé, et combien de cases une recherche examine. On s'appuie sur <code>hacher</code> (chapitre 1).</p>
+<h2 class="lx-h2">La séquence de sondage</h2>
+<p>Avec le <strong>sondage linéaire</strong>, la clé <em>k</em> essaie les cases <em>h</em>(<em>k</em>), <em>h</em>(<em>k</em>) + 1, <em>h</em>(<em>k</em>) + 2… modulo <em>m</em> : après la dernière case, on repart de 0. Cette suite de cases est la <strong>séquence de sondage</strong> de <em>k</em> ; chaque case essayée est un <strong>sondage</strong>. Elle passe par toutes les cases avant de revenir à son point de départ.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Trois insertions dans une table de 7 cases. Insérer 10 : hacher vaut 3, la case 3 est libre, 10 y est rangée. Insérer 17 : hacher vaut 3, la case 3 est occupée, 17 va en case 4. Insérer 4 : hacher vaut 4, la case 4 est occupée par 17, 4 va en case 5." viewBox="0 0 360 270" width="100%">
+<g font-size="16" fill="var(--_text)">
+<text x="10" y="20">1. inserer 10 : case 3 libre</text>
+<text x="10" y="102">2. inserer 17 : case 3 prise, puis 4</text>
+<text x="10" y="184">3. inserer 4 : case 4 prise, puis 5</text>
+</g>
+<g font-family="var(--_mono)" font-size="16" text-anchor="middle">
+<rect x="10" y="30" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="59" y="30" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="108" y="30" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="157" y="30" width="46" height="38" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/>
+<rect x="206" y="30" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="255" y="30" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="304" y="30" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<text x="180" y="55" fill="var(--_text)">10</text>
+
+<rect x="10" y="112" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="59" y="112" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="108" y="112" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="157" y="112" width="46" height="38" fill="var(--_raised)" stroke="var(--_danger)" stroke-width="2"/>
+<rect x="206" y="112" width="46" height="38" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/>
+<rect x="255" y="112" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="304" y="112" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<text x="180" y="137" fill="var(--_text)">10</text><text x="229" y="137" fill="var(--_text)">17</text>
+
+<rect x="10" y="194" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="59" y="194" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="108" y="194" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="157" y="194" width="46" height="38" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="206" y="194" width="46" height="38" fill="var(--_raised)" stroke="var(--_danger)" stroke-width="2"/>
+<rect x="255" y="194" width="46" height="38" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="3"/>
+<rect x="304" y="194" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<text x="180" y="219" fill="var(--_text)">10</text><text x="229" y="219" fill="var(--_text)">17</text><text x="278" y="219" fill="var(--_text)">4</text>
+
+<text x="33" y="258" fill="var(--_muted)">0</text><text x="82" y="258" fill="var(--_muted)">1</text><text x="131" y="258" fill="var(--_muted)">2</text><text x="180" y="258" fill="var(--_muted)">3</text><text x="229" y="258" fill="var(--_muted)">4</text><text x="278" y="258" fill="var(--_muted)">5</text><text x="327" y="258" fill="var(--_muted)">6</text>
+</g>
+</svg>
+<figcaption>Avant, pendant, après : en rouge la case occupée qu'on a dû passer, en couleur d'accent (trait épais) la case où la clé est rangée. Indices en bas.</figcaption>
+</figure>
+<p>Remarquez la clé 4 : elle n'est en collision avec aucune clé de même indice de hachage, mais sa case de départ a été prise par 17, qui débordait de la case 3.</p>
+<h2 class="lx-h2">Représentation en C</h2>
+<p>Le tableau a une taille fixe <code>TAILLE</code> = 7. Chaque case a un <strong>état</strong> : <code>VIDE</code> (jamais utilisée), <code>OCCUPE</code>, ou <code>SUPPRIME</code>, qui sert à la suppression (chapitre 5). Le champ <code>nb</code> compte les cases <code>OCCUPE</code>.</p>
+<pre data-fichier="hachage.h" data-extrait="../code/hachage.h"><code class="language-c">#define TAILLE 7      /* nombre de cases : un nombre premier */
+
+#define VIDE 0        /* case jamais utilisée : une recherche s'arrête ici */
+#define OCCUPE 1      /* case qui contient une clé et sa valeur */
+#define SUPPRIME 2    /* « pierre tombale » : case libérée, la recherche continue */
+
+typedef struct {
+    int cles[TAILLE];
+    int valeurs[TAILLE];
+    int etats[TAILLE];   /* VIDE, OCCUPE ou SUPPRIME */
+    int nb;              /* nombre de cases OCCUPE */
+} Table;</code></pre>
+<p>Pourquoi un tableau <code>etats</code> plutôt qu'une clé spéciale (par exemple -1) pour « case vide » ? Parce que toute valeur de <code>int</code> peut être une clé légitime. <code>initialiser</code> met toutes les cases à <code>VIDE</code> : une <code>Table</code> déclarée sans être initialisée a un contenu indéterminé.</p>
+<p><strong>Invariant</strong> : si la clé <em>k</em> est dans la case <em>j</em>, alors aucune case <code>VIDE</code> ne se trouve sur sa séquence de sondage entre <em>h</em>(<em>k</em>) et <em>j</em>. C'est ce qui permet à la recherche de s'arrêter à la première case <code>VIDE</code>.</p>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>Image : un parking où chaque voiture a une place attribuée ; si elle est prise, on se gare à la suivante libre, et on cherche sa voiture en partant de la place attribuée. L'image cesse d'être valable quand une voiture part : sur un parking, la place redevient simplement libre ; dans la table, la rendre <code>VIDE</code> casserait l'invariant ci-dessus (chapitre 5).</p></div></aside>
+</section>
+
+<section class="lx-article" id="operations" data-etape="cours" data-titre="Insérer et chercher" data-min="10">
+<h1 class="lx-h1">Insérer et chercher</h1>
+<p class="lx-lead">Les deux opérations suivent la même séquence de sondage : on cherche la clé là où l'insertion l'aurait mise.</p>
+<h2 class="lx-h2">Chercher</h2>
+<p>On parcourt la séquence de sondage. On s'arrête quand on trouve la clé (succès), quand on atteint une case <code>VIDE</code> (échec : par l'invariant, la clé ne peut pas être plus loin), ou après <code>TAILLE</code> cases (tour complet, échec). Les cases <code>SUPPRIME</code> sont franchies.</p>
+<div class="lx-annotated"><pre data-fichier="hachage.c" data-extrait="../code/hachage.c"><code class="language-c">static int position(Table *t, int cle, int *examinees)
+{
+    int depart = hacher(cle);
+    for (int i = 0; i &lt; TAILLE; i++) {
+        int j = (depart + i) % TAILLE;
+        if (t-&gt;etats[j] == VIDE) {             /* fin de la séquence : cle est absente */
+            *examinees = i + 1;
+            return -1;
+        }
+        if (t-&gt;etats[j] == OCCUPE &amp;&amp; t-&gt;cles[j] == cle) {
+            *examinees = i + 1;
+            return j;
+        }
+        /* SUPPRIME, ou OCCUPE par une autre clé : on continue */
+    }
+    *examinees = TAILLE;                       /* tour complet sans case VIDE */
+    return -1;
+}</code></pre>
+<ol class="lx-notes"><li><b class="lx-n">1</b><span><code>(depart + i) % TAILLE</code> fait le tour du tableau : après la case 6, on revient en 0.</span></li><li><b class="lx-n">2</b><span>Le test d'état vient <strong>avant</strong> la comparaison des clés : la clé d'une case <code>VIDE</code> ou <code>SUPPRIME</code> n'a pas de sens.</span></li><li><b class="lx-n">3</b><span>La boucle est bornée par <code>TAILLE</code> : sans cette borne, chercher une clé absente dans une table sans case <code>VIDE</code> bouclerait indéfiniment.</span></li></ol></div>
+<p><code>chercher</code> renvoie la valeur de la case trouvée, ou <code>ABSENT</code> ; <code>sondages</code> renvoie le nombre de cases examinées :</p>
+<pre data-fichier="hachage.c" data-extrait="../code/hachage.c"><code class="language-c">int chercher(Table *t, int cle)
+{
+    int n;
+    int p = position(t, cle, &amp;n);
+    if (p == -1) {
+        return ABSENT;
+    }
+    return t-&gt;valeurs[p];
+}</code></pre>
+<h2 class="lx-h2">Insérer</h2>
+<p>On suit la même séquence. Si la clé est déjà là, on met à jour sa valeur. Sinon, on la range dans la première case non <code>OCCUPE</code> rencontrée. Si les <code>TAILLE</code> cases sont <code>OCCUPE</code>, la table est <strong>pleine</strong> : on renvoie <code>false</code>.</p>
+<pre data-fichier="hachage.c" data-extrait="../code/hachage.c"><code class="language-c">bool inserer(Table *t, int cle, int valeur)
+{
+    int depart = hacher(cle);
+    int libre = -1;                            /* première case réutilisable rencontrée */
+    for (int i = 0; i &lt; TAILLE; i++) {
+        int j = (depart + i) % TAILLE;
+        if (t-&gt;etats[j] == OCCUPE) {
+            if (t-&gt;cles[j] == cle) {           /* clé déjà présente : mise à jour */
+                t-&gt;valeurs[j] = valeur;
+                return true;
+            }
+        } else {
+            if (libre == -1) {
+                libre = j;
+            }
+            if (t-&gt;etats[j] == VIDE) {         /* la clé ne peut pas se trouver plus loin */
+                break;
+            }
+        }
+    }
+    if (libre == -1) {                         /* toutes les cases sont OCCUPE */
+        return false;
+    }
+    t-&gt;cles[libre] = cle;
+    t-&gt;valeurs[libre] = valeur;
+    t-&gt;etats[libre] = OCCUPE;
+    t-&gt;nb++;
+    return true;
+}</code></pre>
+<p>Pourquoi ne pas s'arrêter à la première case libre ? Tant qu'il n'y a que des cases <code>VIDE</code> et <code>OCCUPE</code>, c'est équivalent. Mais une case <code>SUPPRIME</code> peut précéder la clé déjà présente : il faut continuer jusqu'à une case <code>VIDE</code> pour éviter un doublon (chapitre 5).</p>
+<h2 class="lx-h2">Coût et grappes</h2>
+<p>Au mieux, la case de départ convient : O(1). Au pire, on examine les <em>m</em> cases : O(<em>m</em>). Le sondage linéaire a un défaut propre : les cases occupées consécutives forment des <strong>grappes</strong> (on parle de regroupement primaire). Une clé dont la case de départ tombe dans une grappe va au bout de la grappe et l'allonge d'une case : plus une grappe est longue, plus elle a de chances de grandir. Dans la figure, 10, 17 et 4 forment une grappe des cases 3 à 5 ; toute clé de case de départ 3, 4 ou 5 ira désormais en 6.</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Écrire <code>j = depart + i</code> sans <code>% TAILLE</code> : dès que la séquence dépasse la case 6, on lit et on écrit hors du tableau (comportement indéfini), au lieu de revenir en case 0.</p></div></aside>
+<div class="lx-exo" id="exo-case24">
+<div class="lx-goal"><p class="lx-goal-t">Exercice</p><p>Dans une table vide de 7 cases, on insère dans l'ordre 10, 17, 4, puis 24. Dans quelle case 24 est-elle rangée ?</p>
+<p><label>Votre réponse (un indice de case) : <input name="r" type="text" autocomplete="off"></label></p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>La figure de la section précédente montre l'état après 10, 17 et 4.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p><code>hacher(24)</code> = 3. Suivez la séquence 3, 4, 5… jusqu'à la première case libre.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>24 = 3 × 7 + 3, donc la case de départ est 3. Les cases 3 (10), 4 (17) et 5 (4) sont occupées : 24 va en case <strong>6</strong>, après 4 cases examinées. La grappe s'étend maintenant de 3 à 6.</p>
+<pre data-fichier="04-exo.c" data-source="../code/04-exo.c"><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+#include "hachage.h"
+
+int main(void)
+{
+    Table t;
+    initialiser(&amp;t);
+    inserer(&amp;t, 10, 100);
+    inserer(&amp;t, 17, 170);
+    inserer(&amp;t, 4, 40);
+    inserer(&amp;t, 24, 240);   /* hacher(24) = 3 ; 3, 4 et 5 occupées : case 6 */
+    printf("%d\n", sondages(&amp;t, 24));
+    return 0;
+}
+</code></pre></details>
+</div>
+</section>
+
+<section id="labo" data-etape="labo" data-titre="Manipuler">
+<h1 class="lx-h1 lx-h1--s">Ce que fait chaque opération</h1>
+<p>Le laboratoire part d'une table de 7 cases tout juste initialisée : toutes les cases sont <code>VIDE</code> et <code>nb</code> vaut 0. Chaque bouton ajoute une instruction au programme, qui est rejoué dans la simulation.</p>
+<ul>
+<li><strong>Insérer</strong> ajoute <code>inserer(&amp;t, c, v);</code> : la clé part de la case <code>hacher(c)</code> et avance jusqu'à la première case non occupée ; si elle est déjà présente, sa valeur est remplacée ; si les 7 cases sont occupées, rien ne change et l'appel renvoie <code>false</code>.</li>
+<li><strong>Chercher</strong> ajoute <code>printf("%d\n", chercher(&amp;t, c));</code> : affiche la valeur associée, ou -1 (<code>ABSENT</code>) si la recherche atteint une case <code>VIDE</code>.</li>
+<li><strong>Compter les sondages</strong> affiche le nombre de cases examinées par cette recherche.</li>
+</ul>
+<p>À essayer : insérer 10, 17, 4 et 24 pour former une grappe, puis comparer le nombre de sondages de 24 et de 31. Remplir les 7 cases, puis insérer une huitième clé.</p>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>Ce programme reproduit la figure, puis cherche 4 et 24. GCC affiche 40, 2, -1 et 4. Dans la simulation, ajoutez <code>inserer(&amp;t, 24, 240);</code> avant les recherches et prévoyez le nouveau résultat.</p>
+<pre data-fichier="main.c" data-source="../code/04-sondage.c"><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+#include "hachage.h"
+
+int main(void)
+{
+    Table t;
+    initialiser(&amp;t);
+    inserer(&amp;t, 10, 100);   /* hacher(10) = 3 : case 3 libre */
+    inserer(&amp;t, 17, 170);   /* hacher(17) = 3 : occupée, on essaie 4 */
+    inserer(&amp;t, 4, 40);     /* hacher(4) = 4 : occupée par 17, on essaie 5 */
+    printf("%d\n", chercher(&amp;t, 4));    /* trouvée en case 5 */
+    printf("%d\n", sondages(&amp;t, 4));    /* cases 4 et 5 examinées */
+    printf("%d\n", chercher(&amp;t, 24));   /* hacher(24) = 3 ; 3, 4, 5 occupées, 6 VIDE */
+    printf("%d\n", sondages(&amp;t, 24));   /* cases 3, 4, 5 et 6 examinées */
+    return 0;
+}
+</code></pre>
+<p><a href="../code/04-sondage.c" download>Télécharger 04-sondage.c</a></p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : pousser une clé">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Ranger 15 dans la case 3</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>La table de 7 cases est vide. En au plus 4 appels <code>inserer(&amp;t, cle, 0);</code>, dont l'un insère 15, obtenez une table où la clé <strong>15</strong> se trouve dans la case <strong>3</strong>. Vous choisissez les clés et l'ordre des appels.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Calculez <code>hacher(15)</code>. Si cette case est libre au moment de l'insertion, 15 y restera.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Pour que le sondage pousse 15 jusqu'en 3, les cases qui précèdent 3 dans sa séquence doivent être occupées <strong>avant</strong> qu'on l'insère. Quelles clés ont pour case de départ 1 ? et 2 ?</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p><code>hacher(15)</code> = 1. La séquence de 15 est 1, 2, 3… Il faut donc que les cases 1 et 2 soient occupées et la case 3 libre au moment d'insérer 15. On insère d'abord une clé de case de départ 1 (par exemple 1), puis une de case de départ 2 (par exemple 2), et enfin 15. D'autres choix conviennent : 8 puis 1 (1 est poussée en 2), ou 9 puis 8. Insérer 15 en premier ne marche pas : elle se rangerait en case 1 et n'en bougerait plus.</p>
+<pre data-fichier="defi.c" data-extrait="../code/04-defi.c"><code class="language-c">inserer(&amp;t, 1, 0);
+inserer(&amp;t, 2, 0);
+inserer(&amp;t, 15, 0);</code></pre>
+<p><a href="../code/04-defi.c" download>Télécharger le programme complet</a></p></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bien choisir sa fonction · Les tables de hachage</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="fonctions">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Bien choisir sa fonction</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#qualites">Qualités attendues</a></li><li><a href="#taille">Taille de la table</a></li><li><a href="#chaines">Clés textuelles</a></li><li><a href="#code">Modifier le code</a></li><li><a href="#defi">Défi : compter les alvéoles</a></li></ol></nav>
+
+<section class="lx-article" id="qualites" data-etape="cours" data-titre="Qualités attendues" data-min="6">
+<h1 class="lx-h1">Ce qu'on attend d'une fonction de hachage</h1>
+<p class="lx-lead">Toute fonction qui renvoie un indice entre 0 et <em>m</em> - 1 est une fonction de hachage. Mais seules certaines donnent une table efficace.</p>
+<p>Objectif du chapitre : savoir juger une fonction de hachage, choisir la taille de la table, et hacher une chaîne de caractères. On s'appuie sur la fonction <code>reduire</code> du chapitre 1.</p>
+<p>Une bonne fonction de hachage est :</p>
+<ul>
+<li><strong>déterministe</strong> : indispensable, sinon une clé rangée n'est plus retrouvée ;</li>
+<li><strong>rapide</strong> : son calcul doit coûter O(1) pour un entier, O(<em>L</em>) pour une chaîne de longueur <em>L</em> ;</li>
+<li><strong>uniforme</strong> : sur les clés réellement utilisées, chaque case doit recevoir à peu près la même proportion de clés. Elle doit donc dépendre de <strong>toute</strong> la clé, pas d'une partie seulement.</li>
+</ul>
+<p>La fonction constante <em>h</em>(<em>k</em>) = 0 est déterministe et rapide, mais toutes les clés entrent en collision : la table se comporte comme une seule liste, et chercher coûte O(<em>n</em>).</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Répartition de 14 clés, de 1 à 14, sur 7 cases. Avec la fonction constante zéro, les 14 clés sont dans la case 0 et les autres cases sont vides. Avec la clé modulo 7, chaque case reçoit exactement 2 clés." viewBox="0 0 360 180" width="100%">
+<text x="10" y="22" font-size="16" fill="var(--_text)">h(k) = 0 : tout en case 0</text>
+<g font-family="var(--_mono)" font-size="16" text-anchor="middle">
+<rect x="10" y="32" width="46" height="40" fill="var(--_raised)" stroke="var(--_danger)" stroke-width="2"/>
+<rect x="59" y="32" width="46" height="40" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="108" y="32" width="46" height="40" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="157" y="32" width="46" height="40" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="206" y="32" width="46" height="40" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="255" y="32" width="46" height="40" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="304" y="32" width="46" height="40" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<text x="33" y="58" fill="var(--_danger)">14</text><text x="82" y="58" fill="var(--_muted)">0</text><text x="131" y="58" fill="var(--_muted)">0</text><text x="180" y="58" fill="var(--_muted)">0</text><text x="229" y="58" fill="var(--_muted)">0</text><text x="278" y="58" fill="var(--_muted)">0</text><text x="327" y="58" fill="var(--_muted)">0</text>
+</g>
+<text x="10" y="104" font-size="16" fill="var(--_text)">h(k) = k % 7 : 2 clés par case</text>
+<g font-family="var(--_mono)" font-size="16" text-anchor="middle">
+<rect x="10" y="114" width="46" height="40" fill="var(--_raised)" stroke="var(--_ok)" stroke-width="2"/>
+<rect x="59" y="114" width="46" height="40" fill="var(--_raised)" stroke="var(--_ok)" stroke-width="2"/>
+<rect x="108" y="114" width="46" height="40" fill="var(--_raised)" stroke="var(--_ok)" stroke-width="2"/>
+<rect x="157" y="114" width="46" height="40" fill="var(--_raised)" stroke="var(--_ok)" stroke-width="2"/>
+<rect x="206" y="114" width="46" height="40" fill="var(--_raised)" stroke="var(--_ok)" stroke-width="2"/>
+<rect x="255" y="114" width="46" height="40" fill="var(--_raised)" stroke="var(--_ok)" stroke-width="2"/>
+<rect x="304" y="114" width="46" height="40" fill="var(--_raised)" stroke="var(--_ok)" stroke-width="2"/>
+<text x="33" y="140" fill="var(--_text)">2</text><text x="82" y="140" fill="var(--_text)">2</text><text x="131" y="140" fill="var(--_text)">2</text><text x="180" y="140" fill="var(--_text)">2</text><text x="229" y="140" fill="var(--_text)">2</text><text x="278" y="140" fill="var(--_text)">2</text><text x="327" y="140" fill="var(--_text)">2</text>
+<text x="33" y="174" fill="var(--_muted)">0</text><text x="82" y="174" fill="var(--_muted)">1</text><text x="131" y="174" fill="var(--_muted)">2</text><text x="180" y="174" fill="var(--_muted)">3</text><text x="229" y="174" fill="var(--_muted)">4</text><text x="278" y="174" fill="var(--_muted)">5</text><text x="327" y="174" fill="var(--_muted)">6</text>
+</g>
+</svg>
+<figcaption>Nombre de clés par case pour les clés 1 à 14 : fonction constante en haut, méthode de la division en bas. Indices des cases en gris.</figcaption>
+</figure>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>Aucune fonction n'est bonne pour <em>toutes</em> les données : pour n'importe quelle fonction fixée, il existe un ensemble de clés qui tombent toutes dans la même case. L'uniformité dépend donc des clés rencontrées en pratique. Les analyses de coût des chapitres suivants supposent un <strong>hachage uniforme</strong> : chaque clé a la même probabilité d'aller dans chacune des <em>m</em> cases, indépendamment des autres.</p></div></aside>
+</section>
+
+<section class="lx-article" id="taille" data-etape="cours" data-titre="Taille de la table" data-min="7">
+<h1 class="lx-h1">Choisir la taille de la table</h1>
+<p class="lx-lead">Avec la méthode de la division, <em>h</em>(<em>k</em>) = <em>k</em> mod <em>m</em>, le choix de <em>m</em> compte autant que la formule.</p>
+<p>Si <em>m</em> = 10, <em>k</em> mod 10 est le <strong>dernier chiffre</strong> de <em>k</em> : seule une partie de la clé est utilisée. Des clés qui sont toutes des multiples de 10 (des prix arrondis, des identifiants espacés de 10) tombent toutes dans la case 0. De même, si <em>m</em> = 2<sup><em>p</em></sup>, seuls les <em>p</em> derniers bits de la clé comptent.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Les clés 10, 20, 30, 40 et 50. Modulo 10, les cinq tombent dans la case 0. Modulo 7, elles occupent les cases 3, 6, 2, 5 et 1, une clé par case." viewBox="0 0 360 200" width="100%">
+<text x="5" y="22" font-size="16" fill="var(--_text)">cle % 10 (10 cases)</text>
+<g font-family="var(--_mono)" font-size="16" text-anchor="middle">
+<rect x="5" y="32" width="33" height="40" fill="var(--_raised)" stroke="var(--_danger)" stroke-width="2"/>
+<rect x="40" y="32" width="33" height="40" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="75" y="32" width="33" height="40" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="110" y="32" width="33" height="40" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="145" y="32" width="33" height="40" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="180" y="32" width="33" height="40" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="215" y="32" width="33" height="40" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="250" y="32" width="33" height="40" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="285" y="32" width="33" height="40" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="320" y="32" width="33" height="40" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<text x="21" y="58" fill="var(--_danger)">5</text>
+<text x="21" y="92" fill="var(--_muted)">0</text><text x="56" y="92" fill="var(--_muted)">1</text><text x="91" y="92" fill="var(--_muted)">2</text><text x="126" y="92" fill="var(--_muted)">3</text><text x="161" y="92" fill="var(--_muted)">4</text><text x="196" y="92" fill="var(--_muted)">5</text><text x="231" y="92" fill="var(--_muted)">6</text><text x="266" y="92" fill="var(--_muted)">7</text><text x="301" y="92" fill="var(--_muted)">8</text><text x="336" y="92" fill="var(--_muted)">9</text>
+</g>
+<text x="5" y="124" font-size="16" fill="var(--_text)">cle % 7 (7 cases)</text>
+<g font-family="var(--_mono)" font-size="16" text-anchor="middle">
+<rect x="5" y="134" width="33" height="40" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="40" y="134" width="33" height="40" fill="var(--_raised)" stroke="var(--_ok)" stroke-width="2"/>
+<rect x="75" y="134" width="33" height="40" fill="var(--_raised)" stroke="var(--_ok)" stroke-width="2"/>
+<rect x="110" y="134" width="33" height="40" fill="var(--_raised)" stroke="var(--_ok)" stroke-width="2"/>
+<rect x="145" y="134" width="33" height="40" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="180" y="134" width="33" height="40" fill="var(--_raised)" stroke="var(--_ok)" stroke-width="2"/>
+<rect x="215" y="134" width="33" height="40" fill="var(--_raised)" stroke="var(--_ok)" stroke-width="2"/>
+<text x="56" y="160" fill="var(--_text)">1</text><text x="91" y="160" fill="var(--_text)">1</text><text x="126" y="160" fill="var(--_text)">1</text><text x="196" y="160" fill="var(--_text)">1</text><text x="231" y="160" fill="var(--_text)">1</text>
+<text x="21" y="194" fill="var(--_muted)">0</text><text x="56" y="194" fill="var(--_muted)">1</text><text x="91" y="194" fill="var(--_muted)">2</text><text x="126" y="194" fill="var(--_muted)">3</text><text x="161" y="194" fill="var(--_muted)">4</text><text x="196" y="194" fill="var(--_muted)">5</text><text x="231" y="194" fill="var(--_muted)">6</text>
+</g>
+</svg>
+<figcaption>Nombre de clés par case pour 10, 20, 30, 40 et 50. Modulo 10, une seule case sert ; modulo 7, les cinq clés sont séparées.</figcaption>
+</figure>
+<p>La règle pratique : choisir pour <em>m</em> un <strong>nombre premier</strong>, pas trop proche d'une puissance de 2. Un nombre premier n'a pas de diviseur commun avec un écart régulier entre les clés (10, 2, 100…), sauf s'il est lui-même un diviseur de cet écart, ce qu'on évite en le prenant assez grand. C'est pourquoi la table du cours a 7 cases.</p>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>Il existe d'autres méthodes, comme la <strong>méthode de la multiplication</strong> : <em>h</em>(<em>k</em>) = ⌊<em>m</em> × frac(<em>k</em> × <em>A</em>)⌋, où frac est la partie fractionnaire et <em>A</em> une constante entre 0 et 1 (Knuth suggère (√5 - 1) / 2). Elle est moins sensible au choix de <em>m</em>. Ce cours s'en tient à la division.</p></div></aside>
+<div class="lx-exo" id="exo-puissance">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 1</p><p>Un programme range des adresses mémoire alignées sur 8 octets (toutes multiples de 8) dans une table de <em>m</em> = 64 cases avec <em>h</em>(<em>k</em>) = <em>k</em> mod 64. Combien de cases peuvent recevoir une clé ? Proposez une meilleure taille proche de 64.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Si <em>k</em> est un multiple de 8, que peut-on dire de <em>k</em> mod 64 ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Cherchez un nombre premier proche de 64 : 61, 67…</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>64 est un multiple de 8. Si <em>k</em> = 8<em>q</em>, alors <em>k</em> mod 64 = 8 × (<em>q</em> mod 8) : c'est l'un des 8 nombres 0, 8, 16, …, 56. Seules 8 cases sur 64 sont utilisables, et chacune reçoit en moyenne 8 fois plus de clés que prévu. Avec <em>m</em> = 61 ou 67, nombres premiers, 8 et <em>m</em> n'ont aucun diviseur commun : quand <em>q</em> parcourt 0, 1, …, <em>m</em> - 1, les restes de 8<em>q</em> parcourent toutes les cases.</p></details>
+</div>
+</section>
+
+<section class="lx-article" id="chaines" data-etape="cours" data-titre="Clés textuelles" data-min="8">
+<h1 class="lx-h1">Hacher une chaîne de caractères</h1>
+<p class="lx-lead">Pour une clé textuelle, on transforme d'abord la chaîne en nombre, en utilisant tous ses caractères.</p>
+<p>Idée naïve : additionner les codes des caractères. Mais l'addition ne tient pas compte de l'<strong>ordre</strong> : tous les anagrammes (« ab » et « ba », « chien » et « niche ») ont le même indice.</p>
+<pre data-fichier="hachage.c" data-extrait="../code/hachage.c"><code class="language-c">int hacher_somme(const char *s, int m)
+{
+    int h = 0;
+    for (int i = 0; s[i] != '\0'; i++) {
+        h = (h + (unsigned char) s[i]) % m;
+    }
+    return h;
+}</code></pre>
+<p>On préfère un <strong>hachage polynomial</strong> : la chaîne <em>c</em><sub>0</sub><em>c</em><sub>1</sub>…<em>c</em><sub><em>L</em>-1</sub> est vue comme un nombre écrit en base <em>B</em> (ici 31) :</p>
+<p><em>h</em>(<em>s</em>) = (<em>c</em><sub>0</sub> × <em>B</em><sup><em>L</em>-1</sup> + <em>c</em><sub>1</sub> × <em>B</em><sup><em>L</em>-2</sup> + … + <em>c</em><sub><em>L</em>-1</sub>) mod <em>m</em>.</p>
+<p>On le calcule par le <strong>schéma de Horner</strong> : <em>h</em> ← <em>h</em> × <em>B</em> + <em>c</em>, pour chaque caractère. Chaque caractère est multiplié par une puissance de <em>B</em> qui dépend de sa position : l'ordre compte.</p>
+<div class="lx-annotated"><pre data-fichier="hachage.c" data-extrait="../code/hachage.c"><code class="language-c">int hacher_polynome(const char *s, int m)
+{
+    /* h = (((c0 * 31 + c1) * 31 + c2) ...) mod m, réduit à chaque étape
+       pour ne jamais dépasser 31 * m + 255. */
+    int h = 0;
+    for (int i = 0; s[i] != '\0'; i++) {
+        h = (h * 31 + (unsigned char) s[i]) % m;
+    }
+    return h;
+}</code></pre>
+<ol class="lx-notes"><li><b class="lx-n">1</b><span>On réduit modulo <em>m</em> à <strong>chaque</strong> étape : (<em>a</em> × <em>B</em> + <em>c</em>) mod <em>m</em> ne dépend que de <em>a</em> mod <em>m</em>, donc le résultat est le même qu'en réduisant à la fin, mais <code>h</code> reste petit.</span></li><li><b class="lx-n">2</b><span>Sans cette réduction, <code>h * 31</code> dépasserait vite la capacité d'un <code>int</code> : en C, un dépassement d'entier <em>signé</em> est un comportement indéfini.</span></li><li><b class="lx-n">3</b><span>La conversion en <code>unsigned char</code> évite un code négatif pour les caractères accentués, là où <code>char</code> est signé.</span></li><li><b class="lx-n">4</b><span>Coût : O(<em>L</em>), une étape par caractère.</span></li></ol></div>
+<pre data-fichier="02-chaines.c" data-source="../code/02-chaines.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "hachage.h"
+
+int main(void)
+{
+    const char *mots[] = { "ab", "ba", "abc" };
+    for (int i = 0; i &lt; 3; i++) {
+        printf("%s : somme %d, polynome %d\n",
+               mots[i], hacher_somme(mots[i], 11), hacher_polynome(mots[i], 11));
+    }
+    return 0;
+}
+</code></pre>
+<p><a href="../code/02-chaines.c" download>Télécharger 02-chaines.c</a>. Compilé et exécuté avec GCC, il donne les indices suivants :</p>
+<div class="lx-tableau"><table><thead><tr><th>Mot</th><th>Somme mod 11</th><th>Polynôme mod 11</th></tr></thead><tbody>
+<tr><td>ab</td><td>8</td><td>3</td></tr><tr><td>ba</td><td>8</td><td>0</td></tr><tr><td>abc</td><td>8</td><td>5</td></tr>
+</tbody></table></div>
+<p>Avec la somme, les trois mots tombent dans la case 8 (« abc » par hasard : 294 = 26 × 11 + 8). Avec le polynôme, ils sont séparés. Détail pour « ab » (codes 97 et 98) : <em>h</em> = 97 mod 11 = 9, puis <em>h</em> = (9 × 31 + 98) mod 11 = 377 mod 11 = 3.</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Hacher seulement les premiers caractères d'une chaîne, « pour aller plus vite ». Des clés comme <code>fichier_001</code>, <code>fichier_002</code>… ont alors toutes le même indice. Une bonne fonction utilise toute la clé.</p></div></aside>
+<div class="lx-exo" id="exo-ac">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 2</p><p>Les codes de <code>'a'</code> et <code>'c'</code> sont 97 et 99. Que renvoie <code>hacher_polynome("ac", 11)</code> ?</p>
+<p><label>Votre réponse (un entier) : <input name="r" type="text" autocomplete="off"></label></p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Première étape : <em>h</em> = (0 × 31 + 97) mod 11.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Seconde étape : <em>h</em> = (9 × 31 + 99) mod 11. Calculez 9 × 31 + 99, puis son reste modulo 11.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Après <code>'a'</code> : <em>h</em> = 97 mod 11 = 9 (97 = 8 × 11 + 9). Après <code>'c'</code> : 9 × 31 + 99 = 279 + 99 = 378, et 378 = 34 × 11 + 4, donc <em>h</em> = 4. Par comparaison, <code>hacher_somme("ac", 11)</code> = 196 mod 11 = 9, la même valeur que pour « ca ».</p></details>
+</div>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>Ce programme compare les indices de clés multiples de 10 dans une table de 10 cases (première colonne) et de 7 cases (seconde colonne). GCC affiche <code>0 3</code>, <code>0 6</code>, <code>0 2</code>, <code>0 5</code>, <code>0 1</code>. Dans la simulation, essayez une taille de 5, puis de 11 : laquelle sépare les cinq clés ? Les chaînes de caractères ne sont pas prises en charge par la simulation : le hachage de texte se teste avec GCC.</p>
+<pre data-fichier="main.c" data-source="../code/02-taille.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "hachage.h"
+
+int main(void)
+{
+    /* Des clés qui sont toutes des multiples de 10 :
+       première colonne avec 10 cases, seconde avec 7 cases. */
+    for (int cle = 10; cle &lt;= 50; cle = cle + 10) {
+        printf("%d %d\n", reduire(cle, 10), reduire(cle, 7));
+    }
+    return 0;
+}
+</code></pre>
+<p><a href="../code/02-taille.c" download>Télécharger 02-taille.c</a></p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : compter les alvéoles">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Combien d'alvéoles occupées ?</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>On range les cinq clés 12, 22, 32, 47 et 57 avec <em>h</em>(<em>k</em>) = <em>k</em> mod <em>m</em>. Avec <em>m</em> = 10, elles n'occupent que 2 alvéoles distinctes. Combien d'alvéoles <strong>distinctes</strong> occupent-elles avec <em>m</em> = 11 ?</p>
+<p><label>Votre réponse (un entier) : <input name="r" type="text" autocomplete="off"></label></p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Calculez les cinq restes modulo 11, puis comptez les valeurs différentes.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>12 = 11 + 1 et 22 = 2 × 11. Continuez avec 32, 47 et 57.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Modulo 10, seul le dernier chiffre compte : 12, 22, 32 donnent 2, et 47, 57 donnent 7, soit 2 alvéoles. Modulo 11 : 12 → 1, 22 → 0, 32 → 10 (32 = 2 × 11 + 10), 47 → 3 (47 = 4 × 11 + 3), 57 → 2 (57 = 5 × 11 + 2). Les cinq restes sont différents : <strong>5</strong> alvéoles, aucune collision. Le programme suivant, compilé avec GCC, affiche les deux restes de chaque clé.</p>
+<pre data-fichier="02-defi.c" data-source="../code/02-defi.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "hachage.h"
+
+int main(void)
+{
+    printf("%d %d\n", reduire(12, 10), reduire(12, 11));
+    printf("%d %d\n", reduire(22, 10), reduire(22, 11));
+    printf("%d %d\n", reduire(32, 10), reduire(32, 11));
+    printf("%d %d\n", reduire(47, 10), reduire(47, 11));
+    printf("%d %d\n", reduire(57, 10), reduire(57, 11));
+    return 0;
+}
+</code></pre></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

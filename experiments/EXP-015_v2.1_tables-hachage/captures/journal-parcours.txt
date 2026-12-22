@@ -1,0 +1,50 @@
+profil neuf : 01:en cours 02:verrouillé 03:verrouillé 04:verrouillé 05:verrouillé 06:verrouillé
+niveau 2 avant réussite du 1 : bouton d'entrée inactif, page index.html
+niveau 1 : bouton d'entrée ok
+  étapes : 01-idee.html → #hachage → #collisions → #code → #defi
+  mauvaise réponse (Valider ok) → Pas encore Essai clé négative : attendu 4, obtenu -3. Ce cas vérifie une clé négative : en C, -3 % 7 vaut -3, qui n’est pas un indice valide. Le résul
+  progression enregistrée après la mauvaise réponse : {"r":0,"t":1797947876244,"libre":false,"theme":"clair","ch":{"idee":{"vus":["probleme","hachage","collisions","code"],"n":5,"ok":false,"fanion":false,"score":""}}}
+  bonne réponse (Valider ok) → 01 NIVEAU 01 ACCOMPLI L'idée : calculer où ranger Score retenu 10/10 CE QUE VOUS SAVEZ FAIRE Calculer l’indice d’une clé avec le reste de la division Corriger le reste négatif que donne % en C 02 Niveau 02 débl
+  retour à la carte par le bouton : ok
+  carte : 01:terminé 02:en cours 03:verrouillé 04:verrouillé 05:verrouillé 06:verrouillé
+niveau 3 avant réussite du 2 : bouton d'entrée inactif, page index.html
+niveau 2 : bouton d'entrée ok
+  étapes : 02-fonctions.html → #taille → #chaines → #code → #defi
+  mauvaise réponse (Valider ok) → Pas encore C’est le résultat avec 10 alvéoles : toutes les clés finissent par 2 ou par 7, et seul le dernier chiffre compte modulo 10. Refaites le cal
+  progression enregistrée après la mauvaise réponse : {"r":0,"t":1797947897695,"libre":false,"theme":"clair","ch":{"idee":{"vus":["probleme","hachage","collisions","code"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"fonctions":{"vus":["qualites","taille","chaines","code"],"n":5,"ok":false,"fanion":false,"score":""}}}
+  bonne réponse (Valider ok) → 02 NIVEAU 02 ACCOMPLI Bien choisir sa fonction Score retenu 10/10 CE QUE VOUS SAVEZ FAIRE Calculer des indices de hachage à la main Expliquer pourquoi la taille de la table influe sur les collisions 03 Niveau 0
+  retour à la carte par le bouton : ok
+  carte : 01:terminé 02:terminé 03:en cours 04:verrouillé 05:verrouillé 06:verrouillé
+niveau 4 avant réussite du 3 : bouton d'entrée inactif, page index.html
+niveau 3 : bouton d'entrée ok
+  étapes : 03-chainage.html → #operations → #limites → #defi
+  mauvaise réponse (Valider ok) → Pas encore Essai clé en tête : attendu 30, obtenu -1. La liste est 3 → 10 → 17. Ce cas cherche la clé du premier maillon : la valeur attendue est 30, 
+  progression enregistrée après la mauvaise réponse : {"r":0,"t":1797947912326,"libre":false,"theme":"clair","ch":{"idee":{"vus":["probleme","hachage","collisions","code"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"fonctions":{"vus":["qualites","taille","chaines","code"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"chainage":{"vus":["principe","operations","limites"],"n":4,"ok":false,"fanion":false,"score":""}}}
+  bonne réponse (Valider ok) → 03 NIVEAU 03 ACCOMPLI Résoudre les collisions par chaînage Score retenu 10/10 CE QUE VOUS SAVEZ FAIRE Parcourir la liste d’une alvéole Traiter l’alvéole vide et le dernier maillon 04 Niveau 04 débloqué · Adress
+  retour à la carte par le bouton : ok
+  carte : 01:terminé 02:terminé 03:terminé 04:en cours 05:verrouillé 06:verrouillé
+niveau 5 avant réussite du 4 : bouton d'entrée inactif, page index.html
+niveau 4 : bouton d'entrée ok
+  étapes : 04-sondage.html → #operations → #labo → #code → #defi
+  mauvaise réponse (Valider ok) → Pas encore 15 est en case 1 : c’est sa case de départ, hacher(15) = 1, et elle était libre. Pour que 15 soit poussée jusqu’en 3, les cases 1 et 2 doiv
+  progression enregistrée après la mauvaise réponse : {"r":0,"t":1797947938092,"libre":false,"theme":"clair","ch":{"idee":{"vus":["probleme","hachage","collisions","code"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"fonctions":{"vus":["qualites","taille","chaines","code"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"chainage":{"vus":["principe","operations","limites"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"sondage":{"vus":["principe","operations","labo","code"],"n":5,"ok":false,"fanion":false,"score":""}}}
+  bonne réponse (Valider ok) → 04 NIVEAU 04 ACCOMPLI Adressage ouvert : le sondage linéaire Score retenu 10/10 CE QUE VOUS SAVEZ FAIRE Prévoir la case où le sondage linéaire range une clé Expliquer comment une grappe de cases occupées allong
+  retour à la carte par le bouton : ok
+  carte : 01:terminé 02:terminé 03:terminé 04:terminé 05:en cours 06:verrouillé
+niveau 6 avant réussite du 5 : bouton d'entrée inactif, page index.html
+niveau 5 : bouton d'entrée ok
+  étapes : 05-suppression.html → #pierres → #labo → #code → #defi
+  mauvaise réponse (Valider ok) → Pas encore La pierre tombale de la case 4 est bien examinée : il faut lire son état pour savoir qu’elle n’est pas VIDE et que la recherche doit contin
+  progression enregistrée après la mauvaise réponse : {"r":0,"t":1797947959225,"libre":false,"theme":"clair","ch":{"idee":{"vus":["probleme","hachage","collisions","code"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"fonctions":{"vus":["qualites","taille","chaines","code"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"chainage":{"vus":["principe","operations","limites"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"sondage":{"vus":["principe","operations","labo","code"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"suppression":{"vus":["piege","pierres","labo","code"],"n":5,"ok":false,"fanion":false,"score":""}}}
+  bonne réponse (Valider ok) → 05 NIVEAU 05 ACCOMPLI Supprimer en adressage ouvert Score retenu 10/10 CE QUE VOUS SAVEZ FAIRE Supprimer en adressage ouvert avec une pierre tombale Compter les cases examinées par une recherche 06 Niveau 06 dé
+  retour à la carte par le bouton : ok
+  carte : 01:terminé 02:terminé 03:terminé 04:terminé 05:terminé 06:en cours
+niveau 6 : bouton d'entrée ok
+  étapes : 06-bilan.html → #redim → #synthese → #defi
+  mauvaise réponse (Valider ok) → Pas encore Essai répétitions : attendu 3, obtenu 1. Ce cas compte trois fois la clé 5 : chaque appel doit ajouter 1 au compteur existant. Modifiez vot
+  progression enregistrée après la mauvaise réponse : {"r":0,"t":1797947977440,"libre":false,"theme":"clair","ch":{"idee":{"vus":["probleme","hachage","collisions","code"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"fonctions":{"vus":["qualites","taille","chaines","code"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"chainage":{"vus":["principe","operations","limites"],"n":4,"ok":true,"fanion":true,"score":"10/10"},"sondage":{"vus":["principe","operations","labo","code"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"suppression":{"vus":["piege","pierres","labo","code"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"bilan":{"vus":["charge","redim","synthese"],"n":4,"ok":false,"fanion":false,"score":""}}}
+  bonne réponse (Valider ok) → 06 DÉFI FINAL ACCOMPLI Performances et défi final Score retenu 10/10 CE QUE VOUS SAVEZ FAIRE Utiliser une table de hachage comme dictionnaire de compteurs Distinguer clé et indice de hachage Gérer le cas d’une 
+  retour à la carte par le bouton : ok
+  carte : 01:terminé 02:terminé 03:terminé 04:terminé 05:terminé 06:terminé
+après fermeture et réouverture : 01:terminé 02:terminé 03:terminé 04:terminé 05:terminé 06:terminé
+erreurs JS : []

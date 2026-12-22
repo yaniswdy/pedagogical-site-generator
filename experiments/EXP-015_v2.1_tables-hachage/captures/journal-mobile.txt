@@ -1,0 +1,20 @@
+entrée niveau 1 depuis la carte : ok
+  page : 01-idee.html
+04-sondage labo : saisie ok, Insérer ok
+  → . . . 10:1 . . . nb1 | Insérer hacher(10) = 3. Cases examinées : 3. La case 3 était libre ; 10 y est rangée, nb = 1.
+  labo-04-sondage : page 375 px
+05-suppression labo : saisie ok, Supprimer ok
+  → . . . 10:100 x 4:40 . nb2 | Supprimer La case 4 passe à SUPPRIME (pierre tombale), pas à VIDE. nb = 2.
+  labo-05-suppression : page 375 px
+02-fonctions défi : saisie ok
+  defi-02-fonctions : page 375 px
+  Valider ok → Défi réussi Modulo 11, les cinq clés tombent dans les alvéoles 1, 0, 10, 3 et 2 : aucune c
+05-suppression défi : saisie ok
+  defi-05-suppression : page 375 px
+  Valider ok → Défi réussi La recherche de 17 part de la case 3 (occupée par 3), franchit la pierre tomba
+ch. 4 simulateur : ok
+  → . . . 10:100 17:170 4:40 . nb3
+  simu-04 : page 375 px
+  defi-01 : page 375 px
+  defi-04 : page 375 px
+erreurs JS : []

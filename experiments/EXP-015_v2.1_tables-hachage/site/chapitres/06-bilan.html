@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Performances et défi final · Les tables de hachage</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="bilan">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Performances et défi final</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#charge">Facteur de charge</a></li><li><a href="#redim">Redimensionner</a></li><li><a href="#synthese">Synthèse</a></li><li><a href="#defi">Défi final : compter</a></li></ol></nav>
+
+<section class="lx-article" id="charge" data-etape="cours" data-titre="Facteur de charge" data-min="10">
+<h1 class="lx-h1">Le facteur de charge gouverne le coût</h1>
+<p class="lx-lead">Le <strong>facteur de charge</strong> α = <em>n</em> / <em>m</em> est le nombre de couples stockés divisé par le nombre de cases.</p>
+<p>Objectif du chapitre : savoir estimer le coût d'une opération à partir de α, savoir quand et comment agrandir une table, et utiliser une table de hachage pour résoudre un problème. Ce chapitre s'appuie sur tous les précédents.</p>
+<h2 class="lx-h2">Chaînage</h2>
+<p>Avec le chaînage (chapitre 3), α est la longueur moyenne des listes et peut dépasser 1. Sous l'hypothèse du hachage uniforme, une recherche coûte en moyenne O(1 + α). Si <em>m</em> grandit proportionnellement à <em>n</em>, α reste borné et la recherche coûte O(1) en moyenne.</p>
+<h2 class="lx-h2">Adressage ouvert</h2>
+<p>En adressage ouvert (chapitres 4 et 5), chaque case contient au plus une clé : α ≤ 1, et le coût explose quand α s'approche de 1. Pour le sondage linéaire, Knuth a établi que, sous l'hypothèse du hachage uniforme et pour une grande table sans pierre tombale, le nombre moyen de cases examinées vaut environ :</p>
+<ul>
+<li>½ (1 + 1 / (1 - α)) pour une recherche <strong>réussie</strong> ;</li>
+<li>½ (1 + 1 / (1 - α)²) pour une recherche <strong>infructueuse</strong> (ou une insertion).</li>
+</ul>
+<div class="lx-tableau"><table><thead><tr><th>α</th><th>Recherche réussie</th><th>Recherche infructueuse</th></tr></thead><tbody>
+<tr><td>0,5</td><td>1,5</td><td>2,5</td></tr>
+<tr><td>0,75</td><td>2,5</td><td>8,5</td></tr>
+<tr><td>0,9</td><td>5,5</td><td>50,5</td></tr>
+</tbody></table></div>
+<p>À moitié pleine, la table est très efficace ; remplie à 90 %, une recherche infructueuse examine en moyenne une cinquantaine de cases, à cause des grappes. C'est pourquoi on maintient α en dessous d'un seuil, souvent autour de 0,5 à 0,75 pour le sondage linéaire.</p>
+<aside class="lx-callout lx-callout--info" role="note"><p class="lx-callout-title">Bon à savoir</p><div class="lx-callout-body"><p>Ces coûts sont des <strong>moyennes</strong> sous une hypothèse sur les données. Au pire, toutes les clés ont la même case de départ et chaque opération coûte O(<em>n</em>). Un adversaire qui connaît la fonction de hachage peut fabriquer de telles clés ; certains langages tirent donc au hasard un paramètre de leur fonction de hachage au démarrage du programme.</p></div></aside>
+<div class="lx-exo" id="exo-seuil">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 1</p><p>Une table en sondage linéaire de 7 cases contient 5 clés. On décide de l'agrandir dès qu'une insertion ferait dépasser α = 0,75. Quel est α actuellement ? La prochaine insertion d'une clé nouvelle déclenche-t-elle l'agrandissement ? Quel nombre moyen de sondages prévoit la formule de Knuth pour une recherche infructueuse à α = 5/7 ?</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>α = <em>n</em> / <em>m</em>. Après l'insertion, <em>n</em> vaut 6.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Pour α = 5/7, 1 - α = 2/7, et 1 / (1 - α)² = 49/4.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Actuellement α = 5/7 ≈ 0,71, sous le seuil. Après une sixième clé, α = 6/7 ≈ 0,86 &gt; 0,75 : l'insertion déclenche l'agrandissement. Pour α = 5/7 : 1 / (1 - α)² = (7/2)² = 12,25, donc ½ (1 + 12,25) ≈ 6,6 cases en moyenne. Sur une table aussi petite, la formule, établie pour de grandes tables, ne donne qu'un ordre de grandeur ; elle montre néanmoins que le coût a déjà nettement augmenté.</p></details>
+</div>
+</section>
+
+<section class="lx-article" id="redim" data-etape="cours" data-titre="Redimensionner" data-min="12">
+<h1 class="lx-h1">Agrandir la table</h1>
+<p class="lx-lead">Quand α dépasse le seuil, on alloue un tableau plus grand et l'on y range de nouveau tous les couples.</p>
+<p>On ne peut pas recopier les cases telles quelles : l'indice d'une clé dépend de la taille (<em>k</em> mod <em>m</em>), il faut donc <strong>recalculer</strong> l'indice de chaque clé dans la nouvelle table. Pour le chaînage, on peut déplacer les maillons existants sans en allouer de nouveaux :</p>
+<div class="lx-annotated"><pre data-fichier="hachage.c" data-extrait="../code/hachage.c"><code class="language-c">bool tc_redimensionner(TableChainee *t, int nouvelle_taille)
+{
+    Maillon **nouvelles = malloc(nouvelle_taille * sizeof *nouvelles);
+    if (nouvelles == NULL) {
+        return false;                          /* l'ancienne table reste intacte */
+    }
+    for (int i = 0; i &lt; nouvelle_taille; i++) {
+        nouvelles[i] = NULL;
+    }
+    for (int i = 0; i &lt; t-&gt;taille; i++) {
+        Maillon *m = t-&gt;alveoles[i];
+        while (m != NULL) {
+            Maillon *suite = m-&gt;suivant;       /* à lire avant de modifier m-&gt;suivant */
+            int j = reduire(m-&gt;cle, nouvelle_taille);   /* l'indice change avec la taille */
+            m-&gt;suivant = nouvelles[j];
+            nouvelles[j] = m;                  /* on déplace le maillon, sans le recopier */
+            m = suite;
+        }
+    }
+    free(t-&gt;alveoles);
+    t-&gt;alveoles = nouvelles;
+    t-&gt;taille = nouvelle_taille;
+    return true;
+}</code></pre>
+<ol class="lx-notes"><li><b class="lx-n">1</b><span>Si l'allocation échoue, on n'a encore rien modifié : la table reste utilisable.</span></li><li><b class="lx-n">2</b><span><code>suite</code> est lu avant que <code>m-&gt;suivant</code> soit écrasé : sinon on perdrait le reste de la liste.</span></li><li><b class="lx-n">3</b><span>Chaque maillon est inséré en tête de sa nouvelle liste ; seul l'ancien tableau de têtes est libéré.</span></li></ol></div>
+<figure class="lx-figure">
+<svg role="img" aria-label="Avant : table à chaînage de 3 alvéoles contenant les clés 1 à 9 ; alvéole 0 : 9, 6, 3 ; alvéole 1 : 7, 4, 1 ; alvéole 2 : 8, 5, 2. Après redimensionnement à 7 alvéoles : alvéole 0 : 7 ; 1 : 8, 1 ; 2 : 2, 9 ; 3 : 3 ; 4 : 4 ; 5 : 5 ; 6 : 6." viewBox="0 0 360 450" width="100%">
+<defs><marker id="f5-pointe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<text x="10" y="20" font-size="16" fill="var(--_text)">taille 3 (α = 3)</text>
+<text x="10" y="172" font-size="16" fill="var(--_text)">taille 7 (α ≈ 1,3)</text>
+<g stroke="currentColor" stroke-width="2" marker-end="url(#f5-pointe)">
+<line x1="52" y1="46" x2="86" y2="46"/><line x1="136" y1="46" x2="146" y2="46"/><line x1="196" y1="46" x2="206" y2="46"/>
+<line x1="52" y1="86" x2="86" y2="86"/><line x1="136" y1="86" x2="146" y2="86"/><line x1="196" y1="86" x2="206" y2="86"/>
+<line x1="52" y1="126" x2="86" y2="126"/><line x1="136" y1="126" x2="146" y2="126"/><line x1="196" y1="126" x2="206" y2="126"/>
+<line x1="52" y1="197" x2="86" y2="197"/>
+<line x1="52" y1="235" x2="86" y2="235"/><line x1="136" y1="235" x2="146" y2="235"/>
+<line x1="52" y1="273" x2="86" y2="273"/><line x1="136" y1="273" x2="146" y2="273"/>
+<line x1="52" y1="311" x2="86" y2="311"/>
+<line x1="52" y1="349" x2="86" y2="349"/>
+<line x1="52" y1="387" x2="86" y2="387"/>
+<line x1="52" y1="425" x2="86" y2="425"/>
+</g>
+<g font-family="var(--_mono)" font-size="16" text-anchor="middle">
+<rect x="30" y="30" width="44" height="32" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="30" y="70" width="44" height="32" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="30" y="110" width="44" height="32" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<circle cx="52" cy="46" r="4" fill="currentColor"/><circle cx="52" cy="86" r="4" fill="currentColor"/><circle cx="52" cy="126" r="4" fill="currentColor"/>
+<text x="14" y="52" fill="var(--_muted)">0</text><text x="14" y="92" fill="var(--_muted)">1</text><text x="14" y="132" fill="var(--_muted)">2</text>
+<rect x="90" y="30" width="46" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="113" y="52" fill="var(--_text)">9</text>
+<rect x="150" y="30" width="46" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="173" y="52" fill="var(--_text)">6</text>
+<rect x="210" y="30" width="46" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="233" y="52" fill="var(--_text)">3</text>
+<rect x="90" y="70" width="46" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="113" y="92" fill="var(--_text)">7</text>
+<rect x="150" y="70" width="46" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="173" y="92" fill="var(--_text)">4</text>
+<rect x="210" y="70" width="46" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="233" y="92" fill="var(--_text)">1</text>
+<rect x="90" y="110" width="46" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="113" y="132" fill="var(--_text)">8</text>
+<rect x="150" y="110" width="46" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="173" y="132" fill="var(--_text)">5</text>
+<rect x="210" y="110" width="46" height="32" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="233" y="132" fill="var(--_text)">2</text>
+
+<rect x="30" y="182" width="44" height="30" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="30" y="220" width="44" height="30" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="30" y="258" width="44" height="30" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="30" y="296" width="44" height="30" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="30" y="334" width="44" height="30" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="30" y="372" width="44" height="30" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<rect x="30" y="410" width="44" height="30" fill="var(--_raised)" stroke="var(--_acc)" stroke-width="2"/>
+<circle cx="52" cy="197" r="4" fill="currentColor"/><circle cx="52" cy="235" r="4" fill="currentColor"/><circle cx="52" cy="273" r="4" fill="currentColor"/><circle cx="52" cy="311" r="4" fill="currentColor"/><circle cx="52" cy="349" r="4" fill="currentColor"/><circle cx="52" cy="387" r="4" fill="currentColor"/><circle cx="52" cy="425" r="4" fill="currentColor"/>
+<text x="14" y="203" fill="var(--_muted)">0</text><text x="14" y="241" fill="var(--_muted)">1</text><text x="14" y="279" fill="var(--_muted)">2</text><text x="14" y="317" fill="var(--_muted)">3</text><text x="14" y="355" fill="var(--_muted)">4</text><text x="14" y="393" fill="var(--_muted)">5</text><text x="14" y="431" fill="var(--_muted)">6</text>
+<rect x="90" y="182" width="46" height="30" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="113" y="203" fill="var(--_text)">7</text>
+<rect x="90" y="220" width="46" height="30" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="113" y="241" fill="var(--_text)">8</text>
+<rect x="150" y="220" width="46" height="30" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="173" y="241" fill="var(--_text)">1</text>
+<rect x="90" y="258" width="46" height="30" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="113" y="279" fill="var(--_text)">2</text>
+<rect x="150" y="258" width="46" height="30" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="173" y="279" fill="var(--_text)">9</text>
+<rect x="90" y="296" width="46" height="30" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="113" y="317" fill="var(--_text)">3</text>
+<rect x="90" y="334" width="46" height="30" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="113" y="355" fill="var(--_text)">4</text>
+<rect x="90" y="372" width="46" height="30" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="113" y="393" fill="var(--_text)">5</text>
+<rect x="90" y="410" width="46" height="30" rx="4" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/><text x="113" y="431" fill="var(--_text)">6</text>
+</g>
+</svg>
+<figcaption>Les clés 1 à 9, insérées dans l'ordre (en tête), avant et après <code>tc_redimensionner(&amp;t, 7)</code>. Chaque liste se termine par NULL, non dessiné. Les maillons sont déplacés dans l'ordre de parcours de l'ancienne table, ce qui explique l'ordre 2, 9 dans l'alvéole 2.</figcaption>
+</figure>
+<pre data-fichier="06-redim.c" data-source="../code/06-redim.c"><code class="language-c">#include &lt;stdio.h&gt;
+#include "hachage.h"
+
+int main(void)
+{
+    TableChainee t;
+    if (!tc_creer(&amp;t, 3)) {
+        return 1;
+    }
+    for (int cle = 1; cle &lt;= 9; cle++) {
+        tc_inserer(&amp;t, cle, 10 * cle);
+    }
+    /* facteur de charge : 9 / 3 = 3 couples par alvéole en moyenne */
+    printf("avant : nb = %d, taille = %d, plus longue liste = %d\n",
+           t.nb, t.taille, tc_longueur_max(&amp;t));
+
+    if (!tc_redimensionner(&amp;t, 7)) {     /* 7 : premier nombre premier après 2 * 3 */
+        tc_detruire(&amp;t);
+        return 1;
+    }
+    /* facteur de charge : 9 / 7, environ 1,3 */
+    printf("apres : nb = %d, taille = %d, plus longue liste = %d\n",
+           t.nb, t.taille, tc_longueur_max(&amp;t));
+    printf("chercher(8) = %d\n", tc_chercher(&amp;t, 8));
+
+    tc_detruire(&amp;t);
+    return 0;
+}
+</code></pre>
+<p><a href="../code/06-redim.c" download>Télécharger 06-redim.c</a>. GCC affiche une plus longue liste de 3 avant, de 2 après, et <code>chercher(8) = 80</code> : la clé 8, passée de l'alvéole 2 à l'alvéole 1, est toujours trouvée.</p>
+<h2 class="lx-h2">Pourquoi doubler la taille ?</h2>
+<p>Un redimensionnement coûte O(<em>n</em> + <em>m</em>) : il est cher, mais rare. Si l'on <strong>double</strong> (environ) la taille à chaque fois, en partant de <em>n</em> insertions, les redimensionnements successifs déplacent au plus <em>n</em> + <em>n</em>/2 + <em>n</em>/4 + … &lt; 2<em>n</em> couples au total. Réparti sur les <em>n</em> insertions, cela fait O(1) par insertion : on dit que l'insertion coûte O(1) <strong>amorti</strong>. Agrandir d'un nombre <em>constant</em> de cases, au contraire, provoquerait un redimensionnement toutes les quelques insertions et un coût total en O(<em>n</em>²).</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Copier <code>alveoles[i]</code> de l'ancienne table dans <code>nouvelles[i]</code> sans recalculer les indices. Les clés ne sont plus dans l'alvéole que la recherche calcule avec la nouvelle taille : elles deviennent introuvables.</p></div></aside>
+</section>
+
+<section class="lx-article" id="synthese" data-etape="cours" data-titre="Synthèse" data-min="8">
+<h1 class="lx-h1">Synthèse</h1>
+<p class="lx-lead">Ce qu'il faut retenir de l'ensemble du cours, et les liens entre les chapitres.</p>
+<ol>
+<li><strong>L'idée</strong> (chapitre 1) : une table de hachage calcule la case d'une clé au lieu de la chercher. Elle généralise l'adressage direct à des clés trop nombreuses ou non entières. Les collisions sont inévitables.</li>
+<li><strong>La fonction</strong> (chapitre 2) : déterministe, rapide, uniforme sur les données réelles, utilisant toute la clé. Avec la division, une taille première ; pour les chaînes, un hachage polynomial réduit à chaque étape. En C, attention au signe de <code>%</code> et aux dépassements d'entiers signés.</li>
+<li><strong>Deux façons de gérer les collisions</strong> : des listes par alvéole (chapitre 3), ou d'autres cases du tableau (chapitres 4 et 5). La seconde impose des pierres tombales pour supprimer.</li>
+<li><strong>Le coût</strong> (chapitre 6) : O(1) en moyenne tant que α reste borné, grâce au redimensionnement, mais O(<em>n</em>) au pire.</li>
+</ol>
+<div class="lx-tableau"><table><thead><tr><th></th><th>Chaînage</th><th>Sondage linéaire</th></tr></thead><tbody>
+<tr><td>Où sont les couples</td><td>dans des maillons alloués</td><td>dans le tableau</td></tr>
+<tr><td>Facteur de charge</td><td>peut dépasser 1</td><td>toujours ≤ 1, à garder bas</td></tr>
+<tr><td>Chercher (moyenne)</td><td>O(1 + α)</td><td>≈ ½ (1 + 1/(1 - α)²) cases si échec</td></tr>
+<tr><td>Supprimer</td><td>retirer le maillon</td><td>pierre tombale</td></tr>
+<tr><td>Table pleine</td><td>impossible</td><td>possible : <code>inserer</code> renvoie <code>false</code></td></tr>
+<tr><td>Mémoire</td><td>un pointeur par couple, un <code>malloc</code> par insertion</td><td>aucune allocation par insertion, cases contiguës</td></tr>
+</tbody></table></div>
+<p><strong>Quand ne pas utiliser une table de hachage ?</strong> Elle ne conserve aucun ordre entre les clés : pour parcourir les clés triées, trouver la plus petite, ou toutes les clés d'un intervalle, un arbre binaire de recherche équilibré (O(log <em>n</em>) garanti) convient mieux. Et si l'on exige une garantie dans le pire cas, l'O(1) en moyenne ne suffit pas.</p>
+<p><strong>Applications</strong> : dictionnaires et ensembles des langages de programmation, tables de symboles d'un compilateur, caches, détection de doublons, et comptage d'occurrences, l'objet du défi final.</p>
+<aside class="lx-callout lx-callout--key" role="note"><p class="lx-callout-title">À retenir</p><div class="lx-callout-body"><p>Table de hachage = tableau + fonction de hachage + gestion des collisions. Insérer, chercher et supprimer coûtent O(1) en moyenne si la fonction répartit bien les clés et si le facteur de charge reste borné. Clé et indice de hachage sont deux choses différentes : deux clés distinctes peuvent avoir le même indice.</p></div></aside>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi final : compter">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi final</p>
+<h1 class="lx-h1 lx-h1--s">Compter les occurrences</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>On veut compter combien de fois chaque clé apparaît dans une suite de nombres, avec la table à sondage linéaire : la valeur associée à une clé est son nombre d'apparitions. Écrivez <code>void compter(Table *t, int cle)</code> qui ajoute 1 au compteur de <code>cle</code> : si la clé n'est pas encore dans la table, elle y entre avec le compteur 1. Si la table est pleine et que la clé est nouvelle, l'appel n'a aucun effet. Les fonctions <code>chercher</code> et <code>inserer</code> de <code>hachage.h</code> suffisent. Votre fonction sera essayée sur une clé unique, des répétitions, deux clés en collision, une clé jamais comptée et une table pleine.</p></div>
+<pre data-fichier="compter.c" data-depart><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+#include "hachage.h"
+
+void compter(Table *t, int cle)
+{
+    inserer(t, cle, 1);
+}
+</code></pre>
+<details class="lx-indice"><summary>Indice 1</summary><p>Il faut connaître l'ancien compteur avant d'écrire le nouveau. Quelle fonction le donne, et que renvoie-t-elle pour une clé absente ?</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p><code>chercher</code> renvoie <code>ABSENT</code> (-1) pour une clé absente : ajouter 1 donnerait 0, pas 1. Distinguez les deux cas.</p></details>
+<details class="lx-indice"><summary>Indice 3</summary><p><code>inserer</code> met à jour la valeur d'une clé déjà présente. Travaillez avec la clé elle-même, pas avec <code>hacher(cle)</code> : deux clés en collision ont des compteurs distincts.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>On lit l'ancien compteur avec <code>chercher</code>. S'il vaut <code>ABSENT</code>, la clé est nouvelle : on l'insère avec 1. Sinon, on réinsère la clé avec le compteur augmenté de 1 ; comme elle est présente, <code>inserer</code> met à jour sa valeur sans créer de doublon. Cas limites : deux clés de même indice (3 et 10) ont chacune leur case et leur compteur, car <code>chercher</code> compare les clés, pas les indices ; si la table est pleine, <code>inserer</code> renvoie <code>false</code> pour une clé nouvelle et rien ne change, mais une clé déjà présente est toujours mise à jour. Le coût de <code>compter</code> est celui de deux recherches : O(1) en moyenne si le facteur de charge reste raisonnable.</p>
+<pre data-fichier="compter.c" data-extrait="../code/06-defi-compter.c"><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+#include "hachage.h"
+
+void compter(Table *t, int cle)
+{
+    int n = chercher(t, cle);
+    if (n == ABSENT) {
+        inserer(t, cle, 1);       /* première occurrence */
+    } else {
+        inserer(t, cle, n + 1);   /* clé présente : inserer met à jour sa valeur */
+    }
+}</code></pre>
+<p><a href="../code/06-defi-compter.c" download>Télécharger le programme de test</a> (les cinq situations du défi).</p></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>

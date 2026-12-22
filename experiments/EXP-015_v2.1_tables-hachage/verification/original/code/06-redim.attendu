@@ -1,0 +1,3 @@
+avant : nb = 9, taille = 3, plus longue liste = 3
+apres : nb = 9, taille = 7, plus longue liste = 2
+chercher(8) = 80

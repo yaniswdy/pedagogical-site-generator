@@ -1,0 +1,24 @@
+1280px index : largeur 1280
+  01-idee #probleme figure 1 : 720 px de large, texte ≥ 32 px
+  01-idee #hachage figure 1 : 720 px de large, texte ≥ 32 px
+  01-idee #collisions figure 1 : 720 px de large, texte ≥ 32 px
+1280px clair 01-idee : largeur max 1265, titre dégagé
+  02-fonctions #qualites figure 1 : 720 px de large, texte ≥ 32 px
+  02-fonctions #taille figure 1 : 720 px de large, texte ≥ 32 px
+1280px clair 02-fonctions : largeur max 1280, titre dégagé
+  03-chainage #principe figure 1 : 720 px de large, texte ≥ 32 px
+  03-chainage #operations figure 1 : 720 px de large, texte ≥ 32 px
+1280px clair 03-chainage : largeur max 1265, titre dégagé
+  04-sondage #principe figure 1 : 720 px de large, texte ≥ 32 px
+1280px clair 04-sondage : largeur max 1280, titre dégagé
+  05-suppression #piege figure 1 : 720 px de large, texte ≥ 32 px
+1280px clair 05-suppression : largeur max 1280, titre dégagé
+  06-bilan #redim figure 1 : 720 px de large, texte ≥ 32 px
+1280px clair 06-bilan : largeur max 1265, titre dégagé
+1280px sombre 01-idee : largeur max 1265, titre dégagé
+1280px sombre 02-fonctions : largeur max 1280, titre dégagé
+1280px sombre 03-chainage : largeur max 1265, titre dégagé
+1280px sombre 04-sondage : largeur max 1280, titre dégagé
+1280px sombre 05-suppression : largeur max 1280, titre dégagé
+1280px sombre 06-bilan : largeur max 1265, titre dégagé
+erreurs JS : []

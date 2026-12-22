@@ -1,0 +1,3 @@
+04-sondage : 40 opérations, dont 13 qui modifient la table et 12 refus ; écarts entre l'écran et le programme C : 0
+05-suppression : 50 opérations, dont 13 qui modifient la table et 27 refus ; écarts entre l'écran et le programme C : 0
+Conforme

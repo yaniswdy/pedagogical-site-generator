@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supprimer en adressage ouvert · Les tables de hachage</title>
+<link rel="stylesheet" href="../socle/css/polices.css">
+<link rel="stylesheet" href="../socle/css/tokens.css">
+<link rel="stylesheet" href="../socle/css/carte.css">
+<link rel="stylesheet" href="../socle/css/pages.css">
+<style>body { margin: 0; }</style>
+</head>
+<body data-racine="../">
+<div class="lx lx-page" data-theme="archipel-clair" data-chapitre="suppression">
+<header class="lx-head"><a class="lx-back" href="../index.html">Carte</a><p class="lx-chapter">Supprimer en adressage ouvert</p></header>
+<main class="lx-main">
+<nav class="lx-toc-statique" aria-label="Sections du chapitre"><p class="lx-toc-title">Dans ce chapitre</p>
+<ol class="lx-sommaire"><li><a href="#piege">Le piège</a></li><li><a href="#pierres">Pierres tombales</a></li><li><a href="#labo">Manipuler</a></li><li><a href="#code">Modifier le code</a></li><li><a href="#defi">Défi : compter les sondages</a></li></ol></nav>
+
+<section class="lx-article" id="piege" data-etape="cours" data-titre="Le piège" data-min="8">
+<h1 class="lx-h1">Pourquoi on ne peut pas simplement vider la case</h1>
+<p class="lx-lead">En adressage ouvert, une case occupée sert aussi de « pont » vers les clés rangées plus loin dans la même séquence de sondage.</p>
+<p>Objectif du chapitre : savoir supprimer une clé sans rendre d'autres clés introuvables, et compter les cases qu'examine alors une recherche. On s'appuie sur <code>inserer</code>, <code>chercher</code> et l'invariant du chapitre 4.</p>
+<p>Insérons 3, 10 et 17 : toutes ont 3 pour case de départ, elles occupent les cases 3, 4 et 5. Supprimons 10 en remettant sa case à <code>VIDE</code>, puis cherchons 17 : la recherche part de 3 (clé 3), passe en 4… qui est <code>VIDE</code>. Elle s'arrête et conclut que 17 est absente, alors qu'elle est en case 5. L'invariant du chapitre 4 est violé : une case <code>VIDE</code> sépare 17 de sa case de départ.</p>
+<figure class="lx-figure">
+<svg role="img" aria-label="Trois états d'une table de 7 cases. Avant : 3, 10 et 17 dans les cases 3, 4 et 5. Après une suppression naïve de 10, la case 4 est vide et la recherche de 17 s'y arrête : 17 devient introuvable. Après une suppression avec pierre tombale, la case 4 est marquée sup et la recherche continue jusqu'à 17 en case 5." viewBox="0 0 360 270" width="100%">
+<g font-size="16" fill="var(--_text)">
+<text x="10" y="20">avant : 3, 10, 17 en cases 3, 4, 5</text>
+<text x="10" y="102">case 4 remise à VIDE : 17 perdue</text>
+<text x="10" y="184">case 4 marquée SUPPRIME (sup)</text>
+</g>
+<g font-family="var(--_mono)" font-size="16" text-anchor="middle">
+<rect x="10" y="30" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="59" y="30" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="108" y="30" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="157" y="30" width="46" height="38" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="206" y="30" width="46" height="38" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="255" y="30" width="46" height="38" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="304" y="30" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<text x="180" y="55" fill="var(--_text)">3</text><text x="229" y="55" fill="var(--_text)">10</text><text x="278" y="55" fill="var(--_text)">17</text>
+
+<rect x="10" y="112" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="59" y="112" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="108" y="112" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="157" y="112" width="46" height="38" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="206" y="112" width="46" height="38" fill="var(--_sunk)" stroke="var(--_danger)" stroke-width="3"/>
+<rect x="255" y="112" width="46" height="38" fill="var(--_raised)" stroke="var(--_danger)" stroke-width="2" stroke-dasharray="5 4"/>
+<rect x="304" y="112" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<text x="180" y="137" fill="var(--_text)">3</text><text x="278" y="137" fill="var(--_danger)">17</text>
+
+<rect x="10" y="194" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="59" y="194" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="108" y="194" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<rect x="157" y="194" width="46" height="38" fill="var(--_raised)" stroke="currentColor" stroke-width="2"/>
+<rect x="206" y="194" width="46" height="38" fill="var(--_sunk)" stroke="var(--_muted)" stroke-width="2" stroke-dasharray="5 4"/>
+<rect x="255" y="194" width="46" height="38" fill="var(--_raised)" stroke="var(--_ok)" stroke-width="3"/>
+<rect x="304" y="194" width="46" height="38" fill="var(--_sunk)" stroke="var(--_rule)" stroke-width="2"/>
+<text x="180" y="219" fill="var(--_text)">3</text><text x="229" y="219" fill="var(--_muted)">sup</text><text x="278" y="219" fill="var(--_text)">17</text>
+
+<text x="33" y="258" fill="var(--_muted)">0</text><text x="82" y="258" fill="var(--_muted)">1</text><text x="131" y="258" fill="var(--_muted)">2</text><text x="180" y="258" fill="var(--_muted)">3</text><text x="229" y="258" fill="var(--_muted)">4</text><text x="278" y="258" fill="var(--_muted)">5</text><text x="327" y="258" fill="var(--_muted)">6</text>
+</g>
+</svg>
+<figcaption>Au milieu, la recherche de 17 s'arrête sur la case 4 vide (trait rouge) : 17, toujours en case 5, est devenue introuvable. En bas, la pierre tombale laisse passer la recherche.</figcaption>
+</figure>
+<div class="lx-exo" id="exo-vide">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 1</p><p>Le programme suivant insère 3, 10 et 17, puis « supprime » 10 en écrivant directement <code>VIDE</code> dans sa case. Qu'affichent les deux <code>printf</code> ? Expliquez le second.</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Où sont rangées 3, 10 et 17 ? Suivez la séquence de sondage de 17 avant, puis après la modification.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>Avant la modification, la recherche de 17 examine les cases 3, 4, puis 5 où elle trouve 17 : le premier <code>printf</code> affiche 170. Après, la case 4 est <code>VIDE</code> : la recherche s'y arrête et renvoie <code>ABSENT</code>. Le second <code>printf</code> affiche -1, alors que 17 est toujours dans la case 5. La table est devenue incohérente : 17 est présente mais introuvable, et une nouvelle insertion de 17 créerait même un doublon en case 4.</p>
+<pre data-fichier="05-exo-vide.c" data-source="../code/05-exo-vide.c"><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+#include "hachage.h"
+
+int main(void)
+{
+    Table t;
+    initialiser(&amp;t);
+    inserer(&amp;t, 3, 30);     /* case 3 */
+    inserer(&amp;t, 10, 100);   /* hacher(10) = 3 : case 4 */
+    inserer(&amp;t, 17, 170);   /* hacher(17) = 3 : case 5 */
+    printf("%d\n", chercher(&amp;t, 17));   /* 170 : la table est cohérente */
+
+    /* Suppression naïve de 10 : on remet la case à VIDE au lieu de SUPPRIME. */
+    t.etats[4] = VIDE;
+    t.nb--;
+    printf("%d\n", chercher(&amp;t, 17));   /* -1 : la recherche s'arrête en case 4 */
+    return 0;
+}
+</code></pre></details>
+</div>
+</section>
+
+<section class="lx-article" id="pierres" data-etape="cours" data-titre="Pierres tombales" data-min="10">
+<h1 class="lx-h1">Les pierres tombales</h1>
+<p class="lx-lead">On marque la case libérée d'un troisième état, <code>SUPPRIME</code>, souvent appelé <strong>pierre tombale</strong>.</p>
+<p>Une pierre tombale a deux sens différents selon l'opération :</p>
+<ul>
+<li>pour <strong>chercher</strong>, elle se comporte comme une case occupée par une autre clé : on la franchit ;</li>
+<li>pour <strong>insérer</strong>, elle se comporte comme une case libre : on peut y ranger une nouvelle clé.</li>
+</ul>
+<pre data-fichier="hachage.c" data-extrait="../code/hachage.c"><code class="language-c">bool supprimer(Table *t, int cle)
+{
+    int n;
+    int p = position(t, cle, &amp;n);
+    if (p == -1) {
+        return false;
+    }
+    t-&gt;etats[p] = SUPPRIME;                    /* surtout pas VIDE : la recherche s'y arrêterait */
+    t-&gt;nb--;
+    return true;
+}</code></pre>
+<p>La suppression coûte une recherche. Supprimer une clé absente ne change rien et renvoie <code>false</code>. Le champ <code>nb</code> ne compte que les cases <code>OCCUPE</code>.</p>
+<h2 class="lx-h2">Insérer après une suppression</h2>
+<p>Dans <code>inserer</code> (chapitre 4), la variable <code>libre</code> retient la <strong>première</strong> case non occupée de la séquence, qu'elle soit <code>VIDE</code> ou <code>SUPPRIME</code> : une pierre tombale est réutilisée. Mais la boucle continue jusqu'à une case <code>VIDE</code>, car la clé à insérer peut se trouver <em>après</em> la pierre tombale.</p>
+<div class="lx-exo" id="exo-doublon">
+<div class="lx-goal"><p class="lx-goal-t">Exercice 2</p><p>On insère 3, 10 et 17 (cases 3, 4, 5), on supprime 10, puis on appelle <code>inserer(&amp;t, 17, 1)</code>. Que fait <code>inserer</code> ? Que se passerait-il si la boucle s'arrêtait à la première case non <code>OCCUPE</code> ?</p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Suivez la séquence de 17 : case 3, puis la pierre tombale en 4, puis la case 5.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>La séquence de 17 commence en 3 (occupée par 3). La case 4 est <code>SUPPRIME</code> : <code>libre</code> prend la valeur 4, et la boucle continue. En case 5, elle trouve 17 : sa valeur devient 1, et l'on renvoie <code>true</code> sans toucher à la case 4 ; <code>nb</code> ne change pas. Si la boucle s'arrêtait en case 4, elle y rangerait une seconde copie de 17 : la table contiendrait deux fois la même clé, et après une suppression de l'une, l'autre réapparaîtrait avec une ancienne valeur.</p></details>
+</div>
+<h2 class="lx-h2">Le revers des pierres tombales</h2>
+<p>Les pierres tombales ne disparaissent jamais d'elles-mêmes. Après beaucoup d'insertions et de suppressions, la table peut ne plus avoir aucune case <code>VIDE</code> : toute recherche infructueuse examine alors les <code>TAILLE</code> cases, même si <code>nb</code> est petit. Le coût dépend des cases <code>OCCUPE</code> <strong>et</strong> <code>SUPPRIME</code>. La solution est de <strong>reconstruire</strong> la table de temps en temps : on réinsère toutes les clés présentes dans une table neuve, sans pierre tombale (même principe que le redimensionnement du chapitre 6).</p>
+<aside class="lx-callout lx-callout--error" role="note"><p class="lx-callout-title">Erreur fréquente</p><div class="lx-callout-body"><p>Décider qu'une table est « pleine » parce que <code>nb</code> vaut <code>TAILLE</code>, ou qu'elle est « presque vide » parce que <code>nb</code> est petit. <code>nb</code> ignore les pierres tombales, qui allongent pourtant les recherches.</p></div></aside>
+<aside class="lx-callout lx-callout--key" role="note"><p class="lx-callout-title">À retenir</p><div class="lx-callout-body"><p>En adressage ouvert, supprimer = marquer <code>SUPPRIME</code>. La recherche franchit les pierres tombales et ne s'arrête que sur une case <code>VIDE</code> ; l'insertion les réutilise. Le chaînage (chapitre 3) n'a pas ce problème : on retire simplement le maillon de sa liste.</p></div></aside>
+</section>
+
+<section id="labo" data-etape="labo" data-titre="Manipuler">
+<h1 class="lx-h1 lx-h1--s">Ce que fait chaque opération</h1>
+<p>Le laboratoire part d'une table où 10, 17 et 4 occupent les cases 3, 4 et 5 (comme au chapitre 4). Chaque bouton ajoute une instruction au programme, rejoué dans la simulation.</p>
+<ul>
+<li><strong>Supprimer</strong> ajoute <code>supprimer(&amp;t, c);</code> : la case de la clé passe à <code>SUPPRIME</code> et <code>nb</code> diminue de 1 ; si la clé est absente, rien ne change.</li>
+<li><strong>Insérer</strong> ajoute <code>inserer(&amp;t, c, v);</code> : la clé va dans la première case <code>VIDE</code> ou <code>SUPPRIME</code> de sa séquence, sauf si elle est déjà présente plus loin.</li>
+<li><strong>Chercher</strong> affiche la valeur associée, ou -1 : la recherche franchit les pierres tombales et s'arrête sur une case <code>VIDE</code>.</li>
+<li><strong>Compter les sondages</strong> affiche le nombre de cases examinées par la recherche.</li>
+</ul>
+<p>À essayer : supprimer 17, puis chercher 4 (toujours trouvée) ; insérer 24 (elle réutilise la case 4) ; supprimer toutes les clés et compter les sondages d'une clé absente.</p>
+</section>
+
+<section id="code" data-etape="code" data-titre="Modifier le code">
+<h1 class="lx-h1 lx-h1--s">Modifier le code</h1>
+<p>Ce programme supprime 17, cherche 4, puis insère 24 dans la pierre tombale. GCC affiche 40, 2, 3 et 2. Dans la simulation, supprimez aussi 10 et 4, puis affichez <code>sondages(&amp;t, 31)</code> : combien de cases sont examinées ?</p>
+<pre data-fichier="main.c" data-source="../code/05-suppression.c"><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+#include "hachage.h"
+
+int main(void)
+{
+    Table t;
+    initialiser(&amp;t);
+    inserer(&amp;t, 10, 100);   /* case 3 */
+    inserer(&amp;t, 17, 170);   /* case 4 */
+    inserer(&amp;t, 4, 40);     /* case 5 */
+    supprimer(&amp;t, 17);      /* case 4 : OCCUPE devient SUPPRIME */
+    printf("%d\n", chercher(&amp;t, 4));    /* la recherche franchit la pierre tombale */
+    printf("%d\n", sondages(&amp;t, 4));    /* cases 4 et 5 */
+    inserer(&amp;t, 24, 240);   /* hacher(24) = 3 : réutilise la case 4 */
+    printf("%d\n", t.nb);
+    printf("%d\n", sondages(&amp;t, 24));   /* cases 3 et 4 */
+    return 0;
+}
+</code></pre>
+<p><a href="../code/05-suppression.c" download>Télécharger 05-suppression.c</a></p>
+</section>
+
+<section class="lx-chal" id="defi" data-etape="defi" data-titre="Défi : compter les sondages">
+<div class="lx-chal-brief">
+<p class="lx-eyebrow">Défi du chapitre</p>
+<h1 class="lx-h1 lx-h1--s">Combien de cases pour retrouver 17 ?</h1>
+<div class="lx-goal"><p class="lx-goal-t">Objectif</p><p>Dans une table vide de 7 cases, on exécute <code>inserer(&amp;t, 3, 30); inserer(&amp;t, 10, 100); inserer(&amp;t, 17, 170); supprimer(&amp;t, 10);</code>. Combien de cases <code>chercher(&amp;t, 17)</code> examine-t-elle, c'est-à-dire que renvoie <code>sondages(&amp;t, 17)</code> ?</p>
+<p><label>Votre réponse (un entier) : <input name="r" type="text" autocomplete="off"></label></p></div>
+<details class="lx-indice"><summary>Indice 1</summary><p>Placez d'abord les trois clés : leur case de départ est la même.</p></details>
+<details class="lx-indice"><summary>Indice 2</summary><p>Une pierre tombale est examinée : il faut lire son état pour savoir qu'elle n'est pas <code>VIDE</code>.</p></details>
+<details class="lx-correction"><summary>Correction détaillée</summary><p>3, 10 et 17 ont toutes 3 pour case de départ : elles occupent les cases 3, 4 et 5. La suppression de 10 met la case 4 à <code>SUPPRIME</code>. La recherche de 17 examine la case 3 (clé 3, différente), la case 4 (pierre tombale : on continue), puis la case 5 où elle trouve 17 : <strong>3</strong> cases. Si la case 4 avait été remise à <code>VIDE</code>, la recherche se serait arrêtée en 4 sur un échec.</p>
+<pre data-fichier="05-defi.c" data-source="../code/05-defi.c"><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+#include "hachage.h"
+
+int main(void)
+{
+    Table t;
+    initialiser(&amp;t);
+    inserer(&amp;t, 3, 30);     /* case 3 */
+    inserer(&amp;t, 10, 100);   /* case 4 */
+    inserer(&amp;t, 17, 170);   /* case 5 */
+    supprimer(&amp;t, 10);      /* case 4 : SUPPRIME */
+    printf("%d\n", chercher(&amp;t, 17));
+    printf("%d\n", sondages(&amp;t, 17));   /* cases 3, 4 (pierre tombale) et 5 */
+    return 0;
+}
+</code></pre></details>
+</div>
+</section>
+
+</main>
+</div>
+<script src="../socle/js/pages.js"></script>
+<script src="../socle/js/moteur.js"></script>
+<script src="../socle/js/vues.js"></script>
+<script src="../socle/js/simulateur.js"></script>
+<script src="../socle/js/activites.js"></script>
+<script src="../js/notion.js"></script>
+<script src="../js/activites.js"></script>
+<script src="../site.js"></script>
+<script src="../socle/js/parcours.js"></script>
+</body>
+</html>
