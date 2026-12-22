@@ -13,7 +13,7 @@ Relevé du 18/12/2026 (phase 1). Toute valeur ci-dessous a été **mesurée** pa
 | GCC | 16.2.0 (MinGW-W64 x86_64-ucrt-posix-seh, WinLibs r3) | installé par winget (`BrechtSanders.WinLibs.POSIX.UCRT`) |
 | Java / javac | OpenJDK 21.0.13.1 LTS (Microsoft) | `C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot\bin\` |
 | Claude Code (application) | Claude Desktop 19.28495.1 (Agent SDK 0.3.347) | utilisée pour la conception |
-| Claude Code (CLI) | 2.1.339 | `C:\Users\merab\.local\bin\claude.exe` — utilisée pour **tous les essais** (ADR-005) |
+| Claude Code (CLI) | 2.1.339 | `C:\Users\[utilisateur]\.local\bin\claude.exe` — utilisée pour **tous les essais** (ADR-005) |
 | Modèle | Claude Opus 5.5 (`claude-opus-5-5`) | |
 
 Dépôt : racine Git `Projet-S3/pedagogical-site-generator/`, branche `main` suivie sur `origin/main`, un commit initial (`9812f85`). Le dossier de travail de Claude Code a été placé sur cette racine pendant la phase 1 (il était auparavant sur le dossier parent, qui n'est pas un dépôt Git).
@@ -89,7 +89,7 @@ Réalisé le 18/12/2026 après redémarrage de la machine, sans sous-agent, sans
 | Désactivation de la mémoire automatique | recherche dans le binaire 2.1.339 | variable `CLAUDE_CODE_DISABLE_AUTO_MEMORY` et réglage `autoMemoryEnabled` présents ; **effet non encore observé** |
 | Configuration personnelle intacte | dates de `~/.claude/settings.json` et `installed_plugins.json` | ✅ non modifiés par le test |
 | Connexion au compte | `claude -p "ok"` | ❌ `Not logged in` : une connexion manuelle dans le dossier dédié est nécessaire |
-| Fichiers parasites dans les dossiers parents | `CLAUDE.md` ou `.claude/` dans `C:\`, `C:\Users\`, `C:\Users\merab\` | aucun `CLAUDE.md` ; mais `C:\Users\merab\.claude\skills\synced\` est un dossier parent de tout dossier d'essai placé sous le profil utilisateur — effet sur la découverte des skills **non vérifié** |
+| Fichiers parasites dans les dossiers parents | `CLAUDE.md` ou `.claude/` dans `C:\`, `C:\Users\`, `C:\Users\[utilisateur]\` | aucun `CLAUDE.md` ; mais `C:\Users\[utilisateur]\.claude\skills\synced\` est un dossier parent de tout dossier d'essai placé sous le profil utilisateur — effet sur la découverte des skills **non vérifié** |
 
 **Points restant à vérifier après connexion** : skills synchronisés depuis claude.ai (ADR-005 point 2), découverte d'un skill de projet (point 3), modèle et effort effectivement appliqués (point 4), absence de consignes injectées et de mémoire (points 1 et 5).
 

@@ -1008,3 +1008,16 @@ Aucune régression trouvée ; aucune correction faite pendant la non-régression
 ### Limite
 
 - Le texte des demandes vient du journal de Claude Design. Il n'a pas été comparé à la conversation d'origine.
+
+## 22/12/2026 — Anonymisation avant livraison
+
+### Fait
+
+- Contrôle des données personnelles du dépôt : aucun mot de passe, clé ni jeton trouvé.
+- Nom de l'auteur effacé des métadonnées des trois PDF de [conception-artistique/etapes/](conception-artistique/etapes/). Le contenu des pages n'a pas changé.
+- Nom d'utilisateur Windows remplacé par `[utilisateur]` dans [environnement.md](environnement.md) et dans [tests/skill/resultats.md](../tests/skill/resultats.md). Les résultats des tests sont inchangés, et les tests n'ont pas été relancés.
+
+### Conservé tel quel
+
+- Archives expérimentales : 56 fichiers contiennent encore le nom d'utilisateur dans des chemins. Ils ne donnent aucun accès ; l'intégrité des archives a été privilégiée.
+- Historique Git et tags : les anciennes versions des fichiers y restent lisibles.

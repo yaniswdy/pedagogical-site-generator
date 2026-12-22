@@ -19,7 +19,7 @@ Le ZIP a été renommé sans changer son contenu (nom d'origine : `Pedagogical S
 a2d1561939acd1fdade4709ed721da8d5022e241a4fc791893cde447d3224c0b
 ```
 
-Les PDF et les captures ont aussi été renommés, sans modification.
+Les PDF et les captures ont aussi été renommés. Seule modification des PDF : le nom de l'auteur a été effacé de leurs métadonnées le 22/12/2026, sans toucher au contenu des pages.
 
 ## Démarche
 

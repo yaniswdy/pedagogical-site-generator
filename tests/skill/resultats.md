@@ -10,7 +10,7 @@ Produit par `python -X utf8 tests/skill/tester_skill.py`, sur une copie du skill
 | modèle de chapitre : sommaire statique, un lien par section dans l'ordre | ok |  |
 | modèle de chapitre : chaque tableau dans .lx-tableau | ok |  |
 | références : data-libre déclaré exceptionnel, jamais pour masquer un défaut | ok |  |
-| preparer.py contrôle le socle copié et affiche SOCLE OK | ok | es : C:\Users\merab\AppData\Local\Temp\tmp4x13gz7q\skill\assets\modeles
+| preparer.py contrôle le socle copié et affiche SOCLE OK | ok | es : C:\Users\[utilisateur]\AppData\Local\Temp\tmp4x13gz7q\skill\assets\modeles
 SOCLE OK |
 | preparer.py détecte un fichier indispensable absent du socle | ok | SOCLE ABSENT OU INCOMPLET : js/moteur.js — arrêter la génération. |
 | site d'essai : verifier_c.py sans échec | ok | 4 programme(s), 1 fichier(s) de bibliothèque (compte.c), options : gcc -std=c11 -Wall -Wextra -Werror -pedantic. 0 échec(s). |
