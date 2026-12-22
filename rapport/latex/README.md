@@ -1,6 +1,6 @@
 # Rapport de projet, sources LaTeX
 
-Sources complètes du rapport. Toutes les ressources sont dans ce dossier : textes, images, graphiques et copie de `SKILL.md` (V2.1).
+Sources complètes du rapport [`rapport-projet.pdf`](../rapport-projet.pdf). Toutes les ressources sont dans ce dossier : textes, images, graphiques et copie de `SKILL.md` (V2.1).
 
 ## Compiler avec Overleaf
 
@@ -19,26 +19,13 @@ latexmk -pdf main.tex
 
 Sans `latexmk`, lancer trois fois `pdflatex main.tex` : le sommaire et les renvois ont besoin de plusieurs passages. Le résultat est `main.pdf`. Version essayée : TeX Live 2026, sous Windows 10.
 
-## Version publique et version personnelle
-
-Sans autre fichier, la page de garde ne contient aucune donnée personnelle (`config-publique.tex`).
-
-Pour la version à rendre :
-
-1. Copier **tout ce dossier hors du dépôt**.
-2. Dans la copie, renommer `personnel.exemple.tex` en `personnel.tex` et le compléter (nom, numéro étudiant, enseignant, UE).
-3. Compiler la copie. `personnel.tex` est lu automatiquement.
-
-Ne jamais ajouter `personnel.tex` ni le PDF personnel au dépôt. Le fichier `.gitignore` les écarte. Sur Overleaf, garder le projet privé et ne pas le relier à GitHub.
-
 ## Organisation
 
 | Fichier ou dossier | Contenu |
 |---|---|
 | `main.tex` | document principal |
 | `preambule.tex` | polices, page, couleurs, tableaux, fiches et autres composants |
-| `config-publique.tex` | valeurs publiques de la page de garde |
-| `personnel.exemple.tex` | modèle de la configuration personnelle |
+| `config.tex` | valeurs de la page de garde |
 | `parties/` | page de garde, huit parties, bibliographie et annexes |
 | `figures/` | captures (`.jpg`) et graphiques dessinés avec TikZ (`.tex`) |
 | `code/SKILL.md` | texte du skill V2.1, imprimé au § 4.3 |

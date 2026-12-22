@@ -2345,7 +2345,7 @@ Ne modifie ni le skill V2.1, ni le socle, ni les archives expérimentales, ni le
 Ne fais aucun commit ni push. Attends ma validation.
 ```
 
-Réalisation : [rapport/rapport-projet.docx](../rapport/rapport-projet.docx), première version de 108 pages, non retenue par l'étudiant (voir D70).
+Réalisation : [rapport/rapport-projet.docx](https://github.com/yaniswdy/pedagogical-site-generator/blob/5320277c9bc3cbd06f001526c55ef4556496a608/rapport/rapport-projet.docx) (version non archivée dans Git : le lien renvoie à la dernière version Word conservée), première version de 108 pages, non retenue par l'étudiant (voir D70).
 
 ### D70 — Rapport révisé, version synthétique
 
@@ -2475,7 +2475,7 @@ Ne modifie ni le skill V2.1, ni le socle, ni les archives expérimentales, ni le
 Ne fais aucun commit ni push. Présente-moi le rapport révisé, son nombre de pages, son sommaire et les éventuelles limites restantes, puis attends ma validation.
 ```
 
-Réalisation : [rapport/rapport-projet.docx](../rapport/rapport-projet.docx) réécrit, code du skill et journaux des demandes déplacés dans [rapport/annexes-numeriques/](../rapport/annexes-numeriques/).
+Réalisation : [rapport/rapport-projet.docx](https://github.com/yaniswdy/pedagogical-site-generator/blob/5320277c9bc3cbd06f001526c55ef4556496a608/rapport/rapport-projet.docx) (version non archivée dans Git : le lien renvoie à la dernière version Word conservée) réécrit, code du skill et journaux des demandes déplacés dans [rapport/annexes-numeriques/](../rapport/annexes-numeriques/).
 
 ### D71 — Dernière vérification du rapport avant livraison
 
@@ -2509,7 +2509,7 @@ Procède uniquement à une dernière vérification éditoriale et technique avan
 Ne fais aucun commit ni push avant ma validation.
 ```
 
-Réalisation : [rapport/rapport-projet.docx](../rapport/rapport-projet.docx) relu et nuancé, mise en page resserrée, contrôles refaits. Détail dans le [journal de bord](journal-de-bord.md).
+Réalisation : [rapport/rapport-projet.docx](https://github.com/yaniswdy/pedagogical-site-generator/blob/5320277c9bc3cbd06f001526c55ef4556496a608/rapport/rapport-projet.docx) relu et nuancé, mise en page resserrée, contrôles refaits. Détail dans le [journal de bord](journal-de-bord.md).
 
 ## Commandes de l'application
 

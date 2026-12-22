@@ -1086,7 +1086,7 @@ Aucune régression trouvée ; aucune correction faite pendant la non-régression
 
 ### Fait
 
-- [rapport/rapport-projet.docx](../rapport/rapport-projet.docx) : les huit sections de l'énoncé, puis deux annexes (contenu intégral du skill V2.1, liste des 91 demandes).
+- [rapport/rapport-projet.docx](https://github.com/yaniswdy/pedagogical-site-generator/blob/5320277c9bc3cbd06f001526c55ef4556496a608/rapport/rapport-projet.docx) (version non archivée dans Git : le lien renvoie à la dernière version Word conservée) : les huit sections de l'énoncé, puis deux annexes (contenu intégral du skill V2.1, liste des 91 demandes).
 - Données reprises de la synthèse finale et des archives. Aucun essai lancé ; skill, socle, archives et sites publiés non modifiés.
 
 ### Constaté
@@ -1103,7 +1103,7 @@ Aucune régression trouvée ; aucune correction faite pendant la non-régression
 ### Fait
 
 - Première version de 108 pages non retenue par l'étudiant : trop de code source reproduit. Une copie est conservée hors du dépôt.
-- [rapport/rapport-projet.docx](../rapport/rapport-projet.docx) réécrit : huit parties de l'énoncé, `SKILL.md` intégral, quatorze demandes commentées, deux graphiques, comparaisons avant et après, tableau de conformité.
+- [rapport/rapport-projet.docx](https://github.com/yaniswdy/pedagogical-site-generator/blob/5320277c9bc3cbd06f001526c55ef4556496a608/rapport/rapport-projet.docx) (version non archivée dans Git : le lien renvoie à la dernière version Word conservée) réécrit : huit parties de l'énoncé, `SKILL.md` intégral, quatorze demandes commentées, deux graphiques, comparaisons avant et après, tableau de conformité.
 - [rapport/annexes-numeriques/](../rapport/annexes-numeriques/) : archive du skill extraite du tag `skill-v2.1`, et copies des deux journaux de demandes. Dans ces copies, seuls les liens relatifs ont changé : ils pointent vers GitHub.
 
 ### Limites

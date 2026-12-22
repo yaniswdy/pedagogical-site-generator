@@ -1,6 +1,3 @@
-# Données personnelles : jamais dans le dépôt
-personnel.tex
-
 # Fichiers produits par la compilation
 *.aux
 *.fdb_latexmk

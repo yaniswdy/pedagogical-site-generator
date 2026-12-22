@@ -3,10 +3,7 @@
 \documentclass[11pt,a4paper]{article}
 \input{preambule}
 
-% Page de garde : valeurs publiques, puis valeurs personnelles si le fichier existe.
-% personnel.tex ne doit jamais être ajouté au dépôt (voir README.md).
-\input{config-publique}
-\InputIfFileExists{personnel.tex}{}{}
+\input{config}
 
 \begin{document}
 \input{parties/0-garde}

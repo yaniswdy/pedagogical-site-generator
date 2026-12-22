@@ -1,6 +1,8 @@
 # pedagogical-site-generator
 
-**▶ [Voir la démonstration en ligne](https://yaniswdy.github.io/pedagogical-site-generator/)**, ou ouvrir directement un cours : [les arbres binaires de recherche](https://yaniswdy.github.io/pedagogical-site-generator/arbres-binaires-de-recherche/) · [les tables de hachage](https://yaniswdy.github.io/pedagogical-site-generator/tables-de-hachage/)
+**▶ [Voir la démonstration en ligne](https://yaniswdy.github.io/pedagogical-site-generator/)** · **[Lire le rapport (PDF)](rapport/rapport-projet.pdf)** · **[Télécharger le skill V2.1 (zip)](https://github.com/yaniswdy/pedagogical-site-generator/raw/main/rapport/annexes-numeriques/skill-v2.1.zip)**
+
+Ouvrir directement un cours : [les arbres binaires de recherche](https://yaniswdy.github.io/pedagogical-site-generator/arbres-binaires-de-recherche/) · [les tables de hachage](https://yaniswdy.github.io/pedagogical-site-generator/tables-de-hachage/)
 
 Un skill Claude Code qui génère un site web pédagogique complet sur une notion d'informatique enseignée en C : listes chaînées, piles, files, arbres binaires de recherche, récursivité…
 
@@ -60,7 +62,7 @@ Les cours sont ceux des essais, avec les défauts relevés dans leur évaluation
 | [`documentation/`](documentation/) | Guide, cahier des charges, protocole, grilles, synthèses, décisions, conception artistique, journal de bord |
 | [`experiments/`](experiments/README.md) | Un dossier par essai : prompt exact, conditions, site brut, preuves, évaluation |
 | [`docs/`](docs/) | Démonstrations publiées avec GitHub Pages : page d'accueil et deux cours |
-| [`rapport/`](rapport/) | Rapport universitaire (Word modifiable) et ses annexes numériques |
+| [`rapport/`](rapport/) | [Rapport universitaire (PDF)](rapport/rapport-projet.pdf), ses [sources LaTeX](rapport/latex/) et ses [annexes numériques](rapport/annexes-numeriques/) |
 | [`tests/`](tests/) | `socle/` : tests de la carte, du parcours, du moteur et des activités ; `skill/` : tests des scripts du skill |
 | [`outils/`](outils/) | Outils communs d'évaluation |
 
