@@ -2,6 +2,7 @@
 
 Sert à la section 5 du rapport (« demandes adressées à l'IA et réalisations correspondantes »).
 Les prompts des **expérimentations** sont conservés séparément, dans `experiments/EXP-*/prompt.md`.
+Les trois demandes adressées à **Claude Design** sont dans [conception-artistique/prompts-claude-design.md](conception-artistique/prompts-claude-design.md).
 
 Règles :
 - les demandes de l'étudiant sont recopiées **à l'identique**, fautes comprises ;
@@ -16,7 +17,7 @@ Outil : Claude Code dans l'application Claude Desktop. Modèle : Claude Opus 5.5
 
 Numérotation : B pour la baseline, D pour le reste. Les numéros D1 à D14 déjà attribués sont conservés ; les demandes B, retrouvées ensuite, sont placées à leur date.
 
-Passages anonymisés : D5 (nom d'utilisateur et nom de la machine) et D13 (chemin personnel du fichier joint). Aucun mot de passe, clé ou jeton n'a été trouvé dans les demandes.
+Passages anonymisés : D5 (nom d'utilisateur et nom de la machine) et D13, D63 (chemin personnel du fichier joint). Aucun mot de passe, clé ou jeton n'a été trouvé dans les demandes.
 
 ## Correspondance entre essais et demandes
 
@@ -819,6 +820,10 @@ Présente-moi simplement les modifications finales et les fichiers à inclure da
 ```
 
 Réalisation : spécifications et ADR-010 finalisées (K1 à K6 tranchées) ; aucune implémentation.
+
+### Conception artistique avec Claude Design (18/12/2026)
+
+Trois demandes faites hors de Claude Code, entre D12 et D13 : trois directions artistiques, choix et perfectionnement de l'Archipel, pages pédagogiques. Texte exact, réalisations et comparaison avec la version livrée : [prompts-claude-design.md](conception-artistique/prompts-claude-design.md).
 
 ### D13 — Plan d'intégration du design system
 
@@ -2129,7 +2134,33 @@ Ne fais ni commit ni push.
 Présente-moi les résultats.
 ```
 
-Réalisation : ce document complété.
+Réalisation : ce document complété ; commit `d54238f`.
+
+### D63 — Intégration du journal Claude Design
+
+22/12/2026, 18 h 13. Chemin personnel du fichier joint anonymisé.
+
+```text
+@"[chemin personnel anonymisé]\Downloads\journal-conception-artistique.md"
+
+Voici le journal complet de conception artistique récupéré auprès de Claude Design.
+
+Intègre ce document dans documentation/conception-artistique/prompts-claude-design.md.
+
+Conserve intégralement les trois demandes originales et les réalisations correspondantes.
+
+Mets à jour les renvois dans documentation/conception-artistique/README.md et documentation/prompts-conception.md.
+
+Distingue bien les fonctionnalités du prototype Claude Design de leur implémentation définitive dans le skill.
+
+Complète le journal de bord et retire les mentions indiquant que les prompts Claude Design sont manquants.
+
+Ne modifie ni le skill, ni le socle, ni les archives expérimentales.
+Ne commence pas encore le rapport.
+Ne fais ni commit ni push.
+```
+
+Réalisation : [prompts-claude-design.md](conception-artistique/prompts-claude-design.md), renvois et journal de bord mis à jour.
 
 ## Commandes de l'application
 
@@ -2163,7 +2194,6 @@ Using official Claude Code docs (start with https://code.claude.com/docs/en/env-
 
 ## Éléments manquants
 
-- **Claude Design** : les demandes sont **en attente**, l'étudiant les fournira. Emplacement prévu : [conception-artistique/README.md](conception-artistique/README.md).
 - L'image jointe à D20 n'est pas dans le dépôt.
 - Les réponses complètes de Claude ne sont pas recopiées ; seules leurs réalisations sont résumées.
 - Les transcriptions d'origine restent sur l'ordinateur de l'étudiant, hors du dépôt.

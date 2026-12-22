@@ -203,7 +203,7 @@ Une entrée par séance : ce qui a été fait, appris, décidé, et ce qui reste
 - Le nombre de niveaux vient de la mise en page et non des données.
 
 **Reste à faire**
-- L'étudiant copie les demandes adressées à Claude Design.
+- L'étudiant copie les demandes adressées à Claude Design (fait le 22/12/2026).
 - Étape 2 (socle graphique autonome), après validation.
 
 ## 19/12/2026 — Phase 3 : socle graphique autonome (étape 2)
@@ -957,7 +957,7 @@ Aucune régression trouvée ; aucune correction faite pendant la non-régression
 
 ### En attente
 
-- Lecture de la synthèse par l'étudiant ; rapport, publication et demandes à l'IA à compléter (`prompts-conception.md`, `conception-artistique/README.md`).
+- Lecture de la synthèse par l'étudiant ; rapport et publication. Demandes à l'IA : complétées le même jour.
 
 ## 22/12/2026 — EXP-016 et EXP-017 : robustesse du skill V2.1
 
@@ -997,6 +997,14 @@ Aucune régression trouvée ; aucune correction faite pendant la non-régression
 - Textes insérés par script, puis comparés aux transcriptions. Prompts des essais non recopiés : renvoi vers leur `prompt.md`.
 - Nom d'utilisateur, nom de machine et chemin personnel masqués dans D5 et D13.
 
-### En attente
+## 22/12/2026 — Demandes adressées à Claude Design
 
-- Demandes adressées à Claude Design, que l'étudiant fournira.
+### Fait
+
+- Journal de conception fourni par l'étudiant, recopié sans modification dans [prompts-claude-design.md](conception-artistique/prompts-claude-design.md) : trois demandes et leurs réalisations.
+- Tableau ajouté pour distinguer le prototype de la version livrée dans le skill V2.1.
+- Renvois mis à jour dans [conception-artistique/README.md](conception-artistique/README.md) et [prompts-conception.md](prompts-conception.md). Mentions des demandes manquantes retirées, y compris dans les entrées précédentes de ce journal.
+
+### Limite
+
+- Le texte des demandes vient du journal de Claude Design. Il n'a pas été comparé à la conversation d'origine.

@@ -9,6 +9,7 @@ Trace de la conception du design system de la V1, pour le rapport. Cadre : [ADR-
 | Élément | Rôle |
 |---|---|
 | [export-original/design-system-archipel.zip](export-original/design-system-archipel.zip) | Export complet de Claude Design. **Ne jamais le modifier** : le socle de la V1 sera une copie adaptée, dans un autre dossier |
+| [prompts-claude-design.md](prompts-claude-design.md) | Les trois demandes à l'identique, leurs réalisations, et la comparaison entre le prototype et la version livrée |
 | [etapes/](etapes/) | Page du design system imprimée en PDF à trois moments. Une seule page très haute par fichier : zoomer pour lire |
 | [captures/](captures/) | Écrans des trois directions, puis de la version améliorée |
 
@@ -75,13 +76,14 @@ Comparaison de la [première version](captures/1-direction-C_archipel-des-pilier
 
 Quatre écrans plus sobres que la carte : **Cours, Laboratoire, Code, Défi**, avec un thème clair et un thème sombre. Le bandeau de l'écran Code annonce une simulation, jamais une compilation. Les règles détaillées (typographie, couleurs, animations, accessibilité) sont dans le `README.md` de l'export.
 
-Les fonctionnalités de ces écrans sont celles d'un **prototype** : contenu limité aux piles, liens simulés, progression non sauvegardée, score fixe. L'intégration les remplace en gardant l'apparence.
+Les fonctionnalités de ces écrans sont celles d'un **prototype** : contenu limité aux piles, liens simulés, progression non sauvegardée, score fixe. L'intégration les a remplacées en gardant l'apparence : voir [Prototype et version livrée](prompts-claude-design.md#prototype-et-version-livrée).
 
 ## Demandes adressées à Claude Design
 
-**À compléter pour le rapport.** Ces échanges ont eu lieu hors de Claude Code et ne figurent ni dans l'export ni dans les PDF. Ils doivent être copiés à l'identique depuis la conversation, jamais reconstitués.
+Texte exact et réalisations : [prompts-claude-design.md](prompts-claude-design.md), d'après le journal récupéré auprès de Claude Design et fourni par l'étudiant le 22/12/2026.
 
-- Demande 1, trois directions : *à copier*
-- Demande 2, choix de C et améliorations : *à copier*
-- Demande 3, pages pédagogiques : *à copier*
-- Autres demandes ou corrections éventuelles : *à copier*
+| Demande | Objet |
+|---|---|
+| Étape 1 | Explorer trois directions artistiques pour la carte |
+| Étape 2 | Retenir la direction C et perfectionner la carte |
+| Étape 3 | Concevoir les pages pédagogiques d'un niveau |
