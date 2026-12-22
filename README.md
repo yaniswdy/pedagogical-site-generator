@@ -35,6 +35,7 @@ avec une attention particulière à la qualité pédagogique, à l'exactitude sc
 - [Environnement de travail](documentation/environnement.md)
 - [Journal de bord](documentation/journal-de-bord.md)
 - [Synthèse de la baseline v0](documentation/synthese-baseline-v0.md)
+- [Synthèse comparative finale](documentation/synthese-finale.md)
 - [Spécifications du skill V1](documentation/specifications-v1.md)
 - [Conception artistique](documentation/conception-artistique/README.md)
 - [Demandes adressées à l'IA pendant la conception](documentation/prompts-conception.md)

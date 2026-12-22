@@ -941,3 +941,20 @@ Aucune régression trouvée ; aucune correction faite pendant la non-régression
 ### En attente
 
 - EXP-015 finalisée ; commit et push par l'étudiant. Aucun nouvel essai lancé. Site, skill et socle non modifiés.
+
+## 22/12/2026 — Skill V2.1 figé, synthèse finale
+
+### Fait
+
+- Évaluation d'EXP-015 validée par l'étudiant, qui a fait le commit et le push (`915485b`). Les 15 expérimentations sont terminées.
+- **Décision de l'étudiant** : la V2.1 (`skill-v2.1`) est la version finale du projet.
+- [Synthèse comparative finale](synthese-finale.md) rédigée à partir des seules archives ; notes, durées et coûts recontrôlés par script contre `meta.md` et `evaluation.md`. Aucun essai lancé ; skill, sites et archives non modifiés.
+
+### Constaté
+
+- Les essais de robustesse du protocole (« arbre », notion hors informatique) n'ont pas été faits : l'exigence F7 n'est pas vérifiée.
+- La version finale n'est comparée directement à la baseline que sur les ABR. V1.1 et V2.0 n'ont aucune notion en commun.
+
+### En attente
+
+- Lecture de la synthèse par l'étudiant ; rapport, publication et demandes à l'IA à compléter (`prompts-conception.md`, `conception-artistique/README.md`).
