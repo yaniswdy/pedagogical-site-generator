@@ -60,6 +60,7 @@ Les cours sont ceux des essais, avec les défauts relevés dans leur évaluation
 | [`documentation/`](documentation/) | Guide, cahier des charges, protocole, grilles, synthèses, décisions, conception artistique, journal de bord |
 | [`experiments/`](experiments/README.md) | Un dossier par essai : prompt exact, conditions, site brut, preuves, évaluation |
 | [`docs/`](docs/) | Démonstrations publiées avec GitHub Pages : page d'accueil et deux cours |
+| [`rapport/`](rapport/) | Rapport universitaire (Word modifiable) et ses annexes numériques |
 | [`tests/`](tests/) | `socle/` : tests de la carte, du parcours, du moteur et des activités ; `skill/` : tests des scripts du skill |
 | [`outils/`](outils/) | Outils communs d'évaluation |
 

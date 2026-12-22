@@ -2296,7 +2296,220 @@ Ne modifie ni le skill V2.1, ni le socle, ni les archives expérimentales, ni le
 Ne fais aucun commit ni push. Présente-moi les modifications et propose un message de commit.
 ```
 
-Réalisation : liens ajoutés dans le [README](../README.md), [guide](guide-utilisation.md) et journal de bord mis à jour.
+Réalisation : liens ajoutés dans le [README](../README.md), [guide](guide-utilisation.md) et journal de bord mis à jour (commit `dc2b380`).
+
+### D69 — Rapport universitaire final
+
+22/12/2026, 20 h 15.
+
+```text
+Nous passons maintenant à la rédaction du rapport universitaire final.
+
+Commence par relire attentivement l'énoncé original du projet afin de respecter strictement les exigences de l'enseignant, notamment les huit sections demandées et les livrables obligatoires.
+
+Appuie-toi sur les documents existants :
+- Le cahier des charges et les spécifications.
+- Les décisions architecturales (ADR).
+- Le journal de bord.
+- Les demandes adressées à l'IA.
+- La conception artistique et le Design System.
+- Les 17 expérimentations et leurs évaluations définitives.
+- La synthèse comparative finale.
+- Le skill V2.1 et son CHANGELOG.
+- Les démonstrations publiées sur GitHub Pages.
+
+Le rapport doit notamment mettre en valeur :
+- La problématique et les objectifs du projet.
+- La méthodologie expérimentale.
+- La démarche de conception et les choix techniques.
+- L'évolution du skill de la V1.0 à la V2.1.
+- Les difficultés rencontrées et les corrections apportées.
+- Les résultats comparatifs chiffrés.
+- Les limites réelles de la solution.
+- L'utilisation de l'intelligence artificielle et mon rôle dans les décisions, validations et expérimentations.
+
+Intègre le contenu intégral du skill conformément aux exigences de l'énoncé.
+
+Adopte un style universitaire, clair, rigoureux et naturel, adapté à un étudiant de L2 MIAGE. Évite les formulations marketing, les répétitions et les affirmations non démontrées.
+
+Utilise des tableaux comparatifs et des illustrations existantes lorsqu'ils apportent une réelle valeur au rapport.
+
+Ne fabrique aucune donnée, aucun résultat ni aucune contribution personnelle. Distingue clairement les résultats vérifiés des limites et hypothèses.
+
+Crée d'abord une version modifiable du rapport dans le dossier rapport/.
+
+Vérifie sa conformité avec l'énoncé avant de me présenter le résultat.
+
+Ne modifie ni le skill V2.1, ni le socle, ni les archives expérimentales, ni les sites publiés.
+
+Ne fais aucun commit ni push. Attends ma validation.
+```
+
+Réalisation : [rapport/rapport-projet.docx](../rapport/rapport-projet.docx), première version de 108 pages, non retenue par l'étudiant (voir D70).
+
+### D70 — Rapport révisé, version synthétique
+
+22/12/2026, 20 h 43.
+
+```text
+Je souhaite reprendre la rédaction du rapport universitaire. Je ne valide pas la version actuelle de 108 pages, car elle contient beaucoup trop de code source reproduit et ne correspond pas à la forme d'un rapport universitaire synthétique.
+Voici l'énoncé exact du professeur concernant le rapport :
+« Votre rapport devra obligatoirement comporter les éléments suivants.
+
+1. Une introduction présentant les objectifs du projet.
+2. Une présentation des skills, de leur fonctionnement et des outils utilisés.
+3. Une description de votre démarche de conception et une justification de vos choix.
+4. Le contenu intégral de votre skill et les instructions nécessaires à son utilisation.
+5. Les demandes adressées à l’IA et les réalisations correspondantes.
+6. Une analyse comparative des résultats obtenus au cours des différentes expérimentations.
+7. Une analyse critique présentant les réussites, les difficultés, les erreurs, les limites et les améliorations envisageables.
+8. Une conclusion présentant les enseignements tirés de cette expérience.
+
+L’évaluation portera principalement sur la qualité, la robustesse et la réutilisabilité de votre skill, ainsi que sur votre capacité à porter un regard critique sur les productions de l’intelligence artificielle. »
+OBJECTIF
+Produire un rapport universitaire de qualité, d'environ 25 à 30 pages hors annexes numériques, adapté à un étudiant de L2 MIAGE à l'Université Paris Nanterre.
+Cette longueur est une préférence de présentation, pas une contrainte imposée par le professeur. Ne sacrifie aucune information essentielle uniquement pour respecter le nombre de pages.
+STRUCTURE DU RAPPORT
+Respecte exactement les huit grandes parties de l'énoncé.
+
+1. Introduction et objectifs
+
+* Présenter le contexte universitaire, la problématique et les objectifs.
+* Expliquer l'intérêt de générer automatiquement des sites pédagogiques.
+
+2. Présentation des skills, fonctionnement et outils
+
+* Expliquer ce qu'est un skill, sa structure, son déclenchement et son fonctionnement.
+* Présenter Claude Code, Claude Design, Git, GitHub, GitHub Pages et les technologies utilisées.
+* Justifier leur utilité concrète dans notre projet.
+
+3. Démarche de conception et justification des choix
+
+* Présenter le cadrage initial, le cahier des charges, le protocole expérimental et les grilles d'évaluation.
+* Expliquer l'intérêt des expérimentations sans skill.
+* Présenter la conception artistique, les trois directions proposées et le choix final.
+* Décrire la création du Design System, du socle graphique, du moteur de simulation et des activités pédagogiques.
+* Expliquer l'architecture modulaire et les choix techniques.
+* Retracer l'évolution des versions V1.0, V1.1, V2.0 et V2.1, en reliant chaque amélioration aux problèmes réellement constatés.
+
+4. Contenu intégral du skill et instructions d'utilisation
+
+* Reproduire intégralement le fichier SKILL.md de la version finale V2.1.
+* Présenter l'arborescence complète du skill et expliquer la fonction de ses références, scripts, modèles et ressources.
+* Expliquer comment installer, invoquer et utiliser le skill concrètement.
+* Donner un exemple d'utilisation et présenter le résultat attendu.
+* Fournir un lien permanent vers le skill complet au tag skill-v2.1.
+* Préparer une annexe numérique ZIP contenant l'intégralité du skill final, avec tous ses fichiers et ressources.
+
+Ne reproduis pas les milliers de lignes JavaScript, CSS, HTML et Python dans le corps du rapport. L'intégralité de ces fichiers doit néanmoins être fournie dans l'annexe numérique et être accessible dans le dépôt GitHub.
+Précise que cette organisation constitue notre interprétation de l'exigence de contenu intégral. Ne prétends pas que le professeur a explicitement autorisé cette présentation.
+
+5. Demandes adressées à l'IA et réalisations correspondantes
+
+* Sélectionner les demandes originales les plus significatives, depuis le cadrage jusqu'à la publication.
+* Reproduire fidèlement ces demandes.
+* Pour chaque demande retenue, expliquer son objectif, le résultat obtenu, ma validation ou mes observations, et les éventuelles corrections demandées.
+* Présenter les échanges avec Claude Code et Claude Design.
+* Fournir des liens explicites vers les journaux complets des prompts et les inclure dans les annexes numériques.
+* Décrire honnêtement mon rôle dans le pilotage, les décisions, les tests et les validations.
+
+Ne reproduis pas l'intégralité des 91 demandes dans le corps du rapport.
+
+6. Analyse comparative des expérimentations
+
+* Expliquer le protocole, les conditions expérimentales et les critères d'évaluation.
+* Présenter les 17 expérimentations de façon synthétique.
+* Comparer les résultats sans skill et avec skill sur les notions comparables.
+* Comparer les versions successives lorsque les conditions permettent cette comparaison.
+* Présenter des tableaux chiffrés et des graphiques pertinents, notamment sur l'ergonomie, la pédagogie, l'exactitude, les erreurs bloquantes, le respect du langage C, la durée et les coûts.
+* Présenter les tests de généralisation et de robustesse.
+* Distinguer les résultats expérimentaux des interprétations.
+* Ne pas modifier les notes retenues ni tirer de conclusions plus fortes que celles permises par le protocole.
+
+7. Analyse critique
+Cette partie doit être particulièrement soignée, car elle correspond directement aux critères d'évaluation du professeur.
+
+Présenter :
+
+* Les réussites du skill.
+* Les difficultés techniques et méthodologiques.
+* Les principales erreurs de l'IA, avec des exemples concrets.
+* Les corrections apportées entre les différentes versions.
+* Les défauts encore présents dans la V2.1.
+* Les limites du moteur de simulation et des tests de validation des défis.
+* Les limites de la démarche expérimentale, notamment la variabilité du modèle et l'indépendance de l'évaluation.
+* Les améliorations envisageables.
+
+Illustrer notamment les laboratoires initialement vides, les défis impossibles à valider et les réponses incorrectes acceptées avant ou après correction.
+Mettre explicitement en évidence la qualité, la robustesse et la réutilisabilité du skill.
+
+8. Conclusion
+
+* Répondre à la problématique initiale.
+* Présenter le bilan du projet et les objectifs atteints.
+* Décrire les enseignements tirés de cette expérience et les compétences développées.
+* Présenter avec recul l'intérêt et les limites de l'utilisation de l'intelligence artificielle.
+
+QUALITÉ DE RÉDACTION ET MISE EN PAGE
+
+* Adopter un style universitaire naturel, précis et professionnel, adapté au niveau L2.
+* Éviter les répétitions, le jargon inutile, les formulations marketing et les affirmations non justifiées.
+* Ne pas transformer le rapport en documentation technique ou en journal chronologique.
+* Utiliser des illustrations pertinentes issues des expérimentations, avec des légendes explicatives.
+* Privilégier les comparaisons visuelles avant/après lorsque cela démontre une amélioration.
+* Ajouter une page de garde, un sommaire automatique, une numérotation des pages et une bibliographie des sources utilisées.
+* Ajouter les liens vers le dépôt GitHub et la démonstration GitHub Pages.
+* Laisser les informations personnelles de la page de garde à compléter par moi-même.
+* Ne pas inventer mes contributions, opinions, apprentissages ou résultats. Signaler les passages nécessitant ma validation personnelle.
+
+LIVRABLES
+
+* Un rapport Word modifiable dans rapport/rapport-projet.docx.
+* Une archive numérique du skill V2.1 complet.
+* Les journaux complets des demandes à l'IA, accessibles comme annexes numériques.
+* Un tableau de conformité reliant chacune des huit exigences du professeur à la partie correspondante du rapport.
+
+Avant de terminer, vérifie la cohérence des chiffres, des liens, des illustrations et des références, ainsi que la lisibilité de l'ensemble du document.
+Conserve temporairement l'ancienne version de 108 pages hors du dépôt.
+Ne modifie ni le skill V2.1, ni le socle, ni les archives expérimentales, ni les sites publiés.
+Ne fais aucun commit ni push. Présente-moi le rapport révisé, son nombre de pages, son sommaire et les éventuelles limites restantes, puis attends ma validation.
+```
+
+Réalisation : [rapport/rapport-projet.docx](../rapport/rapport-projet.docx) réécrit, code du skill et journaux des demandes déplacés dans [rapport/annexes-numeriques/](../rapport/annexes-numeriques/).
+
+### D71 — Dernière vérification du rapport avant livraison
+
+22/12/2026.
+
+```text
+Je valide la structure, le contenu général, la direction graphique et la longueur du rapport révisé.
+
+Procède uniquement à une dernière vérification éditoriale et technique avant la livraison.
+
+1. Vérifie la conformité aux huit exigences exactes de l'enseignant.
+
+2. Conserve une longueur proche de 28 pages. Ne réintègre pas plusieurs milliers de lignes de code dans le document.
+
+3. Vérifie que le SKILL.md reproduit correspond exactement au tag skill-v2.1, et que les annexes numériques contiennent l'intégralité du skill ainsi que les journaux complets des demandes adressées à Claude Code et Claude Design.
+
+4. Nuance les affirmations concernant la fiabilité du simulateur, l'exactitude des défis et la détection des erreurs mémoire. Aucun test ne doit être présenté comme une preuve générale de correction.
+
+5. Précise que les laboratoires vides résultaient de la configuration générée, du moment auquel le socle affichait l'état de la structure et de l'insuffisance du vérificateur.
+
+6. Vérifie la cohérence des chiffres, des tableaux, des graphiques, des citations et des références avec les archives expérimentales.
+
+7. Optimise les sauts de page, supprime les pages presque vides et actualise le sommaire. Vérifie la lisibilité des tableaux et des captures.
+
+8. Conserve les champs que je dois compléter personnellement et ne rédige pas à ma place des témoignages personnels non confirmés.
+
+9. Ne modifie ni le skill V2.1, ni les archives expérimentales, ni les sites publiés.
+
+10. Présente-moi les dernières corrections effectuées et la liste des fichiers à remettre à l'enseignant.
+
+Ne fais aucun commit ni push avant ma validation.
+```
+
+Réalisation : [rapport/rapport-projet.docx](../rapport/rapport-projet.docx) relu et nuancé, mise en page resserrée, contrôles refaits. Détail dans le [journal de bord](journal-de-bord.md).
 
 ## Commandes de l'application
 

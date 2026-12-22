@@ -1081,3 +1081,50 @@ Aucune régression trouvée ; aucune correction faite pendant la non-régression
 ### Limite
 
 - Le parcours complet des cours n'a pas été rejoué en ligne. Il avait été vérifié en local sur les mêmes fichiers.
+
+## 22/12/2026 — Rapport universitaire, première version
+
+### Fait
+
+- [rapport/rapport-projet.docx](../rapport/rapport-projet.docx) : les huit sections de l'énoncé, puis deux annexes (contenu intégral du skill V2.1, liste des 91 demandes).
+- Données reprises de la synthèse finale et des archives. Aucun essai lancé ; skill, socle, archives et sites publiés non modifiés.
+
+### Constaté
+
+- Les polices, leurs licences et les deux images codées en base64 ne sont pas reproduites en texte. L'annexe en donne l'empreinte ou l'image.
+- Les champs à remplir par l'étudiant sont surlignés en jaune.
+
+### En attente
+
+- Relecture et validation par l'étudiant.
+
+## 22/12/2026 — Rapport universitaire, version synthétique
+
+### Fait
+
+- Première version de 108 pages non retenue par l'étudiant : trop de code source reproduit. Une copie est conservée hors du dépôt.
+- [rapport/rapport-projet.docx](../rapport/rapport-projet.docx) réécrit : huit parties de l'énoncé, `SKILL.md` intégral, quatorze demandes commentées, deux graphiques, comparaisons avant et après, tableau de conformité.
+- [rapport/annexes-numeriques/](../rapport/annexes-numeriques/) : archive du skill extraite du tag `skill-v2.1`, et copies des deux journaux de demandes. Dans ces copies, seuls les liens relatifs ont changé : ils pointent vers GitHub.
+
+### Limites
+
+- Imprimer seulement `SKILL.md` et fournir le reste en annexe numérique est une interprétation de l'énoncé, non validée par l'enseignant.
+- Les passages personnels et la page de garde sont à compléter par l'étudiant.
+
+### En attente
+
+- Relecture et validation par l'étudiant.
+
+## 22/12/2026 — Rapport universitaire, dernière vérification
+
+### Fait
+
+- Structure, contenu général, direction graphique et longueur validés par l'étudiant (D71).
+- Affirmations nuancées sur le simulateur, les défis et les erreurs mémoire : aucun test n'est présenté comme une preuve générale.
+- Laboratoires vides d'EXP-010 et EXP-012 : les trois causes sont distinguées, soit la configuration générée, le moment de l'affichage par le socle et l'insuffisance du vérificateur.
+- Phrases personnelles sans source retirées ou remplacées par des champs à compléter.
+- Mise en page resserrée ; annexes numériques mises à jour.
+
+### En attente
+
+- Champs personnels à compléter, puis validation finale par l'étudiant.
