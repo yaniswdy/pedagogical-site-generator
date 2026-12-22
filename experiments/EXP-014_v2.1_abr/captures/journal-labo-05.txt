@@ -1,0 +1,18 @@
+== 05-suppression, au départ : 8(3(1(.,.),6(4(.,.),7(.,.))),10(.,14(13(.,.),.))) | TAILLE 9 HAUTEUR 3 RACINE 8 | Prêt L’arbre exemple est construit : 9 clés, racine 8, hauteur 3.
+  Supprimer 8 (saisie ok, clic ok) → 10(3(1(.,.),6(4(.,.),7(.,.))),14(13(.,.),.)) | TAILLE 8 HAUTEUR 3 RACINE 10 | Supprimer Cas 3 : 8 a deux fils. Son successeur 10 (le plus à gauche du sous-arbre droit) est recopié à sa place, puis l’ancien noeud 10, qui n’a pas de fils gauche, est retiré et libéré.
+  Supprimer 1 (saisie ok, clic ok) → 10(3(.,6(4(.,.),7(.,.))),14(13(.,.),.)) | TAILLE 7 HAUTEUR 3 RACINE 10 | Supprimer Cas 1 : 1 est une feuille. Le pointeur qui la désignait passe à NULL, puis le noeud est libéré.
+  Supprimer 14 (saisie ok, clic ok) → 10(3(.,6(4(.,.),7(.,.))),13(.,.)) | TAILLE 6 HAUTEUR 3 RACINE 10 | Supprimer Cas 2 : 14 n’a qu’un fils gauche (13). Ce fils prend sa place, puis le noeud 14 est libéré.
+  Supprimer 42 (saisie ok, clic ok) → 10(3(.,6(4(.,.),7(.,.))),13(.,.)) | TAILLE 6 HAUTEUR 3 RACINE 10 | Supprimer Chemin suivi : 10 → 13, puis NULL. La clé 42 est absente : rien n’est retiré, supprimer renvoie false.
+  Supprimer 3 (saisie ok, clic ok) → 10(6(4(.,.),7(.,.)),13(.,.)) | TAILLE 5 HAUTEUR 2 RACINE 10 | Supprimer Cas 2 : 3 n’a qu’un fils droit (6). Ce fils prend sa place, puis le noeud 3 est libéré.
+  Insérer 5 (saisie ok, clic ok) → 10(6(4(.,5(.,.)),7(.,.)),13(.,.)) | TAILLE 6 HAUTEUR 3 RACINE 10 | Insérer Chemin suivi : 10 → 6 → 4. 5 > 4 et le fils droit de 4 est NULL : la nouvelle feuille 5 y est accrochée. inserer renvoie true.
+  Supprimer 10 (saisie ok, clic ok) → 13(6(4(.,5(.,.)),7(.,.)),.) | TAILLE 5 HAUTEUR 3 RACINE 13 | Supprimer Cas 3 : 10 a deux fils. Son successeur 13 (le plus à gauche du sous-arbre droit) est recopié à sa place, puis l’ancien noeud 13, qui n’a pas de fils gauche, est retiré et libéré.
+  Supprimer 13 (saisie ok, clic ok) → 6(4(.,5(.,.)),7(.,.)) | TAILLE 4 HAUTEUR 2 RACINE 6 | Supprimer Cas 2 : 13 n’a qu’un fils gauche (6). Ce fils prend sa place, puis le noeud 13 est libéré.
+  Supprimer 6 (saisie ok, clic ok) → 7(4(.,5(.,.)),.) | TAILLE 3 HAUTEUR 2 RACINE 7 | Supprimer Cas 3 : 6 a deux fils. Son successeur 7 (le plus à gauche du sous-arbre droit) est recopié à sa place, puis l’ancien noeud 7, qui n’a pas de fils gauche, est retiré et libéré.
+  Supprimer 7 (saisie ok, clic ok) → 4(.,5(.,.)) | TAILLE 2 HAUTEUR 1 RACINE 4 | Supprimer Cas 2 : 7 n’a qu’un fils gauche (4). Ce fils prend sa place, puis le noeud 7 est libéré.
+  Supprimer 4 (saisie ok, clic ok) → 5(.,.) | TAILLE 1 HAUTEUR 0 RACINE 5 | Supprimer Cas 2 : 4 n’a qu’un fils droit (5). Ce fils prend sa place, puis le noeud 4 est libéré.
+  Supprimer 5 (saisie ok, clic ok) → . | TAILLE 0 HAUTEUR -1 RACINE NULL | Supprimer Cas 1 : 5 est une feuille. Le pointeur qui la désignait passe à NULL, puis le noeud est libéré.
+  Supprimer 9 (saisie ok, clic ok) → . | TAILLE 0 HAUTEUR -1 RACINE NULL | Supprimer L’arbre est vide. La clé 9 est absente : rien n’est retiré, supprimer renvoie false.
+  Insérer 9 (saisie ok, clic ok) → 9(.,.) | TAILLE 1 HAUTEUR 0 RACINE 9 | Insérer L’arbre était vide : le nouveau noeud 9 devient la racine. inserer renvoie true.
+  Réinitialiser  (saisie -, clic ok) → 8(3(1(.,.),6(4(.,.),7(.,.))),10(.,14(13(.,.),.))) | TAILLE 9 HAUTEUR 3 RACINE 8 | Réinitialisé L’arbre exemple est construit : 9 clés, racine 8, hauteur 3.
+  programme exécuté affiché : PROGRAMME EXÉCUTÉ
+erreurs JS : []

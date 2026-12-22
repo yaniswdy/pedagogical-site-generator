@@ -1,0 +1,50 @@
+profil neuf : 01:en cours 02:verrouillé 03:verrouillé 04:verrouillé 05:verrouillé 06:verrouillé
+niveau 2 avant réussite du 1 : bouton d'entrée inactif, page index.html
+niveau 1 : bouton d'entrée ok
+  étapes : 01-intro.html → #vocabulaire → #propriete → #representation → #code → #defi
+  mauvaise réponse (Valider ok) → Pas encore Chaque lien parent-fils de A est bien ordonné (9 > 3), mais 9 est dans le sous-arbre gauche de 8 alors que 9 > 8. La propriété porte sur to
+  progression enregistrée après la mauvaise réponse : {"r":0,"t":1797945171502,"libre":false,"theme":"clair","ch":{"intro":{"vus":["pourquoi","vocabulaire","propriete","representation","code"],"n":6,"ok":false,"fanion":false,"score":""}}}
+  bonne réponse (Valider ok) → 01 NIVEAU 01 ACCOMPLI Qu'est-ce qu'un ABR ? Score retenu 10/10 CE QUE VOUS SAVEZ FAIRE Vérifier la propriété d’ABR sur des sous-arbres entiers Employer le vocabulaire : racine, feuille, hauteur Représenter un n
+  retour à la carte par le bouton : ok
+  carte : 01:terminé 02:en cours 03:verrouillé 04:verrouillé 05:verrouillé 06:verrouillé
+niveau 3 avant réussite du 2 : bouton d'entrée inactif, page index.html
+niveau 2 : bouton d'entrée ok
+  étapes : 02-recherche.html → #minmax → #recursif → #code → #defi
+  mauvaise réponse (Valider ok) → Pas encore Essai clé présente à gauche (4) : attendu 1, obtenu 0. Ce cas cherche 4, qui est dans le sous-arbre gauche de la racine (8, 3, 6, 4). Vérif
+  progression enregistrée après la mauvaise réponse : {"r":0,"t":1797945187252,"libre":false,"theme":"clair","ch":{"intro":{"vus":["pourquoi","vocabulaire","propriete","representation","code"],"n":6,"ok":true,"fanion":true,"score":"10/10"},"recherche":{"vus":["descente","minmax","recursif","code"],"n":5,"ok":false,"fanion":false,"score":""}}}
+  bonne réponse (Valider ok) → 02 NIVEAU 02 ACCOMPLI Rechercher une clé Score retenu 10/10 CE QUE VOUS SAVEZ FAIRE Rechercher une clé en descendant d’un seul côté Traiter l’arbre vide comme cas de base Justifier un coût en O(h) 03 Niveau 03 
+  retour à la carte par le bouton : ok
+  carte : 01:terminé 02:terminé 03:en cours 04:verrouillé 05:verrouillé 06:verrouillé
+niveau 4 avant réussite du 3 : bouton d'entrée inactif, page index.html
+niveau 3 : bouton d'entrée ok
+  étapes : 03-insertion.html → #retour → #forme → #labo → #code → #defi
+  mauvaise réponse (Valider ok) → Pas encore La hauteur obtenue est 6, pas 2. La racine est 1 (la première clé insérée) : avec 7 clés et une hauteur 2, elle doit avoir 3 clés de chaque
+  progression enregistrée après la mauvaise réponse : {"r":0,"t":1797945213651,"libre":false,"theme":"clair","ch":{"intro":{"vus":["pourquoi","vocabulaire","propriete","representation","code"],"n":6,"ok":true,"fanion":true,"score":"10/10"},"recherche":{"vus":["descente","minmax","recursif","code"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"insertion":{"vus":["principe","retour","forme","labo","code"],"n":6,"ok":false,"fanion":false,"score":""}}}
+  bonne réponse (Valider ok) → 03 NIVEAU 03 ACCOMPLI Insérer une clé Score retenu 10/10 CE QUE VOUS SAVEZ FAIRE Insérer une clé en suivant le chemin de la recherche Prévoir la forme de l’arbre selon l’ordre d’insertion Modifier un pointeur g
+  retour à la carte par le bouton : ok
+  carte : 01:terminé 02:terminé 03:terminé 04:en cours 05:verrouillé 06:verrouillé
+niveau 5 avant réussite du 4 : bouton d'entrée inactif, page index.html
+niveau 4 : bouton d'entrée ok
+  étapes : 04-parcours.html → #mesures → #liberer → #code → #defi
+  mauvaise réponse (Valider ok) → Pas encore Essai un seul noeud : attendu 1, obtenu 0. Ce cas utilise un arbre réduit à 5 : la racine est elle-même une feuille. Modifiez votre réponse
+  progression enregistrée après la mauvaise réponse : {"r":0,"t":1797945247683,"libre":false,"theme":"clair","ch":{"intro":{"vus":["pourquoi","vocabulaire","propriete","representation","code"],"n":6,"ok":true,"fanion":true,"score":"10/10"},"recherche":{"vus":["descente","minmax","recursif","code"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"insertion":{"vus":["principe","retour","forme","labo","code"],"n":6,"ok":true,"fanion":true,"score":"10/10"},"parcours":{"vus":["ordres","mesures","liberer","code"],"n":5,"ok":false,"fanion":false,"score":""}}}
+  bonne réponse (Valider ok) → 04 NIVEAU 04 ACCOMPLI Parcourir, mesurer, libérer Score retenu 10/10 CE QUE VOUS SAVEZ FAIRE Parcourir tout un arbre récursivement Distinguer feuille, noeud interne et arbre vide Calculer taille et hauteur en O
+  retour à la carte par le bouton : ok
+  carte : 01:terminé 02:terminé 03:terminé 04:terminé 05:en cours 06:verrouillé
+niveau 6 avant réussite du 5 : bouton d'entrée inactif, page index.html
+niveau 5 : bouton d'entrée ok
+  étapes : 05-suppression.html → #deux-fils → #le-code → #labo → #defi
+  mauvaise réponse (Valider ok) → Pas encore 7 est le prédécesseur de 8 (le maximum du sous-arbre gauche). La méthode est valable, mais le cours utilise le successeur : le minimum du s
+  progression enregistrée après la mauvaise réponse : {"r":0,"t":1797945271965,"libre":false,"theme":"clair","ch":{"intro":{"vus":["pourquoi","vocabulaire","propriete","representation","code"],"n":6,"ok":true,"fanion":true,"score":"10/10"},"recherche":{"vus":["descente","minmax","recursif","code"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"insertion":{"vus":["principe","retour","forme","labo","code"],"n":6,"ok":true,"fanion":true,"score":"10/10"},"parcours":{"vus":["ordres","mesures","liberer","code"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"suppression":{"vus":["simples","deux-fils","le-code","labo"],"n":5,"ok":false,"fanion":false,"score":""}}}
+  bonne réponse (Valider ok) → 05 NIVEAU 05 ACCOMPLI Supprimer une clé Score retenu 10/10 CE QUE VOUS SAVEZ FAIRE Reconnaître les trois cas de suppression Trouver le successeur d’une clé Relier avant de libérer 06 Niveau 06 débloqué · Comple
+  retour à la carte par le bouton : ok
+  carte : 01:terminé 02:terminé 03:terminé 04:terminé 05:terminé 06:en cours
+niveau 6 : bouton d'entrée ok
+  étapes : 06-final.html → #equilibre → #synthese → #defi
+  mauvaise réponse (Valider ok) → Pas encore Essai 9 caché à gauche de 8 : attendu 0, obtenu 1. Ce cas utilise 8, avec 3 à gauche et 9 à droite de 3. Chaque lien parent-fils est bien o
+  progression enregistrée après la mauvaise réponse : {"r":0,"t":1797945290864,"libre":false,"theme":"clair","ch":{"intro":{"vus":["pourquoi","vocabulaire","propriete","representation","code"],"n":6,"ok":true,"fanion":true,"score":"10/10"},"recherche":{"vus":["descente","minmax","recursif","code"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"insertion":{"vus":["principe","retour","forme","labo","code"],"n":6,"ok":true,"fanion":true,"score":"10/10"},"parcours":{"vus":["ordres","mesures","liberer","code"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"suppression":{"vus":["simples","deux-fils","le-code","labo"],"n":5,"ok":true,"fanion":true,"score":"10/10"},"final":{"vus":["hauteur","equilibre","synthese"],"n":4,"ok":false,"fanion":false,"score":""}}}
+  bonne réponse (Valider ok) → 06 DÉFI FINAL ACCOMPLI Complexité et défi final Score retenu 10/10 CE QUE VOUS SAVEZ FAIRE Vérifier l’invariant d’ABR sur tout l’arbre Transmettre des contraintes par des paramètres Relier la hauteur au coût de
+  retour à la carte par le bouton : ok
+  carte : 01:terminé 02:terminé 03:terminé 04:terminé 05:terminé 06:terminé
+après fermeture et réouverture : 01:terminé 02:terminé 03:terminé 04:terminé 05:terminé 06:terminé
+erreurs JS : []

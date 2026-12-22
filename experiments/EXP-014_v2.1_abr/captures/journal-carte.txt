@@ -1,0 +1,17 @@
+  clic sur « Revoir le niveau
+→ », dégagé : true
+3 niveaux réussis, attente 1500 ms, souris : panneau « NIVEAU 03 · COURS, LABORATOIRE ET DÉFI 35 MIN Insérer une clé TERMINÉ Score 10/10 Insérer  » → index.html index.html index.html index.html index.html index.html index.html index.html
+  clic sur « Commencer
+→ », dégagé : true
+3 niveaux réussis, attente 4000 ms, souris : panneau « NIVEAU 04 · COURS, CODE ET DÉFI 35 MIN Parcourir, mesurer, libérer EN COURS Prêt à démarre » → index.html index.html index.html 04-parcours.html 04-parcours.html 04-parcours.html 04-parcours.html 04-parcours.html
+  clic sur « Commencer
+→ », dégagé : true
+3 niveaux réussis, attente 1500 ms, Entrée puis clic : panneau « NIVEAU 03 · COURS, LABORATOIRE ET DÉFI 35 MIN Insérer une clé TERMINÉ Score 10/10 Insérer  » → index.html index.html index.html index.html index.html index.html index.html index.html
+3 niveaux réussis, attente 1500 ms, Entrée seule : panneau « NIVEAU 03 · COURS, LABORATOIRE ET DÉFI 35 MIN Insérer une clé TERMINÉ Score 10/10 Insérer  » → index.html index.html index.html index.html index.html index.html index.html index.html
+  clic sur « Revoir le niveau
+→ », dégagé : true
+4 niveaux réussis, attente 1500 ms, souris : panneau « NIVEAU 04 · COURS, CODE ET DÉFI 35 MIN Parcourir, mesurer, libérer TERMINÉ Score 10/10 Par » → index.html index.html index.html index.html index.html index.html index.html index.html
+  clic sur « Commencer
+→ », dégagé : true
+2 niveaux réussis, attente 1500 ms, Entrée puis clic : panneau « NIVEAU 02 · COURS, CODE ET DÉFI 30 MIN Rechercher une clé TERMINÉ Score 10/10 Écrire la re » → index.html index.html index.html index.html index.html index.html index.html index.html
+erreurs JS : []

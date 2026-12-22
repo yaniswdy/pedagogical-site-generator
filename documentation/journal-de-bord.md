@@ -885,3 +885,34 @@ Aucune régression trouvée ; aucune correction faite pendant la non-régression
 ### En attente
 
 - Validation finale par l'étudiant ; commit, tag et push par l'étudiant. Aucune archive expérimentale modifiée.
+
+## 22/12/2026 — EXP-014 : skill V2.1 sur les arbres binaires de recherche
+
+### Fait
+
+- V2.1 validée par l'étudiant, qui a fait le commit, le push et le tag `skill-v2.1` (`0979fec`).
+- Essai lancé avec le skill extrait du tag, le prompt et les conditions d'EXP-010. 18 min 10 s, 4,74 $, skill déclenché seul, 0 refus de permission.
+- Laboratoires, défis, simulateurs et parcours guidé essayés dans la page ; deux grilles appliquées et comparées à EXP-010.
+
+### Constaté
+
+- **Laboratoires** : le défaut majeur d'EXP-010 a disparu. 70 opérations comparées au programme C, 0 écart.
+- **Parcours guidé** : 6 niveaux sur 6 depuis la carte, verrous respectés, progression conservée.
+- **Défis** : l'erreur acceptée dans EXP-010 est refusée, mais deux autres solutions fausses passent (ch. 4 et 6). Les contre-exemples de la V2.1 sont choisis par l'IA elle-même et ne couvraient pas ces cas.
+- **Recul localisé** : les pointeurs ne sont plus repérés sur l'arbre des simulateurs ; un laboratoire et un défi de code de moins.
+- Pas de régression graphique relevée ; 20 figures au lieu de 15.
+
+### Décision de l'étudiant (22/12/2026)
+
+- Notes proposées retenues : grille v1.2 S 12/12, P 15/15, U 14/15, T 12/12, 0 erreur bloquante ; grille complémentaire Q1 = 1, Y2 = 2, le reste à 3 sauf Q2.
+- **Q2 revérifié à sa demande : 3 → 2.** Les deux solutions fausses acceptées reçoivent « Défi réussi » ; leur erreur n'est donc pas expliquée, alors que le descripteur 3 exige que « chaque erreur » le soit. EXP-010 avait gardé Q2 = 3 dans une situation proche : la baisse vient au moins en partie d'une lecture plus stricte.
+
+### Limite des contre-exemples générés par l'IA
+
+- La même IA écrit la correction, les cas de test et les contre-exemples : une erreur à laquelle elle ne pense pas échappe aux trois.
+- « 0 erreur » du vérificateur signifie seulement que les contre-exemples fournis sont refusés, pas que toute solution fausse l'est.
+- Des solutions fausses écrites par l'évaluateur, confirmées avec GCC, restent nécessaires. Piste non réalisée : un contre-exemple par côté pour chaque condition symétrique.
+
+### En attente
+
+- EXP-014 finalisée. EXP-015 non lancée, en attente de validation. Site, skill et socle non modifiés.

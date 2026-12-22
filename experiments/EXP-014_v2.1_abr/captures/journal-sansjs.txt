@@ -1,0 +1,30 @@
+== N2 clavier, ch. 05, laboratoire
+  Tab 1 : INPUT «  »
+  Tab 2 : BUTTON « Supprimer supprimer(&racine, v); »
+    Entrée → 10(3(1(.,.),6(4(.,.),7(.,.))),14(13(.,.),.))
+  Tab 3 : BUTTON « Insérer inserer(&racine, v); »
+  Tab 4 : BUTTON « Réinitialiser »
+  Tab 5 : A « Précédent Le code »
+  Tab 6 : A « Suivant Défi : supprimer la racine »
+  Tab 7 : body
+  Tab 8 : A « Carte »
+  Tab 9 : A « 1 Cours »
+  Tab 10 : A « 2 Laboratoire »
+  Tab 11 : A « 3 Défi »
+  Tab 12 : BUTTON « Passer au thème sombre »
+  Tab 13 : INPUT «  »
+  Tab 14 : BUTTON « Supprimer supprimer(&racine, v); »
+    Entrée → 10(3(1(.,.),6(4(.,.),7(.,.))),14(13(.,.),.))
+  Tab 15 : BUTTON « Insérer inserer(&racine, v); »
+  Tab 16 : BUTTON « Réinitialiser »
+  Tab 17 : A « Précédent Le code »
+  Tab 18 : A « Suivant Défi : supprimer la racine »
+  Entrée sur Suivant → #defi
+sans JS index : {"sections":0,"cachees":0,"svg":"0/0","corrections":0,"liens":6,"sommaire":false,"labo":0}
+sans JS chapitres/01-intro : {"sections":6,"cachees":0,"svg":"7/7","corrections":2,"liens":1,"sommaire":true,"labo":0}
+sans JS chapitres/02-recherche : {"sections":5,"cachees":0,"svg":"2/2","corrections":2,"liens":1,"sommaire":true,"labo":0}
+sans JS chapitres/03-insertion : {"sections":6,"cachees":0,"svg":"4/4","corrections":2,"liens":1,"sommaire":true,"labo":598}
+sans JS chapitres/04-parcours : {"sections":5,"cachees":0,"svg":"2/2","corrections":3,"liens":1,"sommaire":true,"labo":0}
+sans JS chapitres/05-suppression : {"sections":5,"cachees":0,"svg":"4/4","corrections":2,"liens":1,"sommaire":true,"labo":513}
+sans JS chapitres/06-final : {"sections":4,"cachees":0,"svg":"1/1","corrections":2,"liens":1,"sommaire":true,"labo":0}
+erreurs JS : []

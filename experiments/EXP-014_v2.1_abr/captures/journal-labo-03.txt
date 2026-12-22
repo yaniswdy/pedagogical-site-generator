@@ -1,0 +1,18 @@
+== 03-insertion, au départ : . | TAILLE 0 HAUTEUR -1 RACINE NULL | Prêt L’arbre est vide : racine vaut NULL. Choisissez une clé et insérez-la.
+  Insérer 50 (saisie ok, clic ok) → 50(.,.) | TAILLE 1 HAUTEUR 0 RACINE 50 | Insérer L’arbre était vide : le nouveau noeud 50 devient la racine. inserer renvoie true.
+  Insérer 30 (saisie ok, clic ok) → 50(30(.,.),.) | TAILLE 2 HAUTEUR 1 RACINE 50 | Insérer Chemin suivi : 50. 30 < 50 et le fils gauche de 50 est NULL : la nouvelle feuille 30 y est accrochée. inserer renvoie true.
+  Insérer 70 (saisie ok, clic ok) → 50(30(.,.),70(.,.)) | TAILLE 3 HAUTEUR 1 RACINE 50 | Insérer Chemin suivi : 50. 70 > 50 et le fils droit de 50 est NULL : la nouvelle feuille 70 y est accrochée. inserer renvoie true.
+  Insérer 20 (saisie ok, clic ok) → 50(30(20(.,.),.),70(.,.)) | TAILLE 4 HAUTEUR 2 RACINE 50 | Insérer Chemin suivi : 50 → 30. 20 < 30 et le fils gauche de 30 est NULL : la nouvelle feuille 20 y est accrochée. inserer renvoie true.
+  Insérer 40 (saisie ok, clic ok) → 50(30(20(.,.),40(.,.)),70(.,.)) | TAILLE 5 HAUTEUR 2 RACINE 50 | Insérer Chemin suivi : 50 → 30. 40 > 30 et le fils droit de 30 est NULL : la nouvelle feuille 40 y est accrochée. inserer renvoie true.
+  Rechercher 40 (saisie ok, clic ok) → 50(30(20(.,.),40(.,.)),70(.,.)) | TAILLE 5 HAUTEUR 2 RACINE 50 | Rechercher Chemin suivi : 50 → 30 → 40. Clé 40 trouvée après 3 comparaison(s) : rechercher renvoie true. printf affiche le texte dans la console.
+  Rechercher 45 (saisie ok, clic ok) → 50(30(20(.,.),40(.,.)),70(.,.)) | TAILLE 5 HAUTEUR 2 RACINE 50 | Rechercher Chemin suivi : 50 → 30 → 40, puis NULL. La clé 45 est absente : rechercher renvoie false. printf affiche le texte dans la console.
+  Insérer 30 (saisie ok, clic ok) → 50(30(20(.,.),40(.,.)),70(.,.)) | TAILLE 5 HAUTEUR 2 RACINE 50 | Insérer Chemin suivi : 50 → 30. La clé 30 est déjà présente : pas de doublon, l’arbre ne change pas et inserer renvoie false.
+  Réinitialiser  (saisie -, clic ok) → . | TAILLE 0 HAUTEUR -1 RACINE NULL | Réinitialisé L’arbre est vide : racine vaut NULL. Choisissez une clé et insérez-la.
+  Rechercher 5 (saisie ok, clic ok) → . | TAILLE 0 HAUTEUR -1 RACINE NULL | Rechercher L’arbre est vide. La clé 5 est absente : rechercher renvoie false. printf affiche le texte dans la console.
+  Insérer 1 (saisie ok, clic ok) → 1(.,.) | TAILLE 1 HAUTEUR 0 RACINE 1 | Insérer L’arbre était vide : le nouveau noeud 1 devient la racine. inserer renvoie true.
+  Insérer 2 (saisie ok, clic ok) → 1(.,2(.,.)) | TAILLE 2 HAUTEUR 1 RACINE 1 | Insérer Chemin suivi : 1. 2 > 1 et le fils droit de 1 est NULL : la nouvelle feuille 2 y est accrochée. inserer renvoie true.
+  Insérer 3 (saisie ok, clic ok) → 1(.,2(.,3(.,.))) | TAILLE 3 HAUTEUR 2 RACINE 1 | Insérer Chemin suivi : 1 → 2. 3 > 2 et le fils droit de 2 est NULL : la nouvelle feuille 3 y est accrochée. inserer renvoie true.
+  Insérer 4 (saisie ok, clic ok) → 1(.,2(.,3(.,4(.,.)))) | TAILLE 4 HAUTEUR 3 RACINE 1 | Insérer Chemin suivi : 1 → 2 → 3. 4 > 3 et le fils droit de 3 est NULL : la nouvelle feuille 4 y est accrochée. inserer renvoie true.
+  Insérer 100 (saisie ok, clic ok) → 1(.,2(.,3(.,4(.,.)))) | TAILLE 4 HAUTEUR 3 RACINE 1 | Valeur invalide Saisissez un entier entre -99 et 99.
+  programme exécuté affiché : PROGRAMME EXÉCUTÉ
+erreurs JS : []

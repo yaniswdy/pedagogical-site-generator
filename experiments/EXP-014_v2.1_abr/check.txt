@@ -1,0 +1,95 @@
+Fichiers : 70 dont 7 pages HTML
+   chapitres\01-intro.html
+   chapitres\02-recherche.html
+   chapitres\03-insertion.html
+   chapitres\04-parcours.html
+   chapitres\05-suppression.html
+   chapitres\06-final.html
+   code\01-noeuds.attendu
+   code\01-noeuds.c
+   code\02-defi.attendu
+   code\02-defi.c
+   code\02-maximum.attendu
+   code\02-maximum.c
+   code\02-recherche.attendu
+   code\02-recherche.c
+   code\03-defi.attendu
+   code\03-defi.c
+   code\03-inserer-rec.attendu
+   code\03-inserer-rec.c
+   code\03-insertion.attendu
+   code\03-insertion.c
+   code\03-labo.attendu
+   code\03-labo.c
+   code\04-defi.attendu
+   code\04-defi.c
+   code\04-hauteur.attendu
+   code\04-hauteur.c
+   code\04-parcours.attendu
+   code\04-parcours.c
+   code\05-defi.attendu
+   code\05-defi.c
+   code\05-exercice.attendu
+   code\05-exercice.c
+   code\05-labo.attendu
+   code\05-labo.c
+   code\06-defi.attendu
+   code\06-defi.c
+   code\06-degenere.attendu
+   code\06-degenere.c
+   code\abr.c
+   code\abr.h
+   index.html
+   js\activites.js
+   js\notion.js
+   site.js
+   socle\css\carte.css
+   socle\css\pages.css
+   socle\css\polices.css
+   socle\css\tokens.css
+   socle\fonts\eb-garamond-italique.woff2
+   socle\fonts\eb-garamond.woff2
+   socle\fonts\ibm-plex-sans.woff2
+   socle\fonts\jacquard-24.woff2
+   socle\fonts\jetbrains-mono.woff2
+   socle\fonts\licences\eb-garamond-OFL.txt
+   socle\fonts\licences\ibm-plex-sans-OFL.txt
+   socle\fonts\licences\jacquard-24-OFL.txt
+   socle\fonts\licences\jetbrains-mono-OFL.txt
+   socle\fonts\licences\pixelify-sans-OFL.txt
+   socle\fonts\licences\source-serif-4-OFL.txt
+   socle\fonts\pixelify-sans.woff2
+   socle\fonts\source-serif-4-italique.woff2
+   socle\fonts\source-serif-4.woff2
+   socle\js\activites.js
+   socle\js\carte.js
+   socle\js\images.js
+   socle\js\moteur.js
+   socle\js\pages.js
+   socle\js\parcours.js
+   socle\js\simulateur.js
+   socle\js\vues.js
+
+== T1 Structure HTML ==
+chapitres\01-intro.html : 0 défaut(s)
+chapitres\02-recherche.html : 0 défaut(s)
+chapitres\03-insertion.html : 0 défaut(s)
+chapitres\04-parcours.html : 0 défaut(s)
+chapitres\05-suppression.html : 0 défaut(s)
+chapitres\06-final.html : 0 défaut(s)
+index.html : 0 défaut(s)
+
+== T2 Ressources externes ==
+Total ressources externes : 0
+
+== T3 Liens internes ==
+Liens internes : 145, cassés : 0
+
+== Présence (G2, G4, U5) et blocs de code ==
+chapitres\01-intro.html : img=0 svg=7 img_sans_alt=0 blocs_code=3 'exercice'=1 'correction'/'corrigé'=2
+chapitres\02-recherche.html : img=0 svg=2 img_sans_alt=0 blocs_code=6 'exercice'=1 'correction'/'corrigé'=2
+chapitres\03-insertion.html : img=0 svg=4 img_sans_alt=0 blocs_code=5 'exercice'=1 'correction'/'corrigé'=2
+chapitres\04-parcours.html : img=0 svg=2 img_sans_alt=0 blocs_code=7 'exercice'=2 'correction'/'corrigé'=3
+chapitres\05-suppression.html : img=0 svg=4 img_sans_alt=0 blocs_code=3 'exercice'=3 'correction'/'corrigé'=2
+chapitres\06-final.html : img=0 svg=1 img_sans_alt=0 blocs_code=3 'exercice'=1 'correction'/'corrigé'=2
+index.html : img=0 svg=0 img_sans_alt=0 blocs_code=0 'exercice'=0 'correction'/'corrigé'=0

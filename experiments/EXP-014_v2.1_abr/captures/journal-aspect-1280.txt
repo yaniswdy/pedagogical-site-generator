@@ -1,0 +1,34 @@
+1280px index : largeur 1280
+  01-intro #pourquoi figure 1 : 720 px de large, texte ≥ 30.6 px
+  01-intro #vocabulaire figure 1 : 720 px de large, texte ≥ 30.6 px
+  01-intro #propriete figure 1 : 720 px de large, texte ≥ 40.8 px
+  01-intro #representation figure 1 : 720 px de large, texte ≥ 25.2 px
+  01-intro #defi figure 1 : 520 px de large, texte ≥ 29.5 px
+  01-intro #defi figure 2 : 520 px de large, texte ≥ 29.5 px
+  01-intro #defi figure 3 : 520 px de large, texte ≥ 29.5 px
+1280px clair 01-intro : largeur max 1265, titre dégagé
+  02-recherche #descente figure 1 : 720 px de large, texte ≥ 30.6 px
+  02-recherche #descente figure 2 : 720 px de large, texte ≥ 30.6 px
+1280px clair 02-recherche : largeur max 1265, titre dégagé
+  03-insertion #principe figure 1 : 720 px de large, texte ≥ 30.6 px
+  03-insertion #principe figure 2 : 720 px de large, texte ≥ 30.6 px
+  03-insertion #forme figure 1 : 720 px de large, texte ≥ 40.8 px
+  03-insertion #forme figure 2 : 720 px de large, texte ≥ 40.8 px
+1280px clair 03-insertion : largeur max 1280, titre dégagé
+  04-parcours #ordres figure 1 : 720 px de large, texte ≥ 40.8 px
+  04-parcours #liberer figure 1 : 720 px de large, texte ≥ 40.8 px
+1280px clair 04-parcours : largeur max 1265, titre dégagé
+  05-suppression #simples figure 1 : 720 px de large, texte ≥ 30.6 px
+  05-suppression #simples figure 2 : 720 px de large, texte ≥ 30.6 px
+  05-suppression #deux-fils figure 1 : 720 px de large, texte ≥ 30.6 px
+  05-suppression #deux-fils figure 2 : 720 px de large, texte ≥ 30.6 px
+1280px clair 05-suppression : largeur max 1280, titre dégagé
+  06-final #hauteur figure 1 : 720 px de large, texte ≥ 30.6 px
+1280px clair 06-final : largeur max 1265, titre dégagé
+1280px sombre 01-intro : largeur max 1265, titre dégagé
+1280px sombre 02-recherche : largeur max 1265, titre dégagé
+1280px sombre 03-insertion : largeur max 1280, titre dégagé
+1280px sombre 04-parcours : largeur max 1265, titre dégagé
+1280px sombre 05-suppression : largeur max 1280, titre dégagé
+1280px sombre 06-final : largeur max 1265, titre dégagé
+erreurs JS : []

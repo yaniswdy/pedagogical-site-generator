@@ -1,0 +1,1 @@
+infixe : modification appliquée true ; terminé ; console 1 3 6 8 10 14 6 2 main se termine et renvoie 0. Télécharger 04-parcours.c · Sortie attendu ; erreurs JS []
