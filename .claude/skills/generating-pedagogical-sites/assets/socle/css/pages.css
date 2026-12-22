@@ -56,6 +56,7 @@
 .lx-badge { font-family: var(--_pix); font-size: 15px; line-height: 1; padding: 6px 7px 5px; background: #ffd27a; color: #14100c; box-shadow: 0 0 0 2px #14100c, 0 0 0 3px rgba(201,164,90,.7); }
 .lx-kicker { font-family: var(--_pix); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #b4a98f; }
 .lx-chapter { font-family: var(--_amb); font-size: 30px; line-height: .95; color: #e2b45a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lx-ident > div { min-width: 0; } /* sans cela, un long titre passait sous le bouton de thème (EXP-013) */
 .lx-steps ol { list-style: none; display: flex; gap: 4px; }
 .lx-steps a { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; font-size: 14px; text-decoration: none; color: #b4a98f; }
 .lx-steps i { display: inline-grid; place-items: center; width: 20px; height: 20px; font-style: normal; font-family: var(--_pix); font-size: 11px; box-shadow: inset 0 0 0 1px currentColor; }
@@ -425,7 +426,7 @@
   .lx-pager { grid-template-columns: 1fr; }
   .lx-head { gap: 10px 14px; padding: 10px 14px; }
   .lx-head .lx-kicker, .lx-meter, .lx-theme span { display: none; }
-  .lx-chapter { font-size: 24px; }
+  .lx-chapter { font-size: 24px; white-space: normal; overflow-wrap: anywhere; }
   .lx-back span { display: none; }
   .lx-lab, .lx-chal { grid-template-columns: 1fr; padding: 18px; gap: 18px; }
   .lx-lab-viz { min-height: 0; order: -1; }
@@ -454,7 +455,7 @@
 .lx-chal [tabindex="-1"]:focus, .lx-article [tabindex="-1"]:focus { outline: none; }
 @media (max-width: 860px) { .lx-main > .lx-pager { padding: 0 18px 40px; } }
 .lx-vars .lx-cadre th { color: var(--_acc); font-weight: 600; padding-top: 12px; }
-.lx-ws-stack:empty { display: none; }
+.lx-ws-stack:empty, .lx-ws-stack[hidden], .lx-viz-host > [hidden] { display: none; }
 
 /* ---------------------------------------------------------------- vues de l'état : piles côte à côte, objets reliés, appels */
 .lx-vue-piles { display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-around; } .lx-vue-piles > div { display: grid; gap: 12px; }

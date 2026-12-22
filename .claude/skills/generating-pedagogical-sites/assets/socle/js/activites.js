@@ -18,6 +18,13 @@
     if (r.erreur) throw new Error('Programme de départ incorrect, ligne ' + r.erreur.ligne + ' : ' + r.erreur.message);
     return r;
   }
+  /* o.avant + instructions + o.apres. L'état montré est celui d'avant o.apres : la fin du programme (libération de la mémoire…)
+     s'exécute et peut échouer, mais ne vide pas la vue (EXP-010, EXP-012). Si avant ne se suffit pas sans apres, tout est montré. */
+  function rejouer(o, l) {
+    var tout = jouer(o.avant + retrait(l) + (o.apres || FIN), o.notion, o.reglages), vu = o.apres ? jouer(o.avant + retrait(l) + FIN, o.notion, o.reglages) : tout;
+    if (!vu.etapes.length || vu.erreur) return tout;
+    vu.erreur = tout.erreur; return vu;
+  }
   function retrait(l) { return l.map(function (c) { return c.replace(/^/gm, '    ') + '\n'; }).join(''); }
   function calme(e) { return Object.assign({}, e, { changements: [], signal: '' }); } /* un état montré sans animation de changement */
   function groupe(vues) { vues = vues.filter(Boolean); return { afficher: function (e) { vues.forEach(function (v) { v.afficher(e); }); }, reussir: function () { vues.forEach(function (v) { if (v.reussir) v.reussir(); }); } }; }
@@ -39,7 +46,8 @@
   function labo(hote, o) {
     var N = o.notion, prog = [], bon, attente = null, minuterie = 0, id = 'labo-' + (hote.id || 't'), champs = o.champs || [];
     function source(l) { return o.avant + retrait(l) + (o.apres || FIN); }
-    var depart = modele(source([]), N, o.reglages), g = el('div', 'lx-lab');
+    modele(source([]), N, o.reglages);
+    var depart = rejouer(o, []), g = el('div', 'lx-lab');
     g.innerHTML = '<section class="lx-panel lx-lab-ctrl" aria-labelledby="' + id + '"><p class="lx-eyebrow">Laboratoire</p><h1 class="lx-h1 lx-h1--s" id="' + id + '">' + o.titre + '</h1>' +
       (o.intro ? '<p class="lx-small">' + o.intro + '</p>' : '') +
       champs.map(function (c) { return '<label class="lx-field"><span>' + c.titre + ' <em>(entier)</em></span><input type="number" inputmode="numeric" step="1" data-v="' + c.nom + '" value="' + c.valeur + '"></label>'; }).join('') +
@@ -50,7 +58,7 @@
       '<section class="lx-panel lx-lab-log"><p class="lx-eyebrow">Programme exécuté</p><ol class="lx-log" reversed></ol><p class="lx-small lx-log-empty">Chaque bouton ajoute une instruction C, rejouée par la simulation pédagogique (non compilée).</p>' +
       (o.simulateur ? '<button type="button" class="lx-btn" data-p="editeur">' + icon('code', 12) + 'Modifier ce programme</button>' : '') + '</section>';
     hote.textContent = ''; hote.appendChild(g);
-    var vue = groupe([N.vue && N.vue($(g, '.lx-viz-host'), P), o.variables && V.tableau($(g, '.lx-viz-host'), N)]), fb = $(g, '.lx-feedback'), log = $(g, '.lx-log'), barre = $(g, '.lx-lab-pas');
+    var vue = groupe([N.vue && V.notion($(g, '.lx-viz-host'), N, function () { return source(prog); }), o.variables && V.tableau($(g, '.lx-viz-host'), N)]), fb = $(g, '.lx-feedback'), log = $(g, '.lx-log'), barre = $(g, '.lx-lab-pas');
     function entree(nom) { return $(g, '[data-v="' + nom + '"]'); }
     function retour(genre, titre, html) { fb.className = 'lx-feedback is-' + genre; fb.innerHTML = '<p class="lx-feedback-t">' + icon(genre === 'error' ? 'warn' : genre === 'ok' ? 'check' : 'info', 12) + titre + '</p><p>' + html + '</p>'; }
     function montrer(e) { vue.afficher(e); if (!o.etat) return; var l = o.etat(e), d = $(g, '.lx-state'); d.style.gridTemplateColumns = 'repeat(' + l.length + ', 1fr)'; d.innerHTML = l.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join(''); }
@@ -77,8 +85,8 @@
     function lancer(op) {
       var r = remplir(op.code, champs, function (n) { return entree(n).value; });
       if (r.faux) { retour('error', 'Valeur invalide', r.faux.message); entree(r.faux.nom).focus(); return; }
-      var essai = jouer(source(prog.concat(r.code)), N, o.reglages), neuf = essai.etapes.slice(bon.etapes.length - 1);
-      if (!essai.erreur) neuf.pop(); /* la fin de main n'est pas une étape de l'opération */
+      var essai = rejouer(o, prog.concat(r.code)), neuf = essai.etapes.slice(bon.etapes.length - 1);
+      if (essai.fin && !essai.fin.erreur) neuf.pop(); /* la fin de main n'est pas une étape de l'opération */
       attente = { op: op, code: r.code, essai: essai, neuf: neuf, i: 0 };
       clearTimeout(minuterie); montrer(calme(bon.fin)); occupe(true, op.pas && neuf.length > 1);
       if (op.pas && neuf.length > 1) $(barre, 'button').focus();
@@ -189,16 +197,18 @@
     indices.forEach(function (d) { d.hidden = true; }); if (corr) corr.hidden = true;
     if (genre === 'code') { ed = P.Editor($(b, '.lx-ed-host'), pre.textContent); pre.remove(); ed.onChange(function () { arreter(); dire('', '', ''); }); }
     if (genre === 'appels') liste = $(b, '.lx-prog');
-    if (N && (N.vue || o.variables)) {
+    if (genre === 'question' && !$(brief, '[name=r]')) /* sans champ, la question serait impossible (EXP-011, EXP-013) */
+      b.insertBefore(el('label', 'lx-field', '<span>Votre réponse</span><input type="text" name="r" autocomplete="off">'), b.firstChild);
+    if (N && (N.vue || o.variables) && (genre !== 'question' || programme)) { /* une question sans programme n'a rien à dessiner */
       var viz = el('section', 'lx-chal-viz', '<p class="lx-eyebrow lx-viz-label"></p><div class="lx-viz-host"></div><p class="lx-small lx-etape"></p>' + (o.cible ? '<p class="lx-small lx-target"><span>Cible</span>' + o.cible.map(function (c) { return '<code>' + esc(c) + '</code>'; }).join('') + '</p>' : ''), { 'aria-label': 'Simulation' });
       (brief === hote ? but : brief).after(viz);
-      vue = groupe([N.vue && N.vue($(viz, '.lx-viz-host'), P), o.variables && V.tableau($(viz, '.lx-viz-host'), N)]);
+      vue = groupe([N.vue && V.notion($(viz, '.lx-viz-host'), N, function () { return genre === 'appels' ? source(prog) : genre === 'question' ? o.programme : ed.value() + o.cas.map(function (k) { return k.suite || ''; }).join(''); }), o.variables && V.tableau($(viz, '.lx-viz-host'), N)]);
     }
     function legende(t, e) { if (!vue) return; $(hote, '.lx-viz-label').textContent = t; $(hote, '.lx-etape').innerHTML = e ? riche(e.explication) : ''; }
     function repos() { if (vue) { vue.afficher(depart ? calme(depart.fin) : null); legende(depart ? 'État de départ' : 'Simulation'); } if (ed) { ed.setActive(-1); ed.setError(-1); } }
     function dire(g, titre, html) { verdictEl.className = 'lx-verdict' + (g ? ' is-' + g : ''); verdictEl.innerHTML = titre ? '<p class="lx-verdict-t">' + icon(g === 'ok' ? 'check' : 'warn', 12) + titre + '</p>' + html : ''; }
     function peindre() {
-      bouton('check').disabled = occupe || (genre === 'appels' && !prog.length);
+      bouton('check').disabled = occupe;
       if (corr) bouton('corr').hidden = !corr.hidden || !(gagne || faux >= 3 || (indices.length && vus === indices.length));
       if (indices.length) { $(bouton('hint'), 'span').textContent = '(' + vus + '/' + indices.length + ')'; bouton('hint').disabled = vus === indices.length; }
       if (!liste) return;
@@ -236,7 +246,7 @@
       }
       var score = Math.max(1, 10 - vus - (corrige ? 4 : 0)) + '/10';
       gagne = true; if (corr) corr.hidden = false; peindre(); if (vue) vue.reussir(); if (ed) ed.setActive(-1);
-      dire('ok', final ? 'Défi réussi' : 'Bonne réponse', '<p>' + (o.explication || '') + '</p>');
+      dire('ok', final ? 'Défi réussi' : 'Bonne réponse', '<p>' + (o.explication || '') + '</p>' + (genre === 'code' ? '<p class="lx-small">Vérifié sur ' + o.cas.length + ' essai' + (o.cas.length > 1 ? 's' : '') + ' : cela ne prouve pas que le code est juste dans tous les cas.</p>' : ''));
       if (o.reussi) o.reussi(score);
       if (final && PM.Parcours) minuterie = setTimeout(function () { PM.Parcours.valider({ score: score, acquis: o.acquis }); }, 900);
     }
@@ -252,6 +262,7 @@
       }
       var r, cas;
       if (genre === 'appels') {
+        if (!prog.length) { dire('error', 'Programme vide', '<p>Ajoutez au moins un appel avant de valider.</p>'); return; }
         r = jouer(source(prog), N, o.reglages);
         animer(r.etapes.slice(depart.etapes.length - 1), function () { if (r.erreur) juger(erreur(r.erreur), 'Un appel échoue'); else juger(liste2(o.verifier(r.fin, prog.slice()))); });
         return;

@@ -93,7 +93,9 @@ python -X utf8 <dossier du skill>/scripts/verifier_site.py <site>
 
 - Corrige chaque erreur, puis relance les deux scripts jusqu'à zéro erreur, en **3 cycles au plus** (vérifier, corriger, revérifier). Au-delà, ne relance plus : livre le site et liste les erreurs restantes dans le rapport. Ne réécris pas un chapitre entier pour une erreur locale.
 - Examine chaque avertissement : corrige-le, ou justifie-le dans le rapport.
+- La ligne « parcours guidé » doit annoncer tous les niveaux réussis depuis la carte. Sinon, le site n'est pas utilisable : corrige-le en premier.
 - Fais ensuite la relecture humaine décrite dans `references/verification.md` : exactitude scientifique, complexités, cas limites, analogies, et la **liste de cohérence** entre texte, figures, code et corrections, que tu reportes dans le rapport.
+- Chaque défi « code à écrire » a des `contreExemples` : des solutions fausses mais plausibles, que ses cas refusent.
 - Chaque contrainte de méthode d'un énoncé (récursif, terminal, sans boucle…) est vérifiée par le défi (`exigences` et `contreExemples`, `references/activites.md`) ou annoncée dans la page comme non vérifiée.
 
 Si un défaut vient du socle lui-même, ne le modifie pas : signale-le.

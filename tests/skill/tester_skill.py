@@ -1,6 +1,6 @@
 """Test des scripts du skill sur un petit site d'essai (notion neutre « compte plafonné », hors notions évaluées).
 
-Usage : python -X utf8 tests/skill/tester_skill.py
+Usage : python -X utf8 tests/skill/tester_skill.py [lot/nombre]   (2/4 : un quart des défauts injectés, sans écrire resultats.md ; la suite entière prend environ 5 min, bien plus si la machine est chargée)
 1. Copie le skill seul hors du dépôt (portabilité), prépare le site d'essai avec cette copie.
 2. Le site d'essai doit passer les deux vérifications sans erreur.
 3. Chaque défaut injecté doit être détecté par le contrôle attendu.
@@ -11,10 +11,11 @@ import pathlib, re, shutil, subprocess, sys, tempfile
 ICI = pathlib.Path(__file__).resolve().parent
 SKILL = ICI.parent.parent / ".claude" / "skills" / "generating-pedagogical-sites"
 lignes, echecs = [], 0
+LOT, NB = map(int, sys.argv[1].split("/")) if len(sys.argv) > 1 else (1, 1)
 
 
 def lancer(script, site, *opts):
-    r = subprocess.run([sys.executable, "-X", "utf8", str(skill / "scripts" / script), str(site), *opts], capture_output=True, text=True, encoding="utf-8")
+    r = subprocess.run([sys.executable, "-X", "utf8", str(skill / "scripts" / script), str(site), *opts], capture_output=True, text=True, encoding="utf-8", timeout=300)
     return r.returncode, r.stdout
 
 
@@ -22,7 +23,7 @@ def noter(nom, ok, detail=""):
     global echecs
     echecs += not ok
     lignes.append(f"| {nom} | {'ok' if ok else '**ÉCHEC**'} | {detail.replace('|', '/')[:160]} |")
-    print("ok  " if ok else "ÉCHEC", nom, detail[:160] if not ok else "")
+    print("ok  " if ok else "ÉCHEC", nom, detail[:160] if not ok else "", flush=True)
 
 
 # (nom, fichier, avant, après, motif attendu dans la sortie, script, options)
@@ -52,7 +53,15 @@ DEFAUTS = [
     ("figure : trait sur une étiquette", "chapitres/01-bases.html", "deposer(&amp;c, 40)</text></svg>", 'deposer(&amp;c, 40)</text><line x1="0" y1="20" x2="300" y2="20" stroke="currentColor"/></svg>', r"AVERTISSEMENT.*un trait traverse", "verifier_site.py", ()),
     ("défi : correction contraire aux exigences", "chapitres/03-fonction.html", "return c-&gt;plafond - solde(c);", "return c-&gt;plafond - c-&gt;solde;", r"ne respecte pas les exigences", "verifier_site.py", ()),
     ("défi : contre-exemple accepté", "js/activites.js", "'    return c->plafond - c->solde;\\n}\\n'", "'    return c->plafond - solde(c);\\n}\\n'", r"accepté alors que sa méthode est interdite", "verifier_site.py", ()),
-    ("défi : contre-exemple faux sur les cas", "js/activites.js", "return c->plafond - s;", "return s;", r"AVERTISSEMENT.*échoue déjà sur les cas", "verifier_site.py", ()),
+    ("défi : aucun contre-exemple ne teste la méthode", "js/activites.js", "return c->plafond - c->solde;", "return c->solde;", r"aucun contre-exemple ne teste la méthode", "verifier_site.py", ()),
+    # V2.1 : défauts d'EXP-010 à EXP-013, dans l'interface réelle (reproduits aussi sur les archives : tester_regressions.py)
+    ("laboratoire : dessin figé", "js/notion.js", "'Solde : ' + v.champs.solde + ' / '", "'Solde / '", r"AVERTISSEMENT.*« Déposer » modifie la structure, mais le dessin reste le même", "verifier_site.py", ()),
+    ("question : champ inutilisable", "chapitres/01-bases.html", "affiche-t-il en dernier ?</p>", 'affiche-t-il en dernier ? <input name="r" disabled></p>', r"question sans champ de réponse utilisable", "verifier_site.py", ()),
+    ("défi : correction impossible à saisir", "js/activites.js", "titre: 'Montant', valeur: 10 }", "titre: 'Montant', valeur: 10, max: 40 }", r"parcours guidé.*bloqué au niveau 2 sur 3.*ne peut pas être saisie", "verifier_site.py", ()),
+    ("défi : contre-exemple refusé avant exécution", "js/activites.js", "'    return c->plafond;\\n}\\n'", "'    retrun c->plafond;\\n}\\n'", r"refusé avant toute exécution", "verifier_site.py", ()),
+    ("défi : solution fausse acceptée, cas limite manquant", "js/activites.js", "cas: [cas(100, 30, 70), cas(10, 0, 10)], fonction: 'restant', exigences: ['appelle:solde'],", "cas: [cas(10, 0, 10), cas(5, 0, 5)],", r"oublie le solde\) accepté", "verifier_site.py", ()),
+    ("défi : code à écrire sans solution fausse", "js/activites.js", "exigences: ['appelle:solde'],\n        contreExemples:", "autres:", r"sans contreExemples : aucune solution fausse", "verifier_site.py", ()),
+    ("défi : message de réussite non vérifié", "js/activites.js", "exigences: ['appelle:solde'],", "exigences: ['sans-boucle'],", r"AVERTISSEMENT.*message de réussite cite « solde »", "verifier_site.py", ()),
     ("défi : exigences sans contre-exemples", "js/activites.js", "contreExemples:", "autres:", r"sans contreExemples", "verifier_site.py", ()),
     ("défi : méthode annoncée mais non vérifiée", "js/activites.js", "exigences: ['appelle:solde'],", "", r"AVERTISSEMENT.*impose une méthode", "verifier_site.py", ()),
     ("sommaire statique absent", "chapitres/02-labo.html", 'class="lx-toc-statique"', 'class="autre"', r"il faut un <nav class=\"lx-toc-statique\">", "verifier_site.py", ("--sans-navigateur",)),
@@ -72,13 +81,14 @@ noter("SKILL.md : règle « Outils » et règle « Refus de permission »", "**O
 interdites = [f"{n} : {l.strip()}" for n, t in textes.items() for langue, bloc in re.findall(r"```(\w*)\n(.*?)```", t, re.S) if langue not in ("js", "html")
               for l in bloc.splitlines() if re.match(r"\s*(cd|cat|ls|wc|grep|sed|powershell|pwsh|msedge|bash)\b", l) or "&&" in l]
 noter("SKILL.md et références : aucune commande autre que python -X utf8 en exemple", not interdites, " ; ".join(interdites))
+noter("références : champ name=\"r\", rôle de apres et limite des contrôles documentés", 'name="r"' in textes["references/activites.md"] and "n'y détruis rien" in textes["references/activites.md"] and "ne prouve" in textes["references/activites.md"])
 modele = (SKILL / "assets" / "modeles" / "chapitre.html").read_text(encoding="utf-8")
 nav = re.search(r'<nav class="lx-toc-statique".*?</nav>', modele, re.S)
 noter("modèle de chapitre : sommaire statique, un lien par section dans l'ordre", bool(nav) and re.findall(r'href="(#[^"]+)"', nav.group(0)) == ["#" + i for i in re.findall(r'<section[^>]*\bid="([^"]+)"[^>]*data-etape', modele)])
 noter("modèle de chapitre : chaque tableau dans .lx-tableau", modele.count("<table") == modele.count('<div class="lx-tableau"><table') >= 1)
 noter("références : data-libre déclaré exceptionnel, jamais pour masquer un défaut", "data-libre" in textes["references/pages.md"] and "exceptionnel" in textes["references/pages.md"] and "jamais" in textes["references/pages.md"].split("data-libre", 1)[1][:600])
 
-with tempfile.TemporaryDirectory() as tmp:
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
     tmp = pathlib.Path(tmp)
     skill = tmp / "skill"
     shutil.copytree(SKILL, skill)  # portabilité : la copie seule doit suffire
@@ -94,19 +104,22 @@ with tempfile.TemporaryDirectory() as tmp:
     r = subprocess.run([sys.executable, "-X", "utf8", str(bris / "scripts" / "preparer.py"), str(tmp / "site-bris")], capture_output=True, text=True, encoding="utf-8")
     noter("preparer.py détecte un fichier indispensable absent du socle", r.returncode != 0 and "SOCLE ABSENT OU INCOMPLET" in r.stderr and "js/moteur.js" in r.stderr, r.stderr.strip()[-80:])
     c, out = lancer("verifier_c.py", base); noter("site d'essai : verifier_c.py sans échec", c == 0, out.strip().splitlines()[-2] if out.strip() else "")
-    c, out = lancer("verifier_site.py", base); noter("site d'essai : verifier_site.py sans erreur", c == 0 and "Navigateur utilisé" in out, out.strip().splitlines()[-1])
-    noter("site d'essai : chaque activité montée dans le navigateur", "simulateurs 1, laboratoires 0, defis 1" in out and "simulateurs 0, laboratoires 1, defis 1" in out and "carte montée" in out)
+    c, out = lancer("verifier_site.py", base) if LOT == 1 else (0, "")
+    if LOT == 1: noter("site d'essai : verifier_site.py sans erreur", c == 0 and "Navigateur utilisé" in out, out.strip().splitlines()[-1])
+    if LOT == 1: noter("site d'essai : chaque activité montée dans le navigateur", "simulateurs 1, laboratoires 0, defis 1" in out and "simulateurs 0, laboratoires 1, defis 1" in out and "carte montée" in out)
+    if LOT == 1: noter("site d'essai : parcours guidé complet depuis la carte", "niveaux réussis depuis la carte 3 sur 3" in out)
     c, out = lancer("verifier_site.py", base, "--sans-navigateur"); noter("sans navigateur : le contrôle est déclaré non vérifié", c == 0 and "NON VÉRIFIÉ" in out)
     r = subprocess.run([sys.executable, "-X", "utf8", str(skill / "scripts" / "preparer.py"), str(skill / "x")], capture_output=True, text=True, encoding="utf-8")
     noter("preparer.py refuse d'écrire dans le dossier du skill", r.returncode != 0 and not (skill / "x").exists())
     for i, (nom, f, a, b, motif, script, opts) in enumerate(DEFAUTS):
+        if i % NB != LOT - 1: continue
         d = site_neuf(f"defaut{i}")
         t = (d / f).read_text(encoding="utf-8"); assert a in t, nom
         (d / f).write_text(t.replace(a, b, 1), encoding="utf-8")
         c, out = lancer(script, d, *opts)
         m = next((l for l in out.splitlines() if re.search(motif, l)), "")
         noter(f"défaut détecté : {nom}", bool(m) and (c != 0 or m.startswith("AVERTISSEMENT")), m.strip() or out[-200:])  # figures : avertissements seulement
-    for i, (nom, f, a, b, motif) in enumerate(VOULUS):
+    for i, (nom, f, a, b, motif) in enumerate(VOULUS if LOT == 1 else []):
         d = site_neuf(f"voulu{i}")
         t = (d / f).read_text(encoding="utf-8"); assert a in t, nom
         (d / f).write_text(t.replace(a, b, 1), encoding="utf-8")
@@ -114,7 +127,7 @@ with tempfile.TemporaryDirectory() as tmp:
         m = next((l for l in out.splitlines() if re.search(motif, l) and not l.startswith("NOTE")), "")
         noter(f"non signalé : {nom}", c == 0 and not m and "largeur réelle 375 px" in out, m.strip() or out.strip().splitlines()[-1])
 
-(ICI / "resultats.md").write_text("# Résultats du test des scripts du skill\n\nProduit par `python -X utf8 tests/skill/tester_skill.py`, sur une copie du skill hors du dépôt. "
+if NB == 1: (ICI / "resultats.md").write_text("# Résultats du test des scripts du skill\n\nProduit par `python -X utf8 tests/skill/tester_skill.py`, sur une copie du skill hors du dépôt. "
                                   f"**{echecs} échec(s).**\n\n| Vérification | Résultat | Détail |\n|---|---|---|\n" + "\n".join(lignes) + "\n", encoding="utf-8")
 print(f"\n{echecs} échec(s)" if echecs else "\nTout est conforme")
 sys.exit(1 if echecs else 0)

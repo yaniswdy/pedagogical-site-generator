@@ -25,7 +25,7 @@
       '<section class="lx-ws-explain" aria-live="polite"><p class="lx-eyebrow">Opération en cours</p><div class="lx-explain"></div></section>' +
       '<section class="lx-ws-console" aria-label="Console"><p class="lx-eyebrow">Console <span>sortie simulée</span></p><pre class="lx-console" tabindex="0"></pre></section>';
     if (fixe) fixe.replaceWith(w); else hote.appendChild(w);
-    var ed = P.Editor($(w, '.lx-ed-host'), o.code), vue = N.vue ? N.vue($(w, '.lx-ws-stack'), P) : null, vars = PM.Vues.tableau($(w, '.lx-ws-viz'), N), charge = o.code;
+    var ed = P.Editor($(w, '.lx-ed-host'), o.code), vue = N.vue ? PM.Vues.notion($(w, '.lx-ws-stack'), N, function () { return ed.value(); }) : null, vars = PM.Vues.tableau($(w, '.lx-ws-viz'), N), charge = o.code;
     var cons = $(w, '.lx-console'), expl = $(w, '.lx-explain'), statut = $(w, '.lx-status');
     function btn(n) { return $(w, '[data-c=' + n + ']'); }
     function passer(m) {

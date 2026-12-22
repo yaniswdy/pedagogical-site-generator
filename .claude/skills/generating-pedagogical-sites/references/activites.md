@@ -144,6 +144,8 @@ Socle.Labo.mount($('#labo'), {
 
 - `{v}` est remplacé par la valeur du champ `v`, un entier contrôlé.
 - `pas: true` laisse l'étudiant avancer lui-même, une étape à la fois.
+- **`apres` s'exécute après chaque opération**, car tout le programme est rejoué. Le laboratoire montre l'état d'**avant** `apres` : la structure reste visible même si la fin du programme libère la mémoire. Réserve `apres` à cette fin de programme ; dans `avant` et dans les opérations, n'y détruis rien que l'étudiant n'ait demandé.
+- Chaque opération a un effet que l'étudiant voit : le dessin ou `etat` change si la structure change ; sinon une valeur est affichée ou un refus est expliqué. Ce que `pret` annonce (« l'arbre est construit ») est ce que montre la vue au départ.
 - Une instruction refusée par le moteur n'est pas gardée.
 - Icônes disponibles : `back next check key warn info hint play step pause reset sun moon lock unlock copy flask code flag up down eye plus trash map`.
 - Le texte fixe de la section, qui explique chaque opération, est remplacé à l'affichage, mais il reste la version sans JavaScript.
@@ -154,19 +156,23 @@ Monte-le sur le `div.lx-exo` d'un exercice, ou sur la `section.lx-chal` du défi
 
 | Forme | Options propres | Correction dans la page |
 |---|---|---|
-| **Question** : réponse saisie | `reponse`, `retours: { 'réponse fausse': 'explication' }`, `programme` (rejoué après la bonne réponse) | explication, extrait `data-extrait` |
+| **Question** : réponse saisie dans un champ `name="r"` placé dans `.lx-goal` | `reponse`, `retours: { 'réponse fausse': 'explication' }`, `programme` (rejoué après la bonne réponse) | explication, extrait `data-extrait` |
 | **Suite d'appels** : l'étudiant compose des instructions | `avant`, `apres`, `appels: [{ code }]`, `champs`, `max`, `cible: ['état visé']`, `verifier(etape, lignes)` qui renvoie `[]` si c'est juste, sinon les raisons en HTML | les instructions de la solution, une par ligne, en `data-extrait` d'un programme GCC qui les contient |
 | **Code à écrire** : éditeur, à partir de `pre data-depart` | `cas: [{ nom, suite, sortie, verifier, aide }]`. `suite` est ajoutée au code de l'étudiant et contient `main`. `sortie` est la sortie attendue | le code complet que l'étudiant doit avoir dans l'éditeur, **`#include` du code de départ compris**, en `data-extrait` d'un programme GCC qui l'appelle sur les mêmes cas. La vérification le rejoue tel quel, suivi de chaque `suite` |
 
+- **Champ de réponse d'une question**, dans l'énoncé : `<p><label>Votre réponse : <input name="r" type="text" autocomplete="off"></label></p>`, ou des boutons radio `name="r"` dont `value` est la réponse. Le socle ajoute un champ texte si la page n'en a pas ; écris-le quand même, avec un libellé qui dit ce qui est attendu (un entier, un nom…).
+- Une question sans `programme` n'affiche aucune vue. Une vue qui ne montrerait que « rien n'est déclaré » est cachée par le socle : ne monte pas une notion dessinée pour un programme qui ne l'utilise pas.
 - Options communes :
   - `notion` ;
   - `explication`, affichée à la réussite ;
   - `acquis: ['ce que l'étudiant sait faire']`, pour l'écran de réussite du défi ;
   - `variables: true`, pour afficher les variables.
-- `verifier` et `retours` **expliquent** l'erreur : ce qui est observé, ce que cela révèle, et où regarder.
+- `verifier` et `retours` **expliquent** l'erreur : ce qui est observé, ce que cela révèle, et où regarder. L'`aide` d'un cas s'affiche pour **toute** erreur qui échoue sur ce cas : décris ce que le cas teste, sans affirmer quelle faute a été commise.
 - Prévois **au moins deux cas**, dont un cas limite : un seul cas laisse passer une réponse écrite en dur. Le code de départ doit échouer à au moins un cas.
+- **Cas limites** : vide, un seul élément, premier et dernier, plein, absent, doublon. Si la propriété a deux côtés (gauche et droite, minimum et maximum, début et fin), un cas échoue de **chaque** côté.
+- **`contreExemples` : obligatoire pour tout défi « code à écrire »**, conseillé pour un exercice. Chaque entrée `{ raison, code }` est une solution **fausse mais plausible**, complète (`#include` compris) et acceptée par le moteur : une borne non transmise, `<` au lieu de `<=`, un cas oublié, un côté traité comme l'autre. `verifier_site.py` signale une erreur si l'une d'elles est acceptée : ajoute alors le cas qui la refuse. Cela montre que le défi refuse ces solutions-là, et ne prouve pas qu'il les refuse toutes.
 - Barème du socle : 10 points, moins 1 par indice consulté, moins 4 si la correction est ouverte avant la réussite, 1 au minimum. Les essais faux ne coûtent rien. Le déverrouillage ne dépend que de la réussite.
-- L'`explication` de réussite n'affirme rien que le défi ne vérifie pas.
+- L'`explication` de réussite n'affirme rien que le défi ne vérifie pas. Si elle dit que le code utilise une fonction (« part de `hacher(cle)` »), déclare l'exigence `appelle:hacher`.
 
 ### Exigences de méthode d'un défi « code à écrire »
 
@@ -188,7 +194,7 @@ Socle.Defi.mount($('#defi'), { notion: N, cas: [...], fonction: 'somme_acc', exi
 
 - Les exigences sont contrôlées **après** les cas : une solution fausse est d'abord jugée sur ses résultats. Un refus donne la ligne et la raison.
 - `fonction` est la fonction qui porte la méthode. Pour un accumulateur, c'est la fonction auxiliaire récursive, pas celle qui l'appelle.
-- `contreExemples` est **obligatoire** avec `exigences` : chaque entrée est un code complet (avec les `#include` du code de départ) qui **réussit tous les cas** mais viole une exigence. `verifier_site.py` signale une erreur si l'un d'eux est accepté, ou si la correction affichée viole une exigence ; un avertissement si un contre-exemple échoue déjà sur les cas, car il ne teste alors pas la méthode.
+- Avec `exigences`, **un contre-exemple au moins réussit tous les cas** mais viole une exigence ; les autres peuvent être des solutions fausses. `verifier_site.py` signale une erreur si l'un d'eux est accepté, si aucun ne teste la méthode, ou si la correction affichée viole une exigence.
 - Une contrainte de méthode écrite dans l'énoncé sans `exigences` donne un avertissement. Si elle ne peut pas être vérifiée, l'énoncé le dit : « (non vérifié par la simulation) ».
 
 **Limites de l'analyse.** Le contrôle lit la **forme** du code, sur l'arbre que construit le moteur ; il ne prouve ni que le code est juste, ni qu'il termine. N'écris jamais qu'il le prouve.
@@ -206,4 +212,5 @@ Socle.Defi.mount($('#defi'), { notion: N, cas: [...], fonction: 'somme_acc', exi
 - La correction d'un défi ou d'un exercice réussit dans le simulateur. Le code de départ échoue. L'état de départ d'une suite d'appels ne réussit pas déjà.
 - Les sorties des `cas` figurent dans la sortie GCC du programme de test de la correction.
 - La correction respecte les `exigences`, et chaque contre-exemple est refusé.
+- Dans la page elle-même, chaque opération de laboratoire a un effet visible, chaque activité refuse une réponse fausse et accepte la correction saisie avec ses champs et ses boutons, et la carte mène du premier niveau au dernier.
 - La vue montre bien ce que dit le texte : vérifie-le en relisant la configuration de la vue et le texte du cours, avec les mêmes noms (pas de capture d'écran).

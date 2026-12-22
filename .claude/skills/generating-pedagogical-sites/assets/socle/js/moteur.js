@@ -366,7 +366,8 @@
       return o;
     }
     function stop(l, msg) { throw new Arret('execution', l, msg); }
-    function aff(v) { return v === undefined ? '?' : v === null ? 'NULL' : typeof v === 'number' ? String(v) : v.champs ? 'l\u2019adresse de ' + (tas.indexOf(v) >= 0 ? v.type + ' n° ' + v.id : 'la variable ' + v.type) : 'l\u2019adresse de ' + v.nom; }
+    function nomDe(v) { var n = ''; appels.forEach(function (c) { c.cases.forEach(function (x) { if (x && x.v === v) n = x.nom; }); }); return n; }
+    function aff(v) { return v === undefined ? '?' : v === null ? 'NULL' : typeof v === 'number' ? String(v) : v.champs ? 'l\u2019adresse de ' + (tas.indexOf(v) >= 0 ? v.type + ' n° ' + v.id : nomDe(v)) : 'l\u2019adresse de ' + v.nom; }
     function borne(r, l) { if (r > INT_MAX || r < INT_MIN) stop(l, 'Le résultat dépasse la capacité d\u2019un `int` : en C, le comportement est indéfini.'); return r + 0 || 0; }
     function vivant(v, l, nom) {
       if (v === null) stop(l, '`' + nom + '` vaut `NULL` : il ne désigne aucun élément. En C, le comportement est indéfini, souvent un arrêt brutal.');

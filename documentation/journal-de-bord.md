@@ -852,3 +852,36 @@ Aucune régression trouvée ; aucune correction faite pendant la non-régression
 
 - Évaluation, synthèse et journal finalisés ; site, skill et socle non modifiés.
 - V2.1 : non commencée, en attente de validation.
+
+## 22/12/2026 — V2.1 corrective du skill
+
+### Fait
+
+- Demande de l'étudiant : corriger les seuls défauts de fiabilité constatés d'EXP-007 à EXP-013, sans nouvelle fonctionnalité ni dépendance. Détail et origine de chaque changement : `CHANGELOG.md` du skill, version 2.1.0.
+- **Reproduction d'abord** : le vérificateur V2.0, relancé sur des copies d'EXP-010 à EXP-013, annonce 0 erreur pour les quatre sites.
+- **Causes, corrigées dans le socle** :
+  - laboratoires vides : l'état dessiné était celui de la fin du programme, après la libération mémoire de `apres`. Il est maintenant pris avant `apres` ;
+  - questions impossibles : le socle attendait un champ `name="r"` que ni le modèle ni `activites.md` ne montraient. Ils le montrent, et le socle en ajoute un s'il manque ;
+  - titre sur le bouton de thème : le bloc du titre ne pouvait pas rétrécir. Il passe à la ligne sur mobile ;
+  - vues inutiles, pile non initialisée dite « vide », « Valider » muet sans appel, nom de la variable dans l'explication d'un appel.
+- **Vérificateur** : il utilise les laboratoires, exercices et défis dans la page (mauvaises réponses, puis la bonne) et suit le parcours guidé depuis la carte. Tout défi « code à écrire » doit fournir des solutions fausses, que ses cas refusent.
+
+### Constaté
+
+- Régressions sur copies temporaires d'EXP-009 à EXP-013 : 56 contrôles, 0 échec. Les défauts sont détectés avec l'ancien socle. Ceux du socle disparaissent avec le nouveau : EXP-011 et EXP-013 passent de 1 et 0 à 6 niveaux réussis sur 6 depuis la carte.
+- Les défis trop faibles d'EXP-010 (borne droite) et d'EXP-013 (parcours sans hachage) viennent du contenu des sites : ils restent, mais sont signalés dès que la solution fausse est fournie.
+- Le recouvrement du titre à 375 px existait aussi dans EXP-009, EXP-010 et EXP-012 (3 à 11 px), sans avoir été relevé.
+- Suites du socle : activités 94, parcours 77, moteur et carte sans échec. Suite du skill : 53 contrôles, 0 échec, en 5 min.
+- Un échec du contrôle de contraste des thèmes, quatre suites lancées ensemble ; il passe quand la suite est seule (cause probable : mesure faite pendant la transition, non démontrée). Edge s'est bloqué une fois sur une page : le vérificateur fait désormais un second essai.
+- Une vérification de site dure environ 35 à 55 s, contre 75 s en V2.0 dans les mêmes conditions.
+- La suite complète du skill a été interrompue une nuit par la mise en veille du PC (délai maximum suspendu pendant la veille), puis relancée en entier. Chaque vérification y est désormais limitée à 5 min.
+
+### Limites
+
+- V2.1 **non essayée en génération** : l'effet des nouvelles consignes sur les sites produits n'est pas mesuré.
+- Le contrôle d'un laboratoire porte sur un changement visible, pas sur la justesse du dessin. Les contre-exemples montrent que ces solutions-là sont refusées, pas que le défi les refuse toutes, ni que la correction est juste en général.
+- Le vérificateur demande désormais des `contreExemples` : les sites V2.0 archivés, vérifiés avec la V2.1, donnent donc des erreurs qu'ils n'avaient pas. Leurs notes ne changent pas.
+
+### En attente
+
+- Validation finale par l'étudiant ; commit, tag et push par l'étudiant. Aucune archive expérimentale modifiée.

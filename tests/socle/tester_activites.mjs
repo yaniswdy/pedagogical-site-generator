@@ -153,6 +153,27 @@ await somme('return n + somme(n - 1);'); v = await valider('#defi'); verifier('c
 await somme('if (n == 0) return 0; return n + somme(n - 1);'); await clic('#defi [data-a=check]'); await attendre('!!document.querySelector("#defi .lx-win")', 12000); verifier('dernier défi : cours terminé', await niveaux() === 'done done done' && /Cours terminé/.test(await texte('#defi .lx-win')), await niveaux());
 images.push(['Défi réussi, relié à la progression', await n.image()]);
 
+groupe('V2.1 : défauts constatés d’EXP-010 à EXP-013');
+await n.aller(SITE + 'chapitres/01-piles.html');
+await n.js(`(() => { const N = Notions.piles, m = document.querySelector('main'), A = '#include <stdio.h>\\n#include "pile.h"\\n\\nint main(void)\\n{\\n    Pile p;\\n    initialiser(&p);\\n    empiler(&p, 10);\\n';
+  for (const id of ['r-labo', 'r-quest', 'r-appels', 'r-nue']) { const d = document.createElement('div'); d.id = id; d.className = 'lx-exo'; d.innerHTML = '<div class="lx-goal"><p>Énoncé</p></div>'; m.append(d); }
+  window.V = { N, A }; Socle.Labo.mount(document.querySelector('#r-labo'), { titre: 'x', notion: N, avant: A, apres: '    initialiser(&p);\\n    return 0;\\n}\\n', operations: [{ titre: 'Empiler', code: 'empiler(&p, 7);' }] });
+  Socle.Defi.mount(document.querySelector('#r-quest'), { notion: N, reponse: '3', retours: { 4: 'quatre' } });
+  Socle.Defi.mount(document.querySelector('#r-appels'), { notion: N, avant: A, appels: [{ code: 'depiler(&p);' }], verifier: () => [] });
+  Socle.Simulateur.mount(document.querySelector('#r-nue'), { notion: N, code: '#include <stdio.h>\\n\\nint main(void)\\n{\\n    int a = 3;\\n    return 0;\\n}\\n' }); })()`);
+const pileDe = (z) => n.js(`[...document.querySelectorAll('${z} .lx-slot.is-on b')].map((b) => b.textContent).reverse().join(' ')`);
+verifier('laboratoire dont « apres » vide la structure : état de départ visible', await pileDe('#r-labo') === '10', await pileDe('#r-labo'));
+await clic('#r-labo [data-op="0"]'); await attendre('!document.querySelector(\'#r-labo [data-op="0"]\').disabled'); verifier('… et l’insertion reste visible', await pileDe('#r-labo') === '10 7', await pileDe('#r-labo'));
+verifier('question sans champ dans la page : un champ est ajouté', await n.js(`document.querySelectorAll('#r-quest input[name=r]').length`) === 1);
+await mettre('#r-quest [name=r]', 4); verifier('… il refuse une réponse fausse', /quatre/.test(await valider('#r-quest'))); await mettre('#r-quest [name=r]', 3); await clic('#r-quest [data-a=check]'); verifier('… et accepte la bonne', /Bonne réponse/.test(await texte('#r-quest .lx-verdict')));
+verifier('question sans programme : aucune vue vide', !await n.js(`!!document.querySelector('#r-quest .lx-chal-viz')`));
+verifier('valider sans aucun appel : dit quoi faire', /Ajoutez au moins un appel/.test(await valider('#r-appels')));
+verifier('programme sans structure de la notion : vue cachée, variables gardées', await n.js(`document.querySelector('#r-nue .lx-ws-stack').hidden && !!document.querySelector('#r-nue .lx-vars')`));
+await n.js(`(() => { const t = document.querySelector('#r-nue textarea'); t.value = V.A + '    return 0;\\n}\\n'; t.dispatchEvent(new Event('input')); })()`); await clic('#r-nue [data-c=step]');
+verifier('… elle revient avec la structure, dite « non initialisée » et non vide', await n.js(`!document.querySelector('#r-nue .lx-ws-stack').hidden && /non initialisée/.test(document.querySelector('#r-nue .lx-pillar').getAttribute('aria-label')) && /\\?/.test(document.querySelector('#r-nue .lx-ptr').textContent)`), await n.js(`document.querySelector('#r-nue .lx-pillar').getAttribute('aria-label')`));
+for (const l of [375, 1000]) { await n.taille(l, 800, true); const [d, w] = await n.js(`(() => { document.querySelector('.lx-chapter').textContent = 'Choisir une fonction de hachage pour des clés entières négatives'; return [document.querySelector('.lx-theme').getBoundingClientRect().left - document.querySelector('.lx-chapter').getBoundingClientRect().right, document.documentElement.scrollWidth - innerWidth]; })()`); verifier(`titre long à ${l} px : il ne recouvre pas le bouton de thème`, d >= 0 && w <= 0, `${d} ${w}`); if (l === 375) images.push(['Titre long, 375 px', await n.image()]); }
+await n.taille(1440, 900, true);
+
 groupe('Affichage, clavier et lecture sans JavaScript');
 for (const [l, h] of [[390, 844], [768, 1024], [1180, 800]]) for (const [id, p] of Object.entries(CH)) {
   await n.taille(l, h, true); await n.aller(SITE + 'chapitres/' + p); const larges = [];

@@ -75,6 +75,7 @@ Ordre : `pages.js`, `moteur.js`, `vues.js`, `simulateur.js`, `activites.js`, les
 **Laboratoire** : `Socle.Labo.mount(section, { titre, intro, notion, avant, apres, champs, operations, etat, variables, simulateur })`
 
 - `avant` est le programme jusqu'à l'endroit où les boutons ajoutent leurs instructions. `operations: [{ titre, code: 'empiler(&p, {v});', icone, pas }]`, où `{v}` est le champ `v`. `pas: true` laisse l'étudiant avancer lui-même dans les étapes.
+- `apres` s'exécute après chaque opération, mais la vue montre l'état d'avant `apres` : libérer la mémoire à la fin ne vide pas le dessin.
 - `simulateur` : atelier qui reçoit le programme construit (« Modifier ce programme »).
 - Le contenu de la section, une explication fixe de chaque opération, sert sans JavaScript ; le laboratoire le remplace.
 
@@ -84,9 +85,9 @@ Ordre : `pages.js`, `moteur.js`, `vues.js`, `simulateur.js`, `activites.js`, les
 
 | Forme | Options |
 |---|---|
-| Question (champs nommés `r`) | `reponse`, `retours: { 'réponse fausse': 'explication' }`, `programme` à rejouer après la bonne réponse |
+| Question (champs nommés `r` ; sans champ dans la page, un champ texte est ajouté) | `reponse`, `retours: { 'réponse fausse': 'explication' }`, `programme` à rejouer après la bonne réponse |
 | Suite d'appels | `avant`, `appels: [{ code }]`, `champs`, `max`, `cible`, `verifier(etape)` qui renvoie la liste des raisons d'échec |
-| Code à écrire (`pre[data-depart]`) | `cas: [{ nom, suite, sortie, verifier, aide }]` : `suite` est ajoutée au code de l'élève et contient `main`. Facultatif : `fonction`, `exigences` (`recursive`, `terminale`, `sans-boucle`, `sans-allocation`, `appelle:x`, `n-appelle-pas:x`, contrôlées sur la forme du code après les cas) et `contreExemples: [{ code, raison }]` (lus par `verifier_site.py`) ; `Socle.Defi.examiner(options, code)` juge un code sans rien afficher |
+| Code à écrire (`pre[data-depart]`) | `cas: [{ nom, suite, sortie, verifier, aide }]` : `suite` est ajoutée au code de l'élève et contient `main`. Facultatif : `fonction`, `exigences` (`recursive`, `terminale`, `sans-boucle`, `sans-allocation`, `appelle:x`, `n-appelle-pas:x`, contrôlées sur la forme du code après les cas) et `contreExemples: [{ code, raison }]`, solutions à refuser (lues par `verifier_site.py`) ; `Socle.Defi.examiner(options, code)` juge un code sans rien afficher |
 
 - Options communes : `notion`, `variables`, `explication`, `acquis`. Pour interdire les boucles, retirer `'boucles'` des `instructions` de la notion.
 - Dans une section `data-etape="defi"`, réussir valide le niveau. Ailleurs, c'est un exercice, sans effet sur la progression.

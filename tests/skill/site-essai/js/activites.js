@@ -25,7 +25,7 @@
       var tete = '#include <stdio.h>\n#include "compte.h"\n\nint restant(Compte *c)\n{\n';
       Socle.Defi.mount($('#defi'), { notion: N, cas: [cas(100, 30, 70), cas(10, 0, 10)], fonction: 'restant', exigences: ['appelle:solde'],
         contreExemples: [{ raison: 'lit le champ au lieu d\u2019appeler solde', code: tete + '    return c->plafond - c->solde;\n}\n' },
-          { raison: 'copie le champ', code: tete + '    int s = c->solde;\n    return c->plafond - s;\n}\n' }], explication: 'Plafond moins solde.', acquis: ['Écrire une fonction qui lit un compte'] });
+          { raison: 'oublie le solde', code: tete + '    return c->plafond;\n}\n' }], explication: 'Plafond moins solde.', acquis: ['Écrire une fonction qui lit un compte'] });
     }
   };
   chapitres[$('[data-chapitre]').getAttribute('data-chapitre')]();

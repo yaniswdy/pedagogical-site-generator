@@ -99,6 +99,22 @@ Produit par `node tests/socle/tester_activites.mjs`, sous Edge et avec GCC. **Au
 | exigences : une solution fausse reste jugée d’abord sur les essais | ok |
 | dernier défi : cours terminé | ok |
 
+## V2.1 : défauts constatés d’EXP-010 à EXP-013
+
+| Vérification | Résultat |
+|---|---|
+| laboratoire dont « apres » vide la structure : état de départ visible | ok |
+| … et l’insertion reste visible | ok |
+| question sans champ dans la page : un champ est ajouté | ok |
+| … il refuse une réponse fausse | ok |
+| … et accepte la bonne | ok |
+| question sans programme : aucune vue vide | ok |
+| valider sans aucun appel : dit quoi faire | ok |
+| programme sans structure de la notion : vue cachée, variables gardées | ok |
+| … elle revient avec la structure, dite « non initialisée » et non vide | ok |
+| titre long à 375 px : il ne recouvre pas le bouton de thème | ok |
+| titre long à 1000 px : il ne recouvre pas le bouton de thème | ok |
+
 ## Affichage, clavier et lecture sans JavaScript
 
 | Vérification | Résultat |

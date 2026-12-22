@@ -10,6 +10,41 @@ Chaque règle cite son origine (protocole, ADR-009).
 
 Les expériences EXP-004 et EXP-005 ne sont l'origine d'aucune règle.
 
+## 2.1.0 — 22/12/2026, version corrective après EXP-010 à EXP-013 (non encore testée en génération)
+
+Origine : défauts constatés jusqu'à EXP-013 ; demande de l'étudiant du 22/12/2026. La V2.0 reste le tag `skill-v2.0`. Aucune nouvelle activité, aucune dépendance ; design, carte et moteur accepté inchangés.
+
+**Socle**
+
+| Changement | Où | Origine |
+|---|---|---|
+| Laboratoire : la vue, l'état et le journal montrent le programme **avant** `apres`. La fin du programme est toujours rejouée et peut faire refuser une opération, mais libérer la mémoire ne vide plus le dessin | `js/activites.js` | EXP-010 (3 laboratoires), EXP-012 ch. 5 |
+| Question sans champ `name="r"` : un champ texte est ajouté | `js/activites.js` | EXP-011 (2 défis), EXP-013 (7 questions, parcours bloqué au niveau 1) |
+| « Valider » sans aucun appel : message au lieu d'un bouton inactif | `js/activites.js` | EXP-011 à 013 |
+| Réussite d'un code : « Vérifié sur N essais : cela ne prouve pas que le code est juste dans tous les cas » | `js/activites.js` | EXP-010, EXP-013 |
+| Vue de la notion cachée si le programme ne cite aucun type de la notion et que le dessin reste celui du repos ; aucune vue pour une question sans programme | `js/vues.js`, `js/simulateur.js`, `js/activites.js`, `css/pages.css` | EXP-012, EXP-013 |
+| Pile déclarée mais non initialisée : « taille = ? » et « non initialisée », au lieu de « Pile vide, taille = 0 » | `js/vues.js` | EXP-011 |
+| Explication d'un appel : « l'adresse de a » au lieu de « l'adresse de la variable Pile » | `js/moteur.js` | EXP-011 |
+| Titre du chapitre : il passe à la ligne sous 860 px et ne déborde plus sur le bouton de thème | `css/pages.css` | EXP-013 ch. 2 ; aussi présent, non relevé, dans EXP-009, 010 et 012 |
+
+**`verifier_site.py`**
+
+| Changement | Origine |
+|---|---|
+| Chaque laboratoire est manipulé dans la page : erreur si la structure change en mémoire sans changement visible, ou si le dessin de départ n'est pas l'état du programme ; avertissement si seul l'état chiffré change | EXP-010, EXP-012 |
+| Chaque exercice et défi reçoit dans la page des réponses fausses, puis celle de la correction, avec ses champs et ses boutons | EXP-011, EXP-013 |
+| Parcours guidé complet depuis la carte, sur un profil vide, sans révision libre ni ouverture par adresse ; niveau suivant contrôlé fermé avant la réussite | EXP-011, EXP-013 |
+| `contreExemples` : obligatoires pour un défi « code à écrire », même sans `exigences` ; solutions fausses à refuser ; erreur si l'un est accepté ou refusé avant toute exécution | EXP-009, EXP-010 |
+| Avertissement si le message de réussite cite une fonction que rien n'oblige à utiliser ; avertissement si une vue ne change à aucune étape | EXP-012, EXP-013 |
+| Erreur si le titre recouvre le bouton de thème à 375 px | EXP-013 |
+| Quatre pages à la fois, un profil par page, 75 s au plus par essai et un seul second essai si le navigateur ne répond pas ; un fichier du profil encore verrouillé n'arrête plus le script | évaluation d'EXP-013 (PermissionError) |
+
+**Textes et modèle** : champ de réponse dans le modèle de chapitre et `activites.md` ; rôle de `apres` ; effet visible de chaque opération ; cas limites des deux côtés d'une propriété ; `aide` d'un cas sans affirmer la faute commise ; ligne « parcours guidé » à contrôler (SKILL.md § 6). Le rappel qu'aucun de ces contrôles ne prouve la correction générale d'un algorithme est étendu aux contre-exemples.
+
+**Tests** : `tests/skill/tester_regressions.py` (nouveau : EXP-009 à 013 sur copies temporaires, avant et après correction) ; `tester_skill.py` et `tester_activites.mjs` complétés. Résultats dans le journal de bord.
+
+**Limites** : l'effet visible contrôlé est un changement du dessin, pas sa justesse ; les solutions fausses essayées sont celles que fournit l'auteur du site ; une erreur du message d'aide se juge à la relecture.
+
 ## 2.0.0 — 21/12/2026, perfectionnement après EXP-007 à EXP-009 (non encore testée en génération)
 
 Origine : défauts des trois essais V1.1, plan `documentation/synthese-v1-et-plan-v2.md` (repères A1 à G1), validé par l'étudiant le 21/12/2026, qui autorise des modifications ciblées du **socle**, limitées aux défauts constatés. La V1.1 reste le tag `skill-v1.1`. Direction artistique, carte, animations, thèmes et affichage sur ordinateur inchangés : captures à 1280 et 1440 px identiques au pixel près avant et après la CSS (18 pages, copies des sites d'EXP-007 à 009).

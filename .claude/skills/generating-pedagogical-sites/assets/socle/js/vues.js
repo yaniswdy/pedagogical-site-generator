@@ -50,6 +50,9 @@
         else if (n === avant + 1 && e.changements.length) v.push(mem[n - 1]);
         else if (n === avant - 1 && e) v.pop();
         else v.set(mem.slice(0, n), mem);
+        if (p && brut === undefined) { /* pas initialisée ne veut pas dire vide (EXP-011) */
+          $(x.d, '.lx-ptr span').innerHTML = esc(o.taille) + ' = <b>?</b>'; $(x.d, '.lx-pillar').setAttribute('aria-label', (o.titre || o.type) + ' ' + p.nom + ' non initialisée, ' + o.taille + ' indéterminée');
+        }
         if (e && e.signal === 'lecture') v.peek();
       });
     }
@@ -156,5 +159,18 @@
     afficher(null);
     return { afficher: afficher };
   }
-  PM.Vues = { tableau: tableau, pile: pile, liens: liens, appels: appels, variables: variables, valeur: valeur, riche: riche };
+  /* vue de la notion, cachée tant qu'elle ne montre rien : programme() ne cite aucun type de la notion et le dessin est resté
+     celui du repos (EXP-012, EXP-013 : une structure vide dessinée pour un programme qui n'en déclare pas) */
+  function notion(hote, N, programme) {
+    var deja = hote.children.length, v = N.vue(hote, P), l = $$(hote, ':scope > *').slice(deja), types = Object.keys(N.types || {}), repos;
+    function dessin() { return l.map(function (x) { return x.innerHTML; }).join(''); }
+    v.afficher(null); repos = dessin();
+    return Object.assign({}, v, { afficher: function (e) {
+      v.afficher(e);
+      var inutile = !!types.length && !new RegExp('\\b(' + types.join('|') + ')\\b').test(programme()) && dessin() === repos;
+      l.forEach(function (x) { x.hidden = inutile; });
+      if (hote.matches('.lx-ws-stack')) hote.hidden = inutile; /* cadre du simulateur, qui ne contient que cette vue */
+    } });
+  }
+  PM.Vues = { notion: notion, tableau: tableau, pile: pile, liens: liens, appels: appels, variables: variables, valeur: valeur, riche: riche };
 })();

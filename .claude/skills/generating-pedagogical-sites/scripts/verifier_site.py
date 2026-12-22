@@ -6,7 +6,7 @@ Variable facultative NAVIGATEUR : chemin d'un navigateur Chromium à utiliser.
 Bibliothèque standard uniquement. Lit le site ; le contrôle dans le navigateur travaille sur une copie temporaire.
 Ce n'est pas un validateur HTML complet. Les règles vérifiées sont décrites dans references/verification.md.
 """
-import html, json, os, pathlib, re, shutil, subprocess, sys, tempfile
+import concurrent.futures, html, json, os, pathlib, re, shutil, subprocess, sys, tempfile
 from html.parser import HTMLParser
 from urllib.parse import unquote, urlsplit
 
@@ -227,7 +227,8 @@ class Verif:
             return
         attendus = {f"code/{a.stem}.c": a.read_text(encoding="utf-8") for a in (self.site / "code").glob("*.attendu")}
         sources = {f"code/{c.name}": c.read_text(encoding="utf-8") for c in (self.site / "code").glob("*.c")}
-        with tempfile.TemporaryDirectory() as tmp:
+        # un fichier du profil peut rester verrouillé un instant après la fermeture du navigateur (Windows)
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             copie = pathlib.Path(tmp) / "site"
             shutil.copytree(self.site, copie)
             for f in pages:
@@ -238,17 +239,34 @@ class Verif:
                 donnees = "window.__ATTENDUS=" + json.dumps(attendus) + ";window.__SOURCES=" + json.dumps(sources) + ";"
                 t = t.replace("</body>", "<script>" + donnees.replace("</", "<\\/") + SONDE_FIN + "</script></body>", 1)
                 g.write_text(t, encoding="utf-8")
-            profil = pathlib.Path(tmp) / "profil"
-            for f in pages:
-                nom = f.relative_to(self.site).as_posix()
+            (copie / "sonde-parcours.html").write_text(PAGE_PARCOURS, encoding="utf-8")
+            noms = [f.relative_to(self.site).as_posix() for f in pages]
+            if "index.html" in noms: noms.append("sonde-parcours.html")
+
+            # un profil par page : le parcours guidé part d'une progression vide. Carte sans animation continue : elle épuiserait le délai
+            def ouvrir(i):
+                cmd = [nav, "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", f"--user-data-dir={pathlib.Path(tmp) / f'profil{i}'}",
+                                       "--window-size=1280,900", *(["--force-prefers-reduced-motion"] if "/" not in noms[i] else []), f"--virtual-time-budget={BUDGET}", "--dump-dom", (copie / noms[i]).as_uri()]
+                for essai in (1, 2):  # il arrive que le navigateur se bloque ou se ferme sans réponse : un seul nouvel essai
+                    try:
+                        dom = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", timeout=DELAI).stdout
+                        if dom.strip(): return dom
+                    except subprocess.TimeoutExpired:
+                        if essai == 2: raise
+                return ""
+            with concurrent.futures.ThreadPoolExecutor(4) as ex:
+                sorties = [ex.submit(ouvrir, i) for i in range(len(noms))]
+            for nom, s in zip(noms, sorties):
+                nom = "parcours guidé" if nom == "sonde-parcours.html" else nom
                 try:
-                    r = subprocess.run([nav, "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", f"--user-data-dir={profil}",
-                                        "--window-size=1280,900", "--virtual-time-budget=60000", "--dump-dom", (copie / nom).as_uri()], capture_output=True, text=True, encoding="utf-8", timeout=120)
+                    dom = s.result()
+                except subprocess.TimeoutExpired:
+                    self.err(nom, f"navigateur : contrôle non terminé en {DELAI} s"); continue
                 except (OSError, subprocess.SubprocessError) as e:
                     self.notes.append(f"NON VÉRIFIÉ : lancement du navigateur impossible ({e})."); return
-                m = re.search(r'data-sonde="([^"]*)"', r.stdout)
+                m = re.search(r'data-sonde="([^"]*)"', dom)
                 if not m:
-                    self.err(nom, "navigateur : la page ne s'est pas chargée jusqu'au bout (sonde muette)"); continue
+                    self.err(nom, "navigateur : la page ne s'est pas chargée jusqu'au bout (sonde muette)" if dom.strip() else "navigateur : aucune réponse du navigateur, page NON VÉRIFIÉE"); continue
                 d = json.loads(html.unescape(m.group(1)))
                 for e in d["erreurs"]: self.err(nom, f"navigateur : {e}")
                 for e in d["avertis"]: self.avert(nom, f"navigateur : {e}")
@@ -276,20 +294,25 @@ SONDE_FONCTIONS = r"""var MESURE=location.search.indexOf('mesure=375')>=0;
 function sansBalises(h){return String(h).replace(/<[^>]+>/g,'');}
 function decrire(e){var t=(e.textContent||'').trim().replace(/\s+/g,' ').slice(0,50),c=typeof e.className==='string'&&e.className.trim()?'.'+e.className.trim().split(/\s+/)[0]:'',s=e.closest('[data-etape]'),z=s?null:e.closest('.lx-toc,.lx-head,.lx-pager,header,nav,footer');
  return '<'+e.tagName.toLowerCase()+c+'>'+(t?' « '+t+' »':'')+(s&&s.id?' dans #'+s.id:z?' dans <'+z.tagName.toLowerCase()+(z.classList[0]?'.'+z.classList[0]:'')+'>':'');}
-/* exigences de méthode : la correction les respecte ; chaque contre-exemple, juste sur les cas mais de méthode interdite, est refusé.
-   C'est un contrôle de la forme du code, pas une preuve de sa correction. */
-function exigences(w,o,txt,hote,E,A){var but=hote.querySelector('.lx-goal'),enonce=but?but.textContent:'';
- if(!o.exigences||!o.exigences.length){
+/* solutions à refuser. Exigences de méthode : la correction les respecte, et un contre-exemple au moins, juste sur les cas, est refusé
+   pour sa seule méthode. Sans exigences, les contre-exemples sont des solutions fausses que les cas refusent.
+   Ces contrôles montrent que le défi refuse CES solutions, pas qu'il les refuse toutes ni que la correction est juste en général. */
+function exigences(w,o,txt,hote,E,A){var but=hote.querySelector('.lx-goal'),enonce=but?but.textContent:'',methode=!!(o.exigences&&o.exigences.length),ce=o.contreExemples||[],testee=0;
+ if(!methode){
   var m=/appel[^.]{0,40}terminal|terminale|sans boucle|sans (utiliser )?(de )?(while|for)\b|récursi\w*|sans malloc|sans allouer|n['’]utilisez pas|interdit\w*/i.exec(enonce);
   if(m&&!/non vérifié/i.test(enonce))A.push(w+' : l\u2019énoncé impose une méthode (« '+m[0]+' ») que le défi ne vérifie pas : déclarer exigences et contreExemples, ou écrire dans l\u2019énoncé que ce point n\u2019est pas vérifié');
-  return;}
- var r=Socle.Defi.examiner(o,txt);
- if(r.r.erreur||r.raisons.length)E.push(w+' : la correction ne respecte pas les exigences de méthode : '+sansBalises(r.raisons.join(' ')||r.r.erreur.message));
- var ce=o.contreExemples||[];
- if(!ce.length)E.push(w+' : exigences de méthode sans contreExemples : aucune solution interdite n\u2019est essayée');
- ce.forEach(function(c,i){var nom='contre-exemple '+(i+1)+(c.raison?' ('+c.raison+')':''),sans=Object.assign({},o,{exigences:[]}),a=Socle.Defi.examiner(sans,c.code||''),b=Socle.Defi.examiner(o,c.code||'');
-  if(a.r.erreur||a.raisons.length)A.push(w+' : '+nom+' échoue déjà sur les cas, il ne teste donc pas la méthode : '+sansBalises(a.raisons.join(' ')||a.r.erreur.message));
-  if(!b.r.erreur&&!b.raisons.length)E.push(w+' : '+nom+' accepté alors que sa méthode est interdite');});}
+ }else{var r=Socle.Defi.examiner(o,txt);
+  if(r.r.erreur||r.raisons.length)E.push(w+' : la correction ne respecte pas les exigences de méthode : '+sansBalises(r.raisons.join(' ')||r.r.erreur.message));}
+ if(!ce.length){if(methode)E.push(w+' : exigences de méthode sans contreExemples : aucune solution interdite n\u2019est essayée');
+  else (hote.closest('[data-etape=defi]')?E:A).push(w+' : code à écrire sans contreExemples : aucune solution fausse n\u2019est essayée');}
+ ce.forEach(function(c,i){var nom='contre-exemple '+(i+1)+(c.raison?' ('+c.raison+')':''),b=Socle.Defi.examiner(o,c.code||''),a;
+  if(b.r.erreur&&!b.r.etapes.length){E.push(w+' : '+nom+' refusé avant toute exécution, il n\u2019essaie rien : '+sansBalises(b.r.erreur.message));return;}
+  if(!b.r.erreur&&!b.raisons.length){E.push(w+' : '+nom+' accepté alors que '+(methode?'sa méthode est interdite ou son résultat faux':'son résultat est faux')+' : ajouter le cas limite ou l\u2019exigence qui le refuse');return;}
+  a=Socle.Defi.examiner(Object.assign({},o,{exigences:[]}),c.code||'');if(!a.r.erreur&&!a.raisons.length)testee++;});
+ if(methode&&ce.length&&!testee)E.push(w+' : aucun contre-exemple ne teste la méthode : tous échouent déjà sur les cas');
+ /* message de réussite : une fonction citée comme utilisée doit être exigée */
+ Object.keys(o.notion&&o.notion.operations||{}).forEach(function(f){var re=new RegExp('\\b'+f+'\\b');
+  if(re.test(sansBalises(o.explication||''))&&re.test(txt)&&f!==o.fonction&&!(o.exigences||[]).some(function(x){return x.split(':')[1]===f;}))A.push(w+' : le message de réussite cite « '+f+' », mais rien ne vérifie que le code l\u2019utilise : exigence appelle:'+f+', ou message à reformuler');});}
 /* figures : avertissements seulement, car des faux positifs sont possibles ; data-libre sur un élément l'exclut */
 function figures(A){var n=0;
  [].forEach.call(document.querySelectorAll('svg[role=img]'),function(s){var R=s.getBoundingClientRect();if(R.width<1||s.closest('[data-libre]'))return;
@@ -326,6 +349,8 @@ function mesure375(){var D=document.documentElement,ids=[].map.call(document.que
   return e===document.body?'non identifié':decrire(e);}
  function un(){var W=D.clientWidth,sw=D.scrollWidth,r={id:ids[i],W:W,sw:sw,masques:[],internes:0},sec=document.querySelector('[data-etape]:not([hidden])')||document.body;
   if(sw>W+1)r.cause=cause(W);
+  var ti=document.querySelector('.lx-head .lx-chapter'),th=document.querySelector('.lx-head .lx-theme');
+  if(ti&&th){var x=ti.getBoundingClientRect(),y=th.getBoundingClientRect(),dx=Math.min(x.right,y.right)-Math.max(x.left,y.left),dy=Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top);if(dx>1&&dy>1)r.titre=Math.round(dx);}
   [].forEach.call(sec.querySelectorAll('*'),function(e){if(e.closest('svg *')||e.closest('.lx-ed-main')||e.closest('#carte'))return; /* éditeur : le calque suit la zone de saisie ; carte : cadrage voulu */
    if(/auto|scroll/.test(getComputedStyle(e).overflowX)&&e.scrollWidth>e.clientWidth+1)r.internes++;
    var b=e.getBoundingClientRect();if(!b.width)return;for(var a=e.parentElement;a&&a!==sec.parentElement;a=a.parentElement)if(coupe(a)){if(b.right>a.getBoundingClientRect().right+1&&r.masques.length<3)r.masques.push(decrire(e));break;}});
@@ -337,7 +362,9 @@ function mobile(E,A,B,fin){var fait=false,f=document.createElement('iframe');
  function finir(){if(fait)return;fait=true;f.remove();fin();}
  addEventListener('message',function(ev){var d=ev.data;if(!d||!d.sonde375||fait)return;
   if(d.largeur!==375){B['375 px']='NON VÉRIFIÉ (largeur obtenue : '+d.largeur+' px)';finir();return;}
-  var larges=0,internes=0;d.sonde375.forEach(function(r){var ici=r.id?'#'+r.id:'page';internes+=r.internes;
+  var larges=0,internes=0,titre=d.sonde375.filter(function(r){return r.titre;})[0];
+  if(titre)E.push('en-tête : à 375 px, le titre du chapitre recouvre le bouton de thème ('+titre.titre+' px)');
+  d.sonde375.forEach(function(r){var ici=r.id?'#'+r.id:'page';internes+=r.internes;
    if(r.sw>r.W+1){larges++;E.push(ici+' : à 375 px, la page fait '+r.sw+' px de large (défilement horizontal de toute la page) ; en cause : '+(r.cause||'non identifié'));}
    r.masques.forEach(function(m){A.push(ici+' : à 375 px, contenu coupé par son conteneur : '+m);});});
   B['375 px']=larges+' section(s) trop large(s) sur '+d.sonde375.length+', '+internes+' défilement(s) interne(s) voulu(s), largeur réelle 375 px';finir();});
@@ -346,20 +373,116 @@ function mobile(E,A,B,fin){var fait=false,f=document.createElement('iframe');
  setTimeout(function(){if(!fait){B['375 px']='NON VÉRIFIÉ (mesure non terminée dans le délai)';finir();}},30000);}
 """
 
+# V2.1 (défauts d'EXP-010 à EXP-013) : les activités sont utilisées comme par un étudiant, avec les champs et les boutons de la page.
+# Le moteur dit seulement ce qui doit arriver. BUDGET : temps virtuel (ms) ; DELAI : temps réel (s) au plus par page.
+# Pendant ces essais, toutes les attentes de la page sont divisées par 8 (__v), dans le même ordre.
+BUDGET, DELAI = 90000, 75
+SONDE_ACTIONS = r"""var FIN='    return 0;\n}\n';
+function jouer(src,N,R){var m=Socle.Moteur.creer(src,N,R),e,d=null;if(m.erreur)return{erreur:m.erreur};while((e=m.pas()))d=e;return{fin:d,erreur:d&&d.erreur};}
+function retrait(l){return l.map(function(c){return c.replace(/^/gm,'    ')+'\n';}).join('');}
+function remplir(c,ch){return c.replace(/\{(\w+)\}/g,function(t,n){var x=(ch||[]).filter(function(y){return y.nom===n;})[0];return x?String(x.valeur):t;});}
+function ou(h){var s=h.closest('[id]');return s?'#'+s.id:'?';}
+function attendre(ms){return new Promise(function(r){setTimeout(r,ms);});}
+async function jusqua(f,max){for(var t=0;t<max&&!f();t+=100)await attendre(100);return !!f();}
+function utilisable(e){var b=e.getBoundingClientRect();return b.width>0&&b.height>0&&!e.disabled&&!e.readOnly&&getComputedStyle(e).visibility!=='hidden';}
+function saisir(e,v){e.focus();e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));return e.value===String(v);}
+/* clique sur Valider et attend le verdict : { genre: 'ok' | 'error' | '' (aucun message), texte } */
+async function verdict(h){var c=h.querySelector('[data-a=check]'),v=h.querySelector('.lx-verdict');if(!c||!utilisable(c))return{genre:'',texte:'bouton Valider absent ou inactif'};
+ c.click();await jusqua(function(){return /is-(ok|error)/.test(v.className);},20000);var m=/is-(ok|error)/.exec(v.className);return{genre:m?m[1]:'',texte:v.textContent.trim().slice(0,160)};}
+/* une activité : réponses fausses puis réponse de la correction, saisies dans la page. Renvoie les défauts (le premier explique un blocage). */
+async function essayer(x){var h=x.hote,o=x.o,w=ou(h),D=[],faux=[],juste,mettre;
+ if(o.cas){var ed=h.querySelector('textarea');mettre=function(v){return !!ed&&utilisable(ed)&&saisir(ed,v);};faux=[x.depart];juste=x.correction;}
+ else if(o.appels){juste=x.correction.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+  mettre=function(l){h.querySelector('[data-a=clear]').click();
+   return l.every(function(s){return o.appels.some(function(a,i){var m=/\{(\w+)\}/.exec(a.code),p=m?a.code.split(m[0]):[a.code],b=h.querySelector('[data-n="'+i+'"]');
+    if(m?s.indexOf(p[0])!==0||s.slice(-p[1].length)!==p[1]:s!==a.code)return false;
+    if(m&&!saisir(b.parentNode.querySelector('[data-v]'),s.slice(p[0].length,s.length-p[1].length).trim()))return false;
+    if(!utilisable(b))return false;var n=h.querySelectorAll('.lx-prog .lx-x').length;b.click();return h.querySelectorAll('.lx-prog .lx-x').length===n+1;});});};
+  faux=[[]].concat([juste.slice(0,-1)].concat(o.appels.map(function(a){return[remplir(a.code,o.champs)];})).filter(function(l){if(!l.length)return false;var r=jouer(o.avant+retrait(l)+(o.apres||FIN),o.notion,o.reglages);return r.erreur||o.verifier(r.fin,l).length;}).slice(0,1));}
+ else{juste=String(o.reponse);faux=Object.keys(o.retours||{}).filter(function(v){return v!==juste;});if(!faux.length)faux=[/^-?\d+$/.test(juste)?String(+juste+1):juste+'x'];
+  mettre=function(v){var c=[].filter.call(h.querySelectorAll('[name=r]'),utilisable);if(!c.length)return false;if(c[0].type!=='radio')return saisir(c[0],v);
+   c=c.filter(function(e){return e.value===v;})[0];if(c)c.click();return !!c;};
+  if(![].some.call(h.querySelectorAll('[name=r]'),utilisable))return[w+' : question sans champ de réponse utilisable (name="r") : impossible de répondre'];}
+ for(var i=0;i<faux.length;i++){if(!mettre(faux[i]))continue;var f=await verdict(h),dit=o.appels&&!faux[i].length?'aucun appel':'« '+String(faux[i]).slice(0,40)+' »';
+  if(f.genre==='ok')D.push(w+' : réponse fausse acceptée dans la page : '+dit);else if(!f.genre)D.push(w+' : « Valider » ne dit rien ('+dit+')');}
+ if(!mettre(juste))D.push(w+' : la réponse de la correction ne peut pas être saisie avec les champs et les boutons de la page');
+ else{var v=await verdict(h);if(v.genre!=='ok')D.push(w+' : la réponse de la correction n\u2019est pas acceptée dans la page : '+(v.texte||'aucun message'));}
+ return D;}
+/* un laboratoire : chaque opération, deux fois de suite. Si la structure change en mémoire avant apres, le dessin doit changer. */
+function traits(z){return z?z.innerHTML.replace(/ (class|id|marker-end)="[^"]*"/g,''):'';}
+function mots(z){return z.textContent.replace(/\s+/g,' ')+[].map.call(z.querySelectorAll('[aria-label]'),function(e){return e.getAttribute('aria-label');}).join('|');}
+function dessiner(N,e){var d=document.createElement('div');d.style.cssText='position:absolute;visibility:hidden;width:600px';document.querySelector('.lx').appendChild(d);var v=N.vue(d,Socle.Pages);v.afficher(e);return{el:d,vue:v};}
+function repos(e){return e&&Object.assign({},e,{changements:[],signal:''});}
+async function laboratoire(x,E,A){var h=x.hote,o=x.o,N=o.notion,w=ou(h)+' : laboratoire : ',z=h.querySelector('.lx-viz-host'),prog=[],fige={};
+ function etat(l){var r=jouer(o.avant+retrait(l)+FIN,N,o.reglages);if(!r.fin)r=jouer(o.avant+retrait(l)+(o.apres||FIN),N,o.reglages);return r.erreur?null:r.fin;}
+ function structure(e){return JSON.stringify([e.appels[0].variables.filter(function(v){return v.champs;}).map(function(v){return[v.nom,v.champs];}),e.tas]);}
+ function vu(){return traits(z)+traits(h.querySelector('.lx-state'));}
+ var e0=etat([]);if(!e0)return;
+ if(N.vue){var t=dessiner(N,repos(e0));if(mots(z).indexOf(mots(t.el))!==0)E.push(w+'le dessin de départ n\u2019est pas l\u2019état du programme avant apres (« '+mots(z).slice(0,60)+' » au lieu de « '+mots(t.el).slice(0,60)+' »)');t.el.remove();}
+ for(var k=0;k<2;k++)for(var i=0;i<o.operations.length;i++){var op=o.operations[i],b=h.querySelector('[data-op="'+i+'"]'),fb=h.querySelector('.lx-feedback'),code=remplir(op.code,o.champs),avant=etat(prog),apres=etat(prog.concat(code)),d0=vu(),z0=traits(z);
+  fb.textContent='';if(!utilisable(b)){E.push(w+'bouton « '+op.titre+' » inutilisable');return;}
+  b.click();var fin=h.querySelector('[data-p=fin]');if(utilisable(fin))fin.click();
+  if(!await jusqua(function(){return !b.disabled;},120000)){E.push(w+'l\u2019opération « '+op.titre+' » ne se termine pas');return;}
+  await attendre(1100); /* fin des animations et retour à l'état précédent après un refus */
+  if(!fb.textContent.trim())E.push(w+'l\u2019opération « '+op.titre+' » n\u2019affiche aucune explication');
+  if(!apres)continue;
+  if(structure(avant)!==structure(apres)){if(vu()===d0){E.push(w+'« '+op.titre+' » modifie la structure, mais rien ne change dans la page'+(o.apres?' (apres détruit-il la structure ?)':''));return;}
+   if(traits(z)===z0&&!fige[i]){fige[i]=1;A.push(w+'« '+op.titre+' » modifie la structure, mais le dessin reste le même : seul l\u2019état chiffré change');}}
+  prog.push(code);}}
+/* vues : un dessin affiché qui ne change à aucune étape du programme n'apprend rien */
+function vueInutile(x,z,src,A){var N=x.o.notion;if(!N||!N.vue||!z||!utilisable(z)||![].some.call(z.children,utilisable))return;
+ if(!src){A.push(ou(x.hote)+' : vue de la notion affichée sans programme à montrer');return;}
+ var t=dessiner(N,null),d0=mots(t.el),m=Socle.Moteur.creer(src,N,x.o.reglages),e,change=false;if(!m.erreur)while(!change&&(e=m.pas())){t.vue.afficher(e);change=mots(t.el)!==d0;}
+ t.el.remove();if(!m.erreur&&!change)A.push(ou(x.hote)+' : la vue ne change à aucune étape du programme (« '+d0.trim().slice(0,50)+' ») : la retirer de cette activité');}
+async function utiliser(E,A,B){__v=8;var n=0,S=[].slice.call(document.querySelectorAll('[data-etape]'));
+ for(var i=0;i<S.length;i++){var s=S[i];location.hash='#'+s.id;await attendre(200);if(s.hidden){E.push('#'+s.id+' : section impossible à ouvrir');continue;}
+  function dedans(x){return s.contains(x.hote);}
+  __vu.sim.filter(dedans).forEach(function(x){vueInutile(x,x.hote.querySelector('.lx-ws-stack'),x.texte,A);});
+  __vu.defi.filter(dedans).forEach(function(x){if(!x.o.cas&&!x.o.appels)vueInutile(x,x.hote.querySelector('.lx-chal-viz .lx-viz-host'),x.o.programme,A);});
+  for(var x of __vu.labo.filter(dedans)){await laboratoire(x,E,A);n++;}
+  for(var y of __vu.defi.filter(dedans)){if(!y.o.cas&&!y.o.appels||y.correction){E.push.apply(E,await essayer(y));n++;}}}
+ B['activités essayées dans la page']=n;await attendre(1500);__v=1;}
+/* parcours guidé, dans un cadre ouvert par sonde-parcours.html : carte, « Commencer », « Suivant » jusqu'au défi, défi, retour à la carte */
+var GUIDE=/^guide/.test(window.name);
+function dire(o){o.js=__err;top.postMessage({guide:o},'*');}
+function choisir(b){b.focus();b.dispatchEvent(new Event('focus'));} /* une page sans fenêtre ne reçoit pas toujours focus */
+async function guide(){__v=8;try{
+ if(document.getElementById('carte')){await attendre(500);var l=[],n=0;
+  function lire(){l=[].slice.call(document.querySelectorAll('nav[aria-label="Niveaux du cours"] button'));n=l.filter(function(b){return /terminé$/.test(b.textContent);}).length;return l.length&&(n===l.length||/en cours$/.test(l[n].textContent));}
+  var fait=+window.name.slice(6)||0; /* guide:2 : deux niveaux réussis, que la carte doit finir d'animer */
+  if(!await jusqua(function(){return lire()&&n>=fait;},15000))return dire({fin:true,bloque:'la carte ne montre pas le niveau suivant ouvert',n:n,sur:l.length});
+  if(n===l.length)return dire({fin:true,n:n,sur:n});
+  var action=function(){return document.querySelector('.ar-panel .ar-btn');};
+  if(n+1<l.length){choisir(l[n+1]);await attendre(300);if(utilisable(action()))return dire({fin:true,bloque:'le niveau '+(n+2)+' est ouvert avant la réussite du niveau '+(n+1),n:n,sur:l.length});lire();}
+  choisir(l[n]);await attendre(300);if(!utilisable(action()))return dire({fin:true,bloque:'le niveau '+(n+1)+' ne s\u2019ouvre pas depuis la carte',n:n,sur:l.length});
+  dire({n:n,sur:l.length});action().click();return;}
+ var sec=function(){return document.querySelector('[data-etape]:not([hidden])');};
+ for(var k=0;k<60&&sec().getAttribute('data-etape')!=='defi';k++){var s=document.querySelector('.lx-pager-next');if(!s)break;s.click();await attendre(200);}
+ var d=sec();if(d.getAttribute('data-etape')!=='defi')return dire({fin:true,bloque:'le défi ne s\u2019ouvre pas avec « Suivant »'});
+ var x=__vu.defi.filter(function(y){return d.contains(y.hote);})[0];if(!x)return dire({fin:true,bloque:'défi non monté'});
+ var D=await essayer(x),ici='chapitre « '+document.querySelector('[data-chapitre]').getAttribute('data-chapitre')+' » : ';
+ if(!await jusqua(function(){return document.querySelector('.lx-win a.lx-btn--primary');},5000))return dire({fin:true,bloque:ici+(D[0]||'aucun écran de réussite')});
+ window.name='guide:'+((+window.name.slice(6)||0)+1);document.querySelector('.lx-win a.lx-btn--primary').click();
+}catch(e){dire({fin:true,bloque:'la sonde du parcours a échoué : '+e.message});}}
+"""
+PAGE_PARCOURS = r"""<!DOCTYPE html><meta charset="utf-8"><title>Parcours guidé</title><iframe name="guide" src="index.html" style="width:1280px;height:850px;border:0"></iframe><script>
+(function(){var vu={n:0,sur:0},js=[],fini=false;
+function clore(b){if(fini)return;fini=true;var E=js.map(function(m){return 'JavaScript : '+m;});if(b)E.push('bloqué au niveau '+(vu.n+1)+(vu.sur?' sur '+vu.sur:'')+' : '+b);
+ document.querySelector('iframe').remove();document.documentElement.setAttribute('data-sonde',JSON.stringify({erreurs:E,avertis:[],bilan:{'niveaux réussis depuis la carte':vu.n+' sur '+vu.sur}}));}
+addEventListener('message',function(ev){var g=ev.data&&ev.data.guide;if(!g)return;js=js.concat(g.js||[]);if(g.sur!==undefined)vu=g;if(g.fin)clore(g.bloque);});
+setTimeout(function(){clore('parcours non terminé dans le délai');},80000);})();</script>
+"""
+
 # Sondes injectées dans la copie temporaire. Elles relèvent les erreurs JavaScript, notent ce que les pages montent,
 # puis rejouent dans le moteur les programmes des activités et comparent avec les sorties vérifiées par GCC.
 SONDE_DEBUT = r"""window.__err=[];addEventListener('error',function(e){__err.push((e.message||'ressource introuvable : '+(e.target&&(e.target.src||e.target.href)))+(e.lineno?' (ligne '+e.lineno+')':''));},true);
-(function(c){console.error=function(){__err.push('console.error : '+[].map.call(arguments,String).join(' '));c.apply(console,arguments);};})(console.error);window.__vu={labo:[],defi:[],sim:[]};"""
-SONDE_MILIEU = r"""(function(){function e(o,k,l){var f=o[k];o[k]=function(h,p){var x={hote:h,o:p};if(k==='mount'&&o===Socle.Simulateur){var pre=p&&p.code===undefined&&h.querySelector('pre[data-fichier]');x.source=pre&&(pre.getAttribute('data-source')||'').replace(/^(\.\.\/)+/,'');x.texte=pre?pre.textContent:p&&p.code;}if(o===Socle.Defi){var dp=h.querySelector('pre[data-depart]');x.depart=dp&&dp.textContent;}
+(function(c){console.error=function(){__err.push('console.error : '+[].map.call(arguments,String).join(' '));c.apply(console,arguments);};})(console.error);window.__vu={labo:[],defi:[],sim:[]};window.__v=1;(function(s){window.setTimeout=function(f,ms){return s.call(window,f,(ms||0)/__v);};})(window.setTimeout);"""
+SONDE_MILIEU = r"""(function(){function e(o,k,l){var f=o[k];o[k]=function(h,p){var x={hote:h,o:p};if(k==='mount'&&o===Socle.Simulateur){var pre=p&&p.code===undefined&&h.querySelector('pre[data-fichier]');x.source=pre&&(pre.getAttribute('data-source')||'').replace(/^(\.\.\/)+/,'');x.texte=pre?pre.textContent:p&&p.code;}if(o===Socle.Defi){var dp=h.querySelector('pre[data-depart]'),co=h.querySelector('.lx-correction pre');x.depart=dp&&dp.textContent;x.correction=co&&co.textContent;}
 __vu[l].push(x);return f.apply(this,arguments);};}e(Socle.Labo,'mount','labo');e(Socle.Defi,'mount','defi');e(Socle.Simulateur,'mount','sim');})();"""
-SONDE_FIN = SONDE_FONCTIONS + r"""if(MESURE)addEventListener('load',function(){setTimeout(mesure375,300);});else addEventListener('load',function(){setTimeout(function(){var E=[],A=[],B={},FIN='    return 0;\n}\n';
+SONDE_FIN = SONDE_FONCTIONS + SONDE_ACTIONS + r"""if(MESURE)addEventListener('load',function(){setTimeout(mesure375,300);});else if(GUIDE)addEventListener('load',function(){setTimeout(guide,300);});else addEventListener('load',function(){setTimeout(async function(){var E=[],A=[],B={};
 function nl(t){return String(t).replace(/\r\n/g,'\n').split('\n').map(function(l){return l.replace(/\s+$/,'');}).join('\n').replace(/^\n+|\n+$/g,'');}
-function jouer(src,N){var m=Socle.Moteur.creer(src,N),e,d=null;if(m.erreur)return{erreur:m.erreur};while((e=m.pas()))d=e;return{fin:d,erreur:d&&d.erreur};}
-function retrait(l){return l.map(function(c){return c.replace(/^/gm,'    ')+'\n';}).join('');}
-function remplir(c,ch){return c.replace(/\{(\w+)\}/g,function(t,n){var x=(ch||[]).filter(function(y){return y.nom===n;})[0];return x?String(x.valeur):t;});}
 function grave(r){return r.erreur&&(r.erreur.genre==='syntaxe'||r.erreur.genre==='non-pris-en-charge');}
 function msg(r){return r.erreur?r.erreur.genre+', ligne '+r.erreur.ligne+' : '+r.erreur.message:'';}
-function ou(h){var s=h.closest('[id]');return s?'#'+s.id:'?';}
 try{
 if(!window.Socle||!Socle.Moteur){if(document.getElementById('carte')){B.carte=document.querySelectorAll('#carte *').length?'montée':'VIDE';if(!document.querySelectorAll('#carte *').length)E.push('la carte ne s\u2019est pas affichée');}}
 else{
@@ -399,6 +522,7 @@ B['avertissements de figures']=figures(A);
 cachees.forEach(function(s){s.hidden=true;});
 B.figures=document.querySelectorAll('svg[role=img]').length;
 var dfi=document.querySelector('[data-etape=defi]');if(dfi&&!vu.defi.some(function(x){return dfi.contains(x.hote);}))E.push('#'+dfi.id+' : le défi du chapitre n\u2019est pas monté (Socle.Defi.mount)');
+await utiliser(E,A,B);
 }}catch(err){E.push('la sonde a échoué : '+err.message);}
 mobile(E,A,B,function(){B['erreurs JavaScript']=__err.length;E=__err.map(function(m){return 'JavaScript : '+m;}).concat(E);
 document.documentElement.setAttribute('data-sonde',JSON.stringify({erreurs:E,avertis:A,bilan:B}));});},300);});"""

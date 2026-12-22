@@ -46,10 +46,17 @@ Un avertissement de GCC est un échec.
 - il relève les erreurs JavaScript ;
 - il vérifie que la carte est montée, que le défi est monté et que les figures sont visibles ;
 - il rejoue dans le moteur chaque activité montée, selon les contrôles de `references/activites.md` § 3, y compris les `exigences` et `contreExemples` des défis ;
+- il **utilise la page comme un étudiant** :
+  - laboratoires : chaque bouton est cliqué, deux fois de suite ; **erreur** si la structure change en mémoire sans que rien ne change dans la page, ou si le dessin de départ n'est pas l'état du programme avant `apres` ; **avertissement** si seul l'état chiffré change et que le dessin reste figé ;
+  - exercices et défis : il saisit des réponses fausses, puis celle de la correction ; **erreur** si aucun champ n'est utilisable, si « Valider » ne dit rien, si une réponse fausse est acceptée ou si la correction est refusée ;
+  - vues : avertissement si un dessin affiché ne change à aucune étape du programme ;
+- il suit le **parcours guidé** depuis la carte, progression vide : « Commencer », « Suivant » jusqu'au défi, réponse fausse, bonne réponse, retour à la carte ; **erreur** si un niveau reste fermé, ou s'ouvre trop tôt. La ligne « parcours guidé » donne le nombre de niveaux réussis ;
+- il essaie les `contreExemples` : **erreur** si l'un est accepté, ou si un défi « code à écrire » n'en a pas ;
 - il mesure les figures (avertissements de lisibilité, `references/pages.md` § Lisibilité des figures) ;
 - il recharge chaque chapitre dans un cadre de **375 px** et parcourt ses sections dans l'ordre, la progression enregistrée comme pour un étudiant :
   - **erreur** si une section rend toute la page plus large que l'écran, avec l'élément en cause ;
   - un bloc de code, un tableau ou un sommaire qui défile **dans son cadre** est voulu : il est seulement compté ;
+  - **erreur** si le titre du chapitre recouvre le bouton de thème ;
   - **avertissement** si un contenu est coupé par son conteneur.
 
   Si la largeur réelle obtenue n'est pas 375 px, ou si la mesure ne finit pas dans le délai, le résultat est **NON VÉRIFIÉ**.
@@ -80,12 +87,12 @@ Relis chaque chapitre contre cette liste avant de livrer :
    - l'énoncé suffit pour répondre ;
    - les indices progressent ;
    - la correction explique la démarche ;
-   - chaque retour d'erreur est juste et utile ;
+   - chaque retour d'erreur est juste et utile, y compris l'`aide` d'un cas quand une autre faute que celle prévue le fait échouer ;
    - la difficulté monte d'un chapitre à l'autre.
 6. **Noyau** (`references/pedagogie.md`) : chaque partie est couverte dans le site.
 7. **Honnêteté** : nulle part la simulation n'est présentée comme une compilation ou une exécution réelle.
 
-Les cas de test montrent que le code donne la sortie attendue **sur ces cas**. Ils ne prouvent pas qu'un algorithme est correct en général : ne l'affirme pas.
+Les cas de test montrent que le code donne la sortie attendue **sur ces cas**, et les contre-exemples que le défi refuse **ces** solutions fausses. Ils ne prouvent pas qu'un algorithme est correct en général : ne l'affirme pas.
 
 ## Rapport final
 

@@ -6,15 +6,17 @@ Produit par `python -X utf8 tests/skill/tester_skill.py`, sur une copie du skill
 |---|---|---|
 | SKILL.md : règle « Outils » et règle « Refus de permission » | ok |  |
 | SKILL.md et références : aucune commande autre que python -X utf8 en exemple | ok |  |
+| références : champ name="r", rôle de apres et limite des contrôles documentés | ok |  |
 | modèle de chapitre : sommaire statique, un lien par section dans l'ordre | ok |  |
 | modèle de chapitre : chaque tableau dans .lx-tableau | ok |  |
 | références : data-libre déclaré exceptionnel, jamais pour masquer un défaut | ok |  |
-| preparer.py contrôle le socle copié et affiche SOCLE OK | ok | es : C:\Users\merab\AppData\Local\Temp\tmpptvwjww6\skill\assets\modeles
+| preparer.py contrôle le socle copié et affiche SOCLE OK | ok | es : C:\Users\merab\AppData\Local\Temp\tmp4x13gz7q\skill\assets\modeles
 SOCLE OK |
 | preparer.py détecte un fichier indispensable absent du socle | ok | SOCLE ABSENT OU INCOMPLET : js/moteur.js — arrêter la génération. |
 | site d'essai : verifier_c.py sans échec | ok | 4 programme(s), 1 fichier(s) de bibliothèque (compte.c), options : gcc -std=c11 -Wall -Wextra -Werror -pedantic. 0 échec(s). |
 | site d'essai : verifier_site.py sans erreur | ok | 4 page(s), 0 erreur(s), 2 avertissement(s). |
 | site d'essai : chaque activité montée dans le navigateur | ok |  |
+| site d'essai : parcours guidé complet depuis la carte | ok |  |
 | sans navigateur : le contrôle est déclaré non vérifié | ok |  |
 | preparer.py refuse d'écrire dans le dossier du skill | ok |  |
 | défaut détecté : sortie simulée différente de GCC | ok | ERREUR         chapitres/01-bases.html : navigateur : #code : sortie simulée différente de la sortie GCC de code/01-exemple.c : «refus |
@@ -41,7 +43,14 @@ SOCLE OK |
 | défaut détecté : figure : trait sur une étiquette | ok | AVERTISSEMENT  chapitres/01-bases.html : navigateur : #cours : figure « essai texte » : un trait traverse « deposer(&c, 40) » |
 | défaut détecté : défi : correction contraire aux exigences | ok | ERREUR         chapitres/03-fonction.html : navigateur : #defi : la correction ne respecte pas les exigences de méthode : restant doit utiliser solde. |
 | défaut détecté : défi : contre-exemple accepté | ok | ERREUR         chapitres/03-fonction.html : navigateur : #defi : contre-exemple 1 (lit le champ au lieu d’appeler solde) accepté alors que sa méthode est interd |
-| défaut détecté : défi : contre-exemple faux sur les cas | ok | AVERTISSEMENT  chapitres/03-fonction.html : navigateur : #defi : contre-exemple 2 (copie le champ) échoue déjà sur les cas, il ne teste donc pas la méthode : Es |
+| défaut détecté : défi : aucun contre-exemple ne teste la méthode | ok | ERREUR         chapitres/03-fonction.html : navigateur : #defi : aucun contre-exemple ne teste la méthode : tous échouent déjà sur les cas |
+| défaut détecté : laboratoire : dessin figé | ok | AVERTISSEMENT  chapitres/02-labo.html : navigateur : #labo : laboratoire : « Déposer » modifie la structure, mais le dessin reste le même : seul l’état chiffré  |
+| défaut détecté : question : champ inutilisable | ok | ERREUR         chapitres/01-bases.html : navigateur : #defi : question sans champ de réponse utilisable (name="r") : impossible de répondre |
+| défaut détecté : défi : correction impossible à saisir | ok | ERREUR         parcours guidé : navigateur : bloqué au niveau 2 sur 3 : chapitre « labo » : #defi : la réponse de la correction ne peut pas être saisie avec les |
+| défaut détecté : défi : contre-exemple refusé avant exécution | ok | ERREUR         chapitres/03-fonction.html : navigateur : #defi : contre-exemple 2 (oublie le solde) refusé avant toute exécution, il n’essaie rien : Variable `r |
+| défaut détecté : défi : solution fausse acceptée, cas limite manquant | ok | ERREUR         chapitres/03-fonction.html : navigateur : #defi : contre-exemple 2 (oublie le solde) accepté alors que son résultat est faux : ajouter le cas lim |
+| défaut détecté : défi : code à écrire sans solution fausse | ok | ERREUR         chapitres/03-fonction.html : navigateur : #defi : code à écrire sans contreExemples : aucune solution fausse n’est essayée |
+| défaut détecté : défi : message de réussite non vérifié | ok | AVERTISSEMENT  chapitres/03-fonction.html : navigateur : #defi : le message de réussite cite « solde », mais rien ne vérifie que le code l’utilise : exigence ap |
 | défaut détecté : défi : exigences sans contre-exemples | ok | ERREUR         chapitres/03-fonction.html : navigateur : #defi : exigences de méthode sans contreExemples : aucune solution interdite n’est essayée |
 | défaut détecté : défi : méthode annoncée mais non vérifiée | ok | AVERTISSEMENT  chapitres/03-fonction.html : navigateur : #defi : l’énoncé impose une méthode (« n'utilisez pas ») que le défi ne vérifie pas : déclarer exigence |
 | défaut détecté : sommaire statique absent | ok | ERREUR         chapitres/02-labo.html : il faut un <nav class="lx-toc-statique"> (sommaire lisible sans JavaScript), trouvé : 0 |
